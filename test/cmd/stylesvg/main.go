@@ -45,6 +45,8 @@ import (
 	"github.com/xo/transit/grammars/mysql"
 	"github.com/xo/transit/grammars/php/php"
 	"github.com/xo/transit/grammars/php/phponly"
+	"github.com/xo/transit/grammars/postgres/plpgsql"
+	"github.com/xo/transit/grammars/postgres/postgres"
 	"github.com/xo/transit/grammars/python"
 	"github.com/xo/transit/grammars/ruby"
 	"github.com/xo/transit/grammars/rust"
@@ -83,6 +85,7 @@ var grammars = []grammar{
 	{"mysql", "mysql", mysql.Language, mysql.Queries},
 	{"php", "php/php", php.Language, php.Queries},
 	{"phponly", "php/phponly", phponly.Language, phponly.Queries},
+	{"postgres", "postgres/postgres", postgres.Language, postgres.Queries},
 	{"python", "python", python.Language, python.Queries},
 	{"ruby", "ruby", ruby.Language, ruby.Queries},
 	{"rust", "rust", rust.Language, rust.Queries},
@@ -90,6 +93,15 @@ var grammars = []grammar{
 	{"tsx", "typescript/tsx", tsx.Language, tsx.Queries},
 	{"usql", usqlFolder, usql.Language, usql.Queries},
 	{"usqlmysql", usqlFolder, usqlMySQL, usql.Queries},
+}
+
+// injected gives the grammars that the injection query of a grammar names,
+// by the name of the grammar. The sample of postgres holds a function in
+// PL/pgSQL, and the grammar plpgsql highlights its body.
+var injected = map[string]func() []grammartest.Grammar{
+	"postgres": func() []grammartest.Grammar {
+		return []grammartest.Grammar{{Language: plpgsql.Language(), Queries: plpgsql.Queries}}
+	},
 }
 
 // usqlFolder is the folder of the usql grammar under grammars/. The two
@@ -253,7 +265,11 @@ func highlight(root string, g grammar, src []byte) (*sample, error) {
 	ctx := context.Background()
 	lang := g.language()
 	dir := filepath.Join(root, "grammars", filepath.FromSlash(g.folder))
-	spans, err := grammartest.Spans(ctx, dir, grammartest.Grammar{Language: lang, Queries: g.queries}, nil, src)
+	var others []grammartest.Grammar
+	if f, ok := injected[g.name]; ok {
+		others = f()
+	}
+	spans, err := grammartest.Spans(ctx, dir, grammartest.Grammar{Language: lang, Queries: g.queries}, others, src)
 	if err != nil {
 		return nil, fmt.Errorf("highlighting the sample of %s: %w", g.name, err)
 	}

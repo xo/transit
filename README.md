@@ -1,10 +1,12 @@
 <div align="center">
-  <a href="#status" title="Status">Status</a> |
-  <a href="#sample-programs" title="Sample programs">Sample programs</a> |
-  <a href="#documents" title="Documents">Documents</a> |
+  <a href="#install" title="Install">Install</a> |
+  <a href="#quick-start" title="Quick start">Quick start</a> |
+  <a href="#highlighting" title="Highlighting">Highlighting</a> |
+  <a href="#more-examples" title="More examples">More examples</a> |
   <a href="#grammars" title="Grammars">Grammars</a> |
   <a href="#differences-from-upstream" title="Differences from upstream">Differences from upstream</a> |
   <a href="https://pkg.go.dev/github.com/xo/transit" title="Go Reference">Reference</a> |
+  <a href="#documents" title="Documents">Documents</a> |
   <a href="#license" title="License">License</a>
 </div>
 
@@ -40,42 +42,353 @@ Every Go package for tree-sitter today uses cgo, and a program that imports
 one needs a C compiler for each target. A program that imports transit needs
 the Go toolchain and nothing else.
 
-## Status
+## Install
 
-The generator and its C backend are ported. They write the golden `parser.c`
-and `node-types.json` of all 185 grammars of the set byte for byte, and on
-2026-09-29 the gate of D9 holds: 151 grammars count, which ends phase 2. Ken
-accepted the target API in [docs/API.md](docs/API.md) on 2026-10-01, which
-ended phase 1 (D103). Phase 3 has ported the runtime: the parser, the tree,
-the node, the tree cursor, and the query engine with the predicates of the
-Rust binding. The Go runtime gives the same trees and the same query matches
-as the C runtime for every corpus input of every fixture grammar. It parses
-with the tables and the lexers of C grammars, through the test module. The
-ported runtime tests of upstream pass. `StatesAt` gives the parse states at a
-cursor (D57, D70). The package `inject` finds the injections of a text and
-parses their layers, as upstream does (D72). The measurements of a prototype
-of the Go output are recorded in D73, and they end phase 3. In phase 4, the Go
-backend writes a grammar package with literal tables and a lexer as data
-(D74). The 17 fixture grammars are Go packages in 15 modules under
-`grammars/`, with their scanners ported to Go. Every test of phase 3 passes on
-them, and the speed targets of D37 hold on them. Ken tagged `v0.1.0` of every
-module on 2026-10-01, which ended phase 4.
+transit needs Go 1.27.1 or later. Get the runtime, and the package of each
+grammar that your program parses:
 
-Phase 5 makes the grammars for rline and usql. The SQL grammars, the grammars
-of the languages of dbmeta, the usql grammar and the MySQL grammar are Go
-packages, in 27 grammar modules in all. The package `inject` gives the
-replaced text of a layer and its parse states, for completion in a SQL
-statement (D111). Two sample programs show how rline and usql use transit
-(D53). The option `BeginEndBlocks` of the usql grammar keeps the `BEGIN ...
-END` body of a stored program in one statement (D112). On 2026-10-09 every
-test of these grammars passes in Go, and the sample programs run, and that
-ended phase 5.
+```sh
+go get github.com/xo/transit
+go get github.com/xo/transit/grammars/json
+```
 
-Phase 6 ports the upstream commits after the base commit, in order (D116).
-On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
-was the head of the upstream `master` on that day. transit follows upstream
-from there. [docs/PLAN.md](docs/PLAN.md) holds the plan, and the decisions
-record every answer that shapes it.
+The runtime imports only the Go standard library. Each grammar is a module
+of its own, so your program builds only the grammars that it imports.
+[Grammars](#grammars) lists them. The colors of the highlighting are in the
+module `github.com/xo/transit/styles`, which you get in the same way.
+
+## Quick start
+
+This program parses a text of JSON and prints its tree as an S-expression.
+It is the example `Example_parse` of the package `grammars/json`:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/xo/transit"
+	"github.com/xo/transit/grammars/json"
+)
+
+func main() {
+	src := []byte(`{"name": "transit", "tags": [1, 2]}`)
+	parser := transit.NewParser()
+	if err := parser.SetLanguage(json.Language()); err != nil {
+		log.Fatal(err)
+	}
+	tree, err := parser.Parse(context.Background(), src, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(tree.RootNode())
+}
+```
+
+It prints:
+
+```text
+(document (object (pair key: (string (string_content)) value: (string (string_content))) (pair key: (string (string_content)) value: (array (number) (number)))))
+```
+
+A `Node` gives its kind, its position, its text, its parent, its children
+and its fields. The example `Example_fields` of `grammars/json` reads each
+pair of an object by its fields:
+
+```go
+object, _ := tree.RootNode().NamedChild(0)
+for pair := range object.NamedChildren() {
+	key, _ := pair.ChildByFieldName("key")
+	value, _ := pair.ChildByFieldName("value")
+	fmt.Printf("%s = %s (%s)\n", key.Text(src), value.Text(src), value.Kind())
+}
+```
+
+A text with a syntax error still gives a tree. `Node.HasError` says that
+the tree holds an `ERROR` or a `MISSING` node, and `Example_errors` of
+`grammars/json` finds each one.
+
+## Highlighting
+
+Each grammar package holds the queries of its grammar in `Queries`, such as
+`queries/highlights.scm`. A highlight query gives a capture name, such as
+`keyword` or `string`, to each node that it matches. The module `styles`
+gives a color to each capture name. It bundles the styles of chroma and
+other styles, in dark and light forms.
+
+These images show the samples of three grammars in the style `monokai`,
+which is dark, and the style `github`, which is light. The body of the
+PostgreSQL function is in PL/pgSQL, and the grammar `plpgsql` highlights it
+through an injection. The third image is the input of usql, with its meta
+commands and variables:
+
+![PostgreSQL in the styles monokai and github](docs/images/lang-postgres.svg)
+
+![Go in the styles monokai and github](docs/images/lang-go.svg)
+
+![The input of usql in the styles monokai and github](docs/images/lang-usql.svg)
+
+The command `test/cmd/stylesvg` draws these images. It can draw each grammar
+in each style. To draw these three again, run these commands in the root of
+the repository:
+
+```sh
+(cd test && go run ./cmd/stylesvg -lang postgres,go,usql -style monokai,github -cols 2 -out /tmp/stylesvg)
+cp /tmp/stylesvg/lang-*.svg docs/images/
+```
+
+This code highlights the Go code
+`func (c Circle) Area() float64 { return math.Pi * c.R * c.R }` with the
+highlight query of the package `grammars/go`, and gives each capture the
+color of the style `monokai`. It comes from `Example_highlight` of
+`grammars/go`. `Captures` gives the
+captures in the order of the text, which is the order that a highlighter
+needs:
+
+```go
+text, err := golang.Queries.ReadFile("queries/highlights.scm")
+if err != nil {
+	log.Fatal(err)
+}
+query, err := transit.NewQuery(golang.Language(), string(text))
+if err != nil {
+	log.Fatal(err)
+}
+style, ok := styles.Get("monokai")
+if !ok {
+	log.Fatal("no style monokai")
+}
+names := query.CaptureNames()
+cursor := transit.NewQueryCursor()
+for m, i := range cursor.Captures(context.Background(), query, tree.RootNode(), src) {
+	c := m.Captures[i]
+	name := names[c.Index]
+	fmt.Printf("%-16s %-8s %s\n", name, c.Node.Text(src), style.Lookup(name).Fg)
+}
+```
+
+```text
+keyword          func     #66d9ef
+variable         c        #f8f8f2
+type             Circle   #66d9ef
+function.method  Area     #a6e22e
+...
+```
+
+To write the text to a terminal, give the first capture of each node the
+color of its entry, and write the text between the captures with no color.
+`Example_ansi` of `grammars/go` does it with 24-bit colors.
+`Color.To256` and `Color.To16` reduce a color for a terminal with fewer
+colors:
+
+```go
+if fg := style.Lookup(name).Fg; fg.IsSet() {
+	r, g, bl := fg.RGB()
+	fmt.Fprintf(&b, "\x1b[38;2;%d;%d;%dm%s\x1b[0m", r, g, bl, n.Text(src))
+} else {
+	b.WriteString(n.Text(src))
+}
+```
+
+A program compiles a query once and shares it, because a query costs much
+more to compile than to run.
+
+## More examples
+
+Each example below is an example function of a package, and `go test` runs
+it. The full code of each one is in the package, and
+[pkg.go.dev](https://pkg.go.dev/github.com/xo/transit) shows it.
+
+### Queries and captures
+
+A query finds the nodes that match a pattern. `Matches` evaluates the
+predicates of the query, such as `#eq?`, and gives only the matches that
+pass. `Example_matches` of `grammars/json` finds each pair whose key is
+`id`:
+
+```go
+query, err := transit.NewQuery(json.Language(), `(pair
+  key: (string (string_content) @key)
+  value: (_) @value
+  (#eq? @key "id"))`)
+if err != nil {
+	log.Fatal(err)
+}
+value, _ := query.CaptureIndexForName("value")
+cursor := transit.NewQueryCursor()
+for m := range cursor.Matches(context.Background(), query, tree.RootNode(), src) {
+	for _, c := range m.Captures {
+		if c.Index == value {
+			fmt.Printf("id %s at byte %d\n", c.Node.Text(src), c.Node.StartByte())
+		}
+	}
+}
+```
+
+### Editing and parsing again
+
+After an edit, tell the old tree about the edit with `Tree.Edit`, and parse
+the new text with the old tree. The parser reuses the parts of the old tree
+that did not change. `Tree.ChangedRanges` gives the ranges whose syntax
+changed, so a line editor highlights only those ranges again. This comes
+from `Example_edit` of `grammars/json`:
+
+```go
+// Insert `, "three"` at byte 5 of `[1, 2]`, before the `]`.
+insert := []byte(`, "three"`)
+newSrc := slices.Concat(src[:5], insert, src[5:])
+tree.Edit(transit.InputEdit{
+	StartByte:   5,
+	OldEndByte:  5,
+	NewEndByte:  5 + len(insert),
+	StartPoint:  transit.Point{Row: 0, Column: 5},
+	OldEndPoint: transit.Point{Row: 0, Column: 5},
+	NewEndPoint: transit.Point{Row: 0, Column: 5 + len(insert)},
+})
+newTree, err := parser.Parse(ctx, newSrc, tree)
+if err != nil {
+	log.Fatal(err)
+}
+for _, r := range tree.ChangedRanges(newTree) {
+	fmt.Printf("changed: %s\n", newSrc[r.StartByte:r.EndByte])
+}
+```
+
+`ExampleInputEdit` of the root package computes the points of an edit on a
+text of several rows.
+
+### Walking a tree with a cursor
+
+A `TreeCursor` walks a tree, and it is faster than `Node.Child` for a walk
+of many nodes. `Example_treeCursor` of `grammars/json` prints each named
+node with its field name:
+
+```go
+cursor := tree.Walk()
+for {
+	if n := cursor.Node(); n.IsNamed() {
+		field := cursor.FieldName()
+		if field != "" {
+			field += ": "
+		}
+		fmt.Printf("%*s%s%s %q\n", 2*cursor.Depth(), "", field, n.Kind(), n.Text(src))
+	}
+	if cursor.GotoFirstChild() {
+		continue
+	}
+	for !cursor.GotoNextSibling() {
+		if !cursor.GotoParent() {
+			return
+		}
+	}
+}
+```
+
+### Injections
+
+An injection is a part of a text in another language, such as a script in
+HTML, or the body of a PostgreSQL function in PL/pgSQL. The package
+`github.com/xo/transit/inject` reads the injection query of each grammar,
+and parses each injection as a layer of its own. `Example_layers` of
+`grammars/postgres/postgres` parses a function whose body is in PL/pgSQL:
+
+```go
+lookup := lookup() // gives the *inject.Config of "postgres" and of "plpgsql"
+config, _ := lookup("postgres")
+layers, err := config.Layers(context.Background(), transit.NewParser(), src, lookup)
+if err != nil {
+	log.Fatal(err)
+}
+for _, l := range layers {
+	// The range of the root layer ends at the largest offset, so the
+	// text of a range ends at the end of src at most.
+	var texts []string
+	for _, r := range l.Ranges {
+		texts = append(texts, strings.TrimSpace(string(src[r.StartByte:min(r.EndByte, len(src))])))
+	}
+	fmt.Printf("%d %-8s %q\n", l.Depth, l.Name, texts)
+}
+```
+
+The layers are the function in `postgres`, its body in `plpgsql`, and each
+expression of the body in `postgres` again. `Example_layers` of
+`grammars/html` parses HTML with a script, and `Example_replacer` of the
+same package replaces the text of a template tag before the layer is parsed.
+
+### The usql grammar and the options of a dialect
+
+The package `github.com/xo/transit/grammars/usql` reads the input of usql:
+SQL statements, meta commands such as `\d`, and variables such as `:name`.
+`usql.LanguageFor` gives the grammar with the options of a SQL dialect.
+`Example_languageFor` of `grammars/usql` splits a script of Oracle into its
+statements. With the options of Oracle, a procedure and an anonymous block
+are each one statement:
+
+```go
+oracle := usql.Options{BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, DashComments: true}
+language := usql.LanguageFor(oracle)
+```
+
+The example parses the script with that language, as the quick start
+does, and prints the first line of each statement:
+
+```go
+for n := range tree.RootNode().NamedChildren() {
+	if n.Kind() != "statement" {
+		continue
+	}
+	// print the first line of the statement
+	text, _, _ := bytes.Cut([]byte(n.Text(src)), []byte("\n"))
+	fmt.Printf("  %d: %s\n", n.StartPoint().Row+1, text)
+}
+```
+
+`Example_cursor` of the same package finds whether a cursor is in a meta
+command, in a variable or in a SQL statement.
+
+### Completion with StatesAt
+
+`Parser.StatesAt` gives the parse states at a byte offset, before the
+parser recovers from an error. The lookahead iterator of each state gives
+the symbols that the parser can accept there. A completion lists them.
+`Example_statesAt` of `grammars/json` lists what can come after
+`{"a": 1, "b": `:
+
+```go
+states, err := parser.StatesAt(context.Background(), src, len(src), nil)
+if err != nil {
+	log.Fatal(err)
+}
+var tokens, nodes []string
+for _, state := range states {
+	it, ok := language.LookaheadIterator(state)
+	if !ok {
+		continue
+	}
+	for sym := range it.Symbols() {
+		switch language.SymbolType(sym) {
+		case transit.SymbolAnonymous:
+			tokens = append(tokens, language.SymbolName(sym))
+		case transit.SymbolRegular:
+			nodes = append(nodes, language.SymbolName(sym))
+		}
+	}
+}
+```
+
+It prints:
+
+```text
+tokens: [{ [ "]
+nodes: [comment object array string number true false null]
+```
+
+In an injection, `inject.Layer.StatesAt` gives the parse states of one
+layer. `Example_statesAt` of `grammars/postgres/postgres` lists the
+keywords that can start a statement of PL/pgSQL in the body of a function.
 
 ## Sample programs
 
@@ -84,29 +397,12 @@ transit as rline and usql will (D53). Run them in the folder `_example`:
 
 | Program | What it does |
 | --- | --- |
-| `go run ./highlight -dialect mysql -style monokai -colors 256` | It types a text of usql one key at a time, parses again with the old tree after each key, and finds the layer of each SQL statement with `inject`. It prints the text in the colors of a style of the module `styles`, and the time of each edit |
-| `go run ./complete -dialect postgres -text 'select * from '` | It completes at each cursor that it gets as a byte offset. It says whether the cursor is in a meta command, in a variable or in a SQL statement, and in a statement it lists the keywords and the kinds of node that can come next, from `Layer.StatesAt` |
+| `go run ./highlight -dialect mysql -style monokai -colors 256` | It types a text of usql one key at a time, parses again after each key, and prints the text in the colors of a style |
+| `go run ./complete -dialect postgres -text 'select * from '` | It lists the keywords and the kinds of node that can come at a cursor in a SQL statement |
 
 The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,
 `generic`, `mysql`, `oracle`, `postgres`, `presto`, `sqlite3`,
 `sqlserver` or `trino`.
-
-## Documents
-
-| Document | What it holds |
-| --- | --- |
-| [docs/PLAN.md](docs/PLAN.md) | the plan, the testing plan, the phases and any open question |
-| [docs/GRAMMAR.md](docs/GRAMMAR.md) | the rules for adding a grammar and porting its scanner |
-| [docs/CANDIDATES.md](docs/CANDIDATES.md) | the set of grammars that Ken accepted, and how it was measured |
-| [docs/API.md](docs/API.md) | the target Go API, from the working C example |
-| [docs/UPSTREAM.md](docs/UPSTREAM.md) | the rules for porting upstream tree-sitter and each change that it makes |
-| [docs/RLINE.md](docs/RLINE.md) | what rline gets from transit, for the coding agents that work in rline |
-| [docs/USQL.md](docs/USQL.md) | what usql gets from transit, for the coding agents that work in usql |
-| [docs/NEOVIM.md](docs/NEOVIM.md) | the predicates of Neovim that transit does not support, and the grammars whose queries use them |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | the work that is known and not done |
-| [docs/decisions/](docs/decisions/README.md) | every decision, one file each, with an index |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | how to change transit |
-| [AGENTS.md](AGENTS.md) | the rules for a coding agent, which also hold for a person |
 
 ## Grammars
 
@@ -501,6 +797,26 @@ transit also adds an API that upstream does not have, one decision each
 
 transit does not evaluate the predicates of Neovim, and upstream does not
 either ([docs/NEOVIM.md](docs/NEOVIM.md)).
+
+## Documents
+
+These documents are for a person who changes transit.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to change it, and
+[AGENTS.md](AGENTS.md) holds the rules for a coding agent, which also hold
+for a person. The folder `docs/` holds the other documents:
+
+| Document | What it holds |
+| --- | --- |
+| [docs/PLAN.md](docs/PLAN.md) | the status of the work, the plan, the testing plan, the phases and any open question |
+| [docs/GRAMMAR.md](docs/GRAMMAR.md) | the rules for adding a grammar and porting its scanner |
+| [docs/CANDIDATES.md](docs/CANDIDATES.md) | the set of grammars that Ken accepted, and how it was measured |
+| [docs/API.md](docs/API.md) | the target Go API, from the working C example |
+| [docs/UPSTREAM.md](docs/UPSTREAM.md) | the rules for porting upstream tree-sitter and each change that it makes |
+| [docs/RLINE.md](docs/RLINE.md) | what rline gets from transit, for the coding agents that work in rline |
+| [docs/USQL.md](docs/USQL.md) | what usql gets from transit, for the coding agents that work in usql |
+| [docs/NEOVIM.md](docs/NEOVIM.md) | the predicates of Neovim that transit does not support, and the grammars whose queries use them |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | the work that is known and not done |
+| [docs/decisions/](docs/decisions/README.md) | every decision, one file each, with an index |
 
 ## License
 

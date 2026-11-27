@@ -77,7 +77,7 @@ every other agent read the same rules. Edit this file, not `CLAUDE.md`.
 | If you are | Read |
 | --- | --- |
 | asking why something is the way it is | the index in [docs/decisions/README.md](docs/decisions/README.md) |
-| asking what the plan is, or what is not decided | [docs/PLAN.md](docs/PLAN.md). An open question is at its end |
+| asking what the plan is, what the status of the work is, or what is not decided | [docs/PLAN.md](docs/PLAN.md). The status is at its start, and an open question is at its end |
 | adding a grammar, updating one, or porting a scanner | [docs/GRAMMAR.md](docs/GRAMMAR.md) |
 | choosing which grammars are in the set | [docs/CANDIDATES.md](docs/CANDIDATES.md) |
 | porting upstream code or an upstream change | [docs/UPSTREAM.md](docs/UPSTREAM.md) |
@@ -138,7 +138,9 @@ question 116.
    license `styles/licenses/chroma/COPYING`, which `test/cmd/chromastyles`
    writes, and for the license `styles/licenses/pygments/LICENSE`, which is
    copied from Pygments (D65). To change a style of chroma, run that command
-   again.
+   again. The same rule holds for the images in `docs/images/`, which
+   `test/cmd/stylesvg` draws. To change an image, run that command again
+   with the command line that `README.md` gives.
 8. Do not add a Go package from outside this repository without Ken's
    approval, and that includes a package that only a test imports (D15). No
    such package is approved today (D65).
@@ -207,10 +209,11 @@ these files:
 | `.github/workflows/nightly.yml` | the nightly tier of CI, which checks out upstream, fetches the fixture grammars with the golden harness and runs the test module, so that `test/cgrammar` compares the Go runtime with the C runtime (D118) |
 | `skills-lock.json`, `.agents/skills/`, `.claude/skills/` | the agent skills |
 | `docs/` | the plan, the rules, the grammar set, the references for rline and usql, the backlog and the decisions |
+| `docs/images/` | the images of the highlighting that `README.md` shows, which `test/cmd/stylesvg` draws |
 | `_samples/example/` | the working C example and its build script (D10) |
 | `_example/` | the module `github.com/xo/transit/_example`, with its own `go.mod`, which holds the two sample programs of D53. `highlight` highlights the input of usql as rline will, and `complete` completes at a cursor as usql will. `internal/dialect` holds what they share: the dialects, the options of the usql grammar for each one, and the placeholders of the variables |
 | `_samples/subtree/` | the benchmark of the Go form of a subtree (D29, D62) |
-| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/stylesvg` draws a code sample of each grammar in each style as SVG files, with a red line under each parse error, `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
+| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/stylesvg` draws a code sample of each grammar in each style as SVG files, with a red line under each parse error, and it draws the images in `docs/images/`, `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
 | `gen.sh` | the script that writes the `replace` block of each `go.mod`, with `-m` (D49), and the version of each module of the repository that a `go.mod` requires, with `-r` |
 | `cmd/transit/` | the command `transit`, with the subcommand `generate` (D41) |
 | `generate/` | the generator (D7). One Go file ports one Rust file of `crates/generate` (D24) |

@@ -25,6 +25,63 @@ Gemini Pro and DeepSeek reviewed the framing, the whole plan, and the plan
 again after D44, all on 2026-09-29. "The second review" and "The third
 review" below record what came of them.
 
+## Status
+
+This section gives the state of the work. It moved here from `README.md`,
+because a person who uses the package does not need it.
+
+Ken accepted the target API in [API.md](API.md) on 2026-10-01, and that
+ended phase 1 (D103). The generator and its C backend are ported. They
+write the golden `parser.c` and `node-types.json` of all 185 grammars of the
+set byte for byte. On 2026-09-29 the gate of D9 holds, with 151 grammars
+that count, and that ends phase 2.
+
+Phase 3 ported the runtime: the language, the lexer, the subtree, the
+stack, the parser, the tree, the node, the tree cursor, and the query
+engine with the predicates of the Rust binding. The Go runtime gives the
+same trees and the same query matches as the C runtime for every corpus
+input of every fixture grammar, after an edit too. It parses with the
+tables and the lexers of C grammars, through the test module. The ported
+runtime tests of upstream pass. `StatesAt` gives the parse states at a
+cursor (D57, D70). The package `inject` finds the injections of a text and
+parses their layers, as upstream does (D72). Its layers match those of
+upstream on the corpora of 22 grammars. The measurements of a prototype of
+the Go output are recorded in D73, and they end phase 3.
+
+In phase 4, the Go backend writes a grammar package with literal tables and
+a lexer as data (D74). The 17 fixture grammars are Go packages in 15 modules
+under `grammars/`, with their scanners ported to Go. Every test of phase 3
+passes on them, and the speed targets of D37 hold on them, with target 3 as
+D97 states it. Ken tagged `v0.1.0` of the root module and of each module of
+the repository on 2026-10-01, and that ended phase 4 (D43).
+
+Phase 5 makes the grammars and the modules for rline and usql. The SQL
+grammars of D106, the grammars of the languages of dbmeta that are not SQL,
+the usql grammar and the MySQL grammar are Go packages, in 27 grammar
+modules in all. The usql grammar is one language that takes the options of
+a dialect (D108). The package `inject` gives the replaced text of a layer
+and its parse states, for completion in a SQL statement (D111). Two sample
+programs show how rline and usql use transit (D53). The option
+`BeginEndBlocks` of the usql grammar keeps the `BEGIN ... END` body of a
+stored program in one statement (D112). On 2026-10-09 every test of these
+grammars passes in Go, and the sample programs run, and that ended phase 5.
+
+After phase 5, xo wrote more grammars in this repository: `postgres` and
+`plpgsql` (D122), `oracle` and `sqlserver` (D124), `sqlite3` and `duckdb`
+(D126), `clickhouse` and `trino` (D127), and the generic grammar `sql`
+(D143). `README.md` lists each grammar package.
+
+Phase 6 ports the upstream commits after the base commit, in order (D116).
+On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
+was the head of the upstream `master` on that day. transit follows upstream
+from there when Ken asks (D117). On 2026-10-28, it ported every upstream
+commit up to `dfe77085`. `upstream.txt` names the upstream commit that
+transit matches.
+
+On 2026-10-31, the Go backend writes the dense parse table as a string
+constant that the runtime reads in place (D121). The other tables are still
+Go literals.
+
 ## Purpose
 
 transit is a pure Go port of [tree-sitter][ts] (D1). tree-sitter is a parser

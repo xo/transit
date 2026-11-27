@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="554" viewBox="0 0 892 554">
+<rect width="100%" height="100%" fill="#808080"/>
+<style>text{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:13px;white-space:pre}</style>
+<g><rect x="16.0" y="16.0" width="421.8" height="522.0" rx="4" fill="#272822"/>
+<text x="28.0" y="41.0" fill="#f8f8f2" opacity="0.6" xml:space="preserve">monokai</text>
+<text y="63.0" xml:space="preserve"><tspan x="28.0" fill="#75715e">-- Connect, set variables and run a report.</tspan></text>
+<text y="80.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\c</tspan><tspan x="43.6" fill="#f8f8f2"> </tspan><tspan x="51.4" fill="#f8f8f2">postgres://user@localhost/shop</tspan></text>
+<text y="97.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\set</tspan><tspan x="59.2" fill="#f8f8f2"> </tspan><tspan x="67.0" fill="#f8f8f2">limit</tspan><tspan x="106.0" fill="#f8f8f2"> </tspan><tspan x="113.8" fill="#f8f8f2">10</tspan></text>
+<text y="114.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\set</tspan><tspan x="59.2" fill="#f8f8f2"> </tspan><tspan x="67.0" fill="#f8f8f2">table</tspan><tspan x="106.0" fill="#f8f8f2"> </tspan><tspan x="113.8" fill="#f8f8f2">orders</tspan></text>
+<text y="131.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\timing</tspan><tspan x="82.6" fill="#f8f8f2"> </tspan><tspan x="90.4" fill="#f8f8f2">on</tspan></text>
+<text y="148.0" xml:space="preserve"></text>
+<text y="165.0" xml:space="preserve"><tspan x="28.0" fill="#75715e">/* the top customers */</tspan></text>
+<text y="182.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">select c.name, sum(o.total)::numeric(10,2) as spent</tspan></text>
+<text y="199.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">  from </tspan><tspan x="82.6" fill="#e6db74">:&#34;</tspan><tspan x="98.2" fill="#f8f8f2">table</tspan><tspan x="137.2" fill="#e6db74">&#34;</tspan><tspan x="145.0" fill="#f8f8f2"> o</tspan></text>
+<text y="216.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">  join customers c on c.id = o.customer_id</tspan></text>
+<text y="233.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2"> where o.created_at &gt; now() - interval </tspan><tspan x="332.2" fill="#e6db74">&#39;30 days&#39;</tspan></text>
+<text y="250.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">   and c.region = </tspan><tspan x="168.4" fill="#e6db74">:&#39;</tspan><tspan x="184.0" fill="#f8f8f2">region</tspan><tspan x="230.8" fill="#e6db74">&#39;</tspan></text>
+<text y="267.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2"> group by c.name</tspan></text>
+<text y="284.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2"> order by spent desc</tspan></text>
+<text y="301.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2"> limit </tspan><tspan x="82.6" fill="#e6db74">:</tspan><tspan x="90.4" fill="#f8f8f2">limit</tspan><tspan x="129.4" fill="#f8f8f2"> </tspan><tspan x="137.2" fill="#f8f8f2">\gx</tspan></text>
+<text y="318.0" xml:space="preserve"></text>
+<text y="335.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">create function touch() returns trigger as </tspan><tspan x="363.4" fill="#e6db74">$$</tspan></text>
+<text y="352.0" xml:space="preserve"><tspan x="28.0" fill="#e6db74">begin new.updated_at := now(); return new; end;</tspan></text>
+<text y="369.0" xml:space="preserve"><tspan x="28.0" fill="#e6db74">$$</tspan><tspan x="43.6" fill="#f8f8f2"> language plpgsql</tspan><tspan x="176.2" fill="#f8f8f2">;</tspan></text>
+<text y="386.0" xml:space="preserve"></text>
+<text y="403.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\if</tspan><tspan x="51.4" fill="#f8f8f2"> </tspan><tspan x="59.2" fill="#e6db74">:{?</tspan><tspan x="82.6" fill="#f8f8f2">region</tspan><tspan x="129.4" fill="#e6db74">}</tspan></text>
+<text y="420.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">  </tspan><tspan x="43.6" fill="#f8f8f2">\echo</tspan><tspan x="82.6" fill="#f8f8f2"> </tspan><tspan x="90.4" fill="#f8f8f2">-n</tspan><tspan x="106.0" fill="#f8f8f2"> </tspan><tspan x="113.8" fill="#e6db74">&#39;region:&#39;</tspan><tspan x="184.0" fill="#f8f8f2"> </tspan><tspan x="191.8" fill="#e6db74">:</tspan><tspan x="199.6" fill="#f8f8f2">region</tspan></text>
+<text y="437.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\else</tspan></text>
+<text y="454.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">  </tspan><tspan x="43.6" fill="#f8f8f2">\warn</tspan><tspan x="82.6" fill="#f8f8f2"> </tspan><tspan x="90.4" fill="#e6db74">&#34;no region set&#34;</tspan></text>
+<text y="471.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\endif</tspan></text>
+<text y="488.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\dt</tspan><tspan x="51.4" fill="#66d9ef">+</tspan><tspan x="59.2" fill="#f8f8f2"> </tspan><tspan x="67.0" fill="#f8f8f2">public.ord*</tspan><tspan x="152.8" fill="#f8f8f2"> </tspan><tspan x="160.6" fill="#f8f8f2">\\</tspan><tspan x="176.2" fill="#f8f8f2"> select 1</tspan><tspan x="246.4" fill="#f8f8f2">;</tspan></text>
+<text y="505.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\o</tspan><tspan x="43.6" fill="#f8f8f2"> </tspan><tspan x="51.4" fill="#e6db74">|</tspan><tspan x="59.2" fill="#f8f8f2"> </tspan><tspan x="67.0" fill="#f8f8f2">gzip &gt; `date +%F`.out</tspan></text>
+<text y="522.0" xml:space="preserve"><tspan x="28.0" fill="#f8f8f2">\pset</tspan><tspan x="67.0" fill="#f8f8f2"> </tspan><tspan x="74.8" fill="#f8f8f2">border</tspan><tspan x="121.6" fill="#f8f8f2"> </tspan><tspan x="129.4" fill="#f8f8f2">2</tspan></text>
+</g>
+<g><rect x="453.8" y="16.0" width="421.8" height="522.0" rx="4" fill="#f7f7f7"/>
+<text x="465.8" y="41.0" fill="#000000" opacity="0.6" xml:space="preserve">github</text>
+<text y="63.0" xml:space="preserve"><tspan x="465.8" fill="#57606a">-- Connect, set variables and run a report.</tspan></text>
+<text y="80.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\c</tspan><tspan x="481.4" fill="#000000"> </tspan><tspan x="489.2" fill="#953800">postgres://user@localhost/shop</tspan></text>
+<text y="97.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\set</tspan><tspan x="497.0" fill="#000000"> </tspan><tspan x="504.8" fill="#953800">limit</tspan><tspan x="543.8" fill="#000000"> </tspan><tspan x="551.6" fill="#953800">10</tspan></text>
+<text y="114.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\set</tspan><tspan x="497.0" fill="#000000"> </tspan><tspan x="504.8" fill="#953800">table</tspan><tspan x="543.8" fill="#000000"> </tspan><tspan x="551.6" fill="#953800">orders</tspan></text>
+<text y="131.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\timing</tspan><tspan x="520.4" fill="#000000"> </tspan><tspan x="528.2" fill="#953800">on</tspan></text>
+<text y="148.0" xml:space="preserve"></text>
+<text y="165.0" xml:space="preserve"><tspan x="465.8" fill="#57606a">/* the top customers */</tspan></text>
+<text y="182.0" xml:space="preserve"><tspan x="465.8" fill="#000000">select c.name, sum(o.total)::numeric(10,2) as spent</tspan></text>
+<text y="199.0" xml:space="preserve"><tspan x="465.8" fill="#000000">  from </tspan><tspan x="520.4" fill="#0a3069">:&#34;</tspan><tspan x="536.0" fill="#953800">table</tspan><tspan x="575.0" fill="#0a3069">&#34;</tspan><tspan x="582.8" fill="#000000"> o</tspan></text>
+<text y="216.0" xml:space="preserve"><tspan x="465.8" fill="#000000">  join customers c on c.id = o.customer_id</tspan></text>
+<text y="233.0" xml:space="preserve"><tspan x="465.8" fill="#000000"> where o.created_at &gt; now() - interval </tspan><tspan x="770.0" fill="#0a3069">&#39;30 days&#39;</tspan></text>
+<text y="250.0" xml:space="preserve"><tspan x="465.8" fill="#000000">   and c.region = </tspan><tspan x="606.2" fill="#0a3069">:&#39;</tspan><tspan x="621.8" fill="#953800">region</tspan><tspan x="668.6" fill="#0a3069">&#39;</tspan></text>
+<text y="267.0" xml:space="preserve"><tspan x="465.8" fill="#000000"> group by c.name</tspan></text>
+<text y="284.0" xml:space="preserve"><tspan x="465.8" fill="#000000"> order by spent desc</tspan></text>
+<text y="301.0" xml:space="preserve"><tspan x="465.8" fill="#000000"> limit </tspan><tspan x="520.4" fill="#0a3069">:</tspan><tspan x="528.2" fill="#953800">limit</tspan><tspan x="567.2" fill="#000000"> </tspan><tspan x="575.0" fill="#6639ba">\gx</tspan></text>
+<text y="318.0" xml:space="preserve"></text>
+<text y="335.0" xml:space="preserve"><tspan x="465.8" fill="#000000">create function touch() returns trigger as </tspan><tspan x="801.2" fill="#0a3069">$$</tspan></text>
+<text y="352.0" xml:space="preserve"><tspan x="465.8" fill="#0a3069">begin new.updated_at := now(); return new; end;</tspan></text>
+<text y="369.0" xml:space="preserve"><tspan x="465.8" fill="#0a3069">$$</tspan><tspan x="481.4" fill="#000000"> language plpgsql</tspan><tspan x="614.0" fill="#1f2328">;</tspan></text>
+<text y="386.0" xml:space="preserve"></text>
+<text y="403.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\if</tspan><tspan x="489.2" fill="#000000"> </tspan><tspan x="497.0" fill="#0a3069">:{?</tspan><tspan x="520.4" fill="#953800">region</tspan><tspan x="567.2" fill="#0a3069">}</tspan></text>
+<text y="420.0" xml:space="preserve"><tspan x="465.8" fill="#000000">  </tspan><tspan x="481.4" fill="#6639ba">\echo</tspan><tspan x="520.4" fill="#000000"> </tspan><tspan x="528.2" fill="#953800">-n</tspan><tspan x="543.8" fill="#000000"> </tspan><tspan x="551.6" fill="#0a3069">&#39;region:&#39;</tspan><tspan x="621.8" fill="#000000"> </tspan><tspan x="629.6" fill="#0a3069">:</tspan><tspan x="637.4" fill="#953800">region</tspan></text>
+<text y="437.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\else</tspan></text>
+<text y="454.0" xml:space="preserve"><tspan x="465.8" fill="#000000">  </tspan><tspan x="481.4" fill="#6639ba">\warn</tspan><tspan x="520.4" fill="#000000"> </tspan><tspan x="528.2" fill="#0a3069">&#34;no region set&#34;</tspan></text>
+<text y="471.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\endif</tspan></text>
+<text y="488.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\dt</tspan><tspan x="489.2" fill="#cf222e">+</tspan><tspan x="497.0" fill="#000000"> </tspan><tspan x="504.8" fill="#953800">public.ord*</tspan><tspan x="590.6" fill="#000000"> </tspan><tspan x="598.4" fill="#6639ba">\\</tspan><tspan x="614.0" fill="#000000"> select 1</tspan><tspan x="684.2" fill="#1f2328">;</tspan></text>
+<text y="505.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\o</tspan><tspan x="481.4" fill="#000000"> </tspan><tspan x="489.2" fill="#0a3069">|</tspan><tspan x="497.0" fill="#000000"> </tspan><tspan x="504.8" fill="#000000">gzip &gt; `date +%F`.out</tspan></text>
+<text y="522.0" xml:space="preserve"><tspan x="465.8" fill="#6639ba">\pset</tspan><tspan x="504.8" fill="#000000"> </tspan><tspan x="512.6" fill="#953800">border</tspan><tspan x="559.4" fill="#000000"> </tspan><tspan x="567.2" fill="#953800">2</tspan></text>
+</g>
+</svg>

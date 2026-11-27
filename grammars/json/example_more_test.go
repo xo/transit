@@ -247,3 +247,60 @@ func Example_descendantForByteRange() {
 	// in the value of the key "name"
 	// in the value of the key "user"
 }
+
+// This example reads the children of a node by their field names. Each
+// pair of an object has the fields key and value, which node-types.json
+// lists.
+func Example_fields() {
+	src := []byte(`{"name": "transit", "stars": 9}`)
+	parser := transit.NewParser()
+	if err := parser.SetLanguage(json.Language()); err != nil {
+		log.Fatal(err)
+	}
+	tree, err := parser.Parse(context.Background(), src, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	object, _ := tree.RootNode().NamedChild(0)
+	for pair := range object.NamedChildren() {
+		key, _ := pair.ChildByFieldName("key")
+		value, _ := pair.ChildByFieldName("value")
+		fmt.Printf("%s = %s (%s)\n", key.Text(src), value.Text(src), value.Kind())
+	}
+	// Output:
+	// "name" = "transit" (string)
+	// "stars" = 9 (number)
+}
+
+// This example parses a text with a syntax error. The parser recovers from
+// the error and still gives a tree. HasError says that the tree holds an
+// ERROR or a MISSING node, and a walk finds each one with its position.
+func Example_errors() {
+	src := []byte(`{"a": 1 "b": 2}`)
+	parser := transit.NewParser()
+	if err := parser.SetLanguage(json.Language()); err != nil {
+		log.Fatal(err)
+	}
+	tree, err := parser.Parse(context.Background(), src, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	root := tree.RootNode()
+	fmt.Println("has error:", root.HasError())
+	var walk func(n transit.Node)
+	walk = func(n transit.Node) {
+		switch {
+		case n.IsMissing():
+			fmt.Printf("missing %q at %+v\n", n.Kind(), n.StartPoint())
+		case n.IsError():
+			fmt.Printf("error %q at %+v\n", n.Text(src), n.StartPoint())
+		}
+		for child := range n.Children() {
+			walk(child)
+		}
+	}
+	walk(root)
+	// Output:
+	// has error: true
+	// error "\"a\": 1" at {Row:0 Column:1}
+}
