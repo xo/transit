@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-30, answering question 62, the Go API of the package
-`inject` (D27, D71). Upstream has no public API for injections.
+The maintainer decided on 2026-09-30, answering question 62, the Go API of the
+package `inject` (D27, D71). Upstream has no public API for injections.
 `HighlightIterLayer` of `crates/highlight` finds the layers inside the
 iterator of highlight events. transit ports that part without the
 highlighting, so its Go API is new. Gemini and DeepSeek reviewed the first
@@ -59,5 +59,5 @@ again with its old tree after an edit, is not part of this decision. It adds
 to upstream, so it needs a decision of its own (D28). It can be added on top
 of this API with no break, if a measurement against the targets of D37 shows
 that `Layers` is too slow. A lazy `iter.Seq2` of layers was also proposed,
-and Ken did not choose it. Upstream is lazy only to interleave parsing with
-highlight events.
+and the maintainer did not choose it. Upstream is lazy only to interleave
+parsing with highlight events.

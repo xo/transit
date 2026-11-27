@@ -2,10 +2,10 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 59, how a `*transit.Language`
-is built. The package `github.com/xo/transit/internal/abi` holds the tables
-of a grammar in the shape of `TSLanguage` of `parser.h`. The root package
-exports `NewLanguage(*abi.Language) *Language`.
+The maintainer decided on 2026-09-29, answering question 59, how a
+`*transit.Language` is built. The package `github.com/xo/transit/internal/abi`
+holds the tables of a grammar in the shape of `TSLanguage` of `parser.h`. The
+root package exports `NewLanguage(*abi.Language) *Language`.
 
 Go lets code import an `internal` package only under the path of its parent,
 so only code under `github.com/xo/transit/` can build the argument. That code

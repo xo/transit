@@ -2,10 +2,10 @@
 
 Status: Decided, amended by D24.
 
-Ken decided on 2026-09-29 that `github.com/xo/transit` is a pure Go port of
-[tree-sitter](https://github.com/tree-sitter/tree-sitter). tree-sitter is a
-parser generator and an incremental parsing library. Its runtime is written in
-C, and its parser generator and its command line tool are written in Rust.
+The maintainer decided on 2026-09-29 that `github.com/xo/transit` is a pure Go
+port of [tree-sitter](https://github.com/tree-sitter/tree-sitter). tree-sitter
+is a parser generator and an incremental parsing library. Its runtime is written
+in C, and its parser generator and its command line tool are written in Rust.
 
 ## What pure Go means
 

@@ -17,7 +17,7 @@ that `usql --dump` of the northwind fixture on Oracle loads the package
 `HR.PAYROLL` invalid for this reason. Every function, procedure and trigger
 of the dump loads valid.
 
-Ken decided on 2026-11-10:
+The maintainer decided on 2026-11-10:
 
 1. With `BeginEndBlocks` on, the usql grammar keeps each of these units in
    one statement, from `CREATE` to the `;` after the `END` that closes the

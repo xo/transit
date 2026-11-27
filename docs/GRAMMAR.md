@@ -24,8 +24,8 @@ the generator is correct for 50 grammars (D9):
    the grammar, and a person ports its scanner. The steps are in "Steps to
    add a Go package" below.
 
-Most grammars stay in the golden stage. A grammar gets a Go package when Ken
-chooses it (D18), for example the SQL grammars that usql needs.
+Most grammars stay in the golden stage. A grammar gets a Go package when the
+maintainers choose it (D18), for example the SQL grammars that usql needs.
 
 ## Where a grammar comes from
 
@@ -33,17 +33,17 @@ A grammar comes from one of two places:
 
 1. Its upstream repository, such as `github.com/tree-sitter/tree-sitter-json`,
    at a release tag. transit does not change such a grammar. If it has a
-   fault, Ken decides whether to report it. An agent does not post to the
-   repository of another project (hard rule 11 in `AGENTS.md`).
+   fault, the maintainers decide whether to report it. An agent does not post to
+   the repository of another project (hard rule 11 in `AGENTS.md`).
 2. `xo` writes it, in `grammars/<name>`, because no grammar exists that
    usql can use (D42, D104). The usql grammar (D13), MySQL and the SQL-like
    languages without a grammar are of this kind. "Grammars that xo writes"
    below holds their rules.
 
-Ken chooses each grammar. [`CANDIDATES.md`](CANDIDATES.md) holds the set
-that he accepted (D16, D18). The 15 grammars that upstream lists in
-`test/fixtures/fixtures.json` are in it, at the tags that it lists, because
-the upstream tests use them.
+The maintainers choose each grammar. [`CANDIDATES.md`](CANDIDATES.md) holds
+the set that the maintainer accepted (D16, D18). The 15 grammars that upstream
+lists in `test/fixtures/fixtures.json` are in it, at the tags that it lists,
+because the upstream tests use them.
 
 One upstream repository can hold more than one grammar. `tree-sitter.json`,
 in the root of the repository, lists them under `grammars`, each with a
@@ -101,7 +101,7 @@ each entry has a folder.
 The golden harness fetches the commit of an entry, and not its tag, so a tag
 that moves changes nothing. If a repository disappears, its entry and its
 hashes stay, marked unavailable, and the grammar leaves the count of the gate
-of D9. Ken decides whether another grammar replaces it (D51).
+of D9. The maintainers decide whether another grammar replaces it (D51).
 
 ## Names
 
@@ -125,7 +125,7 @@ xo writes lives in `grammars/clickhouse`, and the Trino grammar that xo
 writes lives in `grammars/trino`. The folder of
 any other module has the name of the upstream repository without the `tree-sitter-` prefix and with each `-`
 removed. `tree-sitter-embedded-template` becomes `embeddedtemplate`. If two
-grammars or two repositories get the same name, ask Ken.
+grammars or two repositories get the same name, ask the maintainers.
 
 The two repositories `tree-sitter-sql` give the same folder and the same
 grammar name, `sql`, and so does the generic SQL grammar that xo writes.
@@ -360,8 +360,8 @@ Each one follows these rules, in addition to the rest of this document:
    DATA` and `WITH NO DATA` after the query of `CREATE TABLE`, and they cost
    542 states. The upstream tool does not merge the states after an
    expression where `WITH` can come with the states where `WITHIN` can
-   come. A token of its own for `WITH DATA` costs more. Ken accepted both
-   costs (D129). Together they add 908 states, 17 of them large, and
+   come. A token of its own for `WITH DATA` costs more. The maintainer accepted
+   both costs (D129). Together they add 908 states, 17 of them large, and
    about 160 KB to a binary.
    The path of `ATTACH` can be an expression, and the options in
    parentheses can come after it, as in `ATTACH 'file.db' (READ_ONLY)`. A
@@ -785,8 +785,8 @@ which the generator does not write.
    git clone --depth 1 --branch <tag> <repository> /tmp/tree-sitter-<name>
    ```
 
-3. Read its license. If it is not MIT, Apache 2.0 or a BSD license, ask Ken
-   before you go on.
+3. Read its license. If it is not MIT, Apache 2.0 or a BSD license, ask the
+   maintainers before you go on.
 4. Read `tree-sitter.json`, and find each grammar and its `path`.
 5. Add an entry for each grammar to `grammars/grammars.json`.
 6. Run the golden harness on the grammar. It builds the upstream tool at the
@@ -804,13 +804,13 @@ which the generator does not write.
    of Neovim that [`NEOVIM.md`](NEOVIM.md) lists. If a query file that
    transit reads uses one, add the grammar to the table of `NEOVIM.md`, and
    mark it with [N] in `CANDIDATES.md`.
-9. Stage the change, and give Ken a commit message of this form:
+9. Stage the change, and give the maintainers a commit message of this form:
 
    ```text
    grammars: add tree-sitter-<name> <tag> to the set
    ```
 
-   Do not commit. Ken commits (D2).
+   Do not commit. The maintainers commit (D2).
 
 The golden harness does step 6 for every grammar of `CANDIDATES.md`. After
 you add a grammar to `CANDIDATES.md`, run it on the repository of the
@@ -830,7 +830,7 @@ go test ./generate/backend/c -run Recorded -args -all-grammars
 ## Steps to add a Go package
 
 These steps start after the gate of D9, for a grammar that is in the set and
-that Ken chose.
+that the maintainers chose.
 
 1. Clone the grammar at the tag in its entry, outside this repository.
 2. Make the folder of the module and write its `go.mod`. It requires the
@@ -858,13 +858,13 @@ that Ken chose.
    ```
 
 7. Add the grammar to the list of grammars in the root `README.md`.
-8. Stage the change, and give Ken a commit message of this form:
+8. Stage the change, and give the maintainers a commit message of this form:
 
    ```text
    grammars/<name>: add the Go package for tree-sitter-<name> <tag>
    ```
 
-   Do not commit. Ken commits (D2).
+   Do not commit. The maintainers commit (D2).
 
 ## Steps to update a grammar
 

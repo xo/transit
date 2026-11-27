@@ -42,8 +42,8 @@ find tree-sitter -name '*.go' -not -path 'tree-sitter/crates/cli/src/templates/*
 
 The base commit is the upstream commit that the first port copies. It is
 `dcdc8cc55e5dfedfc858080835f153999a29ec40` on `master`, from 2026-09-24
-(D30). Phases 1 to 5 of the plan port it. It moves only when Ken moves it at
-the end of a phase, by a decision.
+(D30). Phases 1 to 5 of the plan port it. It moves only when the maintainers
+move it at the end of a phase, by a decision.
 
 `upstream.txt`, in the root, holds the upstream commit that transit matches,
 as a full hash on one line. Phase 6 ports the upstream commits in order, and
@@ -272,8 +272,8 @@ below says. Only the commits that transit ports wait for phase 6.
 
 11. Write the full hash of the commit to `upstream.txt`.
 
-12. Stage the change, and give Ken a commit message in the form below. Do not
-    commit. Ken commits (D2).
+12. Stage the change, and give the maintainers a commit message in the form
+    below. Do not commit. The maintainers commit (D2).
 
 13. Go back to step 4 for the next commit.
 
@@ -319,14 +319,14 @@ tab:
 | `upstream` | the full hash of the upstream commit |
 | `date` | the commit date, as `YYYY-MM-DD` |
 | `status` | `ported`, `not-applicable` or `pending` |
-| `transit` | the short hash of the transit commit, or empty until Ken commits |
+| `transit` | the short hash of the transit commit, or empty until the maintainers commit |
 | `note` | the reason for `not-applicable` or `pending`, or the subject for `ported` |
 
 `pending` means that the commit is known and not ported yet. While the base
 commit is frozen, a commit that transit will port waits for phase 6 as
 `pending`, and the ledger is the list of them, with no item in
 [`BACKLOG.md`](BACKLOG.md). After phase 6 starts, a commit that stays `pending`
-for another reason, such as an answer from Ken, also has an item in
+for another reason, such as an answer from the maintainers, also has an item in
 `BACKLOG.md`. A later commit can be ported while an earlier one is `pending`
 only if the two change different files.
 
@@ -451,8 +451,8 @@ ABI version, port the commit, and generate every grammar package again in the
 same change.
 
 If upstream moves to a new ABI version, such as 16, while the base commit is
-frozen, the commit gets the status `pending` in the ledger. Ken decides
-whether to move the base commit at the end of the phase (D30).
+frozen, the commit gets the status `pending` in the ledger. The maintainers
+decide whether to move the base commit at the end of the phase (D30).
 
 ## A difference from upstream
 
@@ -468,11 +468,12 @@ If you find a fault in upstream:
 
 1. Write it in [`BACKLOG.md`](BACKLOG.md), with the upstream file, the line
    and a case that shows it.
-2. Tell Ken. Ken decides whether transit reports it upstream. An agent does
-   not post to the upstream repository (hard rule 11 in `AGENTS.md`).
-3. Do not fix it in transit unless Ken decides to. A fix that Ken decides on
-   is a decision in [`decisions/`](decisions/README.md), and it is listed
-   under "Differences from upstream" in the root `README.md`.
+2. Tell the maintainers. The maintainers decide whether transit reports it
+   upstream. An agent does not post to the upstream repository (hard rule 11
+   in `AGENTS.md`).
+3. Do not fix it in transit unless the maintainers decide to. A fix that the
+   maintainers decide on is a decision in [`decisions/`](decisions/README.md),
+   and it is listed under "Differences from upstream" in the root `README.md`.
 
 When upstream fixes the fault later, the port of that fix removes the
 difference, and the decision gets the status `Superseded by` the decision

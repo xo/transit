@@ -11,7 +11,7 @@ found this on 2026-11-02 on a live Oracle 26ai. The same holds after
 `CREATE PROCEDURE ... END;` and after a statement with no `;`, such as
 `select 1 from dual` followed by a `/` line.
 
-Ken decided on 2026-11-02, answering question 106:
+The maintainer decided on 2026-11-02, answering question 106:
 
 1. With `AnonymousBlocks` on, a line with only `/` and white space is never
    the text of a statement.

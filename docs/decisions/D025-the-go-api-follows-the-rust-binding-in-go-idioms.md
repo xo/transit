@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering questions 7, 37 and 38:
+The maintainer decided on 2026-09-29, answering questions 7, 37 and 38:
 
 1. The exported API has the types and the method names of the Rust binding in
    `lib/binding_rust/lib.rs`: `Parser`, `Tree`, `Node`, `TreeCursor`,

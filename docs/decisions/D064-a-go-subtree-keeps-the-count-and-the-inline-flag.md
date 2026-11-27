@@ -2,9 +2,9 @@
 
 Status: Decided, amends D24 and D62.
 
-Ken decided on 2026-09-29, answering question 60, that a Go subtree keeps the
-reference count and the inline flag of C. The port of `subtree.c` in phase 3
-found two facts that D62 did not know.
+The maintainer decided on 2026-09-29, answering question 60, that a Go subtree
+keeps the reference count and the inline flag of C. The port of `subtree.c` in
+phase 3 found two facts that D62 did not know.
 
 ## The reference count
 

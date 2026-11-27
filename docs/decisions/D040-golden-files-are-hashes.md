@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 20:
+The maintainer decided on 2026-09-29, answering question 20:
 
 1. For a real grammar, `grammars/grammars.json` holds the SHA-256 of the
    `parser.c` and the `node-types.json` that the upstream tool writes.

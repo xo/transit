@@ -4,7 +4,7 @@ Status: Decided, amends D79, amended by D84.
 
 D79 point 4 gave the highlight test of a grammar module a rule of its own.
 The javascript module showed that the rule differs from upstream in three
-ways. Ken decided on 2026-09-30 that the test follows the upstream
+ways. The maintainer decided on 2026-09-30 that the test follows the upstream
 highlighter, `crates/highlight/src/highlight.rs`, in all three:
 
 1. When two patterns capture one node, the last pattern counts, as the

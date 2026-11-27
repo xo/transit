@@ -2,8 +2,8 @@
 
 Status: Decided, amends D39.
 
-Ken decided on 2026-09-29, answering question 45, that the Go scanners call
-their character functions, such as the Go forms of `iswalpha` and
+The maintainer decided on 2026-09-29, answering question 45, that the Go
+scanners call their character functions, such as the Go forms of `iswalpha` and
 `iswspace`, through one small package. Released code uses the package
 `unicode` (D39). The test module sets the package to the behavior of the GNU
 C library in the `C` locale, so that a Go scanner and its C scanner give the

@@ -2,8 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 54, that a method of `Node` that
-can find no node returns the node and a `bool`, as a map lookup does:
+The maintainer decided on 2026-09-29, answering question 54, that a method of
+`Node` that can find no node returns the node and a `bool`, as a map lookup
+does:
 
     func (n Node) Parent() (Node, bool)
 

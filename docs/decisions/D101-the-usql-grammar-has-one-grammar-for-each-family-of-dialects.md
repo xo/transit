@@ -14,7 +14,7 @@ The statement scanner depends on the dialect. Dollar quotes, `#` comments,
 `//` comments and backticks are strings or comments in some dialects and
 not in others, and a tree-sitter grammar has no parameters.
 
-Ken decided on 2026-10-01, answering questions 68 to 71:
+The maintainer decided on 2026-10-01, answering questions 68 to 71:
 
 1. One `grammar.js` and one scanner build one grammar for each family of
    dialects, as `typescript` and `tsx` share one source. Each one is a normal

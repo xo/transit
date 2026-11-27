@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that no code is written until he says that the plan
-is ready. Three documents come first:
+The maintainer decided on 2026-09-29 that no code is written until the
+maintainer says that the plan is ready. Three documents come first:
 
 1. [`docs/PLAN.md`](../PLAN.md), which holds the plan and any open question.
 2. [`docs/GRAMMAR.md`](../GRAMMAR.md), which holds the rules for adding a

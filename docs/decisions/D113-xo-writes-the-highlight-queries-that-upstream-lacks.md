@@ -7,7 +7,7 @@ The repositories of `Crary-Systems/tree-sitter-tsql`,
 highlight query. So the SQL of the dialects `sqlserver`, `oracle` and `cql`
 had no colors, and only the layer of the usql grammar had them.
 
-Ken decided on 2026-10-08, answering question 82:
+The maintainer decided on 2026-10-08, answering question 82:
 
 1. xo writes a `queries/highlights.scm` for `grammars/sqlserver`,
    `grammars/oracle` and `grammars/cql`, from the node types of each

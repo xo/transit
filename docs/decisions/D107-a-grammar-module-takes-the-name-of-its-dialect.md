@@ -2,9 +2,9 @@
 
 Status: Decided, amends D26 and D106, amended by D108 and D110.
 
-Ken decided on 2026-10-01, answering questions 76 and 78, that the grammar
-modules take the names of the dialects of dbmeta. The dbmeta agent gave the
-names from dbmeta at commit `3a0ff0f` on the same day. A dialect name is the
+The maintainer decided on 2026-10-01, answering questions 76 and 78, that the
+grammar modules take the names of the dialects of dbmeta. The dbmeta agent gave
+the names from dbmeta at commit `3a0ff0f` on the same day. A dialect name is the
 dialect name of dburl.
 
 1. A grammar whose language is the language of one dialect lives in the
@@ -37,6 +37,6 @@ dialect name of dburl.
    dialects, and `standard` and `plain` name groups of dialects.
 
 Question 77, which of the two grammars of GoogleSQL gets the dialect name
-`bigquery` and which `spanner`, is open. Until Ken answers it, neither of
-`takegue/tree-sitter-sql-bigquery` and `kitagry/tree-sitter-bigquery` gets a
-Go package.
+`bigquery` and which `spanner`, is open. Until the maintainers answer it,
+neither of `takegue/tree-sitter-sql-bigquery` and `kitagry/tree-sitter-bigquery`
+gets a Go package.

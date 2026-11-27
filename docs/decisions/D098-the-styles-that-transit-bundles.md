@@ -6,14 +6,14 @@ D65 says that a command converts the styles of chroma, and that a person
 tunes a few styles by hand. It does not say which styles of chroma the
 package holds, and it does not add themes that chroma does not have.
 
-At Ken's request, the transit agent asked Gemini and DeepSeek on 2026-10-01
-for the most popular color themes of developers, in editors and in
+At the request of the maintainer, the transit agent asked Gemini and DeepSeek on
+2026-10-01 for the most popular color themes of developers, in editors and in
 terminals, and compared their lists with the 74 styles of chroma `v2.27.0`.
 Most of the popular themes are in chroma, such as Monokai, Solarized,
 Dracula, Gruvbox, Nord, One Dark, Tokyo Night, Catppuccin, GitHub, Rosé Pine
 and Kanagawa. About 35 popular themes are not.
 
-Ken decided on 2026-10-01, answering question 65:
+The maintainer decided on 2026-10-01, answering question 65:
 
 1. The command converts all 74 styles of chroma `v2.27.0`. usql offers
    every style name of chroma today, so a user of usql keeps the style that

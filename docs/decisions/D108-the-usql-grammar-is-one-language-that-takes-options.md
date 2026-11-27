@@ -3,10 +3,10 @@
 Status: Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140 and D142.
 
 D101 built one usql grammar for each family of dialects, six in all, because
-the statement scanner depends on the options of the dialect. Ken decided on
-2026-10-02 that this does not make sense and does not scale: a new set of
-options would need a new grammar. The options of usql are options that usql
-feeds into the grammar.
+the statement scanner depends on the options of the dialect. The maintainer
+decided on 2026-10-02 that this does not make sense and does not scale: a new
+set of options would need a new grammar. The options of usql are options that
+usql feeds into the grammar.
 
 1. The usql grammar is one language: the module `grammars/usql`, the package
    `usql` and the grammar `usql`. The six packages of the families go away.

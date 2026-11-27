@@ -5,8 +5,8 @@ Status: Decided, amends D79, amended by D93.
 D79 says that the corpus test of a grammar module expects the cases that
 fail upstream to fail, and that `grammars/grammars.json` records their
 names. The generator found that file above the package, so outside a
-checkout of transit, such as in the Go module cache, it had no list. Ken
-decided on 2026-09-30:
+checkout of transit, such as in the Go module cache, it had no list. The
+maintainer decided on 2026-09-30:
 
 1. A grammar package holds `testdata/failing.txt`, one name of a case on
    each line, when some case of its corpus fails upstream. The golden

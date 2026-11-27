@@ -2,8 +2,8 @@
 
 Status: Decided, amended by D64.
 
-Ken decided on 2026-09-29, from the benchmark that D29 asks for, that a
-subtree of the Go runtime is a pointer to a struct that holds a slice of its
+The maintainer decided on 2026-09-29, from the benchmark that D29 asks for, that
+a subtree of the Go runtime is a pointer to a struct that holds a slice of its
 children. A parser takes the nodes and the slices of children from chunks of
 a fixed size, and does not allocate each node alone.
 
@@ -43,8 +43,8 @@ This is the pool of subtrees that D37 expects the benchmarks to find. It is a
 translation of the memory of upstream, and not a difference in behavior
 (D24).
 
-Ken added on 2026-10-01 that the same rule covers the other kinds of chunk
-that the speed work of phase 4 added: the bytes of the serialized states of
-the external scanners, the arrays of a pop of the stack, and the copies of
+The maintainer added on 2026-10-01 that the same rule covers the other kinds of
+chunk that the speed work of phase 4 added: the bytes of the serialized states
+of the external scanners, the arrays of a pop of the stack, and the copies of
 arrays of subtrees. Each comes from a chunk of the subtree pool, and a chunk
 stays alive while any slot of it is alive.

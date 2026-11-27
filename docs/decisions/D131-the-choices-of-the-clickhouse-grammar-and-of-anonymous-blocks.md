@@ -10,7 +10,7 @@ grammar did not take a comma before `FROM`, and it reserved the words that
 start a clause. The option `AnonymousBlocks` of D128 also left one choice
 open.
 
-Ken decided on 2026-11-02:
+The maintainer decided on 2026-11-02:
 
 1. The work on the ClickHouse grammar can use the code examples of the
    documentation of ClickHouse to measure coverage and to write corpus

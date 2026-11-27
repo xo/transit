@@ -10,7 +10,7 @@ found. The generic grammar does not read the syntax of their own, such as
 `PRAGMA`, `ATTACH` and `WITHOUT ROWID` of SQLite, or the queries that start
 with `FROM`, `QUALIFY` and the lambdas of DuckDB.
 
-Ken decided on 2026-11-01, answering question 102:
+The maintainer decided on 2026-11-01, answering question 102:
 
 1. xo writes a SQLite grammar from the SQL reference of sqlite.org, and a
    DuckDB grammar from the documentation of DuckDB, each of the current

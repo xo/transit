@@ -2,8 +2,8 @@
 
 Status: Decided, amended by D80, D83 and D88.
 
-Ken decided on 2026-09-30 these rules of the tests that `transit generate`
-writes into a grammar module (`docs/GRAMMAR.md`, "Tests"):
+The maintainer decided on 2026-09-30 these rules of the tests that
+`transit generate` writes into a grammar module (`docs/GRAMMAR.md`, "Tests"):
 
 1. The golden harness records the names of the corpus cases that fail
    upstream in the corpus record of each grammar in `grammars/grammars.json`.

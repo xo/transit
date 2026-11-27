@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D48, D65, D99 and D107.
 
-Ken decided on 2026-09-29, answering questions 5, 8, 39 and 40:
+The maintainer decided on 2026-09-29, answering questions 5, 8, 39 and 40:
 
 | Path | Package | What it holds |
 | --- | --- | --- |

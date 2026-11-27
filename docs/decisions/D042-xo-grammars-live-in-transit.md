@@ -2,10 +2,10 @@
 
 Status: Decided, amended by D104 and D106.
 
-Ken decided on 2026-09-29, answering questions 22 and 43, that transit holds
-the grammars that `xo` writes: the usql grammar (D13), MySQL, and the SQL-like
-languages that have no grammar, such as SQL++, InfluxQL, PartiQL, ES|QL, PPL
-and KSQL (D21).
+The maintainer decided on 2026-09-29, answering questions 22 and 43, that
+transit holds the grammars that `xo` writes: the usql grammar (D13), MySQL, and
+the SQL-like languages that have no grammar, such as SQL++, InfluxQL, PartiQL,
+ES|QL, PPL and KSQL (D21).
 
 Each one is a normal tree-sitter grammar, with a `grammar.js`, and a
 `src/scanner.c` if it needs one. It lives in `grammars/xo/<name>`. The

@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D116.
 
-Ken decided on 2026-09-29, answering questions 1, 13 and 35:
+The maintainer decided on 2026-09-29, answering questions 1, 13 and 35:
 
 1. The base commit is `dcdc8cc55e5dfedfc858080835f153999a29ec40` on
    `master`, from 2026-09-24, 30 commits after `v0.27.0`.
@@ -11,7 +11,8 @@ Ken decided on 2026-09-29, answering questions 1, 13 and 35:
    line for each upstream commit from the base commit on, with no gap.
 3. The ledger is kept up to date from phase 1. Each new upstream commit is
    sorted as it arrives: `ported`, `not-applicable` or `pending`.
-4. Ken can move the base commit at the end of a phase, by a decision. The
+4. The maintainers can move the base commit at the end of a phase, by a
+   decision. The
    golden files are then made again at the new commit, and the ported code
    follows the ledger to it.
 

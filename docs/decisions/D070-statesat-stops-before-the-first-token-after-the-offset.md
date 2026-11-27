@@ -4,7 +4,7 @@ Status: Decided.
 
 D57 says that `StatesAt` parses the text up to the offset and gives the parse
 state of each stack version there. Phase 3 wrote it in `states_at.go`, and
-found that "up to the offset" needs these rules. Ken accepted them on
+found that "up to the offset" needs these rules. The maintainer accepted them on
 2026-09-30, answering question 61.
 
 1. The lexer reads all of `src`, and not `src` cut at the offset. A cut text

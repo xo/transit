@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-10-01:
+The maintainer decided on 2026-10-01:
 
 1. The benchmarks of the speed targets on the grammar packages, in
    `test/cgrammar/speed_test.go`, are the record of the measurements of

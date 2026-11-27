@@ -5,7 +5,7 @@ Status: Decided.
 The function `NodeTypes` of a generated grammar package (`docs/API.md`) needs
 a type of the runtime for the node types of `node-types.json`. Upstream has
 no such type in the runtime, so it is an API that upstream does not have
-(D28). Ken decided on 2026-09-30 that it is this, in `node_type.go`:
+(D28). The maintainer decided on 2026-09-30 that it is this, in `node_type.go`:
 
 ```go
 type NodeType struct {

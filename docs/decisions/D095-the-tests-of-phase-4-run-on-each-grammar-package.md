@@ -3,7 +3,7 @@
 Status: Decided.
 
 The tests of phase 3 run on the grammar packages as well as on the C tables.
-Ken decided on 2026-10-01:
+The maintainer decided on 2026-10-01:
 
 1. A test that takes one fixture grammar from `fixtureGrammar` runs as
    itself, with the C tables, and again under `TestGoPackageTests` or

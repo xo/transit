@@ -15,8 +15,8 @@ has:
   linters `dupl` (11.7 GB alone), `goconst` (10.1 GB) and `gosec` (8.3 GB)
   take the most, and with those three off it needs 12 GB.
 
-Ken decided on 2026-10-02, answering question 80, to find the heavy linters
-and turn them off for the grammar modules only:
+The maintainer decided on 2026-10-02, answering question 80, to find the heavy
+linters and turn them off for the grammar modules only:
 
 1. The grammar modules are linted without `dupl`, `goconst` and `gosec`.
    They find nothing in generated tables, and a hand-written scanner keeps

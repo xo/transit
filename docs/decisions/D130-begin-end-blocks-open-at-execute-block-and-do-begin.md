@@ -16,7 +16,7 @@ dbmeta measured both on live servers. `EXECUTE BLOCK` exists only in
 Firebird. `DO BEGIN` occurs in no other dialect, because the `DO` of
 PostgreSQL takes a string and the `DO` of MySQL takes expressions.
 
-Ken decided on 2026-11-01, answering question 104:
+The maintainer decided on 2026-11-01, answering question 104:
 
 1. With `BeginEndBlocks` on, `EXECUTE BLOCK` and `DO BEGIN` at the start of
    a statement open a block, as `CREATE ... PROCEDURE` does.

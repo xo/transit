@@ -3,7 +3,7 @@
 Status: Decided, amended by D96.
 
 The ports of the scanners of the fixture grammars in phase 4 raised these
-questions. Ken decided on 2026-09-30:
+questions. The maintainer decided on 2026-09-30:
 
 1. `Deserialize` of a Go scanner stops at the end of its buffer. A byte past
    the end reads as 0, and bytes after the state that it reads are ignored.

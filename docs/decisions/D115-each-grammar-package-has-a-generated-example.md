@@ -5,7 +5,7 @@ Status: Decided, amends D53.
 D53 puts example functions in each package. Only `grammars/json` and
 `grammars/html` had them, written by hand.
 
-Ken decided on 2026-10-08, answering question 84:
+The maintainer decided on 2026-10-08, answering question 84:
 
 1. The Go backend writes `example_test.go` into each grammar package. Its
    example parses the input of the first corpus case of the package that

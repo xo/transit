@@ -16,8 +16,8 @@ will for usql (D53).
 usql takes its design from transit, and transit does not take a design from
 usql (D6). usql will replace its completion and its highlighting to follow
 transit. transit does not import usql or dbmeta. If usql needs something that
-transit does not give, ask Ken. Do not add a workaround in usql, and do not
-change transit from usql.
+transit does not give, ask the maintainers. Do not add a workaround in usql, and
+do not change transit from usql.
 
 ## What is decided
 
@@ -193,7 +193,7 @@ Server grammar reads such a line as the end of a batch. Then the
 statements before and after it parse with no error, also when no `;` comes
 before the `GO`. The body of a procedure or a trigger runs to the end of
 its batch, so the `GO` line also ends the body. If usql gives `GO` a meaning one day, that is a decision
-of Ken for the usql grammar, and not for the SQL Server grammar.
+of the maintainers for the usql grammar, and not for the SQL Server grammar.
 usql gives `sqlite3` the generic grammar today, which does not read the
 syntax of SQLite, such as `PRAGMA`, `ATTACH` and `WITHOUT ROWID`. So xo
 writes the SQLite grammar from the SQL reference of SQLite in

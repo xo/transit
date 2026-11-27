@@ -7,7 +7,7 @@ out to keep the parse tables small, and kept some forms that the reference
 does not need. The MySQL grammar of D123 and the PostgreSQL and Oracle
 grammars of D122 and D124 left three choices open.
 
-Ken decided on 2026-11-01:
+The maintainer decided on 2026-11-01:
 
 1. The DuckDB grammar reads `WITH DATA` and `WITH NO DATA` after
    `CREATE TABLE ... AS`, although they cost about 720 parse states.

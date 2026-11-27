@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 36:
+The maintainer decided on 2026-09-29, answering question 36:
 
 1. `Parser.Parse` stops at the deadline of its context, as the C parser stops
    at its timeout.

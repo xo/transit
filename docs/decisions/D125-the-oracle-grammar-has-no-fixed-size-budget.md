@@ -7,7 +7,7 @@ target of about 3 MB added to a binary. The first part of the grammar already
 adds 1.22 MB, because the parse states after an expression repeat for each
 place where an expression can end.
 
-Ken decided on 2026-11-01, answering questions 99 to 101:
+The maintainer decided on 2026-11-01, answering questions 99 to 101:
 
 1. The Oracle grammar has no fixed size budget. It covers the references
    fully, and each part reports what it costs. The technique of D122 point 4

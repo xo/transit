@@ -2,8 +2,8 @@
 
 Status: Decided, amended by D46.
 
-Ken decided on 2026-09-29, answering questions 19 and 42, that a C function
-of `<wctype.h>` or `<ctype.h>` in a scanner, such as `iswalpha` or
+The maintainer decided on 2026-09-29, answering questions 19 and 42, that a C
+function of `<wctype.h>` or `<ctype.h>` in a scanner, such as `iswalpha` or
 `iswspace`, becomes a Go function that uses the package `unicode`.
 
 The C scanners run in the `C` locale of the GNU C library, because the

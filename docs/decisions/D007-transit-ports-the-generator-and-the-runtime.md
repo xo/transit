@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D27 and D41.
 
-Ken decided on 2026-09-29 that transit ports two parts of upstream
+The maintainer decided on 2026-09-29 that transit ports two parts of upstream
 tree-sitter:
 
 1. The parser generator, `crates/generate`.

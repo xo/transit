@@ -2,10 +2,11 @@
 
 Status: Decided, supersedes D32 and D48, amends D14, D15, D26, D43 and D49, amended by D98 and D99.
 
-Ken decided on 2026-09-29 that transit does not use chroma. transit publishes
-its own styles as embedded JSON files, and a small parser reads them. At
-Ken's request, the transit agent asked Gemini and DeepSeek for the shape of
-the package, and Ken chose from the options that they gave.
+The maintainer decided on 2026-09-29 that transit does not use chroma. transit
+publishes its own styles as embedded JSON files, and a small parser reads them.
+At the request of the maintainer, the transit agent asked Gemini and DeepSeek
+for the shape of the package, and the maintainer chose from the options that
+they gave.
 
 ## The package
 
@@ -14,8 +15,8 @@ only the standard library, so the root module still requires nothing (D11). A
 program that does not import the package does not get the styles. A change of
 a style is released with the root module (D43).
 
-usql has a package named `styles` of its own. Ken chose the plain name
-anyway.
+usql has a package named `styles` of its own. The maintainer chose the plain
+name anyway.
 
 ## The files
 

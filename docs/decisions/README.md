@@ -4,18 +4,18 @@ Every decision of this project is a file in this folder, named by its number
 and its title. This table is the index. Find the number here, then open the
 file.
 
-Each file opens with its status. `Decided` means that Ken chose it.
-`Proposed` means that an agent suggested it and Ken did not confirm it yet. A
-decision that changes an earlier one says so in its status, as `Amends D3`,
-and the earlier one says it back, as `Amended by D9`. Read the status before
-the decision.
+Each file opens with its status. `Decided` means that the maintainers chose
+it. `Proposed` means that an agent suggested it and the maintainers did not
+confirm it yet. A decision that changes an earlier one says so in its status,
+as `Amends D3`, and the earlier one says it back, as `Amended by D9`. Read the
+status before the decision.
 
 A bare number, such as D3, names a decision in this folder. A decision of
 another repository names that repository, such as dbmeta D110.
 
 A new decision gets the next number and a file of its own. Add its row here.
 An open question is not a decision. It goes at the end of
-[`../PLAN.md`](../PLAN.md) until Ken answers it (dbmeta D111).
+[`../PLAN.md`](../PLAN.md) until the maintainers answer it (dbmeta D111).
 
 | # | Decision | Status |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ An open question is not a decision. It goes at the end of
 | [D12](D012-the-runtime-is-ported-beside-the-generator.md) | The runtime is ported beside the generator, and a cgo test module tests it | Decided |
 | [D13](D013-usql-input-is-parsed-by-a-usql-grammar-that-embeds-sql.md) | usql input is parsed by a usql grammar that embeds SQL | Decided, amended by D101 |
 | [D14](D014-chroma-is-used-only-for-its-styles.md) | chroma is used only for its styles | Decided, amended by D32 and D65 |
-| [D15](D015-no-go-package-is-added-without-ken.md) | No Go package is added without Ken | Decided, amended by D32 and D65 |
+| [D15](D015-no-go-package-is-added-without-the-maintainers.md) | No Go package is added without the maintainers | Decided, amended by D32 and D65 |
 | [D16](D016-the-grammar-set-covers-the-c-template-and-the-runtime.md) | The grammar set covers the C template and the runtime, and prefers upstream grammars | Decided |
 | [D17](D017-transit-starts-from-grammar-json.md) | transit starts from grammar.json, and the upstream tool makes it | Decided |
 | [D18](D018-the-grammar-set-is-the-three-tiers-and-the-sql-grammars.md) | The grammar set is the three tiers and the SQL grammars | Decided |
@@ -121,9 +121,9 @@ An open question is not a decision. It goes at the end of
 | [D100](D100-three-choices-for-the-hand-made-styles.md) | Three choices for the hand-made styles | Decided, amends D98 |
 | [D101](D101-the-usql-grammar-has-one-grammar-for-each-family-of-dialects.md) | The usql grammar has one grammar for each family of dialects | Decided, amends D13, amended by D105 and D108 |
 | [D102](D102-the-shape-of-the-usql-grammar.md) | The shape of the usql grammar | Decided, amended by D105 |
-| [D103](D103-ken-accepts-the-target-api.md) | Ken accepts the target API | Decided, amended by D119 |
+| [D103](D103-the-maintainer-accepts-the-target-api.md) | The maintainer accepts the target API | Decided, amended by D119 |
 | [D104](D104-a-grammar-that-xo-writes-lives-in-grammars.md) | A grammar that xo writes lives in grammars | Decided, amends D42 |
-| [D105](D105-ken-accepts-the-usql-grammar.md) | Ken accepts the usql grammar | Decided, amends D101 and D102, amended by D108 and D142 |
+| [D105](D105-the-maintainer-accepts-the-usql-grammar.md) | The maintainer accepts the usql grammar | Decided, amends D101 and D102, amended by D108 and D142 |
 | [D106](D106-the-grammars-of-phase-5.md) | The grammars of phase 5 | Decided, amends D42, amended by D107, D122, D124, D126, D127 and D143 |
 | [D107](D107-a-grammar-module-takes-the-name-of-its-dialect.md) | A grammar module takes the name of its dialect | Decided, amends D26 and D106, amended by D108 and D110 |
 | [D108](D108-the-usql-grammar-is-one-language-that-takes-options.md) | The usql grammar is one language that takes options | Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140 and D142 |

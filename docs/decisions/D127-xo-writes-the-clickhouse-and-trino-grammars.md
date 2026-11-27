@@ -6,7 +6,7 @@ usql gives the dialects `clickhouse`, `trino` and `presto` of dbmeta the generic
 grammar, because transit has no grammar of their own, and the search of
 CANDIDATES.md found none.
 
-Ken decided on 2026-11-01:
+The maintainer decided on 2026-11-01:
 
 1. xo writes a ClickHouse grammar from the SQL reference of ClickHouse, and
    a Trino grammar from the SQL documentation of Trino, each of the current

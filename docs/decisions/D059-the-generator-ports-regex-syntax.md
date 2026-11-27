@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 56, that the generator reads
-the pattern of a token with a Go port of the Rust crate `regex-syntax`, at the
-version that upstream pins. On 2026-09-29 that version is 0.8.11.
+The maintainer decided on 2026-09-29, answering question 56, that the generator
+reads the pattern of a token with a Go port of the Rust crate `regex-syntax`, at
+the version that upstream pins. On 2026-09-29 that version is 0.8.11.
 
 Upstream reads a pattern in `pattern.rs` and `expand_tokens.rs`. The parser
 of `regex-syntax` makes a syntax tree, and its translator turns the tree into
@@ -14,9 +14,9 @@ calls: the parser, the syntax tree, the translator, the HIR, the error text
 and the Unicode tables of the translator. It does not port a matcher, because
 the generator matches no text.
 
-Before the decision, Ken asked whether a Go package already does this.
-Gemini and DeepSeek were asked, and each claim was checked on GitHub and on
-the grammars on disk on 2026-09-29:
+Before the decision, the maintainer asked whether a Go package already does
+this. Gemini and DeepSeek were asked, and each claim was checked on GitHub and
+on the grammars on disk on 2026-09-29:
 
 1. `github.com/dlclark/regexp2/v2`, which chroma uses at v2.7.1, exports a
    parser, but for the syntax of .NET. Its tree holds .NET sets, not ranges,

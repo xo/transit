@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the goal of transit is to serve two `xo`
-projects with a fast, pure Go incremental parsing library:
+The maintainer decided on 2026-09-29 that the goal of transit is to serve two
+`xo` projects with a fast, pure Go incremental parsing library:
 
 1. [rline](https://github.com/xo/rline), a pure Go line editor. rline applies
    syntax highlighting on its own, from the tree that transit builds.

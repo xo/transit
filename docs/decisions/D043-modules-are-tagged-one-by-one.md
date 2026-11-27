@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D48, D65 and D99.
 
-Ken decided on 2026-09-29, answering question 33:
+The maintainer decided on 2026-09-29, answering question 33:
 
 1. The root module is tagged `vX.Y.Z`.
 2. Each grammar module is tagged `grammars/<repository>/vX.Y.Z`, as resvg

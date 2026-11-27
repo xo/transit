@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D118.
 
-Ken decided on 2026-09-29, answering questions 16 and 34:
+The maintainer decided on 2026-09-29, answering questions 16 and 34:
 
 1. `.github/workflows/test.yml` and `.golangci.yml` come with the first Go
    package. The lint posture is the one of dburl: `default: all`, with each

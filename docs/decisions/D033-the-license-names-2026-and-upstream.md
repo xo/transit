@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 10, that `LICENSE` is the MIT
-license with two copyright lines:
+The maintainer decided on 2026-09-29, answering question 10, that `LICENSE` is
+the MIT license with two copyright lines:
 
     Copyright (c) 2026 Kenneth Shaw
     Copyright (c) 2018 Max Brunsfeld

@@ -2,8 +2,8 @@
 
 Status: Decided, amends D31 and D37.
 
-Ken decided on 2026-09-29, answering question 46, that phase 3 writes a
-prototype of the lexer and the tables that the Go backend will write, for the
+The maintainer decided on 2026-09-29, answering question 46, that phase 3 writes
+a prototype of the lexer and the tables that the Go backend will write, for the
 JSON grammar and one large grammar, and measures with it:
 
 1. The compile time of the tables as Go literals and as embedded data (D31).

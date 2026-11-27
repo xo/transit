@@ -1,8 +1,8 @@
 # The candidate grammars
 
 This document holds the set of grammars that tests the transit generator, and
-later the Go runtime. Ken accepted the set on 2026-09-29 (D18). He adds or
-removes a grammar by name.
+later the Go runtime. The maintainer accepted the set on 2026-09-29 (D18).
+The maintainers add or remove a grammar by name.
 
 The set has two goals (D16):
 
@@ -91,7 +91,7 @@ tier 1 has the upstream repositories.
 
 A grammar under the GPL, the LGPL or the MPL is not in tier 3. The golden
 stage stores only hashes of files, but the Go stage copies files from the
-grammar (see `GRAMMAR.md`). Ken can add such a grammar by name.
+grammar (see `GRAMMAR.md`). The maintainers can add such a grammar by name.
 
 A grammar that is freely available and names no license is accepted (D20).
 Three are in the set: `tree-sitter-grammars/tree-sitter-move`,

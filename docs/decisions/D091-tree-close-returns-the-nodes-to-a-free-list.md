@@ -11,7 +11,7 @@ makes still grows with the statement. C reuses a freed subtree from the list
 frees a tree, and a tree that a program drops never takes the counts of its
 nodes to 0 (D64).
 
-Ken decided on 2026-10-01:
+The maintainer decided on 2026-10-01:
 
 1. The runtime ports the free list of subtrees of the subtree pool of C, so a
    subtree whose count reaches 0 can be used again.

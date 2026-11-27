@@ -2,7 +2,7 @@
 
 Status: Decided, amends D42, amended by D107, D122, D124, D126, D127 and D143.
 
-Ken decided on 2026-10-01, answering questions 73 to 75:
+The maintainer decided on 2026-10-01, answering questions 73 to 75:
 
 1. `m-novikov/tree-sitter-sql` stays in the golden set, but it gets no Go
    package. Its module folder and its grammar name, `sql`, are the same as

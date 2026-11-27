@@ -2,9 +2,10 @@
 
 Status: Decided.
 
-Ken said on 2026-09-29 that the plan is ready, and that phase 1 starts. This
-is the moment that D3 waits for. From now on, code can be written, and it
-follows the plan and the decisions. A change to the plan is a decision first.
+The maintainer said on 2026-09-29 that the plan is ready, and that phase 1
+starts. This is the moment that D3 waits for. From now on, code can be written,
+and it follows the plan and the decisions. A change to the plan is a decision
+first.
 
 The plan was committed as `3b5d271` and pushed to `github.com/xo/transit` on
 the same day. Phase 1 has four units (D50):

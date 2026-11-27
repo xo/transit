@@ -1,10 +1,10 @@
-# D105. Ken accepts the usql grammar
+# D105. The maintainer accepts the usql grammar
 
 Status: Decided, amends D101 and D102, amended by D108 and D142.
 
-Ken reviewed the usql grammar in `grammars/usql` on 2026-10-01 and accepted
-it as it is. The agent that wrote it named ten choices that D101 and D102 do
-not settle, and they hold as the grammar makes them:
+The maintainer reviewed the usql grammar in `grammars/usql` on 2026-10-01 and
+accepted it as it is. The agent that wrote it named ten choices that D101 and
+D102 do not settle, and they hold as the grammar makes them:
 
 1. The families are postgres, mysql, sqlite, standard, cql and plain. The
    grammars are `usql_<family>`, and the packages are `usql<family>`.

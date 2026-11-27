@@ -8,7 +8,7 @@ test of it. The grammar of `grammars/sqlserver` comes from
 `Crary-Systems/tree-sitter-tsql`. It has 132 rules, which cover a small part
 of Transact-SQL.
 
-Ken decided on 2026-10-31, answering questions 97 and 98:
+The maintainer decided on 2026-10-31, answering questions 97 and 98:
 
 1. xo writes the Oracle grammar from the SQL Language Reference and the
    PL/SQL Language Reference of Oracle Database 23ai. It covers SQL and

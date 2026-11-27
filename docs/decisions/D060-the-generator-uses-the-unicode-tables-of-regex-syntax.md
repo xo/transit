@@ -2,8 +2,8 @@
 
 Status: Decided, amends D38 and D45.
 
-Ken decided on 2026-09-29, answering question 57, that every output of the
-generator uses the Unicode tables of the port of `regex-syntax` (D59). On
+The maintainer decided on 2026-09-29, answering question 57, that every output
+of the generator uses the Unicode tables of the port of `regex-syntax` (D59). On
 2026-09-29 those tables are at Unicode 16.0.0. The tables move to a new
 Unicode version when upstream moves to a new version of `regex-syntax`.
 

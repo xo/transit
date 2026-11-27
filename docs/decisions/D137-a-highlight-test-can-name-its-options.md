@@ -8,7 +8,7 @@ other than the default into `grammars/usql/testdata/highlight`. The test
 with the default options. So a test of the node `slash`, which needs
 `AnonymousBlocks`, fails there.
 
-Ken decided on 2026-11-04, answering question 107:
+The maintainer decided on 2026-11-04, answering question 107:
 
 1. A highlight test whose first line names a set of options, such as
    `-- options: oracle_anonymous`, runs only with those options.

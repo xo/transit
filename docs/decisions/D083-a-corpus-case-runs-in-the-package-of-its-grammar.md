@@ -4,8 +4,8 @@ Status: Decided, amends D79.
 
 A repository with two grammars, such as tree-sitter-php with php and
 php_only, or tree-sitter-typescript with typescript and tsx, holds one
-corpus for both. Ken decided on 2026-09-30 this rule for the corpus test of
-such a module:
+corpus for both. The maintainer decided on 2026-09-30 this rule for the corpus
+test of such a module:
 
 1. Each package of the module holds the whole copied corpus.
 2. A case runs in the package of the grammar that its `:language` names. A

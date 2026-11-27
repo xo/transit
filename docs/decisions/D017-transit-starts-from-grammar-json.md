@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that transit uses the upstream tool as upstream
-does: the tool evaluates `grammar.js` into `src/grammar.json`, and the
+The maintainer decided on 2026-09-29 that transit uses the upstream tool as
+upstream does: the tool evaluates `grammar.js` into `src/grammar.json`, and the
 generator reads the JSON. The transit generator starts from `grammar.json`
 and runs no JavaScript. This answers question 3.
 

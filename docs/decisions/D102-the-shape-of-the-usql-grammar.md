@@ -3,7 +3,7 @@
 Status: Decided, amended by D105.
 
 Gemini and DeepSeek agreed on these points of the shape of the usql grammar
-(D101). Ken accepted them on 2026-10-01, answering question 72.
+(D101). The maintainer accepted them on 2026-10-01, answering question 72.
 
 1. The external scanner finds the end of a statement, the strings, the
    dollar quotes, the comments and the depth of the parentheses. It also

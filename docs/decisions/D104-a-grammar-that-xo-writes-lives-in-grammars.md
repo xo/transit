@@ -2,8 +2,8 @@
 
 Status: Decided, amends D42.
 
-D42 put each grammar that xo writes in `grammars/xo/<name>`. Ken decided on
-2026-10-01 that such a grammar needs no folder of its own:
+D42 put each grammar that xo writes in `grammars/xo/<name>`. The maintainer
+decided on 2026-10-01 that such a grammar needs no folder of its own:
 
 1. A grammar that xo writes is a module `grammars/<name>`, beside the
    modules of the grammars of other repositories. The usql grammar is the

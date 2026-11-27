@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the generator takes an optional
+The maintainer decided on 2026-09-29 that the generator takes an optional
 `*slog.Logger` of the package `log/slog` in its options. A nil logger logs
 nothing. The command `transit` sets a text handler when a flag asks for the
 log. `log/slog` is in the standard library, so the root module still requires

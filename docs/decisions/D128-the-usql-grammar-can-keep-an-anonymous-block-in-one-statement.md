@@ -11,7 +11,7 @@ or `EVENT` comes before its `BEGIN`. An anonymous block of Oracle has no
 starts a transaction, and in SQL Server `DECLARE @x int;` is a statement of
 its own.
 
-Ken decided on 2026-11-01, answering question 103:
+The maintainer decided on 2026-11-01, answering question 103:
 
 1. `usql.Options` gets a new option, `AnonymousBlocks`. It is off by
    default, and usql turns it on for Oracle only.

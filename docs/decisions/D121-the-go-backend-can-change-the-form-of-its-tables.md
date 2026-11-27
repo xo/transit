@@ -8,8 +8,8 @@ them are its dense parse table of 6.8 million `uint16` values. The compiler
 is slow on such a literal and needs much memory, and CI ran out of memory on
 it before D109.
 
-Ken decided on 2026-10-31 that the Go backend can write its tables in another
-form if the measurements show that it is better:
+The maintainer decided on 2026-10-31 that the Go backend can write its tables in
+another form if the measurements show that it is better:
 
 1. The new form must build faster or with less memory than the literals, or
    give a smaller binary.
@@ -115,9 +115,9 @@ the dense table for postgres, 0.75 times for mysql and 0.61 times for sql. A
 form that searches a row adds a search to each lookup of a large state,
 which the second slower form above shows is too slow.
 
-## The choices that Ken made
+## The choices that the maintainer made
 
-Ken decided on 2026-10-31:
+The maintainer decided on 2026-10-31:
 
 1. The lint of a grammar module turns off `unqueryvet`, as D109 turned off
    three other linters. `unqueryvet` reads the whole string again at each

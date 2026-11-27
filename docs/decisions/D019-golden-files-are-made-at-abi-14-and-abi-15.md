@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the golden harness makes each grammar at ABI
-14 and at ABI 15. This answers question 26.
+The maintainer decided on 2026-09-29 that the golden harness makes each grammar
+at ABI 14 and at ABI 15. This answers question 26.
 
 The upstream tool writes both, and `render.rs` writes a different form for
 each. ABI 14 writes `TSLexMode` and no reserved words or supertypes. ABI 15

@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-30 that this decision records the measurements of
-the prototype of D47. The prototype is not kept (D47). It was a scratch
+The maintainer decided on 2026-09-30 that this decision records the measurements
+of the prototype of D47. The prototype is not kept (D47). It was a scratch
 module outside the repository with these parts:
 
 1. A Go backend, made from a copy of `generate/backend/c/render.go`. It
@@ -118,8 +118,8 @@ parse after one key takes 43 µs in C and 34 µs in Go.
    the statement. The time of C for a key grows the same way, because the
    parse after an edit in a long statement redoes more of it. Most of the
    allocations are stack nodes. `stack.go` leaves out the free list of stack
-   nodes of C, because the garbage collector frees them. Ken decided to keep
-   the target as it is, and phase 4 works on it.
+   nodes of C, because the garbage collector frees them. The maintainer decided
+   to keep the target as it is, and phase 4 works on it.
 
 ## A fault that the measurements found
 

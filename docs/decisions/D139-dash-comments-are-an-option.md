@@ -7,7 +7,7 @@ Cypher, `--` is a relationship with no direction, as in `(p)--()`, and only
 `//` starts a comment. So usql cut a Neo4j query at `--`. dbmeta found this
 on 2026-11-04, with the movies fixture of Neo4j.
 
-Ken decided on 2026-11-04, answering question 108:
+The maintainer decided on 2026-11-04, answering question 108:
 
 1. `usql.Options` has a new field, `DashComments`. With it on, `--` starts a
    comment to the end of the line. With it off, `--` is the text of the

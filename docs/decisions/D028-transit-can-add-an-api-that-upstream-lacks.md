@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 31, that transit can add an API
-that upstream does not have, under four conditions:
+The maintainer decided on 2026-09-29, answering question 31, that transit can
+add an API that upstream does not have, under four conditions:
 
 1. The API only adds. It changes no ported behavior.
 2. It lives in files that port no upstream file, so a port of an upstream

@@ -3,9 +3,9 @@
 Status: Decided, amended by D121.
 
 D31 leaves the form of the tables and of the lexer that the Go backend writes
-to phase 4, and D73 records the measurements of phase 3. From them, Ken
-decided the form on 2026-09-30, answering question 63. Phase 4 checks it on
-the real Go grammars.
+to phase 4, and D73 records the measurements of phase 3. From them, the
+maintainer decided the form on 2026-09-30, answering question 63. Phase 4 checks
+it on the real Go grammars.
 
 1. The tables are Go literals. For postgres, the largest grammar of the set,
    a cold build of the package takes 5 seconds, and the compiler needs 2.5 GB

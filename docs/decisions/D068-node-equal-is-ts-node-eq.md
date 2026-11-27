@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the type `Node` has the method `Equal`, which
-is `ts_node_eq`, and that two nodes still compare with `==`.
+The maintainer decided on 2026-09-29 that the type `Node` has the method
+`Equal`, which is `ts_node_eq`, and that two nodes still compare with `==`.
 
 A `Node` holds what `TSNode` holds: the position of the node, its alias, the
 address of its subtree and its tree. `==` compares all of them.

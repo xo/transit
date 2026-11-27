@@ -3,11 +3,11 @@
 This document holds the plan for `github.com/xo/transit`. The decisions are in
 [`decisions/`](decisions/README.md), one file each (D5).
 
-This plan was written on 2026-09-29, before any code existed (D3). Ken
-answered its open questions on that date, and later ones as they came. The
-decisions D1 to D144 record the answers and the other choices of Ken. A part
-of this plan that names a decision follows it. A new question
-goes at the end of this document until Ken answers it.
+This plan was written on 2026-09-29, before any code existed (D3). The
+maintainer answered its open questions on that date, and later ones as they
+came. The decisions D1 to D144 record the answers and the other choices of
+the maintainers. A part of this plan that names a decision follows it. A new
+question goes at the end of this document until the maintainers answer it.
 
 These documents hold the rules and the references that come from this plan:
 
@@ -30,8 +30,8 @@ review" below record what came of them.
 This section gives the state of the work. It moved here from `README.md`,
 because a person who uses the package does not need it.
 
-Ken accepted the target API in [API.md](API.md) on 2026-10-01, and that
-ended phase 1 (D103). The generator and its C backend are ported. They
+The maintainer accepted the target API in [API.md](API.md) on 2026-10-01, and
+that ended phase 1 (D103). The generator and its C backend are ported. They
 write the golden `parser.c` and `node-types.json` of all 185 grammars of the
 set byte for byte. On 2026-09-29 the gate of D9 holds, with 151 grammars
 that count, and that ends phase 2.
@@ -52,8 +52,8 @@ In phase 4, the Go backend writes a grammar package with literal tables and
 a lexer as data (D74). The 17 fixture grammars are Go packages in 15 modules
 under `grammars/`, with their scanners ported to Go. Every test of phase 3
 passes on them, and the speed targets of D37 hold on them, with target 3 as
-D97 states it. Ken tagged `v0.1.0` of the root module and of each module of
-the repository on 2026-10-01, and that ended phase 4 (D43).
+D97 states it. The maintainer tagged `v0.1.0` of the root module and of each
+module of the repository on 2026-10-01, and that ended phase 4 (D43).
 
 Phase 5 makes the grammars and the modules for rline and usql. The SQL
 grammars of D106, the grammars of the languages of dbmeta that are not SQL,
@@ -74,8 +74,8 @@ After phase 5, xo wrote more grammars in this repository: `postgres` and
 Phase 6 ports the upstream commits after the base commit, in order (D116).
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
 was the head of the upstream `master` on that day. transit follows upstream
-from there when Ken asks (D117). On 2026-10-28, it ported every upstream
-commit up to `dfe77085`. `upstream.txt` names the upstream commit that
+from there when the maintainers ask (D117). On 2026-10-28, it ported every
+upstream commit up to `dfe77085`. `upstream.txt` names the upstream commit that
 transit matches.
 
 On 2026-10-31, the Go backend writes the dense parse table as a string
@@ -388,10 +388,10 @@ D10 makes the target API of a generated Go parser part of the first work. It
 comes from a working C example, which uses the upstream C runtime and a real
 grammar that the upstream tool generates.
 
-Ken's first sample was the start. It parsed a SQL statement
-with `tree_sitter_sql`, ran a highlight query, and printed each capture. Ken
-removed it on 2026-10-01, after the working example in `_samples/example/`
-replaced it. The reviews found these gaps in it:
+The first sample of the maintainer was the start. It parsed a SQL statement
+with `tree_sitter_sql`, ran a highlight query, and printed each capture. The
+maintainer removed it on 2026-10-01, after the working example in
+`_samples/example/` replaced it. The reviews found these gaps in it:
 
 1. It called `malloc` and `free` without `#include <stdlib.h>`.
 2. Its query named the nodes `keyword`, `string`, `number` and
@@ -424,10 +424,10 @@ need:
 8. It measures the time of each step, so that the benchmarks of the Go
    runtime have a C baseline.
 
-The example is code, so it waited until Ken said that the plan was ready (D3,
-D54). From it came [`API.md`](API.md), the document of the target API: the
-exported identifiers of the runtime and of a generated grammar package, each
-mapped to the C function that the example calls.
+The example is code, so it waited until the maintainer said that the plan was
+ready (D3, D54). From it came [`API.md`](API.md), the document of the target
+API: the exported identifiers of the runtime and of a generated grammar package,
+each mapped to the C function that the example calls.
 
 ### The generated grammar package
 
@@ -666,8 +666,8 @@ runs in three tiers:
 ## The gate for the Go backend
 
 D9 says that the Go backend starts when the generator is correct for at least
-50 grammars, and 100 or more if possible. Ken accepted this measurable form of
-the gate with the set (D18).
+50 grammars, and 100 or more if possible. The maintainer accepted this
+measurable form of the gate with the set (D18).
 
 A grammar counts toward the gate when all of these are true:
 
@@ -690,9 +690,9 @@ The whole set counts when all of these are true:
    Haskell and TypeScript.
 5. The set holds the SQL grammars that usql needs.
 
-[`CANDIDATES.md`](CANDIDATES.md) holds the set that Ken accepted (D18). It was
-measured on 2026-09-29: 171 grammars in three tiers, with the SQL grammars,
-the grammars for dbmeta's languages (D23) and the 68 test grammars in
+[`CANDIDATES.md`](CANDIDATES.md) holds the set that the maintainer accepted
+(D18). It was measured on 2026-09-29: 171 grammars in three tiers, with the SQL
+grammars, the grammars for dbmeta's languages (D23) and the 68 test grammars in
 addition. Tier 1 is the 30 grammars of the `tree-sitter` organization, and it
 has every feature of the generator that the scan counts. The set holds 98
 grammars with a scanner, grammars with a `parser.c` of up to 63 MB, and the
@@ -708,7 +708,7 @@ in `BACKLOG.md`, and one staged change holds one unit or several (D50, D61).
 ### Phase 0. The plan and the rules
 
 This phase wrote this plan, the rules, the references and the decisions. It
-ended on 2026-09-29, when Ken said that the plan is ready (D54).
+ended on 2026-09-29, when the maintainer said that the plan is ready (D54).
 
 ### Phase 1. The working C example, the target API and the golden harness
 
@@ -721,8 +721,9 @@ writes the `replace` blocks (D49).
 
 The phase ends when all of these are true:
 
-1. The C example runs every step of its list, and Ken accepts the document of
-   the target API. On 2026-09-29, Ken chose to review the document after
+1. The C example runs every step of its list, and the maintainers accept the
+   document of the target API. On 2026-09-29, the maintainer chose to review
+   the document after
    the query engine is ported, because the API of highlighting is the
    largest part of the API.
 2. The golden harness makes the golden files of the test grammars and the
@@ -761,8 +762,8 @@ every fixture grammar, and the measurements are recorded.
 ### Phase 4. The Go backend
 
 Starts when the gate holds (D9). The Go backend writes literal tables and a
-lexer as data (D31, D74). It starts before Ken accepts the target API, and
-the changes of the review go into the backend before the first grammar
+lexer as data (D31, D74). It starts before the maintainers accept the target
+API, and the changes of the review go into the backend before the first grammar
 module is tagged (D75). Write the Go backend. Generate the fixture grammars in Go, port their
 scanners, and run every test of phase 3 on the Go grammars as well. The target
 API of phase 1 is the design of what the backend writes. Make and tag the
@@ -808,8 +809,8 @@ Port each upstream commit after the base commit, in order, by
 [`UPSTREAM.md`](UPSTREAM.md), until transit is at the upstream `master`. From
 then on, follow upstream as it changes.
 
-While phases 1 to 5 run, the base commit does not move unless Ken moves it at
-the end of a phase (D30). The ledger sorts each upstream commit as it
+While phases 1 to 5 run, the base commit does not move unless the maintainers
+move it at the end of a phase (D30). The ledger sorts each upstream commit as it
 arrives, so that phase 6 starts with only the commits that transit ports.
 
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
@@ -871,9 +872,10 @@ This list merges the risks of the two reviews, most serious first:
 7. Upstream made about 1.6 commits each day. A freeze of one year leaves about
    580 commits, of which about 220 touch the runtime or the generator, at the
    rate of 2026. The ledger sorts them as they arrive (D30).
-8. Ken reviews every change. A run of commits that change nothing that
-   transit ports goes in one change (`UPSTREAM.md`), and the tests of each
-   phase are the gate, so that Ken reviews results and not each line.
+8. The maintainers review every change. A run of commits that change nothing
+   that transit ports goes in one change (`UPSTREAM.md`), and the tests of
+   each phase are the gate, so that the maintainers review results and not
+   each line.
 9. transit parses input that it cannot trust. A scanner that loops, input that
    nests thousands of levels deep, or a fault that makes Go panic, must not
    hang or crash the program that parses (D44).
@@ -947,15 +949,16 @@ Each of these was measured in the upstream source on 2026-09-29:
 
 1. Both reviews asked to port the runtime and the Go backend first, from the
    tables of the upstream tool, so that rline and usql get a parser sooner.
-   That is not taken, because Ken chose the C backend first and the gate of
-   D9 (D8, D9). The first thing that rline and usql get is the target API of
-   phase 1 (D10). They can design against it before the Go backend exists.
+   That is not taken, because the maintainer chose the C backend first and the
+   gate of D9 (D8, D9). The first thing that rline and usql get is the target
+   API of phase 1 (D10). They can design against it before the Go backend
+   exists.
 2. Gemini asked to compare trees in place of the bytes of `parser.c`. That is
    not taken, because the byte comparison is the oracle of D8. The test of
    part 3 compares the trees as well.
 3. Gemini asked to follow upstream only at its releases. That is not taken,
-   because Ken asked that transit port each upstream change as it is made.
-   D30 keeps the gap small.
+   because the maintainer asked that transit port each upstream change as it is
+   made. D30 keeps the gap small.
 4. DeepSeek asked for columns in UTF-16 and in code points. That is not
    taken. rline and usql count in bytes, as upstream does.
 
@@ -1007,12 +1010,13 @@ Gemini and DeepSeek reviewed the plan a last time on 2026-09-29, after D44.
 3. DeepSeek asked to choose the form of a subtree in phase 1. The form is
    internal to the runtime, and the target API does not depend on it (D29).
 
-## Open questions for Ken
+## Open questions for the maintainers
 
-An open question stays here until Ken answers it. Then it becomes a decision
-in [`decisions/`](decisions/README.md), and it is deleted from this list.
+An open question stays here until the maintainers answer it. Then it becomes a
+decision in [`decisions/`](decisions/README.md), and it is deleted from this
+list.
 
-Ken answered the questions of phase 0 on 2026-09-29, and D24 to D53
+The maintainer answered the questions of phase 0 on 2026-09-29, and D24 to D53
 record the answers, and D54 starts phase 1. The working C example of phase 1
 raised questions 53 to 55, and D55 to D57 record the answers. Phase 2 raised
 questions 56 to 58, and D59, D60 and D66 record the answers. Phase 3 raised
@@ -1022,19 +1026,19 @@ Phase 5 raised questions 73 to 85, and D106, D107 and D109 to D115 record
 the answers. Question 85 asked for a cleanup, and no decision records it.
 Phase 6 raised questions 86 and 87, and D116 records the answers. The end of
 phase 6 raised questions 88 to 92, and D117 to D119 record the answers.
-Question 88 asked for a release, and Ken chose to wait, so no decision
-records it. A check of the grammar updates on 2026-10-11 raised questions
-93 and 94. Ken kept the rules of `GRAMMAR.md`: a grammar from another
-repository moves only to a new release tag, and a fixture grammar stays at
-the tag that `test/fixtures/fixtures.json` of upstream lists. No decision
-records them. On 2026-10-31, Ken chose to write the PostgreSQL, Oracle and
-SQL Server grammars and to tune the MySQL grammar, and questions 95 to 98
-asked for the versions. D121 to D124 record the answers. The Oracle grammar raised
-questions 99 to 101, and D125 records the answers. Question 102 asked for
-the SQLite and DuckDB grammars, and D126 records the answer. The usql
-peer raised questions 103 and 104 on 2026-11-01, and D128 and D130 record
-the answers. The Trino grammar raised question 105, and D134 records the
-answer. The usql peer raised question 106 on 2026-11-02, and D135 records
+Question 88 asked for a release, and the maintainer chose to wait, so no
+decision records it. A check of the grammar updates on 2026-10-11 raised
+questions 93 and 94. The maintainer kept the rules of `GRAMMAR.md`: a grammar
+from another repository moves only to a new release tag, and a fixture grammar
+stays at the tag that `test/fixtures/fixtures.json` of upstream lists. No
+decision records them. On 2026-10-31, the maintainer chose to write the
+PostgreSQL, Oracle and SQL Server grammars and to tune the MySQL grammar, and
+questions 95 to 98 asked for the versions. D121 to D124 record the answers. The
+Oracle grammar raised questions 99 to 101, and D125 records the answers.
+Question 102 asked for the SQLite and DuckDB grammars, and D126 records the
+answer. The usql peer raised questions 103 and 104 on 2026-11-01, and D128 and
+D130 record the answers. The Trino grammar raised question 105, and D134 records
+the answer. The usql peer raised question 106 on 2026-11-02, and D135 records
 the answer. D136 raised question 107, and D137 records the answer. The usql
 peer raised question 108 on 2026-11-04, and D139 records the answer. It
 raised questions 109 to 111 on 2026-11-05, and D140 to D142 record the
@@ -1051,14 +1055,14 @@ says. For a language that has no grammar in transit, such as YAML, CSS or
 TOML, the grammar can go in `grammars/<name>/`, as each grammar does now.
 Eleven languages of tiers 1 and 2 already have a fixture grammar, such as
 Shell, Python and JavaScript. The tests of phase 3 compare those fixtures
-with the C runtime, so they must stay. Ken decides one of these:
+with the C runtime, so they must stay. The maintainers decide one of these:
 
 1. xo writes a small grammar for a language with no grammar only, and a
    consumer uses the fixture for the other languages.
 2. xo also writes a small grammar for each language that has a fixture,
    in a module with another name, such as `grammars/shell` next to
    `grammars/bash`.
-3. Another layout that Ken names.
+3. Another layout that the maintainers name.
 
 ### Question 114. Does transit give a table from a fence word to a grammar?
 
@@ -1068,16 +1072,16 @@ peer asked for one table, from the names, aliases and extensions of
 step that lowercases the word and cuts it at `,`, `{` and a space. GitHub
 uses the same table. `languages.yml` has the MIT license. A command in
 `test/cmd` can write the table, as `test/cmd/chromastyles` writes the
-styles. Ken decides whether transit gives this table, and in which
+styles. The maintainers decide whether transit gives this table, and in which
 package. The root package cannot import a grammar package, so a function
 that returns a grammar needs a package that imports them all, or a table
 of names that the consumer completes.
 
 ### Question 115. What size limit does a small grammar have?
 
-Ken asked for grammars that use little memory. Today `parser.go` of the
-fixtures runs from 23 KB for JSON to 11 MB for C++. Ken decides a limit
-for the `parser.go` of a small grammar, such as 1 MB, or that each
+The maintainer asked for grammars that use little memory. Today `parser.go` of
+the fixtures runs from 23 KB for JSON to 11 MB for C++. The maintainers decide a
+limit for the `parser.go` of a small grammar, such as 1 MB, or that each
 grammar is as small as its language allows, with no fixed limit.
 
 Raise a new question here rather than deciding one alone.

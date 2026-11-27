@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 51:
+The maintainer decided on 2026-09-29, answering question 51:
 
 1. A `Language` and a `Query` are safe to share between goroutines.
 2. A `Tree` is safe for reads from many goroutines. `Tree.Edit` changes it,

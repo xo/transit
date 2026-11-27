@@ -7,7 +7,7 @@ because of their cost in parse states. With no reserved words (D131 point
 4), the grammar also reads `SELECT 1 SELECT 2` with no semicolon as one
 query with the alias `SELECT`.
 
-Ken decided on 2026-11-02:
+The maintainer decided on 2026-11-02:
 
 1. The ClickHouse grammar reads these forms, although each one costs parse
    states:

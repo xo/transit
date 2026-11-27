@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the runtime is ported and tested before the Go
-backend exists, at the same time as the generator. A test module makes this
-possible.
+The maintainer decided on 2026-09-29 that the runtime is ported and tested
+before the Go backend exists, at the same time as the generator. A test module
+makes this possible.
 
 ## The test module
 

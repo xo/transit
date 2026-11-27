@@ -8,7 +8,7 @@ of a string, and the string never closed. So usql lost the rest of a
 script. The usql peer found this on 2026-11-05 (xo/usql discussion #600).
 dbmeta records the fact as `Syntax.Brackets` (dbmeta D264).
 
-Ken decided on 2026-11-05, answering question 109:
+The maintainer decided on 2026-11-05, answering question 109:
 
 1. `usql.Options` has a new field, `Brackets`. The sense is positive, as
    for `Backticks`. The SQL Server and SQLite dialects set it.

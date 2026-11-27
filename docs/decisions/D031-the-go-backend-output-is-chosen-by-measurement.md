@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D47.
 
-Ken decided on 2026-09-29, answering questions 4 and 24:
+The maintainer decided on 2026-09-29, answering questions 4 and 24:
 
 1. The form of the tables and of the lexer that the Go backend writes is
    chosen in phase 4, from measurements in phase 3: the compile time of the

@@ -2,8 +2,8 @@
 
 Status: Decided, amended by D47, D91 and D97.
 
-Ken decided on 2026-09-29, answering question 17, that these are the speed
-targets, and that phase 3 confirms them against the C baseline:
+The maintainer decided on 2026-09-29, answering question 17, that these are the
+speed targets, and that phase 3 confirms them against the C baseline:
 
 1. A parse after one key, and the highlight query on the result, take less
    than 2 ms on a statement of 10 KB.

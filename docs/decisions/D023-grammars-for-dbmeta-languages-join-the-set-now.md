@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken accepted on 2026-09-29 the recommendation of question 28. The grammars
-that exist today for the languages of dbmeta's dialects (D21) join the golden
-set now, although they have fewer stars than tier 3 asks for:
+The maintainer accepted on 2026-09-29 the recommendation of question 28. The
+grammars that exist today for the languages of dbmeta's dialects (D21) join the
+golden set now, although they have fewer stars than tier 3 asks for:
 
 | Grammar | Language | Stars | Last push | License | Scanner |
 | --- | --- | --- | --- | --- | --- |

@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that rline gets parse information by importing the
-transit runtime directly. rline does not use an adapter in usql, and transit
-does not publish a separate module of shared types.
+The maintainer decided on 2026-09-29 that rline gets parse information by
+importing the transit runtime directly. rline does not use an adapter in usql,
+and transit does not publish a separate module of shared types.
 
 Two rules follow from this:
 

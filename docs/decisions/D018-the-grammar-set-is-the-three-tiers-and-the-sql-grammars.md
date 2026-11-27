@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken accepted on 2026-09-29 the grammar set of
+The maintainer accepted on 2026-09-29 the grammar set of
 [`docs/CANDIDATES.md`](../CANDIDATES.md), and the measurable gate for the Go
 backend in "The gate for the Go backend" in [`docs/PLAN.md`](../PLAN.md). This
 answers question 15 and gives D9 its measurable form.
@@ -16,4 +16,5 @@ The set is:
 5. The 68 test grammars of upstream, which are always in the set.
 
 Each tier has a rule, and `CANDIDATES.md` states it. In phase 1 the golden
-harness measures each grammar. Ken then adds or removes a grammar by name.
+harness measures each grammar. The maintainers then add or remove a grammar by
+name.

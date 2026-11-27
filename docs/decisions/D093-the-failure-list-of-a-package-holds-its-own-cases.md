@@ -2,7 +2,7 @@
 
 Status: Decided, amends D88.
 
-Ken decided on 2026-10-01:
+The maintainer decided on 2026-10-01:
 
 1. The file `testdata/failing.txt` of a package holds only the failing cases
    that the package runs under D83. In a repository with two grammars, a

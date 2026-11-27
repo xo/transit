@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken accepted on 2026-09-29 the recommendation of question 27:
+The maintainer accepted on 2026-09-29 the recommendation of question 27:
 
 1. The transit generator does not write ABI 13, as the upstream generator
    does not. `ABI_VERSION_MIN` is 14 in `render.rs`, so no golden file exists

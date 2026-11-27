@@ -15,8 +15,8 @@ input of usql as rline will (D53).
 rline takes its design from transit, and transit does not take a design from
 rline (D6). rline will change its highlighting to follow transit. transit
 does not import rline. If rline needs something that transit does not give,
-ask Ken. Do not add a workaround in rline, and do not change transit from
-rline.
+ask the maintainers. Do not add a workaround in rline, and do not change transit
+from rline.
 
 ## What is decided
 
@@ -32,7 +32,7 @@ rline.
    package `styles` (D65).
 
 rline has its own rule on its dependencies, rline D7. Adding transit to it is
-a decision of rline. Ken makes it in rline.
+a decision of rline. The maintainers of rline make it in rline.
 
 ## How highlighting will work
 

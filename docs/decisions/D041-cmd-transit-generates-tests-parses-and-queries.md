@@ -2,8 +2,8 @@
 
 Status: Decided, amends D7.
 
-Ken decided on 2026-09-29, answering question 21, that `cmd/transit` has four
-subcommands:
+The maintainer decided on 2026-09-29, answering question 21, that `cmd/transit`
+has four subcommands:
 
 1. `generate` runs the generator with a backend.
 2. `test` runs the corpus of a grammar and prints the same report as

@@ -8,7 +8,7 @@ a `/` line, then `b` split into two statements. The highlight tests that
 need options other than the default went into a new folder,
 `grammars/usql/testdata/options_highlight`, which no decision named.
 
-Ken decided on 2026-11-04:
+The maintainer decided on 2026-11-04:
 
 1. With `AnonymousBlocks` on, a line with only `/` inside parentheses is the
    text of the statement. It does not end the statement, and it is not a

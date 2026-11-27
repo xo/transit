@@ -2,9 +2,9 @@
 
 Status: Decided, amended by D60.
 
-Ken decided on 2026-09-29, answering questions 18 and 41, that the generator
-uses the Unicode tables of the Go package `unicode` for a class such as
-`\p{L}`.
+The maintainer decided on 2026-09-29, answering questions 18 and 41, that the
+generator uses the Unicode tables of the Go package `unicode` for a class such
+as `\p{L}`.
 
 On 2026-09-29, Go 1.27 has Unicode 17.0.0. The Rust crate `regex-syntax`
 0.8.11, which the upstream generator uses, has Unicode 16.0.0. A grammar that

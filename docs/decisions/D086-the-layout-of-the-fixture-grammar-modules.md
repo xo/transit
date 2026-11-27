@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-The fixture grammar modules of phase 4 raised these points of layout. Ken
-decided on 2026-09-30:
+The fixture grammar modules of phase 4 raised these points of layout. The
+maintainer decided on 2026-09-30:
 
 1. The package `golang` of the grammar go (D77) lives in `grammars/go`, and
    its import path is `github.com/xo/transit/grammars/go`, as the package

@@ -7,7 +7,7 @@ PostgreSQL. It keeps the keyword classes of that grammar, so 5,401 of its
 16,991 parse states are large, and its package adds about 15 MB to a binary.
 The other SQL grammars of the repository add 3 MB or less.
 
-Ken decided on 2026-10-31, answering questions 95 and 96:
+The maintainer decided on 2026-10-31, answering questions 95 and 96:
 
 1. xo writes the PostgreSQL grammar, as it wrote MySQL (D42, D106). It
    follows the reference manual of PostgreSQL 19.

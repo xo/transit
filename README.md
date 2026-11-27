@@ -406,8 +406,8 @@ The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,
 
 ## Grammars
 
-The Go backend writes a package for each grammar that Ken chooses. The set of
-185 grammars is in [docs/CANDIDATES.md](docs/CANDIDATES.md), and
+The Go backend writes a package for each grammar that the maintainers choose.
+The set of 185 grammars is in [docs/CANDIDATES.md](docs/CANDIDATES.md), and
 [docs/GRAMMAR.md](docs/GRAMMAR.md) says how a grammar is added. These are the
 packages, one for each fixture grammar:
 
@@ -809,7 +809,7 @@ for a person. The folder `docs/` holds the other documents:
 | --- | --- |
 | [docs/PLAN.md](docs/PLAN.md) | the status of the work, the plan, the testing plan, the phases and any open question |
 | [docs/GRAMMAR.md](docs/GRAMMAR.md) | the rules for adding a grammar and porting its scanner |
-| [docs/CANDIDATES.md](docs/CANDIDATES.md) | the set of grammars that Ken accepted, and how it was measured |
+| [docs/CANDIDATES.md](docs/CANDIDATES.md) | the set of grammars that the maintainer accepted, and how it was measured |
 | [docs/API.md](docs/API.md) | the target Go API, from the working C example |
 | [docs/UPSTREAM.md](docs/UPSTREAM.md) | the rules for porting upstream tree-sitter and each change that it makes |
 | [docs/RLINE.md](docs/RLINE.md) | what rline gets from transit, for the coding agents that work in rline |

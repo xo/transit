@@ -2,8 +2,9 @@
 
 Status: Decided, amended by D69.
 
-Ken decided on 2026-09-29, answering question 53, that transit adds the query
-predicate `#lua-match?` now, as an API that upstream does not have (D28).
+The maintainer decided on 2026-09-29, answering question 53, that transit adds
+the query predicate `#lua-match?` now, as an API that upstream does not have
+(D28).
 
 `#lua-match?` and `#not-lua-match?` hold when the text of a capture matches a
 Lua pattern, as Neovim evaluates them. `#match?` and its relatives stay as the

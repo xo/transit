@@ -4,14 +4,15 @@ This document lists work that is known and not done. Each item names the
 decision or the question that found it.
 
 A decision is not a backlog item. It goes in [`decisions/`](decisions/README.md).
-A question for Ken goes at the end of [`PLAN.md`](PLAN.md), under Open
-questions for Ken. When an item here is done, delete it, and record in
-`decisions/` anything that was decided on the way (dbmeta D110).
+A question for the maintainers goes at the end of [`PLAN.md`](PLAN.md), under
+Open questions for the maintainers. When an item here is done, delete it, and
+record in `decisions/` anything that was decided on the way (dbmeta D110).
 
 ## Units in progress
 
 An agent claims a unit of port work here before it starts, with the unit, the
-agent and the date, and deletes the claim when Ken commits the unit (D50, D61).
+agent and the date, and deletes the claim when the maintainers commit the unit
+(D50, D61).
 
 | Unit | Agent | Date |
 | --- | --- | --- |
@@ -145,7 +146,7 @@ token to the grammar `postgres`. These faults remain:
   layer. Its keywords, names and literals keep their colors, but a function
   name gets the color of a variable. The grammar `postgres` can take an
   expression alone as its whole input. That costs 203 parse states and 90
-  large states, and the package gets about 0.3 MB larger. Ken decides
+  large states, and the package gets about 0.3 MB larger. The maintainers decide
   whether usql, which reads no injection, pays for it.
 - The body of a function or of a `DO` block in single quotes gets no
   injection, because its text holds the quotes and each quote in it is
@@ -556,7 +557,7 @@ The second part of the generic SQL grammar that xo writes (D143) reads the
 scripting, the pipe syntax and the other forms of the documentation of
 Snowflake, BigQuery and Databricks. It leaves out these forms, because
 each costs more parse states than it is worth today, or it needs an
-external scanner. Ken decides which of them the grammar reads:
+external scanner. The maintainers decide which of them the grammar reads:
 
 - The flow operator `->>` of Snowflake, as in `SHOW TABLES ->> SELECT *
   FROM $1`. It cost about 230 parse states and 23 large states, because
@@ -574,8 +575,8 @@ external scanner. Ken decides which of them the grammar reads:
 
 blitz, the Markdown renderer of xo, has a hook that highlights a fenced
 code block. The hook gets the first word of the info string, such as `sh`,
-`yml` or `rust,ignore`, and the code. Ken asked on 2026-11-12 for a list,
-most used first, of the languages that GitHub highlights, so that xo can
+`yml` or `rust,ignore`, and the code. The maintainer asked on 2026-11-12 for a
+list, most used first, of the languages that GitHub highlights, so that xo can
 write a clean, small grammar for each one that uses little memory.
 Questions 113 to 115 at the end of `PLAN.md` ask where these grammars go,
 how a consumer finds the grammar for a fence word, and what size limit a

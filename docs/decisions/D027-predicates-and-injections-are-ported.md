@@ -2,8 +2,8 @@
 
 Status: Decided, amends D7.
 
-Ken decided on 2026-09-29, answering questions 29 and 30, that transit ports
-two parts that D7 left out:
+The maintainer decided on 2026-09-29, answering questions 29 and 30, that
+transit ports two parts that D7 left out:
 
 1. The evaluation of query predicates, from `lib/binding_rust/lib.rs`: `eq?`,
    `not-eq?`, `any-eq?`, `any-not-eq?`, `match?`, `not-match?`, `any-match?`,

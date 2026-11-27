@@ -15,7 +15,7 @@ runtime takes new nodes from chunks of 512 (D62), so one allocation for each
 8 times for json, 7 to 20 for c, 8 to 20 for javascript, 13 to 43 for python
 and 8 to 15 for rust, from 5 KB to 40 KB, and Go takes about the time of C.
 
-Ken decided on 2026-10-01, answering question 64:
+The maintainer decided on 2026-10-01, answering question 64:
 
 1. Target 3 is: a parse after one key allocates a small, fixed number of
    times, plus one chunk for each 512 new nodes that the parse makes. So the

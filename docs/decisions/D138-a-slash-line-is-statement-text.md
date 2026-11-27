@@ -7,7 +7,7 @@ with the option `AnonymousBlocks` on. That form comes from SQL*Plus, the
 client of Oracle. usql works as psql does, not as the client of each
 database, and psql has no `/` terminator.
 
-Ken decided on 2026-11-04, through the usql peer:
+The maintainer decided on 2026-11-04, through the usql peer:
 
 1. The usql grammar has no node `slash`. A line with only `/` is the text of
    a statement, with `AnonymousBlocks` on or off.
@@ -27,4 +27,4 @@ Ken decided on 2026-11-04, through the usql peer:
 
 So the script `end;`, then a `/` line, then `select 1 from dual;` sends
 `/` and `select 1 from dual` to Oracle as one statement, and Oracle refuses
-it. psql does the same, and Ken accepts it.
+it. psql does the same, and the maintainer accepts it.

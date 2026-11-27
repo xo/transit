@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-30 two parts of the package `inject` (D27):
+The maintainer decided on 2026-09-30 two parts of the package `inject` (D27):
 
 1. `inject` takes the text as `[]byte` in UTF-8, as `Parser.Parse` does. The
    highlighter of upstream also parses UTF-16, and `inject` does not. rline

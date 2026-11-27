@@ -8,7 +8,7 @@ of a test grammar from the upstream checkout, and it ran only at the base
 commit. So a runtime commit could not be ported ahead of the generator
 commits that come before it.
 
-Ken decided on 2026-10-10, answering questions 86 and 87:
+The maintainer decided on 2026-10-10, answering questions 86 and 87:
 
 1. Phase 6 ports the upstream commits in the order of upstream, the
    generator commits too, one transit commit for each upstream commit.

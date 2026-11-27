@@ -2,11 +2,11 @@
 
 Status: Decided, amends D36.
 
-D36 sets three tiers of CI. On 2026-09-29 Ken chose to wait with the nightly
-tier, so the tests of `test/cgrammar` skip in CI. They need a checkout of
-upstream and a cache of grammars, and CI has neither.
+D36 sets three tiers of CI. On 2026-09-29 the maintainer chose to wait with the
+nightly tier, so the tests of `test/cgrammar` skip in CI. They need a checkout
+of upstream and a cache of grammars, and CI has neither.
 
-Ken decided on 2026-10-10, answering question 90:
+The maintainer decided on 2026-10-10, answering question 90:
 
 1. The nightly tier starts now. A workflow runs each night on linux/amd64.
 2. The workflow checks out upstream at the commit in `upstream.txt`, fetches

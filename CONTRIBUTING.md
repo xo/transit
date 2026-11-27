@@ -11,11 +11,12 @@ Before you change anything, read three things:
    file each. Read the status of a decision before the decision.
 
 Do not decide an open question on your own. Add it to the end of
-`docs/PLAN.md`, and ask Ken.
+`docs/PLAN.md`, and ask the maintainers. The maintainers are the people who
+own `github.com/xo/transit` and decide its plan.
 
-Ken accepted `docs/API.md` on 2026-10-01, and that ended phase 1 (D103).
-Phases 2 to 5 are done. On 2026-10-10, phase 6 ported every upstream commit
-up to `e9930e09`, and transit follows upstream from there. On 2026-10-28,
+The maintainer accepted `docs/API.md` on 2026-10-01, and that ended phase 1
+(D103). Phases 2 to 5 are done. On 2026-10-10, phase 6 ported every upstream
+commit up to `e9930e09`, and transit follows upstream from there. On 2026-10-28,
 transit reached `dfe77085`. The latest tag of each module is `v0.5.1`. The module `_example` has no tag. Code follows the
 plan and the decisions.
 
@@ -66,7 +67,7 @@ person. The root `.gitignore` ignores it.
 ## Before you send a change
 
 Run the commands under "Before you stage" in [`AGENTS.md`](AGENTS.md). Then
-stage the change for review. Ken commits.
+stage the change for review. The maintainers commit.
 
 CI runs the same commands on each push, in `.github/workflows/test.yml`.
 There, the comparisons with the C runtime skip, because CI has no checkout of
@@ -76,8 +77,8 @@ module, so that the comparisons run (D118).
 
 ## Releases
 
-Ken makes each release. Each module has tags of its own (D43, D99). To
-release every module at a version such as `v0.2.0`:
+The maintainers make each release. Each module has tags of its own (D43, D99).
+To release every module at a version such as `v0.2.0`:
 
 1. Run `./gen.sh -r v0.2.0`. Each `go.mod` then requires that version of each
    module of the repository that it requires. The replace blocks stay, so a

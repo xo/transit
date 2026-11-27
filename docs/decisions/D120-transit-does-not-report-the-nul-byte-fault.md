@@ -10,5 +10,5 @@ anonymous token `"\u0000"`, and `SymbolForName("\x00", false)` finds no
 symbol for it. transit ports the fault (hard rule 6), and the check of the
 node types in `internal/grammartest` skips such a name.
 
-Ken decided on 2026-10-28 that transit does not report the fault upstream.
-The port keeps the fault, and the check keeps the skip.
+The maintainer decided on 2026-10-28 that transit does not report the fault
+upstream. The port keeps the fault, and the check keeps the skip.

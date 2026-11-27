@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 55, that the first API that
-upstream does not have (D28) is:
+The maintainer decided on 2026-09-29, answering question 55, that the first API
+that upstream does not have (D28) is:
 
     func (p *Parser) StatesAt(ctx context.Context, src []byte, offset int, old *Tree) ([]StateID, error)
 

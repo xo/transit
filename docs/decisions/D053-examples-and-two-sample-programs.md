@@ -2,7 +2,7 @@
 
 Status: Decided, amended by D115.
 
-Ken decided on 2026-09-29, answering question 52, that transit ships:
+The maintainer decided on 2026-09-29, answering question 52, that transit ships:
 
 1. Example functions in `example_test.go` for each package, which
    pkg.go.dev shows, as dburl and tblfmt have.

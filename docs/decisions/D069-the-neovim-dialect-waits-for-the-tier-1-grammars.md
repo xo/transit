@@ -2,9 +2,9 @@
 
 Status: Decided, amends D55.
 
-Ken decided on 2026-09-30 that transit does not build `#lua-match?` and
-`#not-lua-match?` now, and that support for the rest of the Neovim dialect of
-queries is an excursion that is not worth doing now. D55 added `#lua-match?`
+The maintainer decided on 2026-09-30 that transit does not build `#lua-match?`
+and `#not-lua-match?` now, and that support for the rest of the Neovim dialect
+of queries is an excursion that is not worth doing now. D55 added `#lua-match?`
 as an API that upstream does not have (D28). It waits, with the other
 predicates and directives of Neovim, until the work on the tier 1 grammars
 needs it. [`NEOVIM.md`](../NEOVIM.md) lists the names of the dialect, the

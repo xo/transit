@@ -8,7 +8,7 @@ split a `CREATE PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT` into several
 statements, and each SQL layer had an error. The splitter of usql does the
 same today.
 
-Ken decided on 2026-10-08, answering question 81:
+The maintainer decided on 2026-10-08, answering question 81:
 
 1. `usql.Options` gets a new option. With it on, the scanner counts `BEGIN`
    and `END` after `CREATE ... PROCEDURE`, `FUNCTION`, `TRIGGER` or `EVENT`,

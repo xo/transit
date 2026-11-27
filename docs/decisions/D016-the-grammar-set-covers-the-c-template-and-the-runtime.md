@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that transit builds a comprehensive set of
+The maintainer decided on 2026-09-29 that transit builds a comprehensive set of
 grammars with two goals:
 
 1. The set reaches nearly every path of the C code that upstream `render.rs`
@@ -13,5 +13,5 @@ The set prefers the grammars of the upstream `tree-sitter` project. Past
 those, it takes the grammars that are most used and maintained.
 
 Gemini and DeepSeek were asked for the most used grammars. The proposed set,
-and how it was measured, is in [`docs/CANDIDATES.md`](../CANDIDATES.md). Ken
-accepted the set on 2026-09-29 (D18).
+and how it was measured, is in [`docs/CANDIDATES.md`](../CANDIDATES.md). The
+maintainer accepted the set on 2026-09-29 (D18).

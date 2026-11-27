@@ -2,8 +2,8 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 32, that the Go form of a
-subtree is chosen at the start of phase 3, by a benchmark of two forms:
+The maintainer decided on 2026-09-29, answering question 32, that the Go form of
+a subtree is chosen at the start of phase 3, by a benchmark of two forms:
 
 1. A pointer to a struct that holds a slice of its children.
 2. An index into slices that one tree owns.

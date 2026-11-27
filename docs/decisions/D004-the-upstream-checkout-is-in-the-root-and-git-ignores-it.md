@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken put a checkout of upstream tree-sitter in `tree-sitter/`, in the root of
-this repository, on 2026-09-29, and asked that git ignore it. `.gitignore`
-holds `/tree-sitter/`.
+The maintainer put a checkout of upstream tree-sitter in `tree-sitter/`, in the
+root of this repository, on 2026-09-29, and asked that git ignore it.
+`.gitignore` holds `/tree-sitter/`.
 
 The checkout is the reference for the port. A person or an agent reads it,
 runs `git log` and `git diff` in it, and builds the upstream tool from it to

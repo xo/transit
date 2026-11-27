@@ -2,8 +2,8 @@
 
 Status: Decided, amended by D82.
 
-Ken decided on 2026-09-30 these rules of the Go backend and of the package
-that it writes for a grammar (D26, D74):
+The maintainer decided on 2026-09-30 these rules of the Go backend and of the
+package that it writes for a grammar (D26, D74):
 
 1. The constants of the symbols and the fields come from the names of the C
    enums that render.rs makes, after its own suffixes for names that

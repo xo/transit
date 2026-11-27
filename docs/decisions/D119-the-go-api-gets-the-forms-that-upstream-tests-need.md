@@ -7,8 +7,8 @@ binding that the Go API did not have, so they skip or are not ported. The
 list in "Choose whether some upstream tests get a Go form" of
 `docs/BACKLOG.md` named them.
 
-Ken decided on 2026-10-10, answering question 91, that the Go API gets these
-forms, and that their tests are ported:
+The maintainer decided on 2026-10-10, answering question 91, that the Go API
+gets these forms, and that their tests are ported:
 
 1. A decode function that the parser calls to read a text in an encoding
    that the runtime does not know, for `test_decode_utf32`,
@@ -20,5 +20,5 @@ forms, and that their tests are ported:
 3. A copy of a query for `ts_query_copy`, for `TestQueryDeepClone`.
 
 The names and the shapes follow the Rust binding in Go idioms (D25), and
-`docs/API.md` records them. Ken chose the form of point 2 on 2026-10-10,
-answering question 92.
+`docs/API.md` records them. The maintainer chose the form of point 2 on
+2026-10-10, answering question 92.

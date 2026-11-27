@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that the transit generator has pluggable backends,
-and upstream has none. A backend takes the tables and the grammar that the
-generator builds, and it writes a parser in one target language. Upstream
+The maintainer decided on 2026-09-29 that the transit generator has pluggable
+backends, and upstream has none. A backend takes the tables and the grammar that
+the generator builds, and it writes a parser in one target language. Upstream
 writes only C, from `render.rs`.
 
 transit has two backends, and they are written in this order:

@@ -10,7 +10,7 @@ backslash as the second byte of a character, such as 表 in Shift JIS. Such
 a string then lost its closing quote. The usql peer raised this on
 2026-11-05.
 
-Ken decided on 2026-11-05, answering question 111:
+The maintainer decided on 2026-11-05, answering question 111:
 
 1. `usql.Options` has a new field, `BackslashEscapes`. The sense is
    positive, as for `Brackets`.

@@ -8,8 +8,8 @@ not show. usql also splits a query that defines a SQL routine inline, as in
 `WITH FUNCTION f() ... BEGIN ... END SELECT f()`, at the semicolons of the
 body of the routine.
 
-Ken decided on 2026-11-02, answering question 105 and three choices of the
-Trino grammar:
+The maintainer decided on 2026-11-02, answering question 105 and three choices
+of the Trino grammar:
 
 1. The value of a property of `WITH SESSION`, and the version after
    `FOR VERSION AS OF` and `FOR TIMESTAMP AS OF`, take any expression,

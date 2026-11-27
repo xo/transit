@@ -11,7 +11,7 @@ of its own the generic SQL grammar of `DerekStride/tree-sitter-sql`, in
 `questdb`. That grammar follows no reference, its `parser.go` is 6.4 MB, and
 transit cannot fix its faults without a fork.
 
-Ken decided on 2026-11-09, answering question 112:
+The maintainer decided on 2026-11-09, answering question 112:
 
 1. xo writes a generic SQL grammar, as it wrote the grammars of D126 and
    D127. It replaces the grammar of `DerekStride/tree-sitter-sql` in
@@ -37,7 +37,7 @@ Ken decided on 2026-11-09, answering question 112:
 6. `DerekStride/tree-sitter-sql` stays in the golden set, but it gets no Go
    package, as `m-novikov/tree-sitter-sql` does (D106 point 1).
 
-Ken decided on 2026-11-09, after part 1:
+The maintainer decided on 2026-11-09, after part 1:
 
 7. A string takes backslash escapes, as in Snowflake, BigQuery and
    Databricks. The grammar is one language for every fallback dialect, so
@@ -47,7 +47,7 @@ Ken decided on 2026-11-09, after part 1:
    recovery of tree-sitter keeps an error inside its statement, and a typo
    in a known statement stays visible.
 
-Ken decided on 2026-11-09, after part 2:
+The maintainer decided on 2026-11-09, after part 2:
 
 9. The grammar keeps the scripting of the three dialects, which costs about
    190 parse states, and the pipe syntax, the queries that start with

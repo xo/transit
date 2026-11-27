@@ -2,9 +2,9 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29, answering question 58, that the generator gives
-the text of Go's `encoding/json` for a `grammar.json` that is not valid JSON.
-This is a deliberate difference from upstream (hard rule 6).
+The maintainer decided on 2026-09-29, answering question 58, that the generator
+gives the text of Go's `encoding/json` for a `grammar.json` that is not valid
+JSON. This is a deliberate difference from upstream (hard rule 6).
 
 Upstream decodes `grammar.json` with the Rust crate `serde_json`, and its
 error gives the text of that crate, such as

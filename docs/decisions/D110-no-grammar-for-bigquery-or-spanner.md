@@ -7,6 +7,6 @@ Two grammars of the set parse GoogleSQL, the language of the dialects
 `kitagry/tree-sitter-bigquery`. Question 77 asked which one gets the module
 `grammars/bigquery`.
 
-Ken decided on 2026-10-08, answering question 77, that transit makes no
-grammar for `bigquery` or `spanner`. Neither grammar gets a Go package. Both
+The maintainer decided on 2026-10-08, answering question 77, that transit makes
+no grammar for `bigquery` or `spanner`. Neither grammar gets a Go package. Both
 stay in the golden set, as `m-novikov/tree-sitter-sql` does (D106).

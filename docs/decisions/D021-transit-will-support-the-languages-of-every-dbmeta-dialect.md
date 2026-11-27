@@ -2,10 +2,10 @@
 
 Status: Decided.
 
-Ken decided on 2026-09-29 that usql supports SQL-like languages as well as
-SQL, and that the languages of the dialects that dbmeta tests, verifies and
-stages are to be supported in transit in time. A SQL-like language is a query
-language that is not SQL, such as CQL, SQL++, Cypher, SurrealQL or SPARQL.
+The maintainer decided on 2026-09-29 that usql supports SQL-like languages as
+well as SQL, and that the languages of the dialects that dbmeta tests, verifies
+and stages are to be supported in transit in time. A SQL-like language is a
+query language that is not SQL, such as CQL, SQL++, Cypher, SurrealQL or SPARQL.
 
 dbmeta listed its dialects on 2026-09-29, from `dbrun list --json all`.
 "The dialects of dbmeta" in [`docs/CANDIDATES.md`](../CANDIDATES.md) holds the
