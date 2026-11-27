@@ -119,31 +119,31 @@ Each grammar package holds the queries of its grammar in `Queries`, such as
 gives a color to each capture name. It bundles the styles of chroma and
 other styles, in dark and light forms.
 
-These images show the samples of three grammars in the style `monokai`,
+These images show the samples of three grammars in the style `onedark`,
 which is dark, and the style `github`, which is light. The body of the
 PostgreSQL function is in PL/pgSQL, and the grammar `plpgsql` highlights it
 through an injection. The third image is the input of usql, with its meta
 commands and variables:
 
-![PostgreSQL in the styles monokai and github](docs/images/lang-postgres.svg)
+![PostgreSQL in the styles onedark and github](docs/images/lang-postgres.svg)
 
-![Go in the styles monokai and github](docs/images/lang-go.svg)
+![Go in the styles onedark and github](docs/images/lang-go.svg)
 
-![The input of usql in the styles monokai and github](docs/images/lang-usql.svg)
+![The input of usql in the styles onedark and github](docs/images/lang-usql.svg)
 
 The command `test/cmd/stylesvg` draws these images. It can draw each grammar
 in each style. To draw these three again, run these commands in the root of
 the repository:
 
 ```sh
-(cd test && go run ./cmd/stylesvg -lang postgres,go,usql -style monokai,github -cols 2 -out /tmp/stylesvg)
+(cd test && go run ./cmd/stylesvg -lang postgres,go,usql -style onedark,github -cols 2 -out /tmp/stylesvg)
 cp /tmp/stylesvg/lang-*.svg docs/images/
 ```
 
 This code highlights the Go code
 `func (c Circle) Area() float64 { return math.Pi * c.R * c.R }` with the
 highlight query of the package `grammars/go`, and gives each capture the
-color of the style `monokai`. It comes from `Example_highlight` of
+color of the style `onedark`. It comes from `Example_highlight` of
 `grammars/go`. `Captures` gives the
 captures in the order of the text, which is the order that a highlighter
 needs:
@@ -157,9 +157,9 @@ query, err := transit.NewQuery(golang.Language(), string(text))
 if err != nil {
 	log.Fatal(err)
 }
-style, ok := styles.Get("monokai")
+style, ok := styles.Get("onedark")
 if !ok {
-	log.Fatal("no style monokai")
+	log.Fatal("no style onedark")
 }
 names := query.CaptureNames()
 cursor := transit.NewQueryCursor()
@@ -171,10 +171,10 @@ for m, i := range cursor.Captures(context.Background(), query, tree.RootNode(), 
 ```
 
 ```text
-keyword          func     #66d9ef
-variable         c        #f8f8f2
-type             Circle   #66d9ef
-function.method  Area     #a6e22e
+keyword          func     #c678dd
+variable         c        #e06c75
+type             Circle   #e5c07b
+function.method  Area     #61afef
 ...
 ```
 
@@ -397,7 +397,7 @@ transit as rline and usql will (D53). Run them in the folder `_example`:
 
 | Program | What it does |
 | --- | --- |
-| `go run ./highlight -dialect mysql -style monokai -colors 256` | It types a text of usql one key at a time, parses again after each key, and prints the text in the colors of a style |
+| `go run ./highlight -dialect mysql -style onedark -colors 256` | It types a text of usql one key at a time, parses again after each key, and prints the text in the colors of a style |
 | `go run ./complete -dialect postgres -text 'select * from '` | It lists the keywords and the kinds of node that can come at a cursor in a SQL statement |
 
 The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,

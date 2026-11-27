@@ -40,7 +40,7 @@ func highlights(src []byte, f func(name string, n transit.Node)) {
 }
 
 // This example highlights Go code with the highlight query of the package,
-// and gives each capture the color of the style monokai of the module
+// and gives each capture the color of the style onedark of the module
 // styles. A capture name that the style does not give takes the entry of
 // its longest prefix. A node can have more than one capture, such as Area,
 // and a highlighter uses the first one.
@@ -62,9 +62,9 @@ func Example_highlight() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	style, ok := styles.Get("monokai")
+	style, ok := styles.Get("onedark")
 	if !ok {
-		log.Fatal("no style monokai")
+		log.Fatal("no style onedark")
 	}
 	names := query.CaptureNames()
 	cursor := transit.NewQueryCursor()
@@ -74,21 +74,21 @@ func Example_highlight() {
 		fmt.Printf("%-16s %-8s %s\n", name, c.Node.Text(src), style.Lookup(name).Fg)
 	}
 	// Output:
-	// keyword          func     #66d9ef
-	// variable         c        #f8f8f2
-	// type             Circle   #66d9ef
-	// function.method  Area     #a6e22e
-	// property         Area     #f8f8f2
-	// type             float64  #66d9ef
-	// keyword          return   #66d9ef
-	// variable         math     #f8f8f2
-	// property         Pi       #f8f8f2
-	// operator         *        #f92672
-	// variable         c        #f8f8f2
-	// property         R        #f8f8f2
-	// operator         *        #f92672
-	// variable         c        #f8f8f2
-	// property         R        #f8f8f2
+	// keyword          func     #c678dd
+	// variable         c        #e06c75
+	// type             Circle   #e5c07b
+	// function.method  Area     #61afef
+	// property         Area     #e06c75
+	// type             float64  #e5c07b
+	// keyword          return   #c678dd
+	// variable         math     #e06c75
+	// property         Pi       #e06c75
+	// operator         *        #56b6c2
+	// variable         c        #e06c75
+	// property         R        #e06c75
+	// operator         *        #56b6c2
+	// variable         c        #e06c75
+	// property         R        #e06c75
 }
 
 // This example writes Go code to a terminal in the colors of a style. It
@@ -97,9 +97,9 @@ func Example_highlight() {
 // with no color. A terminal of 256 colors needs Color.To256.
 func Example_ansi() {
 	src := []byte(`x := "hi" // greet`)
-	style, ok := styles.Get("monokai")
+	style, ok := styles.Get("onedark")
 	if !ok {
-		log.Fatal("no style monokai")
+		log.Fatal("no style onedark")
 	}
 	var b strings.Builder
 	end := 0
@@ -119,5 +119,5 @@ func Example_ansi() {
 	b.Write(src[end:])
 	fmt.Printf("%q\n", b.String())
 	// Output:
-	// "\x1b[38;2;248;248;242mx\x1b[0m \x1b[38;2;249;38;114m:=\x1b[0m \x1b[38;2;230;219;116m\"hi\"\x1b[0m \x1b[38;2;117;113;94m// greet\x1b[0m"
+	// "\x1b[38;2;224;108;117mx\x1b[0m \x1b[38;2;86;182;194m:=\x1b[0m \x1b[38;2;152;195;121m\"hi\"\x1b[0m \x1b[38;2;127;132;142m// greet\x1b[0m"
 }
