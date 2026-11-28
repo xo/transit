@@ -2,6 +2,6 @@ module github.com/xo/transit/grammars/postgres
 
 go 1.27.1
 
-require github.com/xo/transit v0.7.8
+require github.com/xo/transit v0.7.9
 
 replace github.com/xo/transit => ../..
