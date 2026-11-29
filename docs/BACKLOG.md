@@ -578,9 +578,11 @@ code block. The hook gets the first word of the info string, such as `sh`,
 `yml` or `rust,ignore`, and the code. The maintainer asked on 2026-11-12 for a
 list, most used first, of the languages that GitHub highlights, so that xo can
 write a clean, small grammar for each one that uses little memory.
-Questions 113 to 115 at the end of `PLAN.md` ask where these grammars go,
-how a consumer finds the grammar for a fence word, and what size limit a
-grammar has.
+xo writes a small grammar for each language, also for a language that has a
+fixture, in a module with another name, such as `grammars/shell` next to
+`grammars/bash` (D145). The package `fence` maps a fence word to the name of
+a language (D146). The `parser.go` of a small grammar is at most 1 MB
+(D147).
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -689,7 +691,8 @@ Notes for the work:
 5. blitz asked for one table, built from the names, aliases and
    extensions of `languages.yml`, that maps a fence word to a grammar, with
    the step that lowercases the word and cuts it at `,`, `{` and a space.
-   rline, usql and blitz can share it. Question 114 asks about it.
+   rline, usql and blitz can share it. D146 puts it in the package
+   `fence`, which returns the name of a language.
 
 ## The setup of the repository
 

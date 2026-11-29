@@ -163,3 +163,7 @@ An open question is not a decision. It goes at the end of
 | [D142](D142-backslash-escapes-are-an-option.md) | A backslash escape in a string is an option of the usql grammar | Decided, amends D105 and D108 |
 | [D143](D143-xo-writes-the-generic-sql-grammar.md) | xo writes the generic SQL grammar | Decided, amends D106 |
 | [D144](D144-a-package-is-one-statement.md) | A package and a type body are each one statement | Decided, amends D138 |
+| [D145](D145-a-small-grammar-for-each-markdown-language.md) | A small grammar for each language of a Markdown code block | Decided |
+| [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
+| [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
+| [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |

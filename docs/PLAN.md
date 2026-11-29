@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D144 record the answers and the other choices of
+came. The decisions D1 to D148 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -1044,44 +1044,8 @@ peer raised question 108 on 2026-11-04, and D139 records the answer. It
 raised questions 109 to 111 on 2026-11-05, and D140 to D142 record the
 answers. Question 112 asked whether xo writes the generic SQL grammar, and
 D143 records the answer. On 2026-11-12, the list of small grammars for
-the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115.
-The next question is question 116.
-
-### Question 113. Where do the small grammars for Markdown go?
-
-xo will write small grammars for the code blocks of Markdown, as
-"Write small grammars for the code blocks of Markdown" in `BACKLOG.md`
-says. For a language that has no grammar in transit, such as YAML, CSS or
-TOML, the grammar can go in `grammars/<name>/`, as each grammar does now.
-Eleven languages of tiers 1 and 2 already have a fixture grammar, such as
-Shell, Python and JavaScript. The tests of phase 3 compare those fixtures
-with the C runtime, so they must stay. The maintainers decide one of these:
-
-1. xo writes a small grammar for a language with no grammar only, and a
-   consumer uses the fixture for the other languages.
-2. xo also writes a small grammar for each language that has a fixture,
-   in a module with another name, such as `grammars/shell` next to
-   `grammars/bash`.
-3. Another layout that the maintainers name.
-
-### Question 114. Does transit give a table from a fence word to a grammar?
-
-blitz passes the first word of the info string of a fence to its hook. Its
-peer asked for one table, from the names, aliases and extensions of
-`languages.yml` of Linguist, that maps that word to a grammar, with the
-step that lowercases the word and cuts it at `,`, `{` and a space. GitHub
-uses the same table. `languages.yml` has the MIT license. A command in
-`test/cmd` can write the table, as `test/cmd/chromastyles` writes the
-styles. The maintainers decide whether transit gives this table, and in which
-package. The root package cannot import a grammar package, so a function
-that returns a grammar needs a package that imports them all, or a table
-of names that the consumer completes.
-
-### Question 115. What size limit does a small grammar have?
-
-The maintainer asked for grammars that use little memory. Today `parser.go` of
-the fixtures runs from 23 KB for JSON to 11 MB for C++. The maintainers decide a
-limit for the `parser.go` of a small grammar, such as 1 MB, or that each
-grammar is as small as its language allows, with no fixed limit.
+the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115,
+and D145 to D147 record the answers. No question is open. The next question
+is question 116.
 
 Raise a new question here rather than deciding one alone.
