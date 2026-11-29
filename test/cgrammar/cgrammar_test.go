@@ -96,10 +96,18 @@ func recorded(t *testing.T, root string, sets ...string) []fixture {
 // grammarDirs returns the folder of a grammar in the cache of the golden
 // harness, and the folder of its corpus: test/corpus in the folder of the
 // grammar, or in the nearest folder above it. A grammar that xo writes finds
-// the corpus of its module this way.
+// the corpus of its module this way. A grammar that xo writes is in this
+// repository, so its folder is in the working tree and not in the cache.
+// Then a test reads its scanner as it is now, with no new run of the
+// harness.
 func grammarDirs(cache string, f fixture) (string, string) {
 	repo := strings.TrimPrefix(f.Repository, "https://github.com/")
 	checkout := filepath.Join(cache, "grammars", filepath.FromSlash(repo))
+	if repo == "xo/transit" {
+		if root, err := Root(); err == nil {
+			checkout = root
+		}
+	}
 	dir := filepath.Join(checkout, f.Path)
 	for p := dir; ; p = filepath.Dir(p) {
 		corpus := filepath.Join(p, "test", "corpus")

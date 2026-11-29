@@ -163,8 +163,21 @@ func buildRuntime(ctx context.Context, root, cache string, mode buildMode) (stri
 	return out, os.Rename(tmp, out)
 }
 
+// GrammarJSON returns the path of the grammar.json of the grammar in the
+// folder dir. It is src/grammar.json, as the golden harness writes it in the
+// cache, or grammar.json in dir, as a grammar package that xo writes holds
+// it.
+func GrammarJSON(dir string) string {
+	path := filepath.Join(dir, "src", "grammar.json")
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+	return filepath.Join(dir, "grammar.json")
+}
+
 // BuildGrammar builds the shared library of the grammar in the folder dir,
-// which holds src/grammar.json and the scanner, in the cache, and returns
+// which holds its grammar.json, as GrammarJSON finds it, and the scanner in
+// src, in the cache, and returns
 // its path. It generates parser.c at ABI 15 with the generator of transit,
 // and compiles it with the headers of generate/templates and the scanner
 // of the grammar. The version of the grammar is 0.0.0. A library of the same
@@ -213,7 +226,7 @@ func buildGrammarVersion(ctx context.Context, dir, cache string, mode buildMode)
 // build mode.
 func buildGrammar(ctx context.Context, dir, cache string, version *generate.SemanticVersion, mode buildMode) (string, error) {
 	src := filepath.Join(dir, "src")
-	grammarJSON := filepath.Join(src, "grammar.json")
+	grammarJSON := GrammarJSON(dir)
 	if _, err := os.Stat(grammarJSON); err != nil {
 		return "", fmt.Errorf("finding the grammar in %s: %w", dir, ErrMissing)
 	}
@@ -343,6 +356,10 @@ func buildLibrary(ctx context.Context, grammarJSON []byte, version *generate.Sem
 func scannerFiles(src string) ([]string, error) {
 	var out []string
 	err := filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
+		if path == src && errors.Is(err, fs.ErrNotExist) {
+			// a grammar with no scanner can have no src folder
+			return nil
+		}
 		if err != nil {
 			return err
 		}

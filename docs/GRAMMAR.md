@@ -658,8 +658,12 @@ that it runs into the cache, as part of the checkout of the repository
 `xo/transit`. It replaces only the copies of the modules that it runs. It
 finds such a module by its `grammar.js`, at the root of the module or in a
 package folder, which no module of another repository holds (D104). The
-cache is where the other sets and the test module find a grammar. The
-upstream tool makes the `grammar.json` of each grammar from its
+cache is where the other sets of the harness find a grammar. The test
+module does not use that copy. It reads a grammar that xo writes from the
+working tree, with the `grammar.json` of its package folder and the
+`src/scanner.c` as it is now. So after a change to a scanner,
+`test/cgrammar` compares the new C scanner with the new Go scanner with no
+new run of the harness. The upstream tool makes the `grammar.json` of each grammar from its
 `grammar.js`, and the harness writes it into the folder of the package. The
 entry of the grammar has no tag and no commit. After a change to a grammar,
 run the harness on it, then generate its package again:

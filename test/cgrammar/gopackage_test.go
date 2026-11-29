@@ -568,7 +568,7 @@ func (b *goBackend) Render(in *generate.RenderInput) (string, error) {
 // at ABI 15 and with the version 0.0.0, as BuildGrammar does.
 func generateGo(t *testing.T, dir string) *goBackend {
 	t.Helper()
-	grammarJSON, err := os.ReadFile(filepath.Join(dir, "src", "grammar.json"))
+	grammarJSON, err := os.ReadFile(GrammarJSON(dir))
 	if err != nil {
 		t.Fatal(err)
 	}

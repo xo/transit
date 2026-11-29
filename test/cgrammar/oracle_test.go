@@ -46,7 +46,7 @@ func oracleLanguages(t *testing.T, root, cache string, names ...string) []Oracle
 		if err != nil {
 			t.Fatal(err)
 		}
-		gb, err := os.ReadFile(filepath.Join(dir, "src", "grammar.json"))
+		gb, err := os.ReadFile(GrammarJSON(dir))
 		if err != nil {
 			t.Fatal(err)
 		}
