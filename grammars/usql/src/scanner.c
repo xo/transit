@@ -1242,8 +1242,12 @@ static bool scan_variable_start(Scanner *s, TSLexer *lexer, const bool *valid_sy
   advance(lexer);
   int32_t c = lexer->lookahead;
   if (c == ':') {
-    // :: is a cast
-    advance(lexer);
+    // In SQL and in a list of options, :: is text, as a cast is. In an
+    // argument of a meta command, psql reads it as a colon and the colon of
+    // a variable.
+    if (ctx != CONTEXT_ARGUMENT) {
+      advance(lexer);
+    }
     lexer->mark_end(lexer);
     return scan_text(s, lexer, valid_symbols, options, ctx, true, ':');
   }
@@ -1438,6 +1442,12 @@ static bool scan_text(Scanner *s, TSLexer *lexer, const bool *valid_symbols, int
       }
       advance(lexer);
       int32_t d = lexer->lookahead;
+      if (d == ':' && ctx == CONTEXT_ARGUMENT) {
+        // in an argument, the second colon can start a variable
+        lexer->mark_end(lexer);
+        prev = ':';
+        continue;
+      }
       if (d == ':') {
         if (blocks) {
           resolve_pending(s, c);

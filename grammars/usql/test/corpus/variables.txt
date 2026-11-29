@@ -90,6 +90,41 @@ select '1251258098.1555901285'::numeric, x::int, a:::b;
       (variable_name))))
 
 ================================================================================
+A double colon in an argument
+================================================================================
+
+\echo x::foo ::bar :::baz x::'q' a::
+\chart bar (title=a::t)
+select x::foo;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (meta_command
+    (command_name)
+    (word)
+    (variable
+      (variable_name))
+    (word)
+    (variable
+      (variable_name))
+    (word)
+    (variable
+      (variable_name))
+    (word)
+    (variable
+      (variable_name))
+    (word))
+  (meta_command
+    (command_name)
+    (word)
+    (option_list
+      (option
+        (word)
+        (word))))
+  (statement))
+
+================================================================================
 A colon that does not start a variable
 ================================================================================
 

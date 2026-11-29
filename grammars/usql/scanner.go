@@ -1218,8 +1218,12 @@ func (s *scanner) scanVariableStart(lexer *abi.Lexer, validSymbols []bool, opts 
 	advance(lexer)
 	c := lexer.Lookahead
 	if c == ':' {
-		// :: is a cast
-		advance(lexer)
+		// In SQL and in a list of options, :: is text, as a cast is. In an
+		// argument of a meta command, psql reads it as a colon and the colon
+		// of a variable.
+		if ctx != contextArgument {
+			advance(lexer)
+		}
 		lexer.MarkEnd()
 		return s.scanText(lexer, validSymbols, opts, ctx, true, ':')
 	}
@@ -1423,6 +1427,12 @@ func (s *scanner) scanText(lexer *abi.Lexer, validSymbols []bool, opts Options, 
 			}
 			advance(lexer)
 			d := lexer.Lookahead
+			if d == ':' && ctx == contextArgument {
+				// in an argument, the second colon can start a variable
+				lexer.MarkEnd()
+				prev = ':'
+				continue
+			}
 			if d == ':' {
 				if blocks {
 					s.resolvePending(c)
