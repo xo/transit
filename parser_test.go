@@ -3,11 +3,12 @@ package transit
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
 // The test module tests the parser on the fixture grammars. These tests
-// hold the checks of the input, which need no grammar.
+// hold the checks of the input and of a log line, which need no grammar.
 
 func TestParserInputChecks(t *testing.T) {
 	ctx := context.Background()
@@ -45,5 +46,25 @@ func TestParserInputChecks(t *testing.T) {
 		if _, err := test.parse(); !errors.Is(err, ErrInvalidInput) {
 			t.Errorf("%s = %v, want %v", test.name, err, ErrInvalidInput)
 		}
+	}
+}
+
+func TestParserLogLookaheadFitsTheBuffer(t *testing.T) {
+	p := NewParser()
+	var got string
+	p.SetLogger(func(_ LogType, msg string) { got = msg })
+
+	// "lexed_lookahead sym:" has 20 bytes, so 501 tabs need 1,022 more, and
+	// the last tab and the NUL do not fit. The size fills the last byte.
+	p.logLookahead(strings.Repeat("\t", 502), 7)
+	want := "lexed_lookahead sym:" + strings.Repeat(`\t`, 501) + ","
+	if got != want {
+		t.Errorf("the message has %d bytes and ends with %q, want %d bytes", len(got), got[max(len(got)-8, 0):], len(want))
+	}
+
+	// a character that fits with its escape is written
+	p.logLookahead("a\nb", 3)
+	if want := `lexed_lookahead sym:a\nb, size:3`; got != want {
+		t.Errorf("the message is %q, want %q", got, want)
 	}
 }

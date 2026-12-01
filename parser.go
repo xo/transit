@@ -235,28 +235,42 @@ func (p *Parser) writeDebugBuffer(message string) {
 	buf[n] = 0
 }
 
-// logLookahead is the macro LOG_LOOKAHEAD, after its condition. C writes
-// the escaped name byte by byte, and it can write past the end of the buffer
-// for a name of about 1,000 bytes. Go cuts the message at the size of the
-// buffer.
+// logLookahead is ts_parser__log_lookahead. It escapes the name of the
+// symbol into the buffer of the lexer, and it writes a character only when
+// its escaped form and the NUL at the end still fit. The size then fills the
+// rest of the buffer, as snprintf does.
 func (p *Parser) logLookahead(symbolName string, size uint32) {
+	bufferSize := len(p.lexer.debugBuffer)
 	b := make([]byte, 0, 64)
 	b = append(b, "lexed_lookahead sym:"...)
 	for i := 0; i < len(symbolName) && symbolName[i] != 0; i++ {
+		var escape byte
 		switch symbolName[i] {
 		case '\t':
-			b = append(b, '\\', 't')
+			escape = 't'
 		case '\n':
-			b = append(b, '\\', 'n')
+			escape = 'n'
 		case '\v':
-			b = append(b, '\\', 'v')
+			escape = 'v'
 		case '\f':
-			b = append(b, '\\', 'f')
+			escape = 'f'
 		case '\r':
-			b = append(b, '\\', 'r')
+			escape = 'r'
 		case '\\':
-			b = append(b, '\\', '\\')
+			escape = '\\'
 		default:
+			escape = 0
+		}
+		length := 1
+		if escape != 0 {
+			length = 2
+		}
+		if len(b)+length >= bufferSize {
+			break
+		}
+		if escape != 0 {
+			b = append(b, '\\', escape)
+		} else {
 			b = append(b, symbolName[i])
 		}
 	}
