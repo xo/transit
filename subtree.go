@@ -746,7 +746,7 @@ func (s subtree) summarizeChildren(language *Language) {
 			s.ptr.errorCost += child.errorCost()
 			if s.ptr.symbol == builtinSymError ||
 				s.ptr.symbol == builtinSymErrorRepeat {
-				if !child.extra() && !(child.isError() && grandchildCount == 0) {
+				if !child.extra() {
 					if child.visible() {
 						s.ptr.errorCost += errorCostPerSkippedTree
 					} else if grandchildCount > 0 {
