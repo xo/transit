@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 	"unicode/utf16"
+	"unicode/utf8"
 
 	"github.com/xo/transit"
 )
@@ -205,21 +206,38 @@ func urUTF16(s string, order binary.AppendByteOrder) []byte {
 }
 
 // urReadRecorder is ReadRecorder of tests/helpers/edits.rs: an Input that
-// gives one byte at a time, and records each offset that the parser reads.
+// gives one character at a time, and records each offset that the parser
+// reads.
 type urReadRecorder struct {
 	content     []byte
 	indicesRead []int
 }
 
-// ReadAt is read.
-func (r *urReadRecorder) ReadAt(offset int, _ transit.Point) []byte {
-	if offset < len(r.content) {
-		if i, found := slices.BinarySearch(r.indicesRead, offset); !found {
-			r.indicesRead = slices.Insert(r.indicesRead, i, offset)
-		}
-		return r.content[offset : offset+1]
+// urNewReadRecorder is ReadRecorder::new. It panics when content is not
+// UTF-8, as upstream does.
+func urNewReadRecorder(content []byte) *urReadRecorder {
+	if !utf8.Valid(content) {
+		panic("ReadRecorder requires UTF-8 text")
 	}
-	return nil
+	return &urReadRecorder{content: content}
+}
+
+// ReadAt is read. It gives the whole character at offset, and records each
+// of its bytes, so that the lexer can decode a character of more than one
+// byte.
+func (r *urReadRecorder) ReadAt(offset int, _ transit.Point) []byte {
+	if offset >= len(r.content) {
+		return nil
+	}
+
+	_, size := utf8.DecodeRune(r.content[offset:])
+	end := offset + size
+	for index := offset; index < end; index++ {
+		if i, found := slices.BinarySearch(r.indicesRead, index); !found {
+			r.indicesRead = slices.Insert(r.indicesRead, i, index)
+		}
+	}
+	return r.content[offset:end]
 }
 
 // stringsRead is strings_read. It merges the sorted offsets that the parser

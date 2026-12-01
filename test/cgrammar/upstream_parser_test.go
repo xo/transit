@@ -373,7 +373,7 @@ func TestParsingAfterEditingBeginningOfCode(t *testing.T) {
 		insertedText:  []byte(" || 5"),
 	})
 
-	recorder := &urReadRecorder{content: code}
+	recorder := urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 	urEqual(t, "to_sexp", tree.RootNode().String(),
 		"(program (expression_statement (binary_expression "+
@@ -404,7 +404,7 @@ func TestParsingAfterEditingEndOfCode(t *testing.T) {
 		insertedText:  []byte(".d"),
 	})
 
-	recorder := &urReadRecorder{content: code}
+	recorder := urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 	urEqual(t, "to_sexp", tree.RootNode().String(),
 		"(program (expression_statement (binary_expression "+
@@ -416,6 +416,34 @@ func TestParsingAfterEditingEndOfCode(t *testing.T) {
 			"property: (property_identifier)))))))")
 
 	urSlice(t, "strings_read", recorder.stringsRead(), []string{" * ", " abc.d)"})
+}
+
+// TestParsingAfterEditingTextAfterAMultibyteCharacter is
+// test_parsing_after_editing_text_after_a_multibyte_character of
+// parser_test.rs.
+func TestParsingAfterEditingTextAfterAMultibyteCharacter(t *testing.T) {
+	parser := urParser(t, fixtureGrammar(t, "javascript").Language)
+
+	code := []byte("x * (100 + é);")
+	tree := urParse(t, parser, code, nil)
+	position := len(code) - 2
+	urPerformEdit(t, tree, &code, urEdit{
+		position:      position,
+		deletedLength: 0,
+		insertedText:  []byte(".d"),
+	})
+
+	recorder := urNewReadRecorder(code)
+	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(),
+		"(program (expression_statement (binary_expression "+
+			"left: (identifier) "+
+			"right: (parenthesized_expression (binary_expression "+
+			"left: (number) "+
+			"right: (member_expression "+
+			"object: (identifier) "+
+			"property: (property_identifier)))))))")
+	urSlice(t, "strings_read", recorder.stringsRead(), []string{" * ", " é.d)"})
 }
 
 func TestParsingEmptyFileWithReusedTree(t *testing.T) {
@@ -459,7 +487,7 @@ c1234 = do d
 h + i
     `)
 
-	recorder := &urReadRecorder{content: code}
+	recorder := urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 
 	urEqual(t, "to_sexp", tree.RootNode().String(),
@@ -488,7 +516,7 @@ func TestParsingAfterEditingTreeThatDependsOnColumnPosition(t *testing.T) {
 
 	urEqual(t, "code", string(code), "\n  x")
 
-	recorder := &urReadRecorder{content: code}
+	recorder := urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 
 	urEqual(t, "to_sexp", tree.RootNode().String(), "(x_is_at (even_column))")
@@ -502,7 +530,7 @@ func TestParsingAfterEditingTreeThatDependsOnColumnPosition(t *testing.T) {
 
 	urEqual(t, "code", string(code), "\n\n  x")
 
-	recorder = &urReadRecorder{content: code}
+	recorder = urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 
 	urEqual(t, "to_sexp", tree.RootNode().String(), "(x_is_at (even_column))")
@@ -651,7 +679,7 @@ func TestParsingAfterEditingTextBeforeTokensUnderOtherReservedWords(t *testing.T
 	// After `#`, the keywords are under the `none` reserved words instead of the global ones, which
 	// doesn't change how they lex, so none of them is read again.
 	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 2, insertedText: []byte("#")})
-	recorder := &urReadRecorder{content: code}
+	recorder := urNewReadRecorder(code)
 	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
 	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (item) (item) (item))")
 	urSlice(t, "strings_read", recorder.stringsRead(), []string{"# "})

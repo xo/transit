@@ -131,6 +131,7 @@ var goPackageTests = []namedTest{
 	{"TestParsingEndsWhenInputCallbackReturnsEmpty", TestParsingEndsWhenInputCallbackReturnsEmpty},
 	{"TestParsingAfterEditingBeginningOfCode", TestParsingAfterEditingBeginningOfCode},
 	{"TestParsingAfterEditingEndOfCode", TestParsingAfterEditingEndOfCode},
+	{"TestParsingAfterEditingTextAfterAMultibyteCharacter", TestParsingAfterEditingTextAfterAMultibyteCharacter},
 	{"TestParsingEmptyFileWithReusedTree", TestParsingEmptyFileWithReusedTree},
 	{"TestParsingAfterEditingTextBeforeATrailingComment", TestParsingAfterEditingTextBeforeATrailingComment},
 	{"TestParsingAfterDetectingErrorInTheMiddleOfAStringToken", TestParsingAfterDetectingErrorInTheMiddleOfAStringToken},
