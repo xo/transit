@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -528,6 +529,41 @@ func TestParsingAfterFailedExternalScanThatDependsOnColumn(t *testing.T) {
 	fresh := urParse(t, parser, code, nil)
 	urEqual(t, "to_sexp", fresh.RootNode().String(), "(document (newline) (head))")
 	urEqual(t, "to_sexp", incremental.RootNode().String(), fresh.RootNode().String())
+}
+
+// TestParsingAfterEditingTextAfterANonTerminalExtra is
+// test_parsing_after_editing_text_after_a_non_terminal_extra of
+// parser_test.rs.
+func TestParsingAfterEditingTextAfterANonTerminalExtra(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_before_extra_non_terminal"))
+
+	// Applies the edits one at a time, reparsing after each. Every sequence below ends with a
+	// newline after the comment, which belongs to `statements`.
+	assertReparse := func(source string, edits []urEdit) {
+		t.Helper()
+		code := []byte(source)
+		tree := urParse(t, parser, code, nil)
+		for _, edit := range edits {
+			urPerformEdit(t, tree, &code, edit)
+			tree = urParse(t, parser, code, tree)
+		}
+
+		fresh := urParse(t, parser, code, nil)
+		urEqual(t, "to_sexp", fresh.RootNode().String(),
+			"(program (list (block (statements (statement) (comment) (newline)))))")
+		urEqual(t, "to_sexp of "+strconv.Quote(string(code)), tree.RootNode().String(), fresh.RootNode().String())
+	}
+
+	// Inside the block, `statements` is reduced on `)`, which turns out to be an error, and
+	// recovery inserts a `}`. Undoing the edit must not keep that `statements`.
+	assertReparse("( { a /*c*/\n} )", []urEdit{
+		{position: 11, deletedLength: 4, insertedText: []byte(" )")},
+		{position: 11, deletedLength: 2, insertedText: []byte("\n} )")},
+	})
+	// The comment has changes.
+	assertReparse("( { a /*c*/ } )", []urEdit{{position: 11, insertedText: []byte("\n")}})
+	// The comment is unchanged, but can't be reused after `statements`.
+	assertReparse("( { a /*c*/  } )", []urEdit{{position: 12, insertedText: []byte("\n")}})
 }
 
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {

@@ -145,8 +145,8 @@ func TestParseGrammarReadsEveryTestGrammar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 75 {
-		t.Fatalf("expected the grammar.json of the 75 test grammars in testdata, found %d", len(files))
+	if len(files) != 76 {
+		t.Fatalf("expected the grammar.json of the 76 test grammars in testdata, found %d", len(files))
 	}
 	for _, f := range files {
 		b, err := os.ReadFile(f)
