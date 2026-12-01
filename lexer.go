@@ -294,6 +294,7 @@ type lexer struct {
 
 	currentIncludedRangeIndex uint32
 	chunkStart                uint32
+	fastAdvanceLimit          uint32
 	lookaheadSize             uint32
 	didGetColumn              bool
 	columnData                columnData
@@ -376,6 +377,23 @@ func (l *lexer) EOF() bool {
 func (l *lexer) clearChunk() {
 	l.chunk = nil
 	l.chunkStart = 0
+	l.fastAdvanceLimit = 0
+}
+
+// updateFastAdvanceLimit is ts_lexer__update_fast_advance_limit.
+//
+// The end of the bytes `ts_lexer__advance` can read straight from the chunk: the end of the chunk
+// or of the current included range, whichever comes first.
+func (l *lexer) updateFastAdvanceLimit() {
+	if l.chunk != nil &&
+		l.input.encoding == EncodingUTF8 &&
+		l.currentIncludedRangeIndex < uint32(len(l.includedRanges)) {
+		rangeEnd := l.includedRanges[l.currentIncludedRangeIndex].endByte
+		chunkEnd := l.chunkStart + uint32(len(l.chunk))
+		l.fastAdvanceLimit = min(rangeEnd, chunkEnd)
+	} else {
+		l.fastAdvanceLimit = 0
+	}
 }
 
 // getChunk is ts_lexer__get_chunk.
@@ -389,6 +407,7 @@ func (l *lexer) getChunk() {
 		l.currentIncludedRangeIndex = uint32(len(l.includedRanges))
 		l.chunk = nil
 	}
+	l.updateFastAdvanceLimit()
 }
 
 // decode returns the decoder of the encoding of the input.
@@ -490,6 +509,7 @@ func (l *lexer) gotoPosition(position length) {
 		l.lookaheadSize = 1
 		l.data.Lookahead = '\x00'
 	}
+	l.updateFastAdvanceLimit()
 }
 
 // doAdvance actually advances the lexer. It does not log anything. When skip
@@ -546,6 +566,7 @@ func (l *lexer) doAdvance(skip bool) {
 		l.data.Lookahead = '\x00'
 		l.lookaheadSize = 1
 	}
+	l.updateFastAdvanceLimit()
 }
 
 // Advance is ts_lexer__advance.
@@ -564,12 +585,9 @@ func (l *lexer) Advance(skip bool) {
 	}
 
 	nextPosition := l.currentPosition.bytes + 1
-	currentRangeEnd := l.includedRanges[l.currentIncludedRangeIndex].endByte
-	if l.input.encoding == EncodingUTF8 &&
-		l.lookaheadSize == 1 &&
+	if l.lookaheadSize == 1 &&
 		l.data.Lookahead != '\n' &&
-		nextPosition < currentRangeEnd &&
-		nextPosition < l.chunkStart+uint32(len(l.chunk)) {
+		nextPosition < l.fastAdvanceLimit {
 		nextByte := l.chunk[nextPosition-l.chunkStart]
 		if nextByte < 0x80 {
 			l.incrementColumnData()
