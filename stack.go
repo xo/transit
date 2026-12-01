@@ -248,7 +248,9 @@ func stackSubtreeNodeCount(subtree subtree) uint32 {
 
 // newStackNode is stack_node_new. It takes the node from the free list
 // when the list is not empty, and it allocates the node when the list is
-// empty.
+// empty. It sets the fields that it uses, as C does. A node of the free list
+// is clear, because recycle clears it, so the links after linkCount hold no
+// subtree and no node.
 func newStackNode(
 	previousNode *stackNode,
 	subtree subtree,
@@ -263,11 +265,8 @@ func newStackNode(
 	} else {
 		node = new(stackNode)
 	}
-	*node = stackNode{
-		refCount:  1,
-		linkCount: 0,
-		state:     state,
-	}
+	node.state = state
+	node.refCount = 1
 
 	if previousNode != nil {
 		node.linkCount = 1
@@ -289,8 +288,11 @@ func newStackNode(
 			node.dynamicPrecedence += subtree.dynamicPrecedence()
 		}
 	} else {
+		node.linkCount = 0
 		node.position = lengthZero()
 		node.errorCost = 0
+		node.nodeCount = 0
+		node.dynamicPrecedence = 0
 	}
 
 	return node
