@@ -229,8 +229,10 @@ func TestTreeChangedRanges(t *testing.T) {
 		t.Errorf("the changed ranges of a shorter tree are %v", got)
 	}
 
-	// a new tree that starts later adds its padding and its new end. The
-	// root has the same size, so the rest matches.
+	// a new tree that starts later moves each leaf. The root has the same
+	// size, but a match partway through it does not count, so the walk
+	// descends and finds each leaf that moved: the first identifier at 0 to
+	// 3, and the "+" and the identifier at 4 to 7.
 	oldTree = rangesTree(l, [3]uint32{1, 1, 1}, nil)
 	pool = newSubtreePool(0)
 	updated = newTree(newNode(&pool, testSymExpression, subtreeArray{
@@ -238,7 +240,7 @@ func TestTreeChangedRanges(t *testing.T) {
 		leaf(&pool, l, testSymPlus, 1, 1),
 		leaf(&pool, l, testSymIdentifier, 1, 1),
 	}, 1, l), l, nil)
-	if got := rangesBytes(oldTree.ChangedRanges(updated)); !slices.Equal(got, []int{0, 2, 5, 7}) {
+	if got := rangesBytes(oldTree.ChangedRanges(updated)); !slices.Equal(got, []int{0, 3, 4, 7}) {
 		t.Errorf("the changed ranges of a tree that starts later are %v", got)
 	}
 

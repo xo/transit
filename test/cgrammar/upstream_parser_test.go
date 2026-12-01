@@ -1437,6 +1437,34 @@ func TestParsingWithANewlyIncludedRange(t *testing.T) {
 	urSlice(t, "changed_ranges", tree3.ChangedRanges(tree2), []transit.Range{urSimpleRange(range2Start+1, range2End-1)})
 }
 
+// TestChangedRangesWhenANewlyIncludedRangeNestsLaterCode is
+// test_changed_ranges_when_a_newly_included_range_nests_later_code of
+// parser_test.rs.
+func TestChangedRangesWhenANewlyIncludedRangeNestsLaterCode(t *testing.T) {
+	// Including `} else if (c) {` nests the final `else` one level deeper, while the outer
+	// `if_statement` around it keeps its extent.
+	sourceCode := "void f() { if (a) { x(); } else if (b) { y(); } else if (c) { z(); } else { w(); } }"
+	excluded := "} else if (c) {"
+	excludedStart := strings.Index(sourceCode, excluded)
+	excludedEnd := excludedStart + len(excluded)
+	finalElseEnd := strings.Index(sourceCode, "else { w(); }") + len("else { w(); }")
+
+	parser := urParser(t, fixtureGrammar(t, "c").Language)
+	if err := parser.SetIncludedRanges([]transit.Range{
+		urSimpleRange(0, excludedStart),
+		urSimpleRange(excludedEnd, len(sourceCode)),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	tree := urParse(t, parser, sourceCode, nil)
+
+	if err := parser.SetIncludedRanges(nil); err != nil {
+		t.Fatal(err)
+	}
+	tree2 := urParse(t, parser, sourceCode, tree)
+	urSlice(t, "changed_ranges", tree.ChangedRanges(tree2), []transit.Range{urSimpleRange(excludedStart, finalElseEnd)})
+}
+
 func TestParsingWithIncludedRangesAndMissingTokens(t *testing.T) {
 	must := urMust(t)
 	parser := urParser(t, urTestLanguage(t, `{

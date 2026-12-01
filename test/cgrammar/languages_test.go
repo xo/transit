@@ -148,6 +148,7 @@ var goPackageTests = []namedTest{
 	{"TestParsingWithExternalScannerThatUsesIncludedRangeBoundaries", TestParsingWithExternalScannerThatUsesIncludedRangeBoundaries},
 	{"TestParsingWithANewlyExcludedRange", TestParsingWithANewlyExcludedRange},
 	{"TestParsingWithANewlyIncludedRange", TestParsingWithANewlyIncludedRange},
+	{"TestChangedRangesWhenANewlyIncludedRangeNestsLaterCode", TestChangedRangesWhenANewlyIncludedRangeNestsLaterCode},
 	{"TestParseStackRecursiveMergeErrorCostCalculationBug", TestParseStackRecursiveMergeErrorCostCalculationBug},
 	{"TestParsingByHaltingAtOffset", TestParsingByHaltingAtOffset},
 	{"TestDecodeUTF32", TestDecodeUTF32},
