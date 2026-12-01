@@ -722,7 +722,7 @@ func (l *Language) FieldForName(name string) (FieldID, bool) {
 	for i := uint16(1); int(i) < int(count)+1; i++ {
 		switch strncmp(name, l.tables.FieldNames[i], nameLength) {
 		case 0:
-			if cByte(l.tables.FieldNames[i], nameLength) == 0 {
+			if strlen(l.tables.FieldNames[i]) == nameLength {
 				return FieldID(i), true
 			}
 		case -1:

@@ -476,6 +476,8 @@ func TestLanguageFields(t *testing.T) {
 		// strncmp returns -1, so the loop stops at the first field
 		{"k", 0, false},
 		{"z", 0, false},
+		// strncmp stops at the NUL, and the field is shorter than the name
+		{"left\x00", 0, false},
 	}
 	for _, test := range tests {
 		got, ok := l.FieldForName(test.name)
