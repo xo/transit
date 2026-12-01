@@ -519,7 +519,7 @@ func newLeaf(
 			parseState:      parseState,
 			symbol:          symbol,
 			padding:         padding,
-			size:            length{size.bytes, point{0, size.bytes}},
+			size:            length{extent: point{0, size.bytes}, bytes: size.bytes},
 			lookaheadBytes:  lookaheadBytes,
 			visible:         metadata.Visible,
 			named:           metadata.Named,
@@ -1003,9 +1003,9 @@ func (s subtree) edit(inputEdit InputEdit, pool *subtreePool) subtree {
 	stack := []editEntry{{
 		tree: &self,
 		edit: subtreeEdit{
-			start:  length{uint32(inputEdit.StartByte), inputEdit.StartPoint.internal()},
-			oldEnd: length{uint32(inputEdit.OldEndByte), inputEdit.OldEndPoint.internal()},
-			newEnd: length{uint32(inputEdit.NewEndByte), inputEdit.NewEndPoint.internal()},
+			start:  length{extent: inputEdit.StartPoint.internal(), bytes: uint32(inputEdit.StartByte)},
+			oldEnd: length{extent: inputEdit.OldEndPoint.internal(), bytes: uint32(inputEdit.OldEndByte)},
+			newEnd: length{extent: inputEdit.NewEndPoint.internal(), bytes: uint32(inputEdit.NewEndByte)},
 		},
 	}}
 
@@ -1050,7 +1050,7 @@ func (s subtree) edit(inputEdit InputEdit, pool *subtreePool) subtree {
 		if result.ptr.isInline {
 			if canInline(padding, size, lookaheadBytes) {
 				result.ptr.padding = padding
-				result.ptr.size = length{size.bytes, point{0, size.bytes}}
+				result.ptr.size = length{extent: point{0, size.bytes}, bytes: size.bytes}
 			} else {
 				// The node that makeMut returned is a copy, so it becomes
 				// the node that C allocates here.

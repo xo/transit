@@ -459,10 +459,8 @@ func (l *lexer) gotoPosition(position length) {
 		if includedRange.endByte > l.currentPosition.bytes &&
 			includedRange.endByte > includedRange.startByte {
 			if includedRange.startByte >= l.currentPosition.bytes {
-				l.currentPosition = length{
-					bytes:  includedRange.startByte,
-					extent: includedRange.startPoint,
-				}
+				l.currentPosition = length{extent: includedRange.startPoint, bytes: includedRange.startByte}
+
 			}
 
 			l.currentIncludedRangeIndex = uint32(i)
@@ -486,10 +484,8 @@ func (l *lexer) gotoPosition(position length) {
 		// state - past the end of the included ranges.
 		l.currentIncludedRangeIndex = uint32(len(l.includedRanges))
 		lastIncludedRange := &l.includedRanges[len(l.includedRanges)-1]
-		l.currentPosition = length{
-			bytes:  lastIncludedRange.endByte,
-			extent: lastIncludedRange.endPoint,
-		}
+		l.currentPosition = length{extent: lastIncludedRange.endPoint, bytes: lastIncludedRange.endByte}
+
 		l.clearChunk()
 		l.lookaheadSize = 1
 		l.data.Lookahead = '\x00'
@@ -527,10 +523,8 @@ func (l *lexer) doAdvance(skip bool) {
 		}
 		if l.currentIncludedRangeIndex < uint32(len(l.includedRanges)) {
 			currentRange = &l.includedRanges[l.currentIncludedRangeIndex]
-			l.currentPosition = length{
-				currentRange.startByte,
-				currentRange.startPoint,
-			}
+			l.currentPosition = length{extent: currentRange.startPoint, bytes: currentRange.startByte}
+
 		} else {
 			currentRange = nil
 			break
@@ -605,10 +599,8 @@ func (l *lexer) MarkEnd() {
 		if l.currentIncludedRangeIndex > 0 &&
 			l.currentPosition.bytes == currentIncludedRange.startByte {
 			previousIncludedRange := &l.includedRanges[l.currentIncludedRangeIndex-1]
-			l.tokenEndPosition = length{
-				previousIncludedRange.endByte,
-				previousIncludedRange.endPoint,
-			}
+			l.tokenEndPosition = length{extent: previousIncludedRange.endPoint, bytes: previousIncludedRange.endByte}
+
 			return
 		}
 	}
@@ -624,10 +616,8 @@ func (l *lexer) GetColumn() uint32 {
 		goalByte := l.currentPosition.bytes
 
 		// Back up to the beginning of the line
-		startOfCol := length{
-			l.currentPosition.bytes - l.currentPosition.extent.column,
-			point{l.currentPosition.extent.row, 0},
-		}
+		startOfCol := length{extent: point{l.currentPosition.extent.row, 0}, bytes: l.currentPosition.bytes - l.currentPosition.extent.column}
+
 		l.gotoPosition(startOfCol)
 		l.setColumnData(0)
 		l.getChunk()
@@ -678,7 +668,7 @@ func (l *lexer) init() {
 		},
 		chunk:                     nil,
 		chunkStart:                0,
-		currentPosition:           length{0, point{0, 0}},
+		currentPosition:           length{extent: point{0, 0}, bytes: 0},
 		logger:                    nil,
 		includedRanges:            nil,
 		currentIncludedRangeIndex: 0,

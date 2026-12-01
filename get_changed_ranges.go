@@ -60,10 +60,10 @@ func rangeArrayGetChangedRanges(oldRanges, newRanges []textRange, differences *[
 		switch {
 		case inOldRange:
 			oldRange := &oldRanges[oldIndex]
-			nextOldPosition = length{oldRange.endByte, oldRange.endPoint}
+			nextOldPosition = length{extent: oldRange.endPoint, bytes: oldRange.endByte}
 		case oldIndex < oldRangeCount:
 			oldRange := &oldRanges[oldIndex]
-			nextOldPosition = length{oldRange.startByte, oldRange.startPoint}
+			nextOldPosition = length{extent: oldRange.startPoint, bytes: oldRange.startByte}
 		default:
 			nextOldPosition = lengthMax
 		}
@@ -72,10 +72,10 @@ func rangeArrayGetChangedRanges(oldRanges, newRanges []textRange, differences *[
 		switch {
 		case inNewRange:
 			newRange := &newRanges[newIndex]
-			nextNewPosition = length{newRange.endByte, newRange.endPoint}
+			nextNewPosition = length{extent: newRange.endPoint, bytes: newRange.endByte}
 		case newIndex < newRangeCount:
 			newRange := &newRanges[newIndex]
-			nextNewPosition = length{newRange.startByte, newRange.startPoint}
+			nextNewPosition = length{extent: newRange.startPoint, bytes: newRange.startByte}
 		default:
 			nextNewPosition = lengthMax
 		}

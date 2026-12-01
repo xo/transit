@@ -80,7 +80,7 @@ func (t *Tree) RootNode() Node {
 //
 // RootNodeWithOffset is ts_tree_root_node_with_offset.
 func (t *Tree) RootNodeWithOffset(offset int, at Point) Node {
-	offsetLength := length{uint32(offset), at.internal()}
+	offsetLength := length{extent: at.internal(), bytes: uint32(offset)}
 	return makeNode(t, &t.root, offsetLength.add(t.root.padding()), 0)
 }
 

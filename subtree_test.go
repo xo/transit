@@ -11,7 +11,7 @@ import (
 
 // ln returns a length of bytes on one row.
 func ln(bytes uint32) length {
-	return length{bytes, point{0, bytes}}
+	return length{extent: point{0, bytes}, bytes: bytes}
 }
 
 // leaf returns a leaf of the test language with a padding and a size of
@@ -36,7 +36,7 @@ func TestNewLeafInline(t *testing.T) {
 	pool := newSubtreePool(0)
 
 	// a small leaf is inline, and its size has the column of its bytes
-	s := newLeaf(&pool, testSymIdentifier, ln(2), length{4, point{0, 9}}, 3, 7, false, true, true, false, l)
+	s := newLeaf(&pool, testSymIdentifier, ln(2), length{extent: point{0, 9}, bytes: 4}, 3, 7, false, true, true, false, l)
 	if !s.ptr.isInline {
 		t.Fatal("a small leaf is not inline")
 	}
@@ -66,8 +66,8 @@ func TestNewLeafInline(t *testing.T) {
 		{"a symbol past 255", 256, ln(1), ln(1), 1, false},
 		{"external tokens", testSymIdentifier, ln(1), ln(1), 1, true},
 		{"a long padding", testSymIdentifier, ln(255), ln(1), 1, false},
-		{"a padding of 16 rows", testSymIdentifier, length{20, point{16, 0}}, ln(1), 1, false},
-		{"a size on two rows", testSymIdentifier, ln(1), length{3, point{1, 1}}, 1, false},
+		{"a padding of 16 rows", testSymIdentifier, length{extent: point{16, 0}, bytes: 20}, ln(1), 1, false},
+		{"a size on two rows", testSymIdentifier, ln(1), length{extent: point{1, 1}, bytes: 3}, 1, false},
 		{"a long lookahead", testSymIdentifier, ln(1), ln(1), 16, false},
 	} {
 		s := newLeaf(&pool, test.symbol, test.padding, test.size, test.lookahead, 7, test.external, true, false, false, wide)
@@ -420,7 +420,7 @@ func TestEditOfAnInlineLeaf(t *testing.T) {
 	}
 	// a newline in the leaf makes it too large to be inline
 	large := s.edit(InputEdit{StartByte: 2, OldEndByte: 2, NewEndByte: 3, StartPoint: Point{0, 2}, OldEndPoint: Point{0, 2}, NewEndPoint: Point{1, 0}}, &pool)
-	if large.ptr.isInline || large.size() != (length{3, point{1, 1}}) || !large.hasChanges() || large.ptr.refCount.Load() != 1 {
+	if large.ptr.isInline || large.size() != (length{extent: point{1, 1}, bytes: 3}) || !large.hasChanges() || large.ptr.refCount.Load() != 1 {
 		t.Errorf("the large edit gave %+v with the count %d", large.ptr.heapFields, large.ptr.refCount.Load())
 	}
 	// a leaf that leaves the inline form keeps dependsOnColumn

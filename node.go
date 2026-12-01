@@ -106,7 +106,7 @@ func (n Node) iterateChildren() nodeChildIterator {
 	return nodeChildIterator{
 		tree:                 n.tree,
 		parent:               subtree,
-		position:             length{uint32(n.StartByte()), n.StartPoint().internal()},
+		position:             length{extent: n.StartPoint().internal(), bytes: uint32(n.StartByte())},
 		childIndex:           0,
 		structuralChildIndex: 0,
 		aliasSequence:        aliasSequence,

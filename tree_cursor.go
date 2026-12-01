@@ -247,11 +247,9 @@ func (c *TreeCursor) init(node Node) {
 	c.tree = node.tree
 	c.rootAliasSymbol = Symbol(node.context[3])
 	c.stack = append(c.stack[:0], treeCursorEntry{
-		subtree: node.id,
-		position: length{
-			uint32(node.StartByte()),
-			node.StartPoint().internal(),
-		},
+		subtree:  node.id,
+		position: length{extent: node.StartPoint().internal(), bytes: uint32(node.StartByte())},
+
 		childIndex:           0,
 		structuralChildIndex: 0,
 		descendantIndex:      0,

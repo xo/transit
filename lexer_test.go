@@ -219,18 +219,18 @@ func lexAll(l *lexer) []lexStep {
 
 func TestLexerAdvances(t *testing.T) {
 	want := []lexStep{
-		{'a', length{0, point{0, 0}}},
-		{'b', length{1, point{0, 1}}},
-		{'\n', length{2, point{0, 2}}},
-		{'c', length{3, point{1, 0}}},
-		{'d', length{4, point{1, 1}}},
+		{'a', length{extent: point{0, 0}, bytes: 0}},
+		{'b', length{extent: point{0, 1}, bytes: 1}},
+		{'\n', length{extent: point{0, 2}, bytes: 2}},
+		{'c', length{extent: point{1, 0}, bytes: 3}},
+		{'d', length{extent: point{1, 1}, bytes: 4}},
 	}
 	for _, chunkSize := range []int{1, 2, 3, 100} {
 		l, _ := newTestLexer("ab\ncd", chunkSize, EncodingUTF8)
 		if got := lexAll(l); !slices.Equal(got, want) {
 			t.Errorf("chunks of %d: the steps are %v, want %v", chunkSize, got, want)
 		}
-		if got := l.currentPosition; got != (length{5, point{1, 2}}) {
+		if got := l.currentPosition; got != (length{extent: point{1, 2}, bytes: 5}) {
 			t.Errorf("chunks of %d: the position at the end is %v", chunkSize, got)
 		}
 		if l.data.Lookahead != 0 || l.chunk != nil {
@@ -238,7 +238,7 @@ func TestLexerAdvances(t *testing.T) {
 		}
 		// an advance at the end does nothing
 		l.data.Advance(false)
-		if got := l.currentPosition; got != (length{5, point{1, 2}}) {
+		if got := l.currentPosition; got != (length{extent: point{1, 2}, bytes: 5}) {
 			t.Errorf("chunks of %d: an advance at the end moved to %v", chunkSize, got)
 		}
 	}
@@ -249,9 +249,9 @@ func TestLexerDecodesAcrossChunks(t *testing.T) {
 	// chunk again from the start of the character
 	l, in := newTestLexer("a\u00e9b", 2, EncodingUTF8)
 	want := []lexStep{
-		{'a', length{0, point{0, 0}}},
-		{0xe9, length{1, point{0, 1}}},
-		{'b', length{3, point{0, 3}}},
+		{'a', length{extent: point{0, 0}, bytes: 0}},
+		{0xe9, length{extent: point{0, 1}, bytes: 1}},
+		{'b', length{extent: point{0, 3}, bytes: 3}},
 	}
 	if got := lexAll(l); !slices.Equal(got, want) {
 		t.Errorf("the steps are %v, want %v", got, want)
@@ -265,11 +265,11 @@ func TestLexerDecodesAcrossChunks(t *testing.T) {
 	// C.
 	l, _ = newTestLexer("\U0001d11eb", 2, EncodingUTF8)
 	want = []lexStep{
-		{decodeError, length{0, point{0, 0}}},
-		{decodeError, length{1, point{0, 1}}},
-		{decodeError, length{2, point{0, 2}}},
-		{decodeError, length{3, point{0, 3}}},
-		{'b', length{4, point{0, 4}}},
+		{decodeError, length{extent: point{0, 0}, bytes: 0}},
+		{decodeError, length{extent: point{0, 1}, bytes: 1}},
+		{decodeError, length{extent: point{0, 2}, bytes: 2}},
+		{decodeError, length{extent: point{0, 3}, bytes: 3}},
+		{'b', length{extent: point{0, 4}, bytes: 4}},
 	}
 	if got := lexAll(l); !slices.Equal(got, want) {
 		t.Errorf("chunks of 2: the steps are %v, want %v", got, want)
@@ -279,11 +279,11 @@ func TestLexerDecodesAcrossChunks(t *testing.T) {
 func TestLexerInvalidUTF8(t *testing.T) {
 	l, _ := newTestLexer("\xffa\xe2\x82", 10, EncodingUTF8)
 	want := []lexStep{
-		{decodeError, length{0, point{0, 0}}},
-		{'a', length{1, point{0, 1}}},
+		{decodeError, length{extent: point{0, 0}, bytes: 0}},
+		{'a', length{extent: point{0, 1}, bytes: 1}},
 		// the lexer advances one byte past an invalid character
-		{decodeError, length{2, point{0, 2}}},
-		{decodeError, length{3, point{0, 3}}},
+		{decodeError, length{extent: point{0, 2}, bytes: 2}},
+		{decodeError, length{extent: point{0, 3}, bytes: 3}},
 	}
 	if got := lexAll(l); !slices.Equal(got, want) {
 		t.Errorf("the steps are %v, want %v", got, want)
@@ -303,9 +303,9 @@ func TestLexerUTF16(t *testing.T) {
 	le := "a\x00\n\x00\x34\xd8\x1e\xdd"
 	be := "\x00a\x00\n\xd8\x34\xdd\x1e"
 	want := []lexStep{
-		{'a', length{0, point{0, 0}}},
-		{'\n', length{2, point{0, 2}}},
-		{0x1d11e, length{4, point{1, 0}}},
+		{'a', length{extent: point{0, 0}, bytes: 0}},
+		{'\n', length{extent: point{0, 2}, bytes: 2}},
+		{0x1d11e, length{extent: point{1, 0}, bytes: 4}},
 	}
 	for _, test := range []struct {
 		text     string
@@ -315,7 +315,7 @@ func TestLexerUTF16(t *testing.T) {
 		if got := lexAll(l); !slices.Equal(got, want) {
 			t.Errorf("%v: the steps are %v, want %v", test.encoding, got, want)
 		}
-		if got := l.currentPosition; got != (length{8, point{1, 4}}) {
+		if got := l.currentPosition; got != (length{extent: point{1, 4}, bytes: 8}) {
 			t.Errorf("%v: the position at the end is %v", test.encoding, got)
 		}
 
@@ -324,8 +324,8 @@ func TestLexerUTF16(t *testing.T) {
 		// the lexer does not read the chunk again, as in C.
 		l, _ = newTestLexer(test.text, 3, test.encoding)
 		split := append(slices.Clone(want[:2]),
-			lexStep{0xd834, length{4, point{1, 0}}},
-			lexStep{0xdd1e, length{6, point{1, 2}}})
+			lexStep{0xd834, length{extent: point{1, 0}, bytes: 4}},
+			lexStep{0xdd1e, length{extent: point{1, 2}, bytes: 6}})
 		if got := lexAll(l); !slices.Equal(got, split) {
 			t.Errorf("%v, chunks of 3: the steps are %v, want %v", test.encoding, got, split)
 		}
@@ -340,7 +340,7 @@ func TestLexerSkipsAByteOrderMark(t *testing.T) {
 	}
 	// the column of the point counts the bytes of the mark, and the column
 	// of the lexer does not count the mark
-	if got := l.tokenStartPosition; got != (length{3, point{0, 3}}) {
+	if got := l.tokenStartPosition; got != (length{extent: point{0, 3}, bytes: 3}) {
 		t.Errorf("the token starts at %v", got)
 	}
 	if got := l.data.GetColumn(); got != 0 {
@@ -353,7 +353,7 @@ func TestLexerSkipsAByteOrderMark(t *testing.T) {
 
 func TestLexerGetColumn(t *testing.T) {
 	l, _ := newTestLexer("ab\nxéyz", 3, EncodingUTF8)
-	l.reset(length{7, point{1, 4}})
+	l.reset(length{extent: point{1, 4}, bytes: 7})
 	l.start()
 	if l.data.Lookahead != 'z' {
 		t.Fatalf("the lookahead at byte 7 is %d, want 'z'", l.data.Lookahead)
@@ -362,7 +362,7 @@ func TestLexerGetColumn(t *testing.T) {
 	if got := l.data.GetColumn(); got != 3 {
 		t.Errorf("GetColumn() = %d, want 3", got)
 	}
-	if got := l.currentPosition; got != (length{7, point{1, 4}}) {
+	if got := l.currentPosition; got != (length{extent: point{1, 4}, bytes: 7}) {
 		t.Errorf("GetColumn moved the lexer to %v", got)
 	}
 	if l.data.Lookahead != 'z' {
@@ -389,10 +389,10 @@ func TestLexerIncludedRanges(t *testing.T) {
 		t.Error("the lexer did not keep a copy of the ranges")
 	}
 	want := []lexStep{
-		{'b', length{1, point{0, 1}}},
-		{'c', length{2, point{0, 2}}},
-		{'e', length{4, point{0, 4}}},
-		{'f', length{5, point{0, 5}}},
+		{'b', length{extent: point{0, 1}, bytes: 1}},
+		{'c', length{extent: point{0, 2}, bytes: 2}},
+		{'e', length{extent: point{0, 4}, bytes: 4}},
+		{'f', length{extent: point{0, 5}, bytes: 5}},
 	}
 	l.start()
 	var got []lexStep
@@ -406,7 +406,7 @@ func TestLexerIncludedRanges(t *testing.T) {
 			// a token that ends at the start of a range ends at the end of
 			// the range before it
 			l.data.MarkEnd()
-			if l.tokenEndPosition != (length{3, point{0, 3}}) {
+			if l.tokenEndPosition != (length{extent: point{0, 3}, bytes: 3}) {
 				t.Errorf("MarkEnd at the start of a range = %v, want the end of the range before", l.tokenEndPosition)
 			}
 		}
@@ -423,8 +423,8 @@ func TestLexerIncludedRanges(t *testing.T) {
 	}
 
 	// a position past the ranges goes to the end of the last one
-	l.reset(length{6, point{0, 6}})
-	if !l.EOF() || l.currentPosition != (length{6, point{0, 6}}) {
+	l.reset(length{extent: point{0, 6}, bytes: 6})
+	if !l.EOF() || l.currentPosition != (length{extent: point{0, 6}, bytes: 6}) {
 		t.Errorf("after a reset past the ranges, EOF is %t at %v", l.EOF(), l.currentPosition)
 	}
 
@@ -459,7 +459,7 @@ func TestLexerStartAndFinish(t *testing.T) {
 	if got := l.finish(0); got != 3 {
 		t.Errorf("finish(0) = %d, want 3", got)
 	}
-	if l.tokenEndPosition != (length{2, point{0, 2}}) {
+	if l.tokenEndPosition != (length{extent: point{0, 2}, bytes: 2}) {
 		t.Errorf("finish marked the end at %v", l.tokenEndPosition)
 	}
 	if got := l.finish(10); got != 10 {
@@ -468,7 +468,7 @@ func TestLexerStartAndFinish(t *testing.T) {
 
 	// a token end before its start moves the start
 	l.start()
-	l.tokenEndPosition = length{1, point{0, 1}}
+	l.tokenEndPosition = length{extent: point{0, 1}, bytes: 1}
 	l.finish(0)
 	if l.tokenStartPosition != l.tokenEndPosition {
 		t.Errorf("the start is %v and the end %v", l.tokenStartPosition, l.tokenEndPosition)
@@ -486,11 +486,11 @@ func TestLexerSkip(t *testing.T) {
 	l.start()
 	l.data.Advance(true)
 	l.data.Advance(true)
-	if l.tokenStartPosition != (length{2, point{0, 2}}) {
+	if l.tokenStartPosition != (length{extent: point{0, 2}, bytes: 2}) {
 		t.Errorf("after two skips the token starts at %v", l.tokenStartPosition)
 	}
 	l.data.Advance(false)
-	if l.tokenStartPosition != (length{2, point{0, 2}}) {
+	if l.tokenStartPosition != (length{extent: point{0, 2}, bytes: 2}) {
 		t.Errorf("a consume moved the token start to %v", l.tokenStartPosition)
 	}
 }

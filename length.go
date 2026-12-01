@@ -6,15 +6,15 @@ import "math"
 
 // length is Length: a length of text in bytes, and as a point.
 type length struct {
-	bytes  uint32
 	extent point
+	bytes  uint32
 }
 
 // lengthUndefined is LENGTH_UNDEFINED.
-var lengthUndefined = length{0, point{0, 1}}
+var lengthUndefined = length{extent: point{0, 1}, bytes: 0}
 
 // lengthMax is LENGTH_MAX.
-var lengthMax = length{math.MaxUint32, point{math.MaxUint32, math.MaxUint32}}
+var lengthMax = length{extent: point{math.MaxUint32, math.MaxUint32}, bytes: math.MaxUint32}
 
 // isUndefined is length_is_undefined.
 func (l length) isUndefined() bool {
@@ -49,7 +49,7 @@ func (l length) sub(len2 length) length {
 
 // lengthZero is length_zero.
 func lengthZero() length {
-	return length{0, point{0, 0}}
+	return length{extent: point{0, 0}, bytes: 0}
 }
 
 // saturatingSub is length_saturating_sub.
