@@ -80,6 +80,37 @@ func hashFiles(files ...string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil))[:16], nil
 }
 
+// generatorKey returns a short hash of the source of the generator: the Go
+// files of the folder generate, but not its tests, and the headers of
+// generate/templates. A grammar in the cache has the key in its name, so a
+// change of the generator builds each grammar again.
+var generatorKey = sync.OnceValues(func() (string, error) {
+	root, err := Root()
+	if err != nil {
+		return "", err
+	}
+	var files []string
+	err = filepath.WalkDir(filepath.Join(root, "generate"), func(path string, d fs.DirEntry, err error) error {
+		switch {
+		case err != nil:
+			return err
+		case d.IsDir() && d.Name() == "testdata":
+			return filepath.SkipDir
+		case d.IsDir():
+			return nil
+		case strings.HasSuffix(path, "_test.go"):
+			return nil
+		case strings.HasSuffix(path, ".go"), strings.HasSuffix(path, ".h"):
+			files = append(files, path)
+		}
+		return nil
+	})
+	if err != nil {
+		return "", fmt.Errorf("finding the source of the generator: %w", err)
+	}
+	return hashFiles(files...)
+})
+
 // buildMode is a build of the C runtime and the C grammars: the folder of
 // the cache that holds it, the flags of the C compiler that set its
 // optimization, and the C macros of a grammar, such as USQL_OPTIONS=1,
@@ -238,7 +269,11 @@ func buildGrammar(ctx context.Context, dir, cache string, version *generate.Sema
 	if err != nil {
 		return "", err
 	}
-	name := filepath.Base(dir) + "-" + key
+	gen, err := generatorKey()
+	if err != nil {
+		return "", err
+	}
+	name := filepath.Base(dir) + "-" + key + "-" + gen
 	if version != nil {
 		name += fmt.Sprintf("-v%d.%d.%d", version.Major, version.Minor, version.Patch)
 	}
@@ -290,6 +325,11 @@ func BuildGrammarJSON(ctx context.Context, grammarJSON []byte, scannerDir, cache
 		return "", "", err
 	}
 	_, _ = h.Write([]byte(key))
+	gen, err := generatorKey()
+	if err != nil {
+		return "", "", err
+	}
+	_, _ = h.Write([]byte(gen))
 	build := filepath.Join(cache, testBuild.folder, "json-"+head.Name+"-"+hex.EncodeToString(h.Sum(nil))[:16])
 	out := filepath.Join(build, "grammar.so")
 	defer lockBuild(out)()
