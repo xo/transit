@@ -29,7 +29,7 @@ jobs:
       run: |
         for a in 386 arm; do
           GOOS=linux GOARCH=$a go vet ./... || exit 1
-          for m in styles/go.mod _example/go.mod grammars/*/go.mod; do (cd "$(dirname "$m")" && GOOS=linux GOARCH=$a go vet ./...) || exit 1; done
+          for m in styles/go.mod _example/go.mod cmd/transit/go.mod grammars/*/go.mod; do (cd "$(dirname "$m")" && GOOS=linux GOARCH=$a go vet ./...) || exit 1; done
         done
     - name: Test
       # the root module is pure Go (D1)
@@ -56,6 +56,10 @@ jobs:
       # the module of the two sample programs has its own go.mod (D53)
       working-directory: _example
       run: go vet ./... && go test -race -count=1 ./...
+    - name: Command module
+      # the command transit has its own go.mod (D149)
+      working-directory: cmd/transit
+      run: go vet ./... && CGO_ENABLED=0 go test -count=1 ./... && go test -race -count=1 ./...
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -93,3 +97,9 @@ jobs:
       # the sample programs import postgres, as the test module does
       working-directory: _example
       run: golangci-lint run --concurrency 1 ./...
+    - name: Lint the command module
+      # the command imports every grammar package. goconst is off, because
+      # the table of languages names a language as its name, as an extension
+      # and as the command of a #! line
+      working-directory: cmd/transit
+      run: golangci-lint run --concurrency 1 --disable goconst ./...

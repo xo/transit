@@ -1,0 +1,6 @@
+// Friends of friends that Alice does not know yet.
+MATCH (alice:Person {name: 'Alice'})-[:KNOWS]->(friend)-[:KNOWS]->(fof)
+WHERE NOT (alice)-[:KNOWS]->(fof) AND fof <> alice
+RETURN fof.name AS name, count(friend) AS mutual
+ORDER BY mutual DESC
+LIMIT 10

@@ -1,0 +1,64 @@
+# The release of the command transit (D149). A pushed version tag of the
+# root module, such as v0.7.13, builds cmd/transit with cmd/transit/build.sh
+# for each platform, and attaches the archives to the GitHub release of the
+# tag. The command is pure Go, so one Linux runner builds every platform.
+# The maintainers publish the release with its notes. When the release does
+# not exist yet, this workflow makes it, and the maintainers write its
+# notes.
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+env:
+  APP: transit
+  VER: ${{ github.ref_name }}
+permissions:
+  contents: write
+jobs:
+  build:
+    name: Build for ${{ matrix.os }}/${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: linux, arch: amd64}
+          - {os: linux, arch: arm64}
+          - {os: darwin, arch: amd64}
+          - {os: darwin, arch: arm64}
+          - {os: windows, arch: amd64}
+          - {os: windows, arch: arm64}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: cmd/transit/go.mod
+      - name: Build
+        run: ./cmd/transit/build.sh -v "$VER" -o ${{ matrix.os }} -a ${{ matrix.arch }}
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}-${{ matrix.arch }}
+          path: |
+            cmd/transit/build/*/*/*/*.tar.bz2
+            cmd/transit/build/*/*/*/*.zip
+          if-no-files-found: error
+  release:
+    name: Attach to the release
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+      - name: Attach
+        run: |
+          files=$(find dist-* -type f \( -name '*.tar.bz2' -o -name '*.zip' \) | sort)
+          if ! gh release view "$VER" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$VER" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$VER" --generate-notes
+          fi
+          gh release upload "$VER" --repo "$GITHUB_REPOSITORY" --clobber $files

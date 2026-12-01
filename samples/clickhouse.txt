@@ -1,0 +1,16 @@
+-- Daily page views for the last week.
+CREATE TABLE IF NOT EXISTS hits
+(
+    event_date Date,
+    url String,
+    user_id UInt64
+)
+ENGINE = MergeTree
+ORDER BY (event_date, url);
+
+SELECT event_date, count() AS views, uniq(user_id) AS users
+FROM hits
+WHERE event_date >= today() - 7
+GROUP BY event_date
+ORDER BY event_date
+LIMIT 10;

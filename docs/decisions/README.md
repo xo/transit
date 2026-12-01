@@ -33,7 +33,7 @@ An open question is not a decision. It goes at the end of
 | [D12](D012-the-runtime-is-ported-beside-the-generator.md) | The runtime is ported beside the generator, and a cgo test module tests it | Decided |
 | [D13](D013-usql-input-is-parsed-by-a-usql-grammar-that-embeds-sql.md) | usql input is parsed by a usql grammar that embeds SQL | Decided, amended by D101 |
 | [D14](D014-chroma-is-used-only-for-its-styles.md) | chroma is used only for its styles | Decided, amended by D32 and D65 |
-| [D15](D015-no-go-package-is-added-without-the-maintainers.md) | No Go package is added without the maintainers | Decided, amended by D32 and D65 |
+| [D15](D015-no-go-package-is-added-without-the-maintainers.md) | No Go package is added without the maintainers | Decided, amended by D32, D65 and D149 |
 | [D16](D016-the-grammar-set-covers-the-c-template-and-the-runtime.md) | The grammar set covers the C template and the runtime, and prefers upstream grammars | Decided |
 | [D17](D017-transit-starts-from-grammar-json.md) | transit starts from grammar.json, and the upstream tool makes it | Decided |
 | [D18](D018-the-grammar-set-is-the-three-tiers-and-the-sql-grammars.md) | The grammar set is the three tiers and the SQL grammars | Decided |
@@ -44,7 +44,7 @@ An open question is not a decision. It goes at the end of
 | [D23](D023-grammars-for-dbmeta-languages-join-the-set-now.md) | The grammars that exist for dbmeta's languages join the set now | Decided |
 | [D24](D024-the-port-and-the-generated-code-are-idiomatic-go.md) | The port and the generated code are idiomatic Go | Decided, amends D1, amended by D64 |
 | [D25](D025-the-go-api-follows-the-rust-binding-in-go-idioms.md) | The Go API follows the Rust binding, in Go idioms | Decided |
-| [D26](D026-the-packages-and-modules-of-transit.md) | The packages and modules of transit | Decided, amended by D48, D65, D99 and D107 |
+| [D26](D026-the-packages-and-modules-of-transit.md) | The packages and modules of transit | Decided, amended by D48, D65, D99, D107 and D149 |
 | [D27](D027-predicates-and-injections-are-ported.md) | Query predicates and injections are ported | Decided, amends D7 |
 | [D28](D028-transit-can-add-an-api-that-upstream-lacks.md) | transit can add an API that upstream does not have | Decided |
 | [D29](D029-the-subtree-form-is-chosen-by-a-benchmark.md) | The Go form of a subtree is chosen by a benchmark | Decided |
@@ -59,7 +59,7 @@ An open question is not a decision. It goes at the end of
 | [D38](D038-unicode-tables-are-an-input-of-the-generator.md) | The generator uses Go's Unicode tables, and takes them as an input | Decided, amended by D60 |
 | [D39](D039-scanner-character-functions-use-go-unicode.md) | Scanner character functions use Go's unicode package | Decided, amended by D46 |
 | [D40](D040-golden-files-are-hashes.md) | Golden files are hashes, and the test grammars keep their files | Decided |
-| [D41](D041-cmd-transit-generates-tests-parses-and-queries.md) | cmd/transit generates, tests, parses and queries | Decided, amends D7 |
+| [D41](D041-cmd-transit-generates-tests-parses-and-queries.md) | cmd/transit generates, tests, parses and queries | Decided, amends D7, amended by D149 |
 | [D42](D042-xo-grammars-live-in-transit.md) | Grammars that xo writes live in transit | Decided, amended by D104 and D106 |
 | [D43](D043-modules-are-tagged-one-by-one.md) | Each module is tagged on its own | Decided, amended by D48, D65 and D99 |
 | [D44](D044-input-that-transit-cannot-trust.md) | Input that transit cannot trust | Decided |
@@ -167,3 +167,4 @@ An open question is not a decision. It goes at the end of
 | [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
+| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41 |

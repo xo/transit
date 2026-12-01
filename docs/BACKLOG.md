@@ -694,6 +694,14 @@ Notes for the work:
    rline, usql and blitz can share it. D146 puts it in the package
    `fence`, which returns the name of a language.
 
+## The command transit
+
+### Build a universal binary for macOS
+
+`kenshaw/iv` packs a universal binary for macOS with `lipo`, on a runner of
+macOS. The release of the command builds amd64 and arm64 for macOS on one
+runner of Linux, and it packs no universal binary. From D149.
+
 ## The setup of the repository
 
 These items come in phase 1 and later, as the plan says.

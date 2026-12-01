@@ -1,0 +1,13 @@
+-- Orders of a customer, with a running total.
+CREATE OR ALTER PROCEDURE dbo.CustomerOrders
+    @CustomerId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP (10) o.OrderId, o.Total,
+           SUM(o.Total) OVER (ORDER BY o.OrderDate) AS RunningTotal
+      FROM dbo.Orders AS o
+     WHERE o.CustomerId = @CustomerId
+     ORDER BY o.OrderDate DESC;
+END;
+GO

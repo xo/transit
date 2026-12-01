@@ -1,0 +1,10 @@
+-- Series and their episodes.
+$min_rating = 7.5;
+
+SELECT s.title AS series, COUNT(*) AS episodes
+FROM series AS s
+JOIN episodes AS e ON e.series_id = s.series_id
+WHERE s.rating >= $min_rating
+GROUP BY s.title
+ORDER BY episodes DESC
+LIMIT 10;

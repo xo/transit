@@ -1,0 +1,15 @@
+CREATE KEYSPACE IF NOT EXISTS shop
+  WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};
+
+CREATE TABLE IF NOT EXISTS shop.logins (
+  user_id uuid,
+  at timestamp,
+  ip inet,
+  PRIMARY KEY (user_id, at)
+) WITH CLUSTERING ORDER BY (at DESC);
+
+INSERT INTO shop.logins (user_id, at, ip)
+  VALUES (5132b130-ae79-11e4-ab27-0800200c9a66, '2026-12-02', '10.0.0.1');
+
+SELECT at, ip FROM shop.logins
+  WHERE user_id = 5132b130-ae79-11e4-ab27-0800200c9a66 LIMIT 5;

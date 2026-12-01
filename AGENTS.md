@@ -109,8 +109,8 @@ A bare number, such as D3, names a decision of this repository, in
 `docs/decisions/`. A decision of another repository names that repository,
 such as dbmeta D110. An open question has a number, and it is at the end of
 `docs/PLAN.md` until the maintainers answer it. The numbers do not repeat:
-questions 1 to 115 are answered, no question is open, and the next question
-is question 116.
+questions 1 to 115 are answered, questions 116 and 117 are open, and
+the next question is question 118.
 
 ## Hard rules
 
@@ -143,12 +143,13 @@ is question 116.
    license `styles/licenses/chroma/COPYING`, which `test/cmd/chromastyles`
    writes, and for the license `styles/licenses/pygments/LICENSE`, which is
    copied from Pygments (D65). To change a style of chroma, run that command
-   again. The same rule holds for the images in `docs/images/`, which
-   `test/cmd/stylesvg` draws. To change an image, run that command again
-   with the command line that `README.md` gives.
+   again. The same rule holds for the images in `docs/images/`, which the
+   command `transit` draws (D149). To change an image, run that command
+   again with the command line that `README.md` gives.
 8. Do not add a Go package from outside this repository without the approval
    of the maintainers, and that includes a package that only a test imports
-   (D15). No such package is approved today (D65).
+   (D15). One package is approved: `github.com/xo/ox`, which only the module
+   `cmd/transit` imports, for its command line (D149).
 9. transit does not import rline, usql or dbmeta (D6). transit does not use
    chroma. Its colors are the styles of the package `styles`, and a consumer
    never uses a chroma lexer (D14, D65).
@@ -208,22 +209,24 @@ these files:
 | `node_type.go` | `NodeType`, the form of `node-types.json` that the `NodeTypes` function of a grammar package returns. It ports no upstream file (D28) |
 | `internal/abi/` | the tables of a grammar in the shape of `TSLanguage`, a port of `lib/src/parser.h` (D63), `Uint16Table`, the string form of the dense parse table (D121), `LexTable`, which runs a lex table that the Go backend writes as data (D74), and `TablesOf`, which gives a grammar package the tables of a language, for the options of the usql grammar (D108) |
 | `internal/wctype/` | the character functions of `<wctype.h>` and `<ctype.h>` that the Go scanners call, which the test module sets to the C locale (D39, D46) |
-| `internal/grammartest/` | the tests of a grammar package, which its `grammar_test.go` calls: the corpus, the queries, the highlight tests and the generator. `grammartest.go` and `query_testing.go` port parts of `crates/cli/src/test.rs` and `query_testing.rs`, and `spans.go` gives the highlights to `test/cmd/stylesvg` |
+| `internal/grammartest/` | the tests of a grammar package, which its `grammar_test.go` calls: the corpus, the queries, the highlight tests and the generator. `grammartest.go` and `query_testing.go` port parts of `crates/cli/src/test.rs` and `query_testing.rs`, and `spans.go` gives the highlights to the highlight test of `grammars/cql` |
 | `internal/corpus/` | the reader of the corpus of a grammar package, of the `tree-sitter.json` of its module and of its `testdata/failing.txt`, for the corpus test and for the example that the Go backend writes (D115). `test.go` ports the parts of `crates/cli/src/test.rs` that read a corpus |
 | `skills_test.go`, `docs_test.go` | the tests of the agent setup and the documents |
 | `upstream_test.go`, `docs/upstream/ledger.tsv` | the ledger of upstream commits and its test (D30) |
 | `upstream.txt` | the upstream commit that transit matches, which each transit commit of phase 6 writes (D116) |
 | `.github/workflows/test.yml`, `.golangci.yml` | CI on each push and the lint configuration (D36) |
+| `.github/workflows/release.yml` | the release of the command: a pushed version tag builds `cmd/transit` for each platform and attaches the archives to the GitHub release of the tag (D149) |
 | `.github/workflows/nightly.yml` | the nightly tier of CI, which checks out upstream, fetches the fixture grammars with the golden harness and runs the test module, so that `test/cgrammar` compares the Go runtime with the C runtime (D118) |
 | `skills-lock.json`, `.agents/skills/`, `.claude/skills/` | the agent skills |
 | `docs/` | the plan, the rules, the grammar set, the references for rline and usql, the backlog and the decisions |
-| `docs/images/` | the images of the highlighting that `README.md` shows, which `test/cmd/stylesvg` draws |
-| `_samples/example/` | the working C example and its build script (D10) |
+| `docs/images/` | the images of the highlighting that `README.md` shows, which the command `transit` draws (D149) |
+| `samples/` | the package `samples`, which holds a short code sample of each language of the command `transit`, as `<language>.txt` (D149) |
+| `test/_prototypes/example/` | the working C example and its build script (D10) |
 | `_example/` | the module `github.com/xo/transit/_example`, with its own `go.mod`, which holds the two sample programs of D53. `highlight` highlights the input of usql as rline will, and `complete` completes at a cursor as usql will. `internal/dialect` holds what they share: the dialects, the options of the usql grammar for each one, and the placeholders of the variables |
-| `_samples/subtree/` | the benchmark of the Go form of a subtree (D29, D62) |
-| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/stylesvg` draws a code sample of each grammar in each style as SVG files, with a red line under each parse error, and it draws the images in `docs/images/`, `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
+| `test/_prototypes/subtree/` | the benchmark of the Go form of a subtree (D29, D62). It is in the test module |
+| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
 | `gen.sh` | the script that writes the `replace` block of each `go.mod`, with `-m` (D49), and the version of each module of the repository that a `go.mod` requires, with `-r` |
-| `cmd/transit/` | the command `transit`, with the subcommand `generate` (D41) |
+| `cmd/transit/` | the module `github.com/xo/transit/cmd/transit`, with its own `go.mod`, which holds the command `transit` (D149). It highlights the syntax of a text in a terminal, as an HTML page or as an SVG image, in any style of `styles`, with every grammar package of the repository. `languages.go` lists the languages and their queries, `svg.go` draws an SVG image, the subcommand `preview` highlights the samples of the package `samples`, `generate.go` holds the subcommand `generate` (D41), and `build.sh` builds the binaries that each release attaches |
 | `generate/` | the generator (D7). One Go file ports one Rust file of `crates/generate` (D24) |
 | `generate/templates/` | the headers `parser.h`, `alloc.h` and `array.h` that a generated parser includes, copied from upstream |
 | `generate/backend/c/` | the C backend, a port of `render.rs` (D8) |
@@ -278,15 +281,20 @@ golangci-lint run ./...
 for m in grammars/*/go.mod; do (cd "$(dirname "$m")" && go vet ./... && go test -race -count=1 -timeout 60m -skip TestGenerator ./... && GOGC=25 go test -count=1 -timeout 60m -run TestGenerator ./... && GOGC=25 golangci-lint run --concurrency 1 --disable dupl,goconst,gosec,unqueryvet ./...) || exit 1; done
 (cd styles && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...)
 (cd _example && go vet ./... && go test -race -count=1 ./... && GOGC=25 golangci-lint run --concurrency 1 ./...)
+(cd cmd/transit && go vet ./... && go test -race -count=1 ./... && GOGC=25 golangci-lint run --concurrency 1 --disable goconst ./...)
 ```
 
 The test module in `test/`, each grammar module under `grammars/`, the
-module in `styles/` and the module of the sample programs in `_example/`
-have their own `go.mod`, so `./...` in the root does not reach them. The
-last four commands run the same commands in those modules. The sample
-programs import the package `postgres`, so their lint runs with `GOGC=25`
-and one job at a time, as the lint of the test module does in CI (D109).
-The lint of a grammar module also turns off `unqueryvet`, because it takes
+module in `styles/`, the module of the sample programs in `_example/` and
+the module of the command in `cmd/transit/` have their own `go.mod`, so
+`./...` in the root does not reach them. The last five commands run the same
+commands in those modules. The sample programs import the package
+`postgres`, and the command imports every grammar package, so their lint
+runs with `GOGC=25` and one job at a time, as the lint of the test module
+does in CI (D109).
+The lint of the command turns off `goconst`, because the table of languages
+names a language as its name, as an extension and as the command of a `#!`
+line. The lint of a grammar module also turns off `unqueryvet`, because it takes
 minutes on a parse table that is a string constant (D121).
 The package `test/cgrammar` of the test module builds the C runtime and the fixture grammars from the
 checkout of upstream and the cache of the golden harness, and it skips its

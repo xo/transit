@@ -1,0 +1,168 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// runIO runs the command with its arguments and a standard input, and
+// returns the exit code, the standard output and the standard error.
+func runIO(args []string, stdin string) (int, string, string) {
+	var stdout, stderr bytes.Buffer
+	code := run(context.Background(), args, strings.NewReader(stdin), &stdout, &stderr)
+	return code, stdout.String(), stderr.String()
+}
+
+// TestHighlight makes sure of the output of the command for a file and for
+// the standard input.
+func TestHighlight(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "main.go")
+	src := "package main\n\n// main says hello.\nfunc main() {\n\tprintln(\"hello\")\n}\n"
+	if err := os.WriteFile(file, []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// a pipe gets no colors
+	code, out, errs := runIO([]string{file}, "")
+	if code != 0 || out != src {
+		t.Errorf("without colors: code %d, %q, %q", code, out, errs)
+	}
+
+	// --color always writes the escapes of the style
+	code, out, errs = runIO([]string{"--color", "always", "--color-depth", "truecolor", "-s", "monokai", file}, "")
+	if code != 0 || !strings.Contains(out, "\x1b[38;2;") || stripEscapes(out) != src {
+		t.Errorf("with colors: code %d, %q, %q", code, out, errs)
+	}
+	for _, depth := range []string{"256", "16"} {
+		code, out, _ = runIO([]string{"--color", "always", "--color-depth", depth, file}, "")
+		if code != 0 || strings.Contains(out, ";2;") || stripEscapes(out) != src {
+			t.Errorf("with %s colors: code %d, %q", depth, code, out)
+		}
+	}
+
+	// the standard input takes its language from --filename or --lang
+	for _, args := range [][]string{{"--filename", "x.go"}, {"-l", "golang"}, {"-l", "go", "-"}} {
+		code, out, errs = runIO(append([]string{"--color", "always"}, args...), src)
+		if code != 0 || !strings.Contains(out, "\x1b[") || stripEscapes(out) != src {
+			t.Errorf("%q: code %d, %q, %q", args, code, out, errs)
+		}
+	}
+
+	// a text of a language that the command does not have is plain
+	code, out, _ = runIO([]string{"--color", "always", "--filename", "notes.txt"}, "a \x1b[31m note\n")
+	if code != 0 || out != "a ^[[31m note\n" {
+		t.Errorf("plain text: code %d, %q", code, out)
+	}
+
+	// line numbers and the background
+	code, out, _ = runIO([]string{"-n", "-b", "--color", "always", file}, "")
+	if code != 0 || !strings.Contains(stripEscapes(out), "1 package main\n") || !strings.Contains(out, "\x1b[K") {
+		t.Errorf("line numbers: code %d, %q", code, out)
+	}
+
+	// HTML
+	code, out, _ = runIO([]string{"-f", "html", "-n", file}, "")
+	if code != 0 || !strings.HasPrefix(out, "<!DOCTYPE html>") || !strings.Contains(out, `<span style="color: #`) || !strings.Contains(out, "&#34;hello&#34;") {
+		t.Errorf("HTML: code %d, %q", code, out)
+	}
+}
+
+// TestErrors makes sure of the errors of the command.
+func TestErrors(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		args []string
+		text string
+	}{
+		{[]string{"-l", "cobol", "-"}, `the language "cobol" does not exist`},
+		{[]string{"-s", "no-such-style", "-"}, `the style "no-such-style" does not exist`},
+		{[]string{"-s", "missing/style.json", "-"}, "reading the style file"},
+		{[]string{"-f", "pdf", "-"}, "pdf"},
+		{[]string{"missing.go"}, "reading missing.go"},
+		{[]string{"preview", "cobol"}, `the language "cobol" does not exist`},
+		{[]string{"languages", "x"}, "arg"},
+	} {
+		code, _, errs := runIO(test.args, "")
+		if code != 1 || !strings.Contains(errs, test.text) {
+			t.Errorf("%q: expected code 1 and %q, got code %d and %q", test.args, test.text, code, errs)
+		}
+	}
+}
+
+// TestPreview makes sure that preview highlights the samples, in one style
+// or in each style.
+func TestPreview(t *testing.T) {
+	t.Parallel()
+	code, out, errs := runIO([]string{"preview", "--color", "always", "go", "py"}, "")
+	if code != 0 || !strings.Contains(out, "go in onedark") || !strings.Contains(out, "python in onedark") || !strings.Contains(out, "\x1b[") {
+		t.Errorf("preview: code %d, %q", code, errs)
+	}
+	code, out, errs = runIO([]string{"preview", "--all-styles", "json"}, "")
+	if code != 0 || !strings.Contains(out, "json in dracula") || !strings.Contains(out, "json in vesper") {
+		t.Errorf("preview --all-styles: code %d, %q", code, errs)
+	}
+	code, out, errs = runIO([]string{"preview", "-f", "html"}, "")
+	if code != 0 || strings.Count(out, "<h2>") != len(languages) {
+		t.Errorf("preview -f html: code %d, %d sections, %q", code, strings.Count(out, "<h2>"), errs)
+	}
+	code, out, errs = runIO([]string{"preview", "-f", "svg", "--styles", "onedark,github", "--columns", "2", "postgres", "go"}, "")
+	if code != 0 || !strings.HasPrefix(out, "<svg ") || strings.Count(out, "<g>") != 4 || !strings.Contains(out, "postgres · github") || strings.Contains(out, `stroke="#ff0000"`) {
+		t.Errorf("preview -f svg: code %d, %d tiles, %q", code, strings.Count(out, "<g>"), errs)
+	}
+}
+
+// TestSVG makes sure that --format svg draws a file, its line numbers and
+// its parse errors.
+func TestSVG(t *testing.T) {
+	t.Parallel()
+	code, out, errs := runIO([]string{"-f", "svg", "-n", "--filename", "x.go"}, "package main\n\nfunc main() {\n")
+	switch {
+	case code != 0:
+		t.Fatalf("code %d, %q", code, errs)
+	case !strings.HasPrefix(out, "<svg ") || strings.Count(out, "<g>") != 1:
+		t.Errorf("expected one tile, got %q", out)
+	case !strings.Contains(out, "x.go · onedark"):
+		t.Errorf("expected the title, got %q", out)
+	case !strings.Contains(out, `opacity="0.5">1 </tspan>`) || !strings.Contains(out, `>3 </tspan>`):
+		t.Errorf("expected the line numbers, got %q", out)
+	case !strings.Contains(out, `stroke="#ff0000"`):
+		t.Errorf("expected the mark of the missing brace, got %q", out)
+	}
+}
+
+// TestLists makes sure of the subcommands languages and styles.
+func TestLists(t *testing.T) {
+	t.Parallel()
+	code, out, _ := runIO([]string{"languages"}, "")
+	if code != 0 || !strings.Contains(out, "postgres") || strings.Count(out, "\n") != len(languages)+1 {
+		t.Errorf("languages: code %d, %q", code, out)
+	}
+	code, out, _ = runIO([]string{"styles"}, "")
+	if code != 0 || !strings.Contains(out, "monokai\n") {
+		t.Errorf("styles: code %d, %q", code, out)
+	}
+	code, out, _ = runIO([]string{"--version"}, "")
+	if code != 0 || out != "transit 0.0.0-dev\n" {
+		t.Errorf("--version: code %d, %q", code, out)
+	}
+}
+
+// stripEscapes removes the escapes of a terminal from s.
+func stripEscapes(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == 0x1b {
+			for i < len(s) && (s[i] < '@' || s[i] > '~' || s[i] == '[') {
+				i++
+			}
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}

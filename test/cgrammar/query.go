@@ -143,8 +143,8 @@ func RunGoQuery(q *transit.Query, tree *transit.Tree, src []byte, run QueryRun) 
 	} else {
 		for m := range c.Matches(ctx, q, tree.RootNode(), src) {
 			fmt.Fprintf(&b, "match %d:", m.PatternIndex)
-			for _, cap := range m.Captures {
-				capture(cap)
+			for _, mc := range m.Captures {
+				capture(mc)
 			}
 			b.WriteString("\n")
 		}

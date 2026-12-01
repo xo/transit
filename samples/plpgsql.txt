@@ -1,0 +1,12 @@
+DECLARE
+  total numeric := 0;
+  r record;
+BEGIN
+  FOR r IN SELECT amount FROM payments WHERE customer_id = $1 LOOP
+    total := total + r.amount;
+  END LOOP;
+  IF total > 1000 THEN
+    RAISE NOTICE 'big spender: %', $1;
+  END IF;
+  RETURN total;
+END;

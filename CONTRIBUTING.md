@@ -89,3 +89,8 @@ To release every module at a version such as `v0.2.0`:
    `grammars/json/v0.2.0` and `styles/v0.2.0`. No program imports the test
    module or the module of the sample programs.
 4. Push the commit and the tags.
+5. The workflow `Release` builds the command `transit` for each platform
+   with `cmd/transit/build.sh`, and attaches the archives to the GitHub
+   release of the tag (D149). Write the notes of the release with
+   `gh release create`, or with `gh release edit` when the workflow made
+   the release first.

@@ -1,6 +1,6 @@
 # D15. No Go package is added without the maintainers
 
-Status: Decided, amended by D32 and D65.
+Status: Decided, amended by D32, D65 and D149.
 
 The maintainer decided on 2026-09-29 that no Go package from outside this
 repository is added without the approval of the maintainers, as in the other

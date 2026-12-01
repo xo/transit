@@ -1,0 +1,8 @@
+-- People and the posts that they wrote.
+CREATE person:tobie SET name = 'Tobie', tags = ['rust', 'go'];
+RELATE person:tobie->wrote->post:one SET at = time::now();
+
+SELECT name, ->wrote->post.* AS posts
+FROM person
+WHERE 'rust' IN tags
+ORDER BY name;

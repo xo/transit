@@ -1,0 +1,12 @@
+-- Raise the salary of each employee of a department.
+CREATE OR REPLACE PROCEDURE raise_salaries (
+  p_dept_id IN NUMBER,
+  p_percent IN NUMBER DEFAULT 5
+) AS
+BEGIN
+  UPDATE employees
+     SET salary = salary * (1 + p_percent / 100)
+   WHERE department_id = p_dept_id;
+  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' rows updated');
+END;
+/

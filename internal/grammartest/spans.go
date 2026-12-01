@@ -7,8 +7,9 @@ import (
 	"github.com/xo/transit/internal/corpus"
 )
 
-// This file gives the highlights of the highlight test to a program, such as
-// test/cmd/stylesvg, which draws them. It ports no upstream file.
+// This file gives the highlights of the highlight test to a test that reads
+// them, such as the highlight test of grammars/cql. It ports no upstream
+// file.
 
 // Span is a range of bytes of a text and the capture name that the
 // highlighter gives it.

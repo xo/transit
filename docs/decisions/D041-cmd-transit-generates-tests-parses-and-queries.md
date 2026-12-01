@@ -1,6 +1,6 @@
 # D41. cmd/transit generates, tests, parses and queries
 
-Status: Decided, amends D7.
+Status: Decided, amends D7, amended by D149.
 
 The maintainer decided on 2026-09-29, answering question 21, that `cmd/transit`
 has four subcommands:

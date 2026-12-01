@@ -1,0 +1,12 @@
+# Cities with more than a million people.
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+SELECT ?city ?population
+WHERE {
+  ?city wdt:P31 wd:Q515 ;
+        wdt:P1082 ?population .
+  FILTER (?population > 1000000)
+}
+ORDER BY DESC(?population)
+LIMIT 10

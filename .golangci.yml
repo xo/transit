@@ -76,14 +76,26 @@ linters:
     # grammars/grammars.json, use snake_case keys, as go-pedantry says.
     - tagliatelle
   settings:
-    # D11: the root module imports only the standard library.
+    # D11: the root module imports only the standard library. D149: the
+    # command transit also imports ox, for its command line.
     depguard:
       rules:
         main:
           list-mode: strict
+          files:
+            - $all
+            - "!**/cmd/transit/**"
           allow:
             - $gostd
             - github.com/xo/transit
+        command:
+          list-mode: strict
+          files:
+            - "**/cmd/transit/**"
+          allow:
+            - $gostd
+            - github.com/xo/transit
+            - github.com/xo/ox
     gosec:
       excludes:
         # The port keeps the integer widths of upstream and its conversions
@@ -126,8 +138,9 @@ linters:
     paths:
       # the upstream checkout (D4)
       - tree-sitter
-      # the samples of the maintainer, which are C
-      - _samples
+      # the prototypes of phase 1: the C example of D10 and the benchmark of
+      # a subtree of D29 and D62
+      - _prototypes
     rules:
       # A test reads the files of the repository by name. It is not the attack
       # surface that gosec looks for, and a file name repeated in a test reads

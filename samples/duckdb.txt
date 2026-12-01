@@ -1,0 +1,12 @@
+-- Read a CSV file and summarize it.
+CREATE TABLE trips AS
+    SELECT * FROM read_csv('trips.csv', header = true);
+
+SELECT
+    date_trunc('month', pickup_at) AS month,
+    count(*) AS trips,
+    round(avg(fare), 2) AS mean_fare
+FROM trips
+WHERE fare > 0
+GROUP BY ALL
+ORDER BY month;

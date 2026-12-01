@@ -131,16 +131,16 @@ func (h *harness) corpusGrammars(ctx context.Context) error {
 	return nil
 }
 
-// buildTransit builds cmd/transit of the root module into a new folder, and
-// returns its path. The test module does not import the root module (D12),
-// so the harness runs the command.
+// buildTransit builds the command transit, which is the module cmd/transit
+// (D149), into a new folder, and returns its path. The harness runs the
+// command, as the corpus of upstream runs tree-sitter.
 func (h *harness) buildTransit(ctx context.Context) (string, error) {
 	dir, err := os.MkdirTemp("", "golden-transit-")
 	if err != nil {
 		return "", fmt.Errorf("making a folder for transit: %w", err)
 	}
 	bin := filepath.Join(dir, "transit")
-	if _, err := command(ctx, h.root, "go", "build", "-o", bin, "./cmd/transit"); err != nil {
+	if _, err := command(ctx, filepath.Join(h.root, "cmd", "transit"), "go", "build", "-o", bin, "."); err != nil {
 		return "", fmt.Errorf("building cmd/transit: %w", err)
 	}
 	return bin, nil

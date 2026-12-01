@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -35,7 +37,7 @@ func TestGenerateOnEveryTestGrammar(t *testing.T) {
 			out := t.TempDir()
 			var stderr bytes.Buffer
 			// the path comes before the flags here, as clap allows
-			code := run(append([]string{"generate", f, "-o", out}, v.args...), &stderr)
+			code := runArgs(append([]string{"generate", f, "-o", out}, v.args...), &stderr)
 			want := filepath.Join(golden, v.dir)
 			if expected, err := os.ReadFile(filepath.Join(want, "error.txt")); err == nil {
 				if code != 1 || strings.TrimSpace(stderr.String()) != strings.TrimSpace(string(expected)) {
@@ -72,16 +74,14 @@ func TestGenerateFlags(t *testing.T) {
 		code int
 		text string
 	}{
-		{nil, 2, "usage"},
-		{[]string{"parse"}, 2, "usage"},
 		{[]string{"generate", "--abi", "x"}, 1, "invalid abi version flag"},
 		{[]string{"generate", "--backend", "rust"}, 1, `the backend "rust" does not exist. The backends are: c, go`},
 		{[]string{"generate", "--backend", "go", t.TempDir()}, 1, "Failed to load grammar.json"},
-		{[]string{"generate", "a.json", "b.json"}, 1, `unexpected argument "b.json"`},
+		{[]string{"generate", "a.json", "b.json"}, 1, "takes max 1 arg"},
 		{[]string{"generate", filepath.Join(t.TempDir(), "missing.json")}, 1, "not found"},
 	} {
 		var stderr bytes.Buffer
-		if code := run(test.args, &stderr); code != test.code || !strings.Contains(stderr.String(), test.text) {
+		if code := runArgs(test.args, &stderr); code != test.code || !strings.Contains(stderr.String(), test.text) {
 			t.Errorf("%q: expected code %d and %q, got code %d and %q", test.args, test.code, test.text, code, stderr.String())
 		}
 	}
@@ -111,7 +111,7 @@ func TestGenerateGoPackage(t *testing.T) {
 			}
 		}
 		var stderr bytes.Buffer
-		if code := run([]string{"generate", "--backend", "go", filepath.Join(dir, arg)}, &stderr); code != 0 {
+		if code := runArgs([]string{"generate", "--backend", "go", filepath.Join(dir, arg)}, &stderr); code != 0 {
 			t.Fatalf("expected no error, got code %d and:\n%s", code, stderr.String())
 		}
 		for _, name := range []string{"parser.go", "node-types.json", "grammar_test.go", "example_test.go"} {
@@ -128,4 +128,10 @@ func TestGenerateGoPackage(t *testing.T) {
 			}
 		}
 	}
+}
+
+// runArgs runs the command with its arguments, no standard input and no
+// standard output, and returns the exit code.
+func runArgs(args []string, stderr io.Writer) int {
+	return run(context.Background(), args, strings.NewReader(""), io.Discard, stderr)
 }

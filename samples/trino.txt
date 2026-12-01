@@ -1,0 +1,10 @@
+-- Sales by region, from two catalogs.
+SELECT r.name AS region,
+       sum(s.amount) AS sales,
+       approx_distinct(s.customer_id) AS customers
+FROM hive.sales.orders AS s
+JOIN postgresql.public.regions AS r ON r.id = s.region_id
+WHERE s.order_date >= DATE '2026-01-01'
+GROUP BY r.name
+ORDER BY sales DESC
+LIMIT 10;

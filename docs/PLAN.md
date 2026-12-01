@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D148 record the answers and the other choices of
+came. The decisions D1 to D149 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -175,7 +175,8 @@ transit ports these parts:
    a backend (D7, D8).
 5. The C backend and the Go backend (D8).
 6. The subcommands `generate`, `test`, `parse` and `query` of `cmd/transit`
-   (D41).
+   (D41). `cmd/transit` is also a syntax highlighter, in a module of its own
+   (D149).
 7. Every upstream test of these parts (D35).
 
 transit also holds these parts, which are not ports:
@@ -208,7 +209,7 @@ D26 names each package:
 | `generate/backend/c` | `c` | the C backend |
 | `generate/backend/go` | `golang` | the Go backend |
 | `inject` | `inject` | the injections |
-| `cmd/transit` | `main` | the command |
+| `cmd/transit` | `main` | the command, a syntax highlighter, in a module of its own. It imports `github.com/xo/ox` (D149) |
 | `styles` | `styles` | the styles, as embedded JSON files, in a module of its own. It imports only the standard library (D65, D99) |
 | `grammars/<repository>` | one for each grammar | one module for each grammar repository |
 | `grammars/<name>` | the grammar | a grammar that `xo` writes, such as `usql` (D42, D104) |
@@ -391,7 +392,7 @@ grammar that the upstream tool generates.
 The first sample of the maintainer was the start. It parsed a SQL statement
 with `tree_sitter_sql`, ran a highlight query, and printed each capture. The
 maintainer removed it on 2026-10-01, after the working example in
-`_samples/example/` replaced it. The reviews found these gaps in it:
+`test/_prototypes/example/` replaced it. The reviews found these gaps in it:
 
 1. It called `malloc` and `free` without `#include <stdlib.h>`.
 2. Its query named the nodes `keyword`, `string`, `number` and
@@ -1045,7 +1046,28 @@ raised questions 109 to 111 on 2026-11-05, and D140 to D142 record the
 answers. Question 112 asked whether xo writes the generic SQL grammar, and
 D143 records the answer. On 2026-11-12, the list of small grammars for
 the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115,
-and D145 to D147 record the answers. No question is open. The next question
-is question 116.
+and D145 to D147 record the answers. The command `transit` of D149 raised
+questions 116 and 117 on 2026-12-02. The next question is question 118.
 
 Raise a new question here rather than deciding one alone.
+
+### Question 116. Must `go install` build the command transit?
+
+The `go.mod` of `cmd/transit` has a `replace` directive for each module of
+the repository that it requires, as each module here has one (D49). `go
+install github.com/xo/transit/cmd/transit@VERSION` refuses a main module
+with a `replace` directive. So a person gets the command from the archives
+of a release, or builds it from a clone of the repository. Ken decides one
+of these:
+
+1. The archives and a clone are enough, and `go install` does not work.
+2. `./gen.sh -r` drops the `replace` directives of `cmd/transit` for a
+   release, so that `go install` works at the tag of a release.
+3. Another way that Ken names.
+
+### Question 117. Does xo write a highlight query for sparql?
+
+The repository `GordianDziwis/tree-sitter-sparql` has no queries, so the
+command shows a text of SPARQL with no colors. For cql, xo wrote
+`queries/highlights.scm` of its package (D113). Ken decides whether xo
+writes one for sparql in the same way.

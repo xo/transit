@@ -670,7 +670,7 @@ run the harness on it, then generate its package again:
 
 ```bash
 cd test && go run ./cmd/golden -set xo,corpus -only usql,xo/transit
-cd .. && go run ./cmd/transit generate --backend go grammars/usql
+cd ../cmd/transit && go run . generate --backend go ../../grammars/usql
 ```
 
 ## Tests
@@ -846,7 +846,7 @@ that the maintainers chose.
 4. Generate the package:
 
    ```bash
-   go run ./cmd/transit generate --backend go grammars/<name>
+   cd cmd/transit && go run . generate --backend go ../../grammars/<name>
    ```
 
    If the entry of the grammar in `grammars/grammars.json` names corpus

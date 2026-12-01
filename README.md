@@ -3,6 +3,7 @@
   <a href="#quick-start" title="Quick start">Quick start</a> |
   <a href="#highlighting" title="Highlighting">Highlighting</a> |
   <a href="#more-examples" title="More examples">More examples</a> |
+  <a href="#the-command-transit" title="The command transit">Command</a> |
   <a href="#grammars" title="Grammars">Grammars</a> |
   <a href="#differences-from-upstream" title="Differences from upstream">Differences from upstream</a> |
   <a href="https://pkg.go.dev/github.com/xo/transit" title="Go Reference">Reference</a> |
@@ -131,13 +132,13 @@ commands and variables:
 
 ![The input of usql in the styles onedark and github](docs/images/lang-usql.svg)
 
-The command `test/cmd/stylesvg` draws these images. It can draw each grammar
-in each style. To draw these three again, run these commands in the root of
+The command `transit` draws these images, as [The command
+transit](#the-command-transit) says. It can draw the sample of each language
+in each style. To draw these three again, run this command in the root of
 the repository:
 
 ```sh
-(cd test && go run ./cmd/stylesvg -lang postgres,go,usql -style onedark,github -cols 2 -out /tmp/stylesvg)
-cp /tmp/stylesvg/lang-*.svg docs/images/
+(cd cmd/transit && for l in postgres go usql; do go run . preview -f svg --styles onedark,github --columns 2 $l > ../../docs/images/lang-$l.svg; done)
 ```
 
 This code highlights the Go code
@@ -403,6 +404,45 @@ transit as rline and usql will (D53). Run them in the folder `_example`:
 The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,
 `generic`, `mysql`, `oracle`, `postgres`, `presto`, `sqlite3`,
 `sqlserver` or `trino`.
+
+## The command transit
+
+The command `transit` highlights the syntax of a text in a terminal, as an
+HTML page or as an SVG image, with each grammar of the repository and each
+style of the package `styles`. It is pure Go, and it is in the module
+`github.com/xo/transit/cmd/transit` (D149). Each release from `v0.7.13` on
+has an archive of the command for Linux, macOS and Windows, on amd64 and
+arm64. To build it from a clone of the repository, run `go build` in the
+folder `cmd/transit`.
+
+```sh
+# highlight a file, with its language from its name
+transit main.go
+# another style, with line numbers and the background of the style
+transit -s dracula -n -b main.go
+# the standard input, with the name that gives its language
+git show HEAD:main.go | transit --filename main.go
+# an HTML page, and an SVG image
+transit -f html query.sql > query.html
+transit -f svg main.go > main.svg
+# the code sample of a language, in one style or in each style
+transit preview go
+transit preview --all-styles python
+transit preview -f svg --styles onedark,github --columns 2 go > go.svg
+# the languages and the styles
+transit languages
+transit styles
+```
+
+The language comes from `--lang`, then from the name of the file, then from
+a `#!` line. A text of a language that the command does not have comes out
+as plain text. `--color` is `auto`, `always` or `never`, and with `auto` the
+command writes colors only to a terminal, and not when `NO_COLOR` is set.
+The default style is `onedark`, as in usql. `$TRANSIT_STYLE` gives the style
+when `--style` does not, and `--style` also takes the path of a style file.
+An SVG image draws a red line under a parse error. The package
+`github.com/xo/transit/samples` holds the code sample of each language. The subcommand `generate` runs the
+generator, as `tree-sitter generate` does (D41).
 
 ## Grammars
 
