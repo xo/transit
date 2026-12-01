@@ -117,7 +117,7 @@ type heapFields struct {
 	namedChildCount        uint32
 	visibleDescendantCount uint32
 	dynamicPrecedence      int32
-	repeatDepth            uint16
+	repeatDepth            uint32
 	productionID           uint16
 	firstLeaf              firstLeaf
 
@@ -244,7 +244,7 @@ func (s subtree) childCount() uint32 {
 // C can read other bytes there. Only the balancing of a repetition reads the
 // depth, and the children of a repetition are nodes.
 func (s subtree) repeatDepth() uint32 {
-	return uint32(s.ptr.repeatDepth)
+	return s.ptr.repeatDepth
 }
 
 // isRepetition is ts_subtree_is_repetition.
@@ -810,9 +810,9 @@ func (s subtree) summarizeChildren(language *Language) {
 			!s.ptr.named &&
 			firstChild.symbol() == s.ptr.symbol {
 			if firstChild.repeatDepth() > lastChild.repeatDepth() {
-				s.ptr.repeatDepth = uint16(firstChild.repeatDepth() + 1)
+				s.ptr.repeatDepth = firstChild.repeatDepth() + 1
 			} else {
-				s.ptr.repeatDepth = uint16(lastChild.repeatDepth() + 1)
+				s.ptr.repeatDepth = lastChild.repeatDepth() + 1
 			}
 		}
 	}
