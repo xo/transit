@@ -130,6 +130,12 @@ func MinimizeParseTable(
 		simpleAliases:    simpleAliases,
 		strPool:          strPool,
 	}
+	for i := range syntaxGrammar.ReservedWordSets {
+		if !syntaxGrammar.ReservedWordSets[i].IsEmpty() {
+			m.hasReservedWords = true
+			break
+		}
+	}
 	if optimizations.Contains(OptLevelMergeStates) {
 		m.mergeCompatibleStates()
 	}
@@ -583,6 +589,13 @@ func (p *minimizeConflictPass) StartGroup() {
 // takes the scratch out of the pass while the check reads the rest of it,
 // which Go does not need.
 func (p *minimizeConflictPass) CompatibleWithAll(state *ParseState, kept []uint32, groupIDsByStateID []ParseStateID) bool {
+	if p.minimizer.hasReservedWords && p.minimizer.syntaxGrammar.HasWordToken {
+		for _, id := range kept {
+			if p.minimizer.reservedWordsConflict(state, &p.minimizer.parseTable.States[id]) {
+				return false
+			}
+		}
+	}
 	p.kept.merge(kept, p.minimizer.parseTable.States, &p.entryMaps)
 	return p.compatibleWithMerged(&p.kept, state, kept, groupIDsByStateID)
 }
@@ -733,6 +746,9 @@ type minimizer struct {
 	indexer          symbolIndexer
 	tokenConflictMap *TokenConflictMap
 	keywords         *TokenSet
+	// hasReservedWords reports whether a reserved word set of the grammar
+	// is not empty.
+	hasReservedWords bool
 	simpleAliases    AliasMap
 	strPool          *StrPool
 }
@@ -1034,6 +1050,39 @@ func minimizeHashAction(hasher *fxhash.Hasher, action ParseAction) {
 	hasher.WriteU16(action.ProductionID)
 }
 
+// reservedWordsConflict reports whether merging would newly reserve a word
+// that one state accepts as an identifier.
+//
+// reservedWordsConflict is Minimizer::reserved_words_conflict.
+func (m *minimizer) reservedWordsConflict(state1, state2 *ParseState) bool {
+	if !m.syntaxGrammar.HasWordToken {
+		return false
+	}
+	wordToken := m.syntaxGrammar.WordToken
+	if state1.ReservedWords.Equal(&state2.ReservedWords) {
+		return false
+	}
+
+	introducesReservedWord := func(state, other *ParseState) bool {
+		for token := range other.ReservedWords.All() {
+			if !state.ReservedWords.Contains(token) &&
+				!state.TerminalEntries.ContainsKey(token) &&
+				!other.TerminalEntries.ContainsKey(token) {
+				return true
+			}
+		}
+		return false
+	}
+
+	acceptsWord1 := state1.TerminalEntries.ContainsKey(wordToken)
+	if acceptsWord1 && introducesReservedWord(state1, state2) {
+		return true
+	}
+
+	acceptsWord2 := state2.TerminalEntries.ContainsKey(wordToken)
+	return acceptsWord2 && introducesReservedWord(state2, state1)
+}
+
 // statesConflict reports whether two states cannot be merged: an entry that
 // both have differs, or a token that only one has conflicts with the tokens
 // of the other.
@@ -1045,6 +1094,10 @@ func (m *minimizer) statesConflict(
 	entryMaps *minimizeStateLists[minimizeEntry],
 	conflictBits *minimizeConflictBits,
 ) bool {
+	if m.hasReservedWords && m.reservedWordsConflict(state1, state2) {
+		return true
+	}
+
 	entries1 := entryMaps.get(state1)
 	entries2 := entryMaps.get(state2)
 	len1 := len(entries1)
