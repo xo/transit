@@ -1612,34 +1612,19 @@ func (p *Parser) recover(
 		p.language,
 	)
 
-	// If other tokens have already been skipped, so there is already an ERROR at the top of the
-	// stack, then pop that ERROR off the stack and wrap the two ERRORs together into one larger
-	// ERROR.
+	// Extend the skipped region. An extra shifted in the error state can sit above
+	// merged recovery paths. Keep the first path when extending the error.
 	if nodeCountSinceError > 0 {
-		pop := p.stack.popCount(version, 1, false)
-
-		// TODO: Figure out how to make this condition occur.
-		// See https://github.com/atom/atom/issues/18450#issuecomment-439579778
-		// If multiple stack versions have merged at this point, just pick one of the errors
-		// arbitrarily and discard the rest.
-		if len(pop) > 1 {
-			for i := 1; i < len(pop); i++ {
-				pop[i].subtrees.delete(&p.treePool)
-			}
-			for p.stack.versionCount() > uint32(pop[0].version)+1 {
-				p.stack.removeVersion(pop[0].version + 1)
-			}
+		if skipped, ok := p.stack.popOne(version); ok {
+			skipped = append(skipped, errorRepeat)
+			errorRepeat = newNode(
+				&p.treePool,
+				builtinSymErrorRepeat,
+				skipped,
+				0,
+				p.language,
+			)
 		}
-
-		p.stack.renumberVersion(pop[0].version, version)
-		pop[0].subtrees = append(pop[0].subtrees, errorRepeat)
-		errorRepeat = newNode(
-			&p.treePool,
-			builtinSymErrorRepeat,
-			pop[0].subtrees,
-			0,
-			p.language,
-		)
 	}
 
 	// Push the new ERROR onto the stack.

@@ -745,6 +745,38 @@ func (s *stack) popCount(version stackVersion, count uint32, canReplaceVersion b
 	}, int32(count))
 }
 
+// popOneCallback is pop_one_callback.
+func popOneCallback(found *bool, iterator *stackIterator) stackAction {
+	if *found {
+		return stackActionStop
+	}
+	if iterator.subtreeCount == 0 {
+		return stackActionNone
+	}
+	*found = true
+	return stackActionPop | stackActionStop
+}
+
+// popOne is ts_stack_pop_one. It returns the popped subtrees, which the
+// caller owns, and false when no path can be popped.
+//
+// Replace the version with the first path that pops one entry, including any
+// extras above it. Return false if no path can be popped. On success, the caller
+// owns the popped subtrees.
+func (s *stack) popOne(version stackVersion) (subtreeArray, bool) {
+	if !s.popInPlace(version, 1) {
+		found := false
+		pop := s.iter(version, func(iterator *stackIterator) stackAction {
+			return popOneCallback(&found, iterator)
+		}, 1)
+		if len(pop) == 0 {
+			return nil, false
+		}
+		s.renumberVersion(pop[0].version, version)
+	}
+	return s.slices[0].subtrees, true
+}
+
 // popPendingCallback is pop_pending_callback.
 func popPendingCallback(iterator *stackIterator) stackAction {
 	if iterator.subtreeCount >= 1 {

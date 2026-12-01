@@ -732,3 +732,34 @@ func TestStackEnumStrings(t *testing.T) {
 		}
 	}
 }
+
+func TestStackPopOne(t *testing.T) {
+	st, pool, l := testStackNew()
+	a := stackTree(pool, l, testSymIdentifier, 1, 2)
+	b := stackTree(pool, l, testSymPlus, 0, 1)
+	st.push(0, a, false, 2)
+	st.push(0, b, false, 3)
+
+	// a path that no other version shares pops in place
+	got, ok := st.popOne(0)
+	if !ok || !slices.Equal(got, subtreeArray{b}) || st.versionCount() != 1 || st.state(0) != 2 {
+		t.Fatalf("popOne(0) = %v, %t, and the stack has %d versions", got, ok, st.versionCount())
+	}
+
+	// a shared path pops with the iterator, and the new version replaces the
+	// version that it pops
+	c := stackTree(pool, l, testSymPlus, 0, 1)
+	st.push(0, c, false, 3)
+	st.copyVersion(0)
+	got, ok = st.popOne(0)
+	if !ok || !slices.Equal(got, subtreeArray{c}) || st.versionCount() != 2 || st.state(0) != 2 {
+		t.Errorf("popOne(0) of a shared path = %v, %t, and version 0 has the state %d", got, ok, st.state(0))
+	}
+
+	// the base node has no entry to pop
+	st.popOne(1)
+	st.popOne(1)
+	if got, ok := st.popOne(1); ok {
+		t.Errorf("popOne(1) of the base node = %v, true", got)
+	}
+}
