@@ -117,85 +117,85 @@ e638d02e077f8accdac8b77bfc1fd3195b5df85e	2026-10-23	ported	142b7da	fix(generate)
 2cca12daca77929d560e6b5c4df5c7ab9d4a8430	2026-10-24	ported	2bd80f5	fix(lib): preserve descendant indices during reverse cursor traversal
 6735df0fc1590ccf2319789949c99edb31364eb0	2026-10-24	ported	c2c1624	fix(lib): retain siblings during byte-based child lookup
 dfe770858e3cfd8e8b29a79ea17da390a6f60319	2026-10-24	ported	9d9fd9f	fix(lib): verify ancestry for equal-range descendants
-ca7b58cf68c8e4ae58229d4f8f2f93fdeee2bd89	2026-10-28	not-applicable		changes only paths that transit does not port: .github/workflows/ci.yml, Makefile
-c081e64042d13ba5811d4e11e16134394aff1cb9	2026-10-28	not-applicable		changes only paths that transit does not port: Makefile
-ad067fddf76a32c3071f8f3a31e8719d348e2737	2026-10-28	not-applicable		makes items of the WebAssembly standard library of the Rust binding public, which transit does not port (D1)
-1fac4c467cb9a798c0a4a70daa31f970bc8c3c0e	2026-10-30	not-applicable		moves the crate wasmtime-c-api, which transit does not use (D1)
-ae47bbc98e89060321eafaa8f5ce41e3e49337ae	2026-10-31	not-applicable		changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
-ef95bde0db0ddb83db7a099e4a5328a769775afd	2026-10-31	not-applicable		changes only paths that transit does not port: flake.lock
-9632b561db2f647e9c0be9e61cf91f10671a6491	2026-11-02	not-applicable		changes the executor of async_boundary_test.rs, which transit does not port
-62816e1c0d0a4ca9553174f3cbe5b9631047f7f4	2026-11-04	ported		fix(generate): preserve reserved-word behavior when merging states
-838e29858a7047d51b9d8d5468bcb0ed8dc75a43	2026-11-05	not-applicable		changes only paths that transit does not port: Makefile
-f64ac8460c9bc3d113033372124865e7b82aaf91	2026-11-06	not-applicable		changes only paths that transit does not port: .github/workflows/build.yml
-c9455e06ce7f3436910b428b1cc4d745a9c21b9f	2026-11-07	not-applicable		changes only paths that transit does not port: flake.lock
-9506d522bfae1a83f4f407b08e5eebc5f2e24693	2026-11-07	not-applicable		changes only paths that transit does not port: .github/workflows/build.yml
-cc6e9f970d47347e572f62d1420d60d8f1d758c4	2026-11-07	not-applicable		changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
-e70c5abbe0e121073a819eccbde5d8a08e101a85	2026-11-07	not-applicable		changes only paths that transit does not port: build.zig, build.zig.zon, crates/cli/src/templates/build.zig
-f342e6220ed1cba9ebb7feeddc7e279583b42204	2026-11-07	not-applicable		changes only paths that transit does not port: crates/xtask/src/upgrade_wasmtime.rs
-ad0aeb42d34c9f922990cc1159b41dea37d9c0e7	2026-11-07	not-applicable		moves crates in Cargo.lock, but not regex-syntax
-03a4d01aa216397b6ab6474caf360e08a10455f0	2026-11-10	not-applicable		changes only paths that transit does not port: crates/cli/src/templates/build.zig.zon
-803c392fc7a9b6a639a9695d4a004a0484d855ea	2026-11-10	ported		fix(lib): use explicitly sized types where appropriate
-4252fb944ceb341f09877c2422f09f1927e9e5dd	2026-11-10	ported		fix(lib): compare instead of subtracting in `_compare_int`
-ac16d13a8a4ea64146c58b9c12f2d655606a4555	2026-11-10	ported		fix(lib): don't wrap `repeat_depth` on long repetitions
-8a476cb87443c11e63b23f797af8927c60755e13	2026-11-10	ported		fix(lib): don't truncate the progress-check count when balancing
-6309a715d9a31cc5f30e5d3abd2ae7950b2718fe	2026-11-11	ported		fix(lib): break down a reused node before a non-terminal extra
-8bac1679124744f013e5f0e5b669d6b9a4e25e41	2026-11-11	not-applicable		skips a memcpy of no bytes in array.h, which transit does not port, because a slice replaces Array(T)
-d27c7b73b725c00d7ebd1333b533391fd510a73b	2026-11-12	not-applicable		corrects the count of the fields of TSInput in a comment of api.h, which the Go API does not have
-86aa6de51b21402d3e7aff3d136acfa502534296	2026-11-12	ported		fix(lib): don't reuse a node that starts with a missing token
-c80cc0535bb560adb4c5706d340bc0494deca15e	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/build.rs, crates/cli/src/main.rs
-753f40e7f2758900c8df84defa9428281c3ed625	2026-11-12	not-applicable		changes only paths that transit does not port: crates/xtask/src/main.rs
-d32827a419bc016fb66f30e004d7483fc69c4596	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/build.rs
-62b4a5ef89650c4f95b4bbb33f9778a1c4a24737	2026-11-12	not-applicable		moves the minimum version of Rust, which transit does not use
-93cd3da58c50f549032638b78366b03a125021ba	2026-11-12	not-applicable		changes only paths that transit does not port: crates/loader/src/loader.rs
-177742a8fcbf7b8f51fb3c910a9a05fa25de7f81	2026-11-12	not-applicable		changes a warning of the loader and its documentation, which transit does not port
-c91705fc60d3dd54eb24285685be1e788b2f49b9	2026-11-12	not-applicable		corrects the documentation of highlighting, which transit does not port (D7)
-cdb7a77bac86431cf4346bf9e0ccee08bdd22a36	2026-11-12	ported		lib: check the field name length with strlen
-5fb8af928449a0a36d6f2513de860c1455f39335	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/Cargo.toml, crates/cli/src/input.rs, crates/cli/src/main.rs
-2a2cfe914a387f1cfa77e9717ed97a069d8d3a69	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/src/playground.rs
-fdcb52c340a334e67a07638e5957f801d19ffd0e	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/src/version.rs
-1211d705caa438e2ff255cb55a968440c042ce79	2026-11-12	not-applicable		changes only paths that transit does not port: crates/loader/src/loader.rs
-059d9529cd4399609e822c2d7e23e2a388c1c0c8	2026-11-13	not-applicable		changes only paths that transit does not port: flake.lock
-1f1e8b7cbaf5b7d46dd7850ae00dda8721102be3	2026-11-13	not-applicable		changes only paths that transit does not port: .github/workflows/backport.yml
-c62ec968b59a6bcde4c95e2ea3c8477fd2eff793	2026-11-13	not-applicable		moves crates in Cargo.lock, but not regex-syntax
-afcfe343ea050771f3deb59ab788c27882418bbc	2026-11-13	not-applicable		changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
-0e2ff50343811943032bdaabe009540ca9a171c2	2026-11-15	ported		fix(lib): don't reuse a node ended by a zero-width token in a split
-ba6d4b44461824993f832883cff00b5624312c82	2026-11-15	ported		perf(lib): compare lex modes field by field when checking reuse
-9d0f270e80db5fb6ff110263442450f01f9f1a31	2026-11-15	ported		fix(lib): don't reuse a word token under different reserved words
-f932671a5014725bf77ec50d430025be1fa79d16	2026-11-15	ported		fix(lib): apply the keyword fallback to a reused node's first leaf
-064213dbafe112775424b104f7d50e7f0373e3a3	2026-11-15	ported		perf(lib): store a `Length`'s extent before its byte count
-df34e2e8cf48d3d26330205d36770b32e3d51ac9	2026-11-15	ported		perf(lib): compare only end bytes in get_changed_ranges
-84cdfbcffebe934bf9dfdb249e599b49a4dd2a21	2026-11-15	ported		perf(lib): don't mark repetition reductions as fragile
-d3f4609518515557af750bcbb729ec7f2233dbea	2026-11-15	ported		perf(lib): reuse rotated repetition nodes
-0ee93ac8336ffdb99198750cb456c4f932d4bc19	2026-11-17	ported		fix(lib): don't trust a changed-ranges match partway through a node
-4d7903436fcce9c7d4d0cab76dfacfcfe67f98c3	2026-11-17	ported		fix(lib): don't trust a changed-ranges match on a rebuilt node with errors
-d63dc4a67b7995a7069654cf3d05c8493be8d509	2026-11-17	ported		fix(lib): break down a reused node before any extra lexed again
-c049ecb82d1f190b874f6ef86390c22a3dbbbd0a	2026-11-17	not-applicable		moves the crate wasmtime-c-api, which transit does not use (D1)
-564fa307125d78d51479b12dc079ac69abe46a30	2026-11-17	not-applicable		changes the build of WebAssembly in the Rust binding, which transit does not port (D1)
-cf5d3a63f9fa069fc32b9a73dc28830e427d5ee0	2026-11-18	not-applicable		changes the JavaScript loader of the Rust binding, which transit does not port (D1)
-f0090e112482d66653b43ca73e85668db1cde794	2026-11-19	ported		fix(lib): charge skipped unrecognized characters as skipped trees
-3aacf97afa349b9c26b8ae5966643f78aecfbe98	2026-11-20	not-applicable		moves the crate wasmtime-c-api, which transit does not use (D1)
-1fc3d808e87209e9cb5695ebc2fd8a23aa28b803	2026-11-21	not-applicable		changes only paths that transit does not port: flake.lock
-32594ac6e0532a31bcca7fcd043c34ff5e5e007a	2026-11-21	not-applicable		changes only paths that transit does not port: .github/workflows/backport.yml
-190b7749428ef9e6d1e75ffc5ae4473119e2f3b1	2026-11-23	ported		perf(lib): pop a deterministic reduction's children in place
-1e86b9867c0d98008258a615ef1e1c31bfa6f852	2026-11-23	ported		perf(lib): find missing-token candidates in one pass over a state
-d5f4c8f16ac64233fbbc1216f9c222075ea0845b	2026-11-23	ported		perf(lib): check one precomputed bound in the lexer's ASCII fast path
-c97104800f8ee5396fc13f0c7655a819c4032488	2026-11-23	ported		perf(lib): test the logger once per lexer advance
-65e36c51acd7cce17f884f41380f275777e3fc19	2026-11-23	ported		perf(lib): set a new stack node's fields instead of zeroing it
-1bb0b5a05655582c29bc9587930de4ba2e664634	2026-11-24	not-applicable		changes only paths that transit does not port: crates/cli/src/main.rs, crates/loader/src/loader.rs
-127254c1d6f8dd3b8a8e7726423904bf0b48beda	2026-11-24	not-applicable		changes only paths that transit does not port: crates/cli/src/main.rs
-9b56f6f165505c3d2096acea07d9a5c5f084159f	2026-11-25	ported		perf(lib): keep disabled logging off the parser's and lexer's hot paths
-44c4e1e1de25b614c3e32019221326a19f89e801	2026-11-25	ported		fix(lib): keep the lookahead log line inside its buffer
-cb31ce41475425a3ef9debf3867af2c332b2b42d	2026-11-25	not-applicable		adds a flag of the C compiler, which transit does not use
-76918fa2d79521e9a9b8fc218cb8dc020c13ef27	2026-11-25	ported		feat(lib): check the format strings that scanners pass to `TSLexer.log`
-1d94f1d8ec79e4a21cb3a1126c7bef3fc952cfce	2026-11-26	not-applicable		changes only paths that transit does not port: crates/loader/src/loader.rs
-9858fc892d84d98790bf352495b0bc7ff1ff6e1a	2026-11-26	ported		perf(lib): only compare reserved words when reusing the word token
-865a766d32190b4982e8087eba1f195e482bb3ae	2026-11-26	ported		fix(test): don't drop the first byte of later runs in `ReadRecorder`
-988fce4a8e42efa278f669e3ed699b9a08116bee	2026-11-26	ported		fix(test): let `ReadRecorder` handle multi-byte characters
-f887ad178b63c91b438c62a33d68e556af120c80	2026-11-26	not-applicable		changes only paths that transit does not port: lib/binding_web/src/query.ts, lib/binding_web/test/query.test.ts
-6df94c19bb3de7f16457bfb2e36002f96d5c1483	2026-11-27	ported		refactor(lib): pop one stack path when extending a skipped-token error
-5a963b4e741ee81bfa1214f58bdbcb31b81fa794	2026-11-27	not-applicable		changes only paths that transit does not port: crates/cli/src/main.rs
-6fe50a8ad3c6b5c67203558d3a6ce2a664703acc	2026-11-28	not-applicable		changes only paths that transit does not port: flake.lock
-6b2178659900dc1cc9ad3368ad199c0f6653413c	2026-11-28	not-applicable		moves crates in Cargo.lock, but not regex-syntax
-c5dcc34221b206b3028d072eacff5fd149c3d81d	2026-11-29	not-applicable		changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/build.rs, crates/cli/src/templates/build.zig
-b5c74b4d907e2b9b8fdc88f914d7abe9144486a1	2026-11-29	ported		perf(lib): defer external token lookup in changed ranges
-7f8930203e9ae88da94d33b53cb4946d0fa1181a	2026-11-30	not-applicable		changes only paths that transit does not port: lib/binding_web/script/generate-dts.js, lib/binding_web/src/lookahead_iterator.ts, lib/binding_web/src/parser.ts
+ca7b58cf68c8e4ae58229d4f8f2f93fdeee2bd89	2026-10-28	not-applicable	9f8679d	changes only paths that transit does not port: .github/workflows/ci.yml, Makefile
+c081e64042d13ba5811d4e11e16134394aff1cb9	2026-10-28	not-applicable	9f8679d	changes only paths that transit does not port: Makefile
+ad067fddf76a32c3071f8f3a31e8719d348e2737	2026-10-28	not-applicable	9f8679d	makes items of the WebAssembly standard library of the Rust binding public, which transit does not port (D1)
+1fac4c467cb9a798c0a4a70daa31f970bc8c3c0e	2026-10-30	not-applicable	9f8679d	moves the crate wasmtime-c-api, which transit does not use (D1)
+ae47bbc98e89060321eafaa8f5ce41e3e49337ae	2026-10-31	not-applicable	9f8679d	changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
+ef95bde0db0ddb83db7a099e4a5328a769775afd	2026-10-31	not-applicable	9f8679d	changes only paths that transit does not port: flake.lock
+9632b561db2f647e9c0be9e61cf91f10671a6491	2026-11-02	not-applicable	9f8679d	changes the executor of async_boundary_test.rs, which transit does not port
+62816e1c0d0a4ca9553174f3cbe5b9631047f7f4	2026-11-04	ported	3dcb8ca	fix(generate): preserve reserved-word behavior when merging states
+838e29858a7047d51b9d8d5468bcb0ed8dc75a43	2026-11-05	not-applicable	7095b3e	changes only paths that transit does not port: Makefile
+f64ac8460c9bc3d113033372124865e7b82aaf91	2026-11-06	not-applicable	7095b3e	changes only paths that transit does not port: .github/workflows/build.yml
+c9455e06ce7f3436910b428b1cc4d745a9c21b9f	2026-11-07	not-applicable	7095b3e	changes only paths that transit does not port: flake.lock
+9506d522bfae1a83f4f407b08e5eebc5f2e24693	2026-11-07	not-applicable	7095b3e	changes only paths that transit does not port: .github/workflows/build.yml
+cc6e9f970d47347e572f62d1420d60d8f1d758c4	2026-11-07	not-applicable	7095b3e	changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
+e70c5abbe0e121073a819eccbde5d8a08e101a85	2026-11-07	not-applicable	7095b3e	changes only paths that transit does not port: build.zig, build.zig.zon, crates/cli/src/templates/build.zig
+f342e6220ed1cba9ebb7feeddc7e279583b42204	2026-11-07	not-applicable	7095b3e	changes only paths that transit does not port: crates/xtask/src/upgrade_wasmtime.rs
+ad0aeb42d34c9f922990cc1159b41dea37d9c0e7	2026-11-07	not-applicable	7095b3e	moves crates in Cargo.lock, but not regex-syntax
+03a4d01aa216397b6ab6474caf360e08a10455f0	2026-11-10	not-applicable	7095b3e	changes only paths that transit does not port: crates/cli/src/templates/build.zig.zon
+803c392fc7a9b6a639a9695d4a004a0484d855ea	2026-11-10	ported	b9e2b6a	fix(lib): use explicitly sized types where appropriate
+4252fb944ceb341f09877c2422f09f1927e9e5dd	2026-11-10	ported	2544d34	fix(lib): compare instead of subtracting in `_compare_int`
+ac16d13a8a4ea64146c58b9c12f2d655606a4555	2026-11-10	ported	3ec5825	fix(lib): don't wrap `repeat_depth` on long repetitions
+8a476cb87443c11e63b23f797af8927c60755e13	2026-11-10	ported	a615dba	fix(lib): don't truncate the progress-check count when balancing
+6309a715d9a31cc5f30e5d3abd2ae7950b2718fe	2026-11-11	ported	8c3c6be	fix(lib): break down a reused node before a non-terminal extra
+8bac1679124744f013e5f0e5b669d6b9a4e25e41	2026-11-11	not-applicable	a2193d7	skips a memcpy of no bytes in array.h, which transit does not port, because a slice replaces Array(T)
+d27c7b73b725c00d7ebd1333b533391fd510a73b	2026-11-12	not-applicable	a2193d7	corrects the count of the fields of TSInput in a comment of api.h, which the Go API does not have
+86aa6de51b21402d3e7aff3d136acfa502534296	2026-11-12	ported	3745179	fix(lib): don't reuse a node that starts with a missing token
+c80cc0535bb560adb4c5706d340bc0494deca15e	2026-11-12	not-applicable	e3bb9cb	changes only paths that transit does not port: crates/cli/build.rs, crates/cli/src/main.rs
+753f40e7f2758900c8df84defa9428281c3ed625	2026-11-12	not-applicable	e3bb9cb	changes only paths that transit does not port: crates/xtask/src/main.rs
+d32827a419bc016fb66f30e004d7483fc69c4596	2026-11-12	not-applicable	e3bb9cb	changes only paths that transit does not port: crates/cli/build.rs
+62b4a5ef89650c4f95b4bbb33f9778a1c4a24737	2026-11-12	not-applicable	e3bb9cb	moves the minimum version of Rust, which transit does not use
+93cd3da58c50f549032638b78366b03a125021ba	2026-11-12	not-applicable	e3bb9cb	changes only paths that transit does not port: crates/loader/src/loader.rs
+177742a8fcbf7b8f51fb3c910a9a05fa25de7f81	2026-11-12	not-applicable	e3bb9cb	changes a warning of the loader and its documentation, which transit does not port
+c91705fc60d3dd54eb24285685be1e788b2f49b9	2026-11-12	not-applicable	e3bb9cb	corrects the documentation of highlighting, which transit does not port (D7)
+cdb7a77bac86431cf4346bf9e0ccee08bdd22a36	2026-11-12	ported	20ca7b7	lib: check the field name length with strlen
+5fb8af928449a0a36d6f2513de860c1455f39335	2026-11-12	not-applicable	fb92d3f	changes only paths that transit does not port: crates/cli/Cargo.toml, crates/cli/src/input.rs, crates/cli/src/main.rs
+2a2cfe914a387f1cfa77e9717ed97a069d8d3a69	2026-11-12	not-applicable	fb92d3f	changes only paths that transit does not port: crates/cli/src/playground.rs
+fdcb52c340a334e67a07638e5957f801d19ffd0e	2026-11-12	not-applicable	fb92d3f	changes only paths that transit does not port: crates/cli/src/version.rs
+1211d705caa438e2ff255cb55a968440c042ce79	2026-11-12	not-applicable	fb92d3f	changes only paths that transit does not port: crates/loader/src/loader.rs
+059d9529cd4399609e822c2d7e23e2a388c1c0c8	2026-11-13	not-applicable	fb92d3f	changes only paths that transit does not port: flake.lock
+1f1e8b7cbaf5b7d46dd7850ae00dda8721102be3	2026-11-13	not-applicable	fb92d3f	changes only paths that transit does not port: .github/workflows/backport.yml
+c62ec968b59a6bcde4c95e2ea3c8477fd2eff793	2026-11-13	not-applicable	fb92d3f	moves crates in Cargo.lock, but not regex-syntax
+afcfe343ea050771f3deb59ab788c27882418bbc	2026-11-13	not-applicable	fb92d3f	changes only paths that transit does not port: lib/binding_web/package-lock.json, lib/binding_web/package.json
+0e2ff50343811943032bdaabe009540ca9a171c2	2026-11-15	ported	ec6f577	fix(lib): don't reuse a node ended by a zero-width token in a split
+ba6d4b44461824993f832883cff00b5624312c82	2026-11-15	ported	6dad696	perf(lib): compare lex modes field by field when checking reuse
+9d0f270e80db5fb6ff110263442450f01f9f1a31	2026-11-15	ported	7e518c8	fix(lib): don't reuse a word token under different reserved words
+f932671a5014725bf77ec50d430025be1fa79d16	2026-11-15	ported	82a7fae	fix(lib): apply the keyword fallback to a reused node's first leaf
+064213dbafe112775424b104f7d50e7f0373e3a3	2026-11-15	ported	3fcd85c	perf(lib): store a `Length`'s extent before its byte count
+df34e2e8cf48d3d26330205d36770b32e3d51ac9	2026-11-15	ported	a0199fc	perf(lib): compare only end bytes in get_changed_ranges
+84cdfbcffebe934bf9dfdb249e599b49a4dd2a21	2026-11-15	ported	8abb116	perf(lib): don't mark repetition reductions as fragile
+d3f4609518515557af750bcbb729ec7f2233dbea	2026-11-15	ported	d275ba3	perf(lib): reuse rotated repetition nodes
+0ee93ac8336ffdb99198750cb456c4f932d4bc19	2026-11-17	ported	fd3b551	fix(lib): don't trust a changed-ranges match partway through a node
+4d7903436fcce9c7d4d0cab76dfacfcfe67f98c3	2026-11-17	ported	801b744	fix(lib): don't trust a changed-ranges match on a rebuilt node with errors
+d63dc4a67b7995a7069654cf3d05c8493be8d509	2026-11-17	ported	4305fc3	fix(lib): break down a reused node before any extra lexed again
+c049ecb82d1f190b874f6ef86390c22a3dbbbd0a	2026-11-17	not-applicable	7318ea7	moves the crate wasmtime-c-api, which transit does not use (D1)
+564fa307125d78d51479b12dc079ac69abe46a30	2026-11-17	not-applicable	7318ea7	changes the build of WebAssembly in the Rust binding, which transit does not port (D1)
+cf5d3a63f9fa069fc32b9a73dc28830e427d5ee0	2026-11-18	not-applicable	7318ea7	changes the JavaScript loader of the Rust binding, which transit does not port (D1)
+f0090e112482d66653b43ca73e85668db1cde794	2026-11-19	ported	0f70bd4	fix(lib): charge skipped unrecognized characters as skipped trees
+3aacf97afa349b9c26b8ae5966643f78aecfbe98	2026-11-20	not-applicable	dfa7f43	moves the crate wasmtime-c-api, which transit does not use (D1)
+1fc3d808e87209e9cb5695ebc2fd8a23aa28b803	2026-11-21	not-applicable	dfa7f43	changes only paths that transit does not port: flake.lock
+32594ac6e0532a31bcca7fcd043c34ff5e5e007a	2026-11-21	not-applicable	dfa7f43	changes only paths that transit does not port: .github/workflows/backport.yml
+190b7749428ef9e6d1e75ffc5ae4473119e2f3b1	2026-11-23	ported	acc6f1e	perf(lib): pop a deterministic reduction's children in place
+1e86b9867c0d98008258a615ef1e1c31bfa6f852	2026-11-23	ported	bc1ab1e	perf(lib): find missing-token candidates in one pass over a state
+d5f4c8f16ac64233fbbc1216f9c222075ea0845b	2026-11-23	ported	8623e0e	perf(lib): check one precomputed bound in the lexer's ASCII fast path
+c97104800f8ee5396fc13f0c7655a819c4032488	2026-11-23	ported	921b25a	perf(lib): test the logger once per lexer advance
+65e36c51acd7cce17f884f41380f275777e3fc19	2026-11-23	ported	bbb1f5b	perf(lib): set a new stack node's fields instead of zeroing it
+1bb0b5a05655582c29bc9587930de4ba2e664634	2026-11-24	not-applicable	eb0226a	changes only paths that transit does not port: crates/cli/src/main.rs, crates/loader/src/loader.rs
+127254c1d6f8dd3b8a8e7726423904bf0b48beda	2026-11-24	not-applicable	eb0226a	changes only paths that transit does not port: crates/cli/src/main.rs
+9b56f6f165505c3d2096acea07d9a5c5f084159f	2026-11-25	ported	7128722	perf(lib): keep disabled logging off the parser's and lexer's hot paths
+44c4e1e1de25b614c3e32019221326a19f89e801	2026-11-25	ported	ac30090	fix(lib): keep the lookahead log line inside its buffer
+cb31ce41475425a3ef9debf3867af2c332b2b42d	2026-11-25	not-applicable	8519213	adds a flag of the C compiler, which transit does not use
+76918fa2d79521e9a9b8fc218cb8dc020c13ef27	2026-11-25	ported	58f14ae	feat(lib): check the format strings that scanners pass to `TSLexer.log`
+1d94f1d8ec79e4a21cb3a1126c7bef3fc952cfce	2026-11-26	not-applicable	90add41	changes only paths that transit does not port: crates/loader/src/loader.rs
+9858fc892d84d98790bf352495b0bc7ff1ff6e1a	2026-11-26	ported	df1a720	perf(lib): only compare reserved words when reusing the word token
+865a766d32190b4982e8087eba1f195e482bb3ae	2026-11-26	ported	7bc0578	fix(test): don't drop the first byte of later runs in `ReadRecorder`
+988fce4a8e42efa278f669e3ed699b9a08116bee	2026-11-26	ported	85bc494	fix(test): let `ReadRecorder` handle multi-byte characters
+f887ad178b63c91b438c62a33d68e556af120c80	2026-11-26	not-applicable	1290e4b	changes only paths that transit does not port: lib/binding_web/src/query.ts, lib/binding_web/test/query.test.ts
+6df94c19bb3de7f16457bfb2e36002f96d5c1483	2026-11-27	ported	46e2f08	refactor(lib): pop one stack path when extending a skipped-token error
+5a963b4e741ee81bfa1214f58bdbcb31b81fa794	2026-11-27	not-applicable	dbb1266	changes only paths that transit does not port: crates/cli/src/main.rs
+6fe50a8ad3c6b5c67203558d3a6ce2a664703acc	2026-11-28	not-applicable	dbb1266	changes only paths that transit does not port: flake.lock
+6b2178659900dc1cc9ad3368ad199c0f6653413c	2026-11-28	not-applicable	dbb1266	moves crates in Cargo.lock, but not regex-syntax
+c5dcc34221b206b3028d072eacff5fd149c3d81d	2026-11-29	not-applicable	dbb1266	changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/build.rs, crates/cli/src/templates/build.zig
+b5c74b4d907e2b9b8fdc88f914d7abe9144486a1	2026-11-29	ported	472b078	perf(lib): defer external token lookup in changed ranges
+7f8930203e9ae88da94d33b53cb4946d0fa1181a	2026-11-30	not-applicable	3772652	changes only paths that transit does not port: lib/binding_web/script/generate-dts.js, lib/binding_web/src/lookahead_iterator.ts, lib/binding_web/src/parser.ts
