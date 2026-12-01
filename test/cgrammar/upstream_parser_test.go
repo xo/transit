@@ -566,6 +566,28 @@ func TestParsingAfterEditingTextAfterANonTerminalExtra(t *testing.T) {
 	assertReparse("( { a /*c*/  } )", []urEdit{{position: 12, insertedText: []byte("\n")}})
 }
 
+// TestParsingAfterEditingTextBeforeAMissingToken is
+// test_parsing_after_editing_text_before_a_missing_token of parser_test.rs.
+func TestParsingAfterEditingTextBeforeAMissingToken(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_missing_first_leaf"))
+
+	code := []byte("! < b >")
+	tree := urParse(t, parser, code, nil)
+
+	// Recovery inserts a missing identifier after `;`, at the start of a `call`.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 1, insertedText: []byte(";")})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(),
+		"(source_file (stop) (call (MISSING identifier) (identifier)))")
+
+	// Restoring `!` must not reuse that `call` and shift its missing identifier as a real token.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 1, insertedText: []byte("!")})
+	tree = urParse(t, parser, code, tree)
+	fresh := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", fresh.RootNode().String(), "(source_file (tagged (identifier)))")
+	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
+}
+
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {
 	parser := urParser(t, fixtureGrammar(t, "python").Language)
 

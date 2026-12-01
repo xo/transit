@@ -18,7 +18,7 @@ func testStackNew() (*stack, *subtreePool, *Language) {
 // it has a reference count. Its lookahead of 16 bytes is too long for an
 // inline leaf.
 func stackTree(pool *subtreePool, l *Language, symbol Symbol, padding, size uint32) subtree {
-	return newLeaf(pool, symbol, ln(padding), ln(size), 16, 0, false, false, false, l)
+	return newLeaf(pool, symbol, ln(padding), ln(size), 16, 0, false, false, false, false, l)
 }
 
 // stackParent returns a node of the symbol expression over one leaf of a
@@ -401,7 +401,7 @@ func TestStackCopyVersionDoesNotRetainTheLookahead(t *testing.T) {
 
 func TestStackVersions(t *testing.T) {
 	st, pool, l := testStackNew()
-	token := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	token := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	token.ptr.externalScannerState.init(pool, []byte{1, 2})
 	a := stackTree(pool, l, testSymIdentifier, 0, 1)
 	b := stackTree(pool, l, testSymPlus, 0, 1)
@@ -446,9 +446,9 @@ func TestStackVersions(t *testing.T) {
 
 func TestStackLastExternalToken(t *testing.T) {
 	st, pool, l := testStackNew()
-	token1 := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	token1 := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	token1.ptr.externalScannerState.init(pool, []byte{1})
-	token2 := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	token2 := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	token2.ptr.externalScannerState.init(pool, []byte{2})
 
 	st.setLastExternalToken(0, token1)
@@ -630,7 +630,7 @@ func TestStackNodePool(t *testing.T) {
 
 func TestStackPrintDotGraph(t *testing.T) {
 	st, pool, l := testStackNew()
-	token := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	token := newLeaf(pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	token.ptr.externalScannerState.init(pool, []byte{0x01, 0xAB})
 	extra := stackTree(pool, l, testSymEnd, 0, 1)
 	st.push(0, stackTree(pool, l, testSymIdentifier, 0, 1), false, 2)

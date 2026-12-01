@@ -743,6 +743,7 @@ func (p *Parser) lex(
 			foundExternalToken,
 			calledGetColumn,
 			isKeyword,
+			false,
 			p.language,
 		)
 

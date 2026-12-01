@@ -400,7 +400,7 @@ func TestNodeErrorAndMissing(t *testing.T) {
 func TestNodeParseState(t *testing.T) {
 	l := testLanguage(15)
 	pool := newSubtreePool(0)
-	s := newLeaf(&pool, testSymIdentifier, ln(0), ln(1), 1, 0, false, false, false, l)
+	s := newLeaf(&pool, testSymIdentifier, ln(0), ln(1), 1, 0, false, false, false, false, l)
 	n := newTree(s, l, nil).RootNode()
 	// in state 0, identifier shifts to state 2
 	if n.ParseState() != 0 || n.NextParseState() != 2 {

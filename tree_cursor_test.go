@@ -306,7 +306,7 @@ func TestCursorPreviousSiblingOnTwoRows(t *testing.T) {
 	root := newNode(&pool, testSymExpression, subtreeArray{
 		leaf(&pool, l, testSymIdentifier, 0, 1),
 		leaf(&pool, l, testSymIdentifier, 0, 2),
-		newLeaf(&pool, testSymIdentifier, length{2, point{1, 1}}, ln(1), 1, 7, false, false, false, l),
+		newLeaf(&pool, testSymIdentifier, length{2, point{1, 1}}, ln(1), 1, 7, false, false, false, false, l),
 	}, 0, l)
 	n := newTree(root, l, nil).RootNode()
 	c := n.Walk()

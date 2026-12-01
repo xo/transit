@@ -501,13 +501,15 @@ func newLeaf(
 	pool *subtreePool, symbol Symbol, padding, size length,
 	lookaheadBytes uint32, parseState StateID,
 	hasExternalTokens, dependsOnColumn,
-	isKeyword bool, language *Language,
+	isKeyword, isMissing bool, language *Language,
 ) subtree {
 	metadata := language.symbolMetadata(symbol)
 	extra := symbol == builtinSymEnd
 
 	isInline := symbol <= math.MaxUint8 &&
 		!hasExternalTokens &&
+		// A missing token is fragile, and inline subtrees can't be.
+		!isMissing &&
 		canInline(padding, size, lookaheadBytes)
 
 	data := pool.allocate()
@@ -540,13 +542,13 @@ func newLeaf(
 		visible:                       metadata.Visible,
 		named:                         metadata.Named,
 		extra:                         extra,
-		fragileLeft:                   false,
-		fragileRight:                  false,
+		fragileLeft:                   isMissing,
+		fragileRight:                  isMissing,
 		hasChanges:                    false,
 		hasExternalTokens:             hasExternalTokens,
 		hasExternalScannerStateChange: false,
 		dependsOnColumn:               dependsOnColumn,
-		isMissing:                     false,
+		isMissing:                     isMissing,
 		isKeyword:                     isKeyword,
 		firstLeaf:                     firstLeaf{symbol: 0, parseState: 0},
 	}
@@ -571,7 +573,7 @@ func newError(
 ) subtree {
 	result := newLeaf(
 		pool, builtinSymError, padding, size, bytesScanned,
-		parseState, false, false, false, language,
+		parseState, false, false, false, false, language,
 	)
 	data := result.ptr
 	data.fragileLeft = true
@@ -889,12 +891,10 @@ func newMissingLeaf(
 	lookaheadBytes uint32,
 	language *Language,
 ) subtree {
-	result := newLeaf(
+	return newLeaf(
 		pool, symbol, padding, lengthZero(), lookaheadBytes,
-		state, false, false, false, language,
+		state, false, false, false, true, language,
 	)
-	result.ptr.isMissing = true
-	return result
 }
 
 // retain is ts_subtree_retain.

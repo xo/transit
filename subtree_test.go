@@ -17,7 +17,7 @@ func ln(bytes uint32) length {
 // leaf returns a leaf of the test language with a padding and a size of
 // bytes on one row.
 func leaf(pool *subtreePool, l *Language, symbol Symbol, padding, size uint32) subtree {
-	return newLeaf(pool, symbol, ln(padding), ln(size), 1, 7, false, false, false, l)
+	return newLeaf(pool, symbol, ln(padding), ln(size), 1, 7, false, false, false, false, l)
 }
 
 // expression returns the node expression of production 1 of the test
@@ -36,7 +36,7 @@ func TestNewLeafInline(t *testing.T) {
 	pool := newSubtreePool(0)
 
 	// a small leaf is inline, and its size has the column of its bytes
-	s := newLeaf(&pool, testSymIdentifier, ln(2), length{4, point{0, 9}}, 3, 7, false, true, true, l)
+	s := newLeaf(&pool, testSymIdentifier, ln(2), length{4, point{0, 9}}, 3, 7, false, true, true, false, l)
 	if !s.ptr.isInline {
 		t.Fatal("a small leaf is not inline")
 	}
@@ -70,7 +70,7 @@ func TestNewLeafInline(t *testing.T) {
 		{"a size on two rows", testSymIdentifier, ln(1), length{3, point{1, 1}}, 1, false},
 		{"a long lookahead", testSymIdentifier, ln(1), ln(1), 16, false},
 	} {
-		s := newLeaf(&pool, test.symbol, test.padding, test.size, test.lookahead, 7, test.external, true, false, wide)
+		s := newLeaf(&pool, test.symbol, test.padding, test.size, test.lookahead, 7, test.external, true, false, false, wide)
 		if s.ptr.isInline {
 			t.Errorf("%s: the leaf is inline", test.name)
 		}
@@ -181,7 +181,7 @@ func TestErrorNodeCosts(t *testing.T) {
 func TestRetainAndRelease(t *testing.T) {
 	l := testLanguage(15)
 	pool := newSubtreePool(0)
-	child := newLeaf(&pool, testSymIdentifier, ln(0), ln(300), 1, 0, false, false, false, l)
+	child := newLeaf(&pool, testSymIdentifier, ln(0), ln(300), 1, 0, false, false, false, false, l)
 	n := newNode(&pool, testSymExpression, subtreeArray{child}, 0, l)
 	if child.ptr.refCount.Load() != 1 || n.ptr.refCount.Load() != 1 {
 		t.Fatal("a new subtree does not have a count of 1")
@@ -257,7 +257,7 @@ func TestMakeMut(t *testing.T) {
 	}
 
 	// the copy of a leaf with external tokens has its own state
-	ext := newLeaf(&pool, testSymIdentifier, ln(0), ln(1), 1, 0, true, false, false, l)
+	ext := newLeaf(&pool, testSymIdentifier, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	ext.ptr.externalScannerState.init(&pool, []byte{1, 2, 3})
 	ext.retain()
 	extCopy := ext.makeMut(&pool)
@@ -424,7 +424,7 @@ func TestEditOfAnInlineLeaf(t *testing.T) {
 		t.Errorf("the large edit gave %+v with the count %d", large.ptr.heapFields, large.ptr.refCount.Load())
 	}
 	// a leaf that leaves the inline form keeps dependsOnColumn
-	column := newLeaf(&pool, testSymIdentifier, ln(1), ln(2), 1, 7, false, true, false, l)
+	column := newLeaf(&pool, testSymIdentifier, ln(1), ln(2), 1, 7, false, true, false, false, l)
 	moved := column.edit(InputEdit{StartByte: 2, OldEndByte: 2, NewEndByte: 3, StartPoint: Point{0, 2}, OldEndPoint: Point{0, 2}, NewEndPoint: Point{1, 0}}, &pool)
 	if moved.ptr.isInline || !moved.dependsOnColumn() {
 		t.Errorf("the large edit of a leaf that depends on the column gave %+v", moved.ptr.heapFields)
@@ -437,8 +437,8 @@ func TestLastExternalToken(t *testing.T) {
 	if got := expression(&pool, l).lastExternalToken(); got.ptr != nil {
 		t.Error("a tree with no external tokens has a last external token")
 	}
-	ext1 := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
-	ext2 := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	ext1 := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
+	ext2 := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	inner := newNode(&pool, testSymExpression, subtreeArray{ext1, ext2, leaf(&pool, l, testSymIdentifier, 0, 1)}, 0, l)
 	tree := newNode(&pool, testSymExpression, subtreeArray{inner, leaf(&pool, l, testSymIdentifier, 0, 1)}, 0, l)
 	if !tree.hasExternalTokens() {
@@ -452,8 +452,8 @@ func TestLastExternalToken(t *testing.T) {
 func TestExternalScannerState(t *testing.T) {
 	l := testLanguage(15)
 	pool := newSubtreePool(0)
-	a := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
-	b := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, l)
+	a := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
+	b := newLeaf(&pool, testSymPlus, ln(0), ln(1), 1, 0, true, false, false, false, l)
 	data := []byte("state")
 	a.ptr.externalScannerState.init(&pool, data)
 	data[0] = 'X'
@@ -478,10 +478,10 @@ func TestExternalScannerState(t *testing.T) {
 func TestSubtreeArray(t *testing.T) {
 	l := testLanguage(15)
 	pool := newSubtreePool(0)
-	extra := newLeaf(&pool, testSymPlus, ln(0), ln(300), 1, 0, false, false, false, l)
+	extra := newLeaf(&pool, testSymPlus, ln(0), ln(300), 1, 0, false, false, false, false, l)
 	extra.setExtra(true)
-	a := newLeaf(&pool, testSymIdentifier, ln(0), ln(300), 1, 0, false, false, false, l)
-	b := newLeaf(&pool, testSymIdentifier, ln(0), ln(301), 1, 0, false, false, false, l)
+	a := newLeaf(&pool, testSymIdentifier, ln(0), ln(300), 1, 0, false, false, false, false, l)
+	b := newLeaf(&pool, testSymIdentifier, ln(0), ln(301), 1, 0, false, false, false, false, l)
 	array := subtreeArray{a, extra, b, extra}
 
 	copied := array.copy(&pool)
@@ -542,7 +542,7 @@ func TestSubtreePoolFreeList(t *testing.T) {
 	pool := newSubtreePool(tsMaxTreePoolSize)
 	// big returns a leaf that is not inline, because it has external tokens.
 	big := func() subtree {
-		return newLeaf(&pool, testSymIdentifier, ln(1), ln(1), 1, 7, true, false, false, l)
+		return newLeaf(&pool, testSymIdentifier, ln(1), ln(1), 1, 7, true, false, false, false, l)
 	}
 
 	// a leaf whose count reaches 0 goes to the free list, cleared, and the
@@ -592,7 +592,7 @@ func TestSubtreePoolFreeList(t *testing.T) {
 
 	// a pool whose capacity is 0 keeps no free node
 	empty := newSubtreePool(0)
-	newLeaf(&empty, testSymIdentifier, ln(1), ln(1), 1, 7, true, false, false, l).release(&empty)
+	newLeaf(&empty, testSymIdentifier, ln(1), ln(1), 1, 7, true, false, false, false, l).release(&empty)
 	if len(empty.freeTrees) != 0 {
 		t.Error("a pool whose capacity is 0 kept a free node")
 	}
@@ -704,7 +704,7 @@ func TestIsRepetition(t *testing.T) {
 	if expression(&pool, l).isRepetition() {
 		t.Error("a visible node is a repetition")
 	}
-	hidden := newLeaf(&pool, testSymRepeat, ln(0), ln(300), 1, 0, false, false, false, l)
+	hidden := newLeaf(&pool, testSymRepeat, ln(0), ln(300), 1, 0, false, false, false, false, l)
 	if hidden.isRepetition() || leaf(&pool, l, testSymRepeat, 0, 1).isRepetition() {
 		t.Error("a hidden leaf is a repetition")
 	}
