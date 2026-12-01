@@ -588,6 +588,39 @@ func TestParsingAfterEditingTextBeforeAMissingToken(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterEditingTextAfterAZeroWidthToken is
+// test_parsing_after_editing_text_after_a_zero_width_token of
+// parser_test.rs.
+func TestParsingAfterEditingTextAfterAZeroWidthToken(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_zero_width_last_leaf"))
+
+	// The zero-width token after `j` is an automatic semicolon from the scanner in the first text,
+	// and an empty `_semicolon` from the lexer in the second. In the third, the tab makes the
+	// scanner add a second zero-width token, which the `declaration` ends with.
+	for _, text := range []string{
+		"for (let j\n    of k)",
+		"for (let j    of k)",
+		"for (let j\n\tof k)",
+	} {
+		code := []byte(text)
+		tree := urParse(t, parser, code, nil)
+		position := strings.Index(text, "of")
+
+		// Without `of`, the split after `j` settles on a `for_declaration`.
+		urPerformEdit(t, tree, &code, urEdit{position: position, deletedLength: 3})
+		tree = urParse(t, parser, code, tree)
+		urEqual(t, "to_sexp", tree.RootNode().String(),
+			"(source_file (for_declaration (declaration (declarator (identifier))) (identifier)))")
+
+		// Putting `of` back must not reuse that `declaration`.
+		urPerformEdit(t, tree, &code, urEdit{position: position, insertedText: []byte("of ")})
+		tree = urParse(t, parser, code, tree)
+		fresh := urParse(t, parser, code, nil)
+		urEqual(t, "to_sexp", fresh.RootNode().String(), "(source_file (for_of (identifier) (identifier)))")
+		urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
+	}
+}
+
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {
 	parser := urParser(t, fixtureGrammar(t, "python").Language)
 

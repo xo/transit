@@ -2355,14 +2355,21 @@ func (p *Parser) parse(ctx context.Context, in input, old *Tree) (*Tree, error) 
 						)
 					}
 
+					positionBeforeAdvance := p.stack.position(version).bytes
 					if !p.advance(ctx, version, allowNodeReuse) {
 						return nil, fmt.Errorf("parsing: %w", ctx.Err())
 					}
 
 					p.logStack()
 
+					// Stop processing this version once it's past `last_position`, the furthest position any
+					// version has reached, or, for versions after the first, once this advance moved it to
+					// `last_position`. Shifting a zero-width token there doesn't move it, so it keeps going to
+					// the next token, as the first version does. Otherwise the stack could be condensed first,
+					// and the nodes this version then reduces on that token wouldn't be marked fragile.
 					position = p.stack.position(version).bytes
-					if position > lastPosition || (version > 0 && position == lastPosition) {
+					if position > lastPosition ||
+						(version > 0 && position == lastPosition && position > positionBeforeAdvance) {
 						lastPosition = position
 						break
 					}
