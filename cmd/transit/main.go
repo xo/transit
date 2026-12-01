@@ -53,16 +53,32 @@ const (
 // memory, so a larger text comes out as plain text, with a warning.
 const maxHighlightSize = 16 << 20
 
-// configPath returns the path of the config file of the command,
-// config.yaml in the folder transit of the config folder of the user, such
-// as ~/.config/transit/config.yaml, as hail and usql have theirs. It
-// returns "" when the user has no config folder. A test replaces it.
+// configPath returns the path of the config file of the command:
+// config.yaml, or else config.yml, in the folder transit of the config
+// folder of the user, such as ~/.config/transit/config.yaml, as usql has
+// its own. It returns config.yaml when neither file exists, and "" when the
+// user has no config folder. A test replaces it.
 var configPath = func() string {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "transit", "config.yaml")
+	return configIn(filepath.Join(dir, "transit"))
+}
+
+// configIn returns the path of config.yaml in dir, or of config.yml when
+// only that file exists.
+func configIn(dir string) string {
+	if yml := filepath.Join(dir, "config.yml"); !exists(filepath.Join(dir, "config.yaml")) && exists(yml) {
+		return yml
+	}
+	return filepath.Join(dir, "config.yaml")
+}
+
+// exists reports whether a file exists.
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 func main() {
@@ -119,6 +135,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 			String("color-depth", "the colors of the terminal: auto, truecolor, 256 or 16", ox.Default("auto"), ox.Valid("auto", "truecolor", "256", "16"), ox.Bind(&o.colorDepth)).
 			Bool("line-numbers", "write the number of each line", ox.Short("n"), ox.Bind(&o.lineNumbers)).
 			Bool("background", "paint the background of the style", ox.Short("b"), ox.Bind(&o.background)).
+			String("config", "the config file, which must exist (default: config.yaml in the config folder of transit)", ox.Spec("FILE"), ox.ConfigFlag(), ox.EnvVar("TRANSIT_CONFIG")).
 			// with subcommands, ox gives the version as the command version,
 			// and this flag keeps --version too, which build.sh checks
 			Bool("version", "show version, then exit", ox.Short("v"), ox.Special("hook:version")),

@@ -445,7 +445,9 @@ The file `config.yaml` in the folder `transit` of the config folder of the
 user, such as `~/.config/transit/config.yaml`, gives the defaults of the
 flags, as the config files of usql and hail do. Each key is the name of a
 flag, and a key of a subcommand is under its name. The command line and
-`$TRANSIT_STYLE` win over the file:
+`$TRANSIT_STYLE` win over the file. The command reads `config.yml` when
+`config.yaml` does not exist, and `--config FILE` or `$TRANSIT_CONFIG` names
+another file:
 
 ```yaml
 style: github

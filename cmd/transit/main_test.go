@@ -48,6 +48,35 @@ func TestConfig(t *testing.T) {
 		t.Errorf("the config of preview: code %d, %q", code, out)
 	}
 
+	// --config and $TRANSIT_CONFIG name another file, which must exist
+	other := filepath.Join(t.TempDir(), "other.yaml")
+	if err := os.WriteFile(other, []byte("line-numbers: false\ncolor: never\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errs := runIO([]string{"-l", "go", "--config", other}, "x\n"); code != 0 || out != "x\n" {
+		t.Errorf("--config: code %d, %q, %q", code, out, errs)
+	}
+	t.Setenv("TRANSIT_CONFIG", other)
+	if code, out, errs := runIO([]string{"-l", "go"}, "x\n"); code != 0 || out != "x\n" {
+		t.Errorf("$TRANSIT_CONFIG: code %d, %q, %q", code, out, errs)
+	}
+	t.Setenv("TRANSIT_CONFIG", "")
+	if code, _, errs := runIO([]string{"-l", "go", "--config", other + ".missing"}, "x\n"); code != 1 || !strings.Contains(errs, "not found") {
+		t.Errorf("a missing --config: code %d, %q", code, errs)
+	}
+
+	// config.yml when config.yaml does not exist
+	dir := t.TempDir()
+	if got := configIn(dir); got != filepath.Join(dir, "config.yaml") {
+		t.Errorf("configIn of an empty folder = %q", got)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "config.yml"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := configIn(dir); got != filepath.Join(dir, "config.yml") {
+		t.Errorf("configIn with config.yml = %q", got)
+	}
+
 	// a config file that does not read is an error
 	if err := os.WriteFile(path, []byte("style: [\n"), 0o600); err != nil {
 		t.Fatal(err)

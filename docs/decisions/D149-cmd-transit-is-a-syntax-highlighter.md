@@ -78,7 +78,13 @@ preview:
 ```
 
 The command line and `$TRANSIT_STYLE` win over the file, and the file wins
-over the defaults. A file that does not exist gives the defaults. A path of a
+over the defaults. A file that does not exist gives the defaults.
+
+As usql does, the command reads `config.yml` when `config.yaml` does not
+exist, and `--config FILE`, or else `$TRANSIT_CONFIG`, names another file,
+which must exist. usql reads its file in sections of its own settings. The
+file of transit holds the keys of `ox`, one for each flag, as the file of
+hail does. A path of a
 style file that starts with `~/` is in the home folder of the user.
 
 With `--background`, a tab comes out as spaces up to the next stop of 8
