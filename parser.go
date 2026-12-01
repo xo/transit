@@ -1081,8 +1081,14 @@ func (p *Parser) reduce(
 	// If stack versions have previously merged, then there may be more than one
 	// path back through the stack. For each path, create a new parent node to
 	// contain the popped children, and push it onto the stack in place of the
-	// children.
-	pop := p.stack.popCount(version, count)
+	// children. When this is the only action on the only version, the result
+	// replaces that version, so it can be popped in place.
+	canReplaceVersion := !isFragile && initialVersionCount == 1
+	pop := p.stack.popCount(version, count, canReplaceVersion)
+	if len(pop) == 0 {
+		return stackVersionNone
+	}
+	firstReductionVersion := pop[0].version
 	removedVersionCount := uint32(0)
 	haltedVersionCount := p.stack.haltedVersionCount()
 	for i := 0; i < len(pop); i++ {
@@ -1183,9 +1189,9 @@ func (p *Parser) reduce(
 		}
 	}
 
-	// Return the first new stack version that was created.
-	if p.stack.versionCount() > initialVersionCount {
-		return stackVersion(initialVersionCount)
+	// Return the first new stack version, or the original one if it was popped in place.
+	if p.stack.versionCount() > uint32(firstReductionVersion) {
+		return firstReductionVersion
 	}
 	return stackVersionNone
 }
@@ -1369,7 +1375,7 @@ func (p *Parser) recoverToState(
 	depth uint32,
 	goalState StateID,
 ) bool {
-	pop := p.stack.popCount(version, depth)
+	pop := p.stack.popCount(version, depth, false)
 	previousVersion := stackVersionNone
 
 	for i := 0; i < len(pop); i++ {
@@ -1582,7 +1588,7 @@ func (p *Parser) recover(
 	// stack, then pop that ERROR off the stack and wrap the two ERRORs together into one larger
 	// ERROR.
 	if nodeCountSinceError > 0 {
-		pop := p.stack.popCount(version, 1)
+		pop := p.stack.popCount(version, 1, false)
 
 		// TODO: Figure out how to make this condition occur.
 		// See https://github.com/atom/atom/issues/18450#issuecomment-439579778

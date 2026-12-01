@@ -181,6 +181,15 @@ func (n *stackNode) retain() {
 	assert(n.refCount != 0)
 }
 
+// recycle is stack_node_recycle. It puts the node in the pool, when the
+// pool is not full. Go frees the node when the pool is full.
+func (n *stackNode) recycle(pool *stackNodeArray) {
+	if len(*pool) < maxNodePoolSize {
+		*n = stackNode{}
+		*pool = append(*pool, n)
+	}
+}
+
 // release is stack_node_release. When the count of a node reaches 0, it
 // releases the links of the node, and it puts the node on the free list
 // when the list has room, as C does. C frees a node that does not fit, and
@@ -211,10 +220,7 @@ func (n *stackNode) release(pool *stackNodeArray, subtreePool *subtreePool) {
 			firstPredecessor = node.links[0].node
 		}
 
-		if len(*pool) < maxNodePoolSize {
-			*node = stackNode{}
-			*pool = append(*pool, node)
-		}
+		node.recycle(pool)
 
 		node = firstPredecessor
 	}
@@ -675,6 +681,49 @@ func popCountCallback(goalSubtreeCount *uint32, iterator *stackIterator) stackAc
 	return stackActionNone
 }
 
+// popInPlace is stack__pop_in_place. It pops by moving the subtrees out of
+// a path that no other version shares and that does not fork, and it
+// reports whether the pop occurred. The children get the capacity that
+// iter gives them, for the parent node that C allocates after them.
+func (s *stack) popInPlace(version stackVersion, count uint32) bool {
+	head := &s.heads[version]
+
+	// A node with more links would fork the pop, and one with more references is shared
+	// with another version.
+	below := head.node
+	childCount := 0
+	for count > 0 {
+		if below.linkCount != 1 || below.refCount != 1 {
+			return false
+		}
+		link := &below.links[0]
+		// Count links the same as `stack__iter`: every one but an extra.
+		if link.subtree.ptr == nil || !link.subtree.extra() {
+			count--
+		}
+		if link.subtree.ptr != nil {
+			childCount++
+		}
+		below = link.node
+	}
+
+	children := s.subtreePool.allocateChildren(childCount + 1)[:childCount]
+	for head.node != below {
+		node := head.node
+		link := &node.links[0]
+		if link.subtree.ptr != nil {
+			childCount--
+			children[childCount] = link.subtree
+		}
+		head.node = link.node
+		node.recycle(&s.nodePool)
+	}
+
+	s.slices = s.slices[:0]
+	s.slices = append(s.slices, stackSlice{children, version})
+	return true
+}
+
 // popCount is ts_stack_pop_count. It returns the array slices of the stack,
 // which the next pop reuses. C converts count to an int, so a count above
 // math.MaxInt32 is negative, and Go converts it the same way.
@@ -683,8 +732,12 @@ func popCountCallback(goalSubtreeCount *uint32, iterator *stackIterator) stackAc
 // operation can increase the number of stack versions by revealing multiple
 // versions which had previously been merged. It returns an array that
 // specifies the index of each revealed version and the trees that were
-// removed from that version.
-func (s *stack) popCount(version stackVersion, count uint32) stackSliceArray {
+// removed from that version. With `can_replace_version`, an unshared path is
+// popped in place, and its slice keeps the given version.
+func (s *stack) popCount(version stackVersion, count uint32, canReplaceVersion bool) stackSliceArray {
+	if canReplaceVersion && s.popInPlace(version, count) {
+		return s.slices
+	}
 	return s.iter(version, func(iterator *stackIterator) stackAction {
 		return popCountCallback(&count, iterator)
 	}, int32(count))

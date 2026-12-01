@@ -100,7 +100,7 @@ func TestStackPushAndPopCount(t *testing.T) {
 		t.Errorf("nodeCountSinceError() = %d, want 3", got)
 	}
 
-	pop := st.popCount(0, 2)
+	pop := st.popCount(0, 2, false)
 	if len(pop) != 1 || pop[0].version != 1 || !slices.Equal(pop[0].subtrees, subtreeArray{b, c}) {
 		t.Fatalf("popCount(0, 2) = %v", pop)
 	}
@@ -121,6 +121,41 @@ func TestStackPushAndPopCount(t *testing.T) {
 	}
 }
 
+func TestStackPopCountInPlace(t *testing.T) {
+	st, pool, l := testStackNew()
+	a := stackTree(pool, l, testSymIdentifier, 1, 2)
+	b := stackTree(pool, l, testSymPlus, 0, 1)
+	c := stackTree(pool, l, testSymIdentifier, 1, 1)
+	st.push(0, a, false, 2)
+	st.push(0, b, false, 3)
+	st.push(0, c, false, 4)
+	poolSize := len(st.nodePool)
+
+	// the path has one link and one reference at each node, so the pop
+	// moves the subtrees of the links and keeps the version
+	pop := st.popCount(0, 2, true)
+	if len(pop) != 1 || pop[0].version != 0 || !slices.Equal(pop[0].subtrees, subtreeArray{b, c}) {
+		t.Fatalf("popCount(0, 2, true) = %v", pop)
+	}
+	if st.versionCount() != 1 || st.state(0) != 2 || st.position(0) != ln(3) {
+		t.Errorf("after the pop, the version has the state %d and the position %v", st.state(0), st.position(0))
+	}
+	// the subtrees move without a retain, and the two nodes go to the pool
+	testStackCounts(t, "after the pop", []subtree{a, b, c}, []uint32{1, 1, 1})
+	if got := len(st.nodePool); got != poolSize+2 {
+		t.Errorf("the pool has %d nodes, want %d", got, poolSize+2)
+	}
+
+	// a node that another version shares makes the pop use the iterator
+	d := stackTree(pool, l, testSymPlus, 0, 1)
+	st.push(0, d, false, 3)
+	st.copyVersion(0)
+	pop = st.popCount(0, 1, true)
+	if len(pop) != 1 || pop[0].version != 2 {
+		t.Errorf("popCount(0, 1, true) of a shared path = %v", pop)
+	}
+}
+
 func TestStackPopCountSkipsExtras(t *testing.T) {
 	st, pool, l := testStackNew()
 	a := stackTree(pool, l, testSymIdentifier, 0, 1)
@@ -133,7 +168,7 @@ func TestStackPopCountSkipsExtras(t *testing.T) {
 	st.push(1, b, false, 3)
 
 	// the pop of one tree stops at the node after b
-	pop := st.popCount(1, 1)
+	pop := st.popCount(1, 1, false)
 	if len(pop) != 1 || pop[0].version != 2 || !slices.Equal(pop[0].subtrees, subtreeArray{b}) || st.state(2) != 2 {
 		t.Errorf("popCount(1, 1) = %v", pop)
 	}
@@ -141,7 +176,7 @@ func TestStackPopCountSkipsExtras(t *testing.T) {
 	pop[0].subtrees.delete(pool)
 
 	// the extra does not count
-	pop = st.popCount(1, 2)
+	pop = st.popCount(1, 2, false)
 	if len(pop) != 1 || pop[0].version != 2 || !slices.Equal(pop[0].subtrees, subtreeArray{a, e, b}) || st.state(2) != 1 {
 		t.Errorf("popCount(1, 2) = %v", pop)
 	}
@@ -178,7 +213,7 @@ func TestStackPopCountRevealsMergedVersions(t *testing.T) {
 		t.Errorf("after the merge, the nodes have the counts %d and %d", nodeA.refCount, nodeC.refCount)
 	}
 
-	pop := st.popCount(0, 1)
+	pop := st.popCount(0, 1, false)
 	if len(pop) != 2 {
 		t.Fatalf("popCount(0, 1) gave %d slices, want 2", len(pop))
 	}
@@ -255,7 +290,7 @@ func TestStackMergeOfMergeableNodes(t *testing.T) {
 	testStackCounts(t, "after the merge", []subtree{a, c, x, y}, []uint32{1, 1, 1, 0})
 
 	// two paths reach the base node, so the two slices share a version
-	pop := st.popCount(0, 2)
+	pop := st.popCount(0, 2, false)
 	if len(pop) != 2 || pop[0].version != 1 || pop[1].version != 1 ||
 		!slices.Equal(pop[0].subtrees, subtreeArray{a, x}) ||
 		!slices.Equal(pop[1].subtrees, subtreeArray{c, x}) {
@@ -596,7 +631,7 @@ func TestStackNodePool(t *testing.T) {
 	st.push(0, c, false, 4)
 	top := st.heads[0].node
 	below := top.links[0].node
-	st.popCount(0, 2)
+	st.popCount(0, 2, false)
 
 	// the removed version releases the two nodes above a, from the top down
 	st.removeVersion(0)
