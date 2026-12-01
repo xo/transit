@@ -2067,19 +2067,17 @@ func (p *Parser) balanceSubtree(ctx context.Context) bool {
 		if tree.ptr.repeatDepth > 0 {
 			child1 := tree.ptr.children[0]
 			child2 := tree.ptr.children[len(tree.ptr.children)-1]
-			repeatDelta := int32(child1.repeatDepth()) - int32(child2.repeatDepth())
-			if repeatDelta > 0 {
-				n := uint32(repeatDelta)
-
-				for i := n / 2; i > 0; i /= 2 {
+			depth1 := child1.repeatDepth()
+			depth2 := child2.repeatDepth()
+			if depth1 > depth2 {
+				for i := (depth1 - depth2) / 2; i > 0; i /= 2 {
 					tree.compress(i, p.language, &p.treePool.treeStack)
-					n -= i
 
 					// We scale the operation count increment in `ts_parser__check_progress` proportionately to the compression
 					// size since larger values of i take longer to process. Shifting by 4 empirically provides good check
 					// intervals (e.g. 193 operations when i=3100) to prevent blocking during large compressions.
-					operations := uint8(max(i>>4, 1))
-					if !p.checkProgress(ctx, nil, uint32(operations)) {
+					operations := max(i>>4, 1)
+					if !p.checkProgress(ctx, nil, operations) {
 						return false
 					}
 				}
