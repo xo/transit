@@ -139,8 +139,8 @@ ad0aeb42d34c9f922990cc1159b41dea37d9c0e7	2026-11-07	not-applicable		moves crates
 ac16d13a8a4ea64146c58b9c12f2d655606a4555	2026-11-10	ported		fix(lib): don't wrap `repeat_depth` on long repetitions
 8a476cb87443c11e63b23f797af8927c60755e13	2026-11-10	ported		fix(lib): don't truncate the progress-check count when balancing
 6309a715d9a31cc5f30e5d3abd2ae7950b2718fe	2026-11-11	ported		fix(lib): break down a reused node before a non-terminal extra
-8bac1679124744f013e5f0e5b669d6b9a4e25e41	2026-11-11	pending		port in phase 6: lib/src/array.h
-d27c7b73b725c00d7ebd1333b533391fd510a73b	2026-11-12	pending		port in phase 6: lib/include/tree_sitter/api.h
+8bac1679124744f013e5f0e5b669d6b9a4e25e41	2026-11-11	not-applicable		skips a memcpy of no bytes in array.h, which transit does not port, because a slice replaces Array(T)
+d27c7b73b725c00d7ebd1333b533391fd510a73b	2026-11-12	not-applicable		corrects the count of the fields of TSInput in a comment of api.h, which the Go API does not have
 86aa6de51b21402d3e7aff3d136acfa502534296	2026-11-12	pending		port in phase 6: lib/src/parser.c, lib/src/subtree.c, lib/src/subtree.h
 c80cc0535bb560adb4c5706d340bc0494deca15e	2026-11-12	not-applicable		changes only paths that transit does not port: crates/cli/build.rs, crates/cli/src/main.rs
 753f40e7f2758900c8df84defa9428281c3ed625	2026-11-12	not-applicable		changes only paths that transit does not port: crates/xtask/src/main.rs
