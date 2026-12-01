@@ -1906,15 +1906,26 @@ func (p *Parser) advance(
 
 		// If the current lookahead token is a keyword that is not valid, but the
 		// default word token *is* valid, then treat the lookahead token as the word
-		// token instead.
-		if lookahead.isKeyword() &&
-			lookahead.symbol() != Symbol(p.language.tables.KeywordCaptureToken) &&
-			!p.language.isReservedWord(state, lookahead.symbol()) {
+		// token instead. If the lookahead is a node reused from the old tree whose
+		// first leaf is such a keyword, break the node down to that leaf first.
+		firstLeaf := lookahead
+		for firstLeaf.childCount() > 0 {
+			firstLeaf = firstLeaf.ptr.children[0]
+		}
+		if firstLeaf.isKeyword() &&
+			firstLeaf.symbol() != Symbol(p.language.tables.KeywordCaptureToken) &&
+			!p.language.isReservedWord(state, firstLeaf.symbol()) {
 			entry = p.language.tableEntry(
 				state,
 				Symbol(p.language.tables.KeywordCaptureToken),
 			)
 			if len(entry.actions) > 0 {
+				if lookahead.childCount() > 0 {
+					// Every node above the keyword has the parse state the keyword was shifted from, which
+					// has an action for it, so it isn't `state`, and the breakdown reaches the keyword.
+					p.breakdownLookahead(&lookahead, state, &p.reusableNode)
+					assert(lookahead.childCount() == 0)
+				}
 				if p.logging() {
 					p.logf(
 						"switch from_keyword:%s, to_word_token:%s",

@@ -639,6 +639,26 @@ func TestParsingAfterEditingTextBeforeAReservedWord(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterEditingTextBeforeANodeStartingWithAKeyword is
+// test_parsing_after_editing_text_before_a_node_starting_with_a_keyword of
+// parser_test.rs.
+func TestParsingAfterEditingTextBeforeANodeStartingWithAKeyword(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_node_starting_with_keyword"))
+
+	// After `param x`, `_` is the `wildcard` keyword.
+	code := []byte("param x _ ;")
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (param (type (identifier)) (wildcard)))")
+
+	// After `component x`, `_` is an identifier, so the node that the `wildcard` starts can't be
+	// reused as it is.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 5, insertedText: []byte("component")})
+	tree = urParse(t, parser, code, tree)
+	fresh := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", fresh.RootNode().String(), "(source_file (component (type (identifier)) (identifier)))")
+	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
+}
+
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {
 	parser := urParser(t, fixtureGrammar(t, "python").Language)
 
