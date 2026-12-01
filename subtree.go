@@ -649,7 +649,11 @@ func (s subtree) compress(count uint32, language *Language, stack *subtreeArray)
 		if grandchild.ptr.isInline ||
 			len(grandchild.ptr.children) < 2 ||
 			grandchild.ptr.refCount.Load() > 1 ||
-			grandchild.ptr.symbol != symbol {
+			grandchild.ptr.symbol != symbol ||
+			// Don't split a node holding a repetition's content (e.g. `seq($.a, $.b)`). Content never
+			// starts with the repetition, and error repeats have no content.
+			(symbol != builtinSymErrorRepeat &&
+				grandchild.ptr.children[0].symbol() != symbol) {
 			break
 		}
 
@@ -666,6 +670,11 @@ func (s subtree) compress(count uint32, language *Language, stack *subtreeArray)
 		child := tree.ptr.children[0]
 		grandchild := child.ptr.children[len(child.ptr.children)-1]
 		grandchild.summarizeChildren(language)
+		// `grandchild` now starts at its new first child, so it takes that child's parse state,
+		// unless it has none.
+		if grandchild.ptr.parseState != tsTreeStateNone {
+			grandchild.ptr.parseState = grandchild.ptr.children[0].parseState()
+		}
 		child.summarizeChildren(language)
 		tree.summarizeChildren(language)
 	}
