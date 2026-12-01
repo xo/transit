@@ -119,6 +119,13 @@ type tokenCache struct {
 	byteIndex         uint32
 }
 
+// missingTokenCandidate is MissingTokenCandidate: a token that can be
+// missing, and the state that it shifts to.
+type missingTokenCandidate struct {
+	symbol Symbol
+	state  StateID
+}
+
 // Parser builds trees. It belongs to one goroutine at a time.
 //
 // Parser is TSParser.
@@ -132,6 +139,7 @@ type Parser struct {
 	trailingExtras               subtreeArray
 	trailingExtras2              subtreeArray
 	scratchTrees                 subtreeArray
+	missingTokenCandidates       []missingTokenCandidate
 	tokenCache                   tokenCache
 	reusableNode                 reusableNode
 	externalScannerPayload       abi.Scanner
@@ -1653,11 +1661,34 @@ func (p *Parser) handleError(
 	for v := version; uint32(v) < versionCount; {
 		if !didInsertMissingToken {
 			state := p.stack.state(v)
-			for missingSymbol := Symbol(1); missingSymbol < Symbol(uint16(p.language.tables.TokenCount)); missingSymbol++ {
-				stateAfterMissingSymbol := p.language.NextState(state, missingSymbol)
-				if stateAfterMissingSymbol == 0 || stateAfterMissingSymbol == state {
+			// Try the tokens that shift to another state, in symbol order. A small state lists them
+			// grouped by action, so insert each one in order.
+			candidates := p.missingTokenCandidates[:0]
+			iterator := p.language.lookaheads(state)
+			for iterator.next() {
+				if iterator.symbol == 0 || uint32(iterator.symbol) >= p.language.tables.TokenCount ||
+					len(iterator.actions) == 0 {
 					continue
 				}
+				action := iterator.actions[len(iterator.actions)-1].Action
+				if action.Type != abi.ParseActionTypeShift || action.Shift.Extra ||
+					action.Shift.State == 0 || StateID(action.Shift.State) == state {
+					continue
+				}
+				candidate := missingTokenCandidate{iterator.symbol, StateID(action.Shift.State)}
+				j := len(candidates)
+				candidates = append(candidates, candidate)
+				for j > 0 && candidates[j-1].symbol > candidate.symbol {
+					candidates[j] = candidates[j-1]
+					j--
+				}
+				candidates[j] = candidate
+			}
+			p.missingTokenCandidates = candidates
+
+			for _, candidate := range candidates {
+				missingSymbol := candidate.symbol
+				stateAfterMissingSymbol := candidate.state
 
 				if p.language.hasReduceAction(
 					stateAfterMissingSymbol,
