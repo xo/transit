@@ -547,7 +547,9 @@ func (p *Parser) canReuseFirstLeaf(
 
 	// If the token was created in a state with the same set of lookaheads, it is reusable.
 	if len(tableEntry.actions) > 0 &&
-		leafLexMode == currentLexMode &&
+		leafLexMode.LexState == currentLexMode.LexState &&
+		leafLexMode.ExternalLexState == currentLexMode.ExternalLexState &&
+		leafLexMode.ReservedWordSetID == currentLexMode.ReservedWordSetID &&
 		(leafSymbol != Symbol(p.language.tables.KeywordCaptureToken) ||
 			(!tree.isKeyword() && tree.parseState() == state)) {
 		return true
