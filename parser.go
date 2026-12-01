@@ -1834,7 +1834,12 @@ func (p *Parser) advance(
 				return true
 
 			case abi.ParseActionTypeReduce:
-				isFragile := len(entry.actions) > 1
+				lastAction := &entry.actions[len(entry.actions)-1]
+				actionCount := uint32(len(entry.actions))
+				if lastAction.Action.Type == abi.ParseActionTypeShift && lastAction.Action.Shift.Repetition {
+					actionCount--
+				}
+				isFragile := actionCount > 1
 				endOfNonTerminalExtra := lookahead.ptr == nil
 				if p.logging() {
 					p.logf("reduce sym:%s, child_count:%d", p.symName(Symbol(action.Reduce.Symbol)), action.Reduce.ChildCount)
