@@ -166,11 +166,11 @@ func (e InputEdit) EditRange(r *Range) {
 // changedRangesIterator is Iterator. It holds a copy of a TreeCursor, which
 // shares the stack of the cursor, as the copy of C does.
 type changedRangesIterator struct {
-	cursor            TreeCursor
-	language          *Language
-	visibleDepth      uint32
-	inPadding         bool
-	prevExternalToken subtree
+	cursor              TreeCursor
+	language            *Language
+	visibleDepth        uint32
+	inPadding           bool
+	prevExternalSubtree subtree
 }
 
 // newChangedRangesIterator is iterator_new.
@@ -186,11 +186,11 @@ func newChangedRangesIterator(
 		structuralChildIndex: 0,
 	})
 	return changedRangesIterator{
-		cursor:            *cursor,
-		language:          language,
-		visibleDepth:      1,
-		inPadding:         false,
-		prevExternalToken: subtree{},
+		cursor:              *cursor,
+		language:            language,
+		visibleDepth:        1,
+		inPadding:           false,
+		prevExternalSubtree: subtree{},
 	}
 }
 
@@ -340,9 +340,8 @@ func (it *changedRangesIterator) descend(goalPosition uint32) bool {
 			if !child.extra() {
 				structuralChildIndex++
 			}
-			lastExternalToken := child.lastExternalToken()
-			if lastExternalToken.ptr != nil {
-				it.prevExternalToken = lastExternalToken
+			if child.hasExternalTokens() {
+				it.prevExternalSubtree = *child
 			}
 		}
 		if !didDescend {
@@ -377,9 +376,8 @@ func (it *changedRangesIterator) advance() {
 
 		parent := it.cursor.stack[len(it.cursor.stack)-1].subtree
 		childIndex := entry.childIndex + 1
-		lastExternalToken := entry.subtree.lastExternalToken()
-		if lastExternalToken.ptr != nil {
-			it.prevExternalToken = lastExternalToken
+		if entry.subtree.hasExternalTokens() {
+			it.prevExternalSubtree = *entry.subtree
 		}
 		if parent.childCount() > childIndex {
 			position := entry.position.add(entry.subtree.totalSize())
@@ -408,6 +406,16 @@ func (it *changedRangesIterator) advance() {
 			break
 		}
 	}
+}
+
+// prevExternalToken is iterator_prev_external_token. It finds the last
+// external token of the subtree that the iterator remembers, and it keeps
+// the token in place of the subtree.
+func (it *changedRangesIterator) prevExternalToken() subtree {
+	if it.prevExternalSubtree.ptr != nil && it.prevExternalSubtree.childCount() > 0 {
+		it.prevExternalSubtree = it.prevExternalSubtree.lastExternalToken()
+	}
+	return it.prevExternalSubtree
 }
 
 // iteratorComparison is IteratorComparison.
@@ -481,7 +489,8 @@ func iteratorCompare(oldIter, newIter *changedRangesIterator) iteratorComparison
 		oldHasExternalTokens != newHasExternalTokens ||
 		oldTree.hasChanges() ||
 		(oldHasExternalTokens &&
-			!oldIter.prevExternalToken.externalScannerStateEq(newIter.prevExternalToken)) {
+			oldIter.prevExternalSubtree.ptr != newIter.prevExternalSubtree.ptr &&
+			!oldIter.prevExternalToken().externalScannerStateEq(newIter.prevExternalToken())) {
 		return iteratorMayDiffer
 	}
 
