@@ -1,6 +1,7 @@
 package transit
 
 import (
+	"cmp"
 	"context"
 	"math"
 	"slices"
@@ -4514,12 +4515,12 @@ func searchSubgraphs(self []analysisSubgraph, symbol Symbol) (index uint32, exis
 	for size > 1 {
 		halfSize := size / 2
 		midIndex := index + halfSize
-		if int(self[midIndex].symbol)-int(symbol) <= 0 {
+		if cmp.Compare(self[midIndex].symbol, symbol) <= 0 {
 			index = midIndex
 		}
 		size -= halfSize
 	}
-	switch comparison := int(self[index].symbol) - int(symbol); {
+	switch comparison := cmp.Compare(self[index].symbol, symbol); {
 	case comparison == 0:
 		exists = true
 	case comparison < 0:
@@ -4555,10 +4556,11 @@ func searchSubgraphNodes(self []analysisSubgraphNode, needle *analysisSubgraphNo
 }
 
 // arraySearchSortedBy is array_search_sorted_by of array.h for an array of
-// integers, which compares with _compare_int.
+// integers, which compares with _compare_int. _compare_int returns the sign
+// of the comparison, as cmp.Compare does.
 func arraySearchSortedBy[T ~uint16 | ~uint32](self []T, needle T) (uint32, bool) {
 	return arraySearchSorted(self, func(a *T) int {
-		return int(*a) - int(needle)
+		return cmp.Compare(*a, needle)
 	})
 }
 
