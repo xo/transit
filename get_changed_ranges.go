@@ -238,16 +238,13 @@ func (it *changedRangesIterator) treeIsVisible() bool {
 // results to out parameters, which the caller sets to NULL_SUBTREE, 0 and 0.
 // The Go function returns them, and they start at those values.
 func (it *changedRangesIterator) getVisibleState() (tree subtree, aliasSymbol Symbol, startByte uint32) {
-	i := uint32(len(it.cursor.stack) - 1)
+	i := len(it.cursor.stack) - 1
 
 	if it.inPadding {
-		if i == 0 {
-			return tree, aliasSymbol, startByte
-		}
 		i--
 	}
 
-	for ; i+1 > 0; i-- {
+	for ; i >= 0; i-- {
 		entry := it.cursor.stack[i]
 
 		if i > 0 {

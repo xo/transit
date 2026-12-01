@@ -76,7 +76,7 @@ type stackNode struct {
 	refCount          uint32
 	errorCost         uint32
 	nodeCount         uint32
-	dynamicPrecedence int
+	dynamicPrecedence int32
 }
 
 // stackIterator is StackIterator.
@@ -280,7 +280,7 @@ func newStackNode(
 			node.errorCost += subtree.errorCost()
 			node.position = node.position.add(subtree.totalSize())
 			node.nodeCount += stackSubtreeNodeCount(subtree)
-			node.dynamicPrecedence += int(subtree.dynamicPrecedence())
+			node.dynamicPrecedence += subtree.dynamicPrecedence()
 		}
 	} else {
 		node.position = lengthZero()
@@ -339,7 +339,7 @@ func (n *stackNode) addLink(link stackLink, subtreePool *subtreePool) {
 					existingLink.subtree.release(subtreePool)
 					existingLink.subtree = link.subtree
 					n.dynamicPrecedence =
-						link.node.dynamicPrecedence + int(link.subtree.dynamicPrecedence())
+						link.node.dynamicPrecedence + link.subtree.dynamicPrecedence()
 				}
 				return
 			}
@@ -351,12 +351,12 @@ func (n *stackNode) addLink(link stackLink, subtreePool *subtreePool) {
 				for j := range int(link.node.linkCount) {
 					existingLink.node.addLink(link.node.links[j], subtreePool)
 				}
-				dynamicPrecedence := int32(link.node.dynamicPrecedence)
+				dynamicPrecedence := link.node.dynamicPrecedence
 				if link.subtree.ptr != nil {
 					dynamicPrecedence += link.subtree.dynamicPrecedence()
 				}
-				if int(dynamicPrecedence) > n.dynamicPrecedence {
-					n.dynamicPrecedence = int(dynamicPrecedence)
+				if dynamicPrecedence > n.dynamicPrecedence {
+					n.dynamicPrecedence = dynamicPrecedence
 				}
 				return
 			}
@@ -376,7 +376,7 @@ func (n *stackNode) addLink(link stackLink, subtreePool *subtreePool) {
 	if link.subtree.ptr != nil {
 		link.subtree.retain()
 		nodeCount += stackSubtreeNodeCount(link.subtree)
-		dynamicPrecedence += int(link.subtree.dynamicPrecedence())
+		dynamicPrecedence += link.subtree.dynamicPrecedence()
 	}
 
 	if nodeCount > n.nodeCount {
@@ -427,11 +427,11 @@ func (s *stack) addSlice(
 	node *stackNode,
 	subtrees subtreeArray,
 ) {
-	for i := uint32(len(s.slices)) - 1; i+1 > 0; i-- {
+	for i := len(s.slices) - 1; i >= 0; i-- {
 		version := s.slices[i].version
 		if s.heads[version].node == node {
 			slice := stackSlice{subtrees, version}
-			s.slices = slices.Insert(s.slices, int(i)+1, slice)
+			s.slices = slices.Insert(s.slices, i+1, slice)
 			return
 		}
 	}
@@ -454,7 +454,7 @@ func (s *stack) addSlice(
 func (s *stack) iter(
 	version stackVersion,
 	callback stackCallback,
-	goalSubtreeCount int,
+	goalSubtreeCount int32,
 ) stackSliceArray {
 	s.slices = s.slices[:0]
 	s.iterators = s.iterators[:0]
@@ -470,7 +470,7 @@ func (s *stack) iter(
 	includeSubtrees := false
 	if goalSubtreeCount >= 0 {
 		includeSubtrees = true
-		newIterator.subtrees = s.subtreePool.allocateChildren(goalSubtreeCount + 1)[:0]
+		newIterator.subtrees = s.subtreePool.allocateChildren(int(goalSubtreeCount) + 1)[:0]
 	}
 
 	s.iterators = append(s.iterators, newIterator)
@@ -687,7 +687,7 @@ func popCountCallback(goalSubtreeCount *uint32, iterator *stackIterator) stackAc
 func (s *stack) popCount(version stackVersion, count uint32) stackSliceArray {
 	return s.iter(version, func(iterator *stackIterator) stackAction {
 		return popCountCallback(&count, iterator)
-	}, int(int32(count)))
+	}, int32(count))
 }
 
 // popPendingCallback is pop_pending_callback.
@@ -777,7 +777,7 @@ func summarizeStackCallback(session *summarizeStackSession, iterator *stackItera
 	if depth > session.maxDepth {
 		return stackActionStop
 	}
-	for i := uint32(len(*session.summary)) - 1; i+1 > 0; i-- {
+	for i := len(*session.summary) - 1; i >= 0; i-- {
 		entry := (*session.summary)[i]
 		if entry.depth < depth {
 			break
@@ -820,7 +820,7 @@ func (s *stack) getSummary(version stackVersion) *stackSummary {
 }
 
 // dynamicPrecedence is ts_stack_dynamic_precedence.
-func (s *stack) dynamicPrecedence(version stackVersion) int {
+func (s *stack) dynamicPrecedence(version stackVersion) int32 {
 	return s.heads[version].node.dynamicPrecedence
 }
 

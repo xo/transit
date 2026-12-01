@@ -540,8 +540,8 @@ func (c *TreeCursor) GotoPreviousSibling() bool {
 //
 // GotoParent is ts_tree_cursor_goto_parent.
 func (c *TreeCursor) GotoParent() bool {
-	for i := uint32(len(c.stack)) - 2; i+1 > 0; i-- {
-		if c.isEntryVisible(i) {
+	for i := len(c.stack) - 2; i >= 0; i-- {
+		if c.isEntryVisible(uint32(i)) {
 			c.stack = c.stack[:i+1]
 			return true
 		}

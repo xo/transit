@@ -154,7 +154,7 @@ type Parser struct {
 type errorStatus struct {
 	cost              uint32
 	nodeCount         uint32
-	dynamicPrecedence int
+	dynamicPrecedence int32
 	isInError         bool
 }
 
@@ -2067,7 +2067,7 @@ func (p *Parser) balanceSubtree(ctx context.Context) bool {
 		if tree.ptr.repeatDepth > 0 {
 			child1 := tree.ptr.children[0]
 			child2 := tree.ptr.children[len(tree.ptr.children)-1]
-			repeatDelta := int64(child1.repeatDepth()) - int64(child2.repeatDepth())
+			repeatDelta := int32(child1.repeatDepth()) - int32(child2.repeatDepth())
 			if repeatDelta > 0 {
 				n := uint32(repeatDelta)
 
