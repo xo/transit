@@ -659,6 +659,30 @@ func TestParsingAfterEditingTextBeforeANodeStartingWithAKeyword(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterEditingTextBeforeATrailingComment is
+// test_parsing_after_editing_text_before_a_trailing_comment of
+// parser_test.rs.
+func TestParsingAfterEditingTextBeforeATrailingComment(t *testing.T) {
+	parser := urParser(t, fixtureGrammar(t, "javascript").Language)
+
+	// `b` could still continue with `||` when the comment is lexed, so the automatic semicolon
+	// comes after the comment.
+	code := []byte("var a = b // c\nd")
+	tree := urParse(t, parser, code, nil)
+	expected := "(program " +
+		"(variable_declaration (variable_declarator name: (identifier) value: (identifier)) (comment)) " +
+		"(expression_statement (identifier)))"
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+
+	// The initializer `= b` is reused, and it can't be followed by `||`, so lexing the comment
+	// again after it would put the automatic semicolon first.
+	urPerformEdit(t, tree, &code, urEdit{position: 4, deletedLength: 1, insertedText: []byte("aa")})
+	tree = urParse(t, parser, code, tree)
+	fresh := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", fresh.RootNode().String(), expected)
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+}
+
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {
 	parser := urParser(t, fixtureGrammar(t, "python").Language)
 

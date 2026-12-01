@@ -913,10 +913,10 @@ func (p *Parser) reuseNode(
 					p.symName(leafSymbol),
 				)
 			}
-			if result.extra() && result.childCount() > 0 {
-				// This non-terminal extra will be parsed again, and inside it, a breakdown can't reach a
-				// reused node before the extra, so break that node down now: where it ends depended on the
-				// token after the extra.
+			if result.extra() {
+				// A fresh parse lexes this extra before reducing a reused node before it, and lexing it in
+				// this later state can give a different token. Inside a non-terminal extra, a breakdown
+				// couldn't reach that node either. So break it down now.
 				p.breakdownTopOfStack(version)
 				*state = p.stack.state(version)
 			}

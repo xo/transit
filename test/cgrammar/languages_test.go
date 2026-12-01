@@ -132,6 +132,7 @@ var goPackageTests = []namedTest{
 	{"TestParsingAfterEditingBeginningOfCode", TestParsingAfterEditingBeginningOfCode},
 	{"TestParsingAfterEditingEndOfCode", TestParsingAfterEditingEndOfCode},
 	{"TestParsingEmptyFileWithReusedTree", TestParsingEmptyFileWithReusedTree},
+	{"TestParsingAfterEditingTextBeforeATrailingComment", TestParsingAfterEditingTextBeforeATrailingComment},
 	{"TestParsingAfterDetectingErrorInTheMiddleOfAStringToken", TestParsingAfterDetectingErrorInTheMiddleOfAStringToken},
 	{"TestParsingOnMultipleThreads", TestParsingOnMultipleThreads},
 	{"TestParsingCancelledByAnotherThread", TestParsingCancelledByAnotherThread},
