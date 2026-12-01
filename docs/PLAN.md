@@ -74,8 +74,8 @@ After phase 5, xo wrote more grammars in this repository: `postgres` and
 Phase 6 ports the upstream commits after the base commit, in order (D116).
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
 was the head of the upstream `master` on that day. transit follows upstream
-from there when the maintainers ask (D117). On 2026-10-28, it ported every
-upstream commit up to `dfe77085`. `upstream.txt` names the upstream commit that
+from there when the maintainers ask (D117). On 2026-12-02, it ported every
+upstream commit up to `7f893020`. `upstream.txt` names the upstream commit that
 transit matches.
 
 On 2026-10-31, the Go backend writes the dense parse table as a string
