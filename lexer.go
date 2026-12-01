@@ -578,10 +578,12 @@ func (l *lexer) Advance(skip bool) {
 		return
 	}
 
-	if skip {
-		l.log("skip", l.data.Lookahead)
-	} else {
-		l.log("consume", l.data.Lookahead)
+	if l.logger != nil {
+		if skip {
+			l.log("skip", l.data.Lookahead)
+		} else {
+			l.log("consume", l.data.Lookahead)
+		}
 	}
 
 	nextPosition := l.currentPosition.bytes + 1
