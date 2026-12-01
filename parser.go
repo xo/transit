@@ -567,12 +567,19 @@ func (p *Parser) canReuseFirstLeaf(
 	}
 
 	// If the token was created in a state with the same set of lookaheads, it is reusable.
+	// If the token is a keyword, an action for it means that lexing it in this state
+	// keeps it as a keyword.
 	if len(tableEntry.actions) > 0 &&
 		leafLexMode.LexState == currentLexMode.LexState &&
 		leafLexMode.ExternalLexState == currentLexMode.ExternalLexState &&
-		leafLexMode.ReservedWordSetID == currentLexMode.ReservedWordSetID &&
 		(leafSymbol != Symbol(p.language.tables.KeywordCaptureToken) ||
-			(!tree.isKeyword() && tree.parseState() == state)) {
+			// Only the word token is lexed differently under other reserved words: its text becomes a
+			// keyword in states that have an action for that keyword or reserve it.
+			(!tree.isKeyword() &&
+				tree.parseState() == state &&
+				// A reused node is never marked as a keyword, and its first leaf may have been lexed in a
+				// state other than the node's, so compare the reserved words that leaf was lexed with.
+				leafLexMode.ReservedWordSetID == currentLexMode.ReservedWordSetID)) {
 		return true
 	}
 

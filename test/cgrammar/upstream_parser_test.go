@@ -639,6 +639,24 @@ func TestParsingAfterEditingTextBeforeAReservedWord(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterEditingTextBeforeTokensUnderOtherReservedWords is
+// test_parsing_after_editing_text_before_tokens_under_other_reserved_words
+// of parser_test.rs.
+func TestParsingAfterEditingTextBeforeTokensUnderOtherReservedWords(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_token_under_other_reserved_words"))
+
+	code := []byte("if do; do; do;")
+	tree := urParse(t, parser, code, nil)
+
+	// After `#`, the keywords are under the `none` reserved words instead of the global ones, which
+	// doesn't change how they lex, so none of them is read again.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 2, insertedText: []byte("#")})
+	recorder := &urReadRecorder{content: code}
+	tree = urParseInput(t, parser, recorder, transit.EncodingUTF8, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (item) (item) (item))")
+	urSlice(t, "strings_read", recorder.stringsRead(), []string{"# "})
+}
+
 // TestParsingAfterEditingTextBeforeANodeStartingWithAKeyword is
 // test_parsing_after_editing_text_before_a_node_starting_with_a_keyword of
 // parser_test.rs.
