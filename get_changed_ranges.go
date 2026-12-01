@@ -218,6 +218,17 @@ func (it *changedRangesIterator) endPosition() length {
 	return result.add(entry.subtree.size())
 }
 
+// endByte is iterator_end_byte. It is the byte of endPosition, without the
+// row and the column.
+func (it *changedRangesIterator) endByte() uint32 {
+	entry := it.cursor.stack[len(it.cursor.stack)-1]
+	result := entry.position.bytes + entry.subtree.padding().bytes
+	if !it.inPadding {
+		result += entry.subtree.size().bytes
+	}
+	return result
+}
+
 // treeIsVisible is iterator_tree_is_visible.
 func (it *changedRangesIterator) treeIsVisible() bool {
 	entry := it.cursor.stack[len(it.cursor.stack)-1]
@@ -501,7 +512,7 @@ func subtreeGetChangedRanges(
 			includedRangeDifferences,
 			includedRangeDifferenceIndex,
 			position.bytes,
-			oldIter.endPosition().bytes,
+			oldIter.endByte(),
 		) {
 			comparison = iteratorMayDiffer
 		}
@@ -544,11 +555,11 @@ func subtreeGetChangedRanges(
 
 		// Ensure that both iterators are caught up to the current position.
 		for !oldIter.done() &&
-			oldIter.endPosition().bytes <= nextPosition.bytes {
+			oldIter.endByte() <= nextPosition.bytes {
 			oldIter.advance()
 		}
 		for !newIter.done() &&
-			newIter.endPosition().bytes <= nextPosition.bytes {
+			newIter.endByte() <= nextPosition.bytes {
 			newIter.advance()
 		}
 
