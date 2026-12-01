@@ -184,7 +184,7 @@ func (p *Parser) reduceNonTerminalExtra(version stackVersion) bool {
 		if a.Action.Type != abi.ParseActionTypeReduce {
 			continue
 		}
-		if p.logging() {
+		if p.logging {
 			p.logf("reduce sym:%s, child_count:%d", p.symName(Symbol(a.Action.Reduce.Symbol)), a.Action.Reduce.ChildCount)
 		}
 		reductionVersion := p.reduce(

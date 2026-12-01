@@ -151,6 +151,12 @@ type Parser struct {
 	includedRangeDifferenceIndex uint32
 	canceledBalancing            bool
 	hasError                     bool
+	// logging reports whether the parser logs: it has a logger or a writer of
+	// dot graphs. It is the condition of the macros LOG and LOG_LOOKAHEAD, and
+	// each call site tests it, as the macros do, so that the arguments of a
+	// message are made only when the parser logs. SetLogger and
+	// PrintDotGraphs keep it current.
+	logging bool
 
 	// stringInput is the input of Parse. C keeps the TSStringInput of
 	// ts_parser_parse_string on the stack. The Go parser keeps it, so that
@@ -211,13 +217,6 @@ func (s *stringInput) ReadAt(offset int, _ Point) []byte {
 		return nil
 	}
 	return s.text[offset:]
-}
-
-// logging reports whether the parser logs. It is the condition of the
-// macros LOG and LOG_LOOKAHEAD, and each call site tests it, as the macros
-// do, so that the arguments of a message are made only when the parser logs.
-func (p *Parser) logging() bool {
-	return p.lexer.logger != nil || p.dotGraphFile != nil
 }
 
 // logf is the macro LOG, after its condition. It writes the message to the
@@ -356,7 +355,7 @@ func (p *Parser) breakdownTopOfStack(version stackVersion) bool {
 
 			parent.release(&p.treePool)
 
-			if p.logging() {
+			if p.logging {
 				p.logf("breakdown_top_of_stack tree:%s", p.treeName(parent))
 			}
 			p.logStack()
@@ -378,7 +377,7 @@ func (p *Parser) breakdownLookahead(
 	didDescend := false
 	tree := reusableNode.tree()
 	for tree.childCount() > 0 && tree.parseState() != state {
-		if p.logging() {
+		if p.logging {
 			p.logf("state_mismatch sym:%s", p.treeName(tree))
 		}
 		reusableNode.descend()
@@ -584,7 +583,7 @@ func (p *Parser) lex(
 ) subtree {
 	lexMode := p.language.lexModeForState(parseState)
 	if lexMode.LexState == math.MaxUint16 {
-		if p.logging() {
+		if p.logging {
 			p.logf("no_lookahead_after_non_terminal_extra")
 		}
 		return subtree{}
@@ -611,7 +610,7 @@ func (p *Parser) lex(
 		columnData := p.lexer.columnData
 
 		if lexMode.ExternalLexState != 0 {
-			if p.logging() {
+			if p.logging {
 				p.logf(
 					"lex_external state:%d, row:%d, column:%d",
 					lexMode.ExternalLexState,
@@ -646,7 +645,7 @@ func (p *Parser) lex(
 					nextParseState := p.language.NextState(parseState, symbol)
 					tokenIsExtra := nextParseState == parseState
 					if errorMode || !p.stack.hasAdvancedSinceError(version) || tokenIsExtra {
-						if p.logging() {
+						if p.logging {
 							p.logf(
 								"ignore_empty_external_token symbol:%s",
 								p.symName(Symbol(p.language.tables.ExternalScanner.SymbolMap[p.lexer.data.ResultSymbol])),
@@ -666,7 +665,7 @@ func (p *Parser) lex(
 			p.lexer.columnData = columnData
 		}
 
-		if p.logging() {
+		if p.logging {
 			p.logf(
 				"lex_internal state:%d, row:%d, column:%d",
 				lexMode.LexState,
@@ -689,7 +688,7 @@ func (p *Parser) lex(
 		}
 
 		if !skippedError {
-			if p.logging() {
+			if p.logging {
 				p.logf("skip_unrecognized_character")
 			}
 			skippedError = true
@@ -768,7 +767,7 @@ func (p *Parser) lex(
 		}
 	}
 
-	if p.logging() {
+	if p.logging {
 		p.logLookahead(
 			p.symName(result.symbol()),
 			result.totalSize().bytes,
@@ -856,14 +855,14 @@ func (p *Parser) reuseNode(
 		}
 
 		if byteOffset > position {
-			if p.logging() {
+			if p.logging {
 				p.logf("before_reusable_node symbol:%s", p.treeName(result))
 			}
 			break
 		}
 
 		if byteOffset < position {
-			if p.logging() {
+			if p.logging {
 				p.logf("past_reusable_node symbol:%s", p.treeName(result))
 			}
 			if endByteOffset <= position || !p.reusableNode.descend() {
@@ -873,7 +872,7 @@ func (p *Parser) reuseNode(
 		}
 
 		if !p.reusableNode.lastExternalToken.externalScannerStateEq(lastExternalToken) {
-			if p.logging() {
+			if p.logging {
 				p.logf("reusable_node_has_different_external_scanner_state symbol:%s", p.treeName(result))
 			}
 			p.reusableNode.advance()
@@ -895,7 +894,7 @@ func (p *Parser) reuseNode(
 		}
 
 		if reason != "" {
-			if p.logging() {
+			if p.logging {
 				p.logf("cant_reuse_node_%s tree:%s", reason, p.treeName(result))
 			}
 			if !p.reusableNode.descend() {
@@ -914,7 +913,7 @@ func (p *Parser) reuseNode(
 		leafSymbol := result.leafSymbol()
 		*tableEntry = p.language.tableEntry(*state, leafSymbol)
 		if !p.canReuseFirstLeaf(*state, result, tableEntry) {
-			if p.logging() {
+			if p.logging {
 				p.logf(
 					"cant_reuse_node symbol:%s, first_leaf_symbol:%s",
 					p.treeName(result),
@@ -932,7 +931,7 @@ func (p *Parser) reuseNode(
 			break
 		}
 
-		if p.logging() {
+		if p.logging {
 			p.logf("reuse_node symbol:%s", p.treeName(result))
 		}
 		result.retain()
@@ -967,21 +966,21 @@ func (p *Parser) selectTree(left, right subtree) bool {
 	}
 
 	if right.errorCost() < left.errorCost() {
-		if p.logging() {
+		if p.logging {
 			p.logf("select_smaller_error symbol:%s, over_symbol:%s", p.treeName(right), p.treeName(left))
 		}
 		return true
 	}
 
 	if left.errorCost() < right.errorCost() {
-		if p.logging() {
+		if p.logging {
 			p.logf("select_smaller_error symbol:%s, over_symbol:%s", p.treeName(left), p.treeName(right))
 		}
 		return false
 	}
 
 	if right.dynamicPrecedence() > left.dynamicPrecedence() {
-		if p.logging() {
+		if p.logging {
 			p.logf("select_higher_precedence symbol:%s, prec:%d, over_symbol:%s, other_prec:%d",
 				p.treeName(right), right.dynamicPrecedence(), p.treeName(left),
 				left.dynamicPrecedence())
@@ -990,7 +989,7 @@ func (p *Parser) selectTree(left, right subtree) bool {
 	}
 
 	if left.dynamicPrecedence() > right.dynamicPrecedence() {
-		if p.logging() {
+		if p.logging {
 			p.logf("select_higher_precedence symbol:%s, prec:%d, over_symbol:%s, other_prec:%d",
 				p.treeName(left), left.dynamicPrecedence(), p.treeName(right),
 				right.dynamicPrecedence())
@@ -1005,17 +1004,17 @@ func (p *Parser) selectTree(left, right subtree) bool {
 	comparison := compare(left, right, &p.treePool)
 	switch comparison {
 	case -1:
-		if p.logging() {
+		if p.logging {
 			p.logf("select_earlier symbol:%s, over_symbol:%s", p.treeName(left), p.treeName(right))
 		}
 		return false
 	case 1:
-		if p.logging() {
+		if p.logging {
 			p.logf("select_earlier symbol:%s, over_symbol:%s", p.treeName(right), p.treeName(left))
 		}
 		return true
 	default:
-		if p.logging() {
+		if p.logging {
 			p.logf("select_existing symbol:%s, over_symbol:%s", p.treeName(left), p.treeName(right))
 		}
 		return false
@@ -1112,7 +1111,7 @@ func (p *Parser) reduce(
 			slice.subtrees.delete(&p.treePool)
 			removedVersionCount++
 			for i+1 < len(pop) {
-				if p.logging() {
+				if p.logging {
 					p.logf("aborting reduce with too many versions")
 				}
 				nextSlice := pop[i+1]
@@ -1505,7 +1504,7 @@ func (p *Parser) recover(
 			if p.language.hasActions(entry.state, lookahead.symbol()) {
 				if p.recoverToState(version, depth, entry.state) {
 					didRecover = true
-					if p.logging() {
+					if p.logging {
 						p.logf("recover_to_previous state:%d, depth:%d", entry.state, depth)
 					}
 					p.logStack()
@@ -1519,7 +1518,7 @@ func (p *Parser) recover(
 	// and subsequently halted. Remove those versions.
 	for i := stackVersion(previousVersionCount); uint32(i) < p.stack.versionCount(); i++ {
 		if !p.stack.isActive(i) {
-			if p.logging() {
+			if p.logging {
 				p.logf("removed paused version:%d", i)
 			}
 			p.stack.removeVersion(i)
@@ -1531,7 +1530,7 @@ func (p *Parser) recover(
 	// If the parser is still in the error state at the end of the file, just wrap everything
 	// in an ERROR node and terminate.
 	if lookahead.isEOF() {
-		if p.logging() {
+		if p.logging {
 			p.logf("recover_eof")
 		}
 		var children subtreeArray
@@ -1579,7 +1578,7 @@ func (p *Parser) recover(
 	}
 
 	// Wrap the lookahead token in an ERROR.
-	if p.logging() {
+	if p.logging {
 		p.logf("skip_token symbol:%s", p.treeName(lookahead))
 	}
 	children := make(subtreeArray, 0, 1)
@@ -1718,7 +1717,7 @@ func (p *Parser) handleError(
 						versionWithMissingTree,
 						lookahead.leafSymbol(),
 					) {
-						if p.logging() {
+						if p.logging {
 							p.logf(
 								"recover_with_missing symbol:%s, state:%d",
 								p.symName(missingSymbol),
@@ -1849,12 +1848,12 @@ func (p *Parser) advance(
 				var nextState StateID
 				if action.Shift.Extra {
 					nextState = state
-					if p.logging() {
+					if p.logging {
 						p.logf("shift_extra")
 					}
 				} else {
 					nextState = StateID(action.Shift.State)
-					if p.logging() {
+					if p.logging {
 						p.logf("shift state:%d", nextState)
 					}
 				}
@@ -1878,7 +1877,7 @@ func (p *Parser) advance(
 				}
 				isFragile := actionCount > 1
 				endOfNonTerminalExtra := lookahead.ptr == nil
-				if p.logging() {
+				if p.logging {
 					p.logf("reduce sym:%s, child_count:%d", p.symName(Symbol(action.Reduce.Symbol)), action.Reduce.ChildCount)
 				}
 				reductionVersion := p.reduce(
@@ -1892,7 +1891,7 @@ func (p *Parser) advance(
 				}
 
 			case abi.ParseActionTypeAccept:
-				if p.logging() {
+				if p.logging {
 					p.logf("accept")
 				}
 				p.accept(version, lookahead)
@@ -1968,7 +1967,7 @@ func (p *Parser) advance(
 					p.breakdownLookahead(&lookahead, state, &p.reusableNode)
 					assert(lookahead.childCount() == 0)
 				}
-				if p.logging() {
+				if p.logging {
 					p.logf(
 						"switch from_keyword:%s, to_word_token:%s",
 						p.treeName(lookahead),
@@ -2006,7 +2005,7 @@ func (p *Parser) advance(
 		// versions that exist. If some other version advances successfully, then
 		// this version can simply be removed. But if all versions end up paused,
 		// then error recovery is needed.
-		if p.logging() {
+		if p.logging {
 			p.logf("detect_error lookahead:%s", p.treeName(lookahead))
 		}
 		p.stack.pause(version, lookahead)
@@ -2086,7 +2085,7 @@ func (p *Parser) condenseStack() uint32 {
 		for i, n := stackVersion(0), stackVersion(p.stack.versionCount()); i < n; i++ {
 			if p.stack.isPaused(i) {
 				if !hasUnpausedVersion && p.acceptCount < maxVersionCount {
-					if p.logging() {
+					if p.logging {
 						p.logf("resume version:%d", i)
 					}
 					minErrorCost = p.stack.errorCost(i)
@@ -2106,7 +2105,7 @@ func (p *Parser) condenseStack() uint32 {
 	}
 
 	if madeChanges {
-		if p.logging() {
+		if p.logging {
 			p.logf("condense")
 		}
 		p.logStack()
@@ -2238,7 +2237,8 @@ func (p *Parser) SetLanguage(language *Language) error {
 //
 // SetLogger is ts_parser_set_logger.
 func (p *Parser) SetLogger(fn func(LogType, string)) {
-	p.lexer.logger = fn
+	p.lexer.setLogger(fn)
+	p.logging = fn != nil || p.dotGraphFile != nil
 }
 
 // PrintDotGraphs writes a graph of the stack and of the trees to w in the
@@ -2249,6 +2249,7 @@ func (p *Parser) SetLogger(fn func(LogType, string)) {
 // descriptor.
 func (p *Parser) PrintDotGraphs(w io.Writer) {
 	p.dotGraphFile = w
+	p.logging = p.lexer.logger != nil || p.dotGraphFile != nil
 }
 
 // SetIncludedRanges sets the ranges of the text that the parser reads. It
@@ -2360,7 +2361,7 @@ func (p *Parser) parse(ctx context.Context, in input, old *Tree) (*Tree, error) 
 	// stopped goes on with the balancing.
 	balance := false
 	if p.hasOutstandingParse() {
-		if p.logging() {
+		if p.logging {
 			p.logf("resume_parsing")
 		}
 		balance = p.canceledBalancing
@@ -2376,18 +2377,18 @@ func (p *Parser) parse(ctx context.Context, in input, old *Tree) (*Tree, error) 
 				&p.includedRangeDifferences,
 			)
 			p.reusableNode.reset(old.root)
-			if p.logging() {
+			if p.logging {
 				p.logf("parse_after_edit")
 			}
 			p.logTree(p.oldTree)
 			for _, r := range p.includedRangeDifferences {
-				if p.logging() {
+				if p.logging {
 					p.logf("different_included_range %d - %d", r.startByte, r.endByte)
 				}
 			}
 		} else {
 			p.reusableNode.clear()
-			if p.logging() {
+			if p.logging {
 				p.logf("new_parse")
 			}
 		}
@@ -2403,7 +2404,7 @@ func (p *Parser) parse(ctx context.Context, in input, old *Tree) (*Tree, error) 
 				}
 				allowNodeReuse := versionCount == 1
 				for p.stack.isActive(version) {
-					if p.logging() {
+					if p.logging {
 						p.logf(
 							"process version:%d, version_count:%d, state:%d, row:%d, col:%d",
 							version,
@@ -2469,7 +2470,7 @@ func (p *Parser) parse(ctx context.Context, in input, old *Tree) (*Tree, error) 
 		return nil, fmt.Errorf("parsing: %w", ctx.Err())
 	}
 	p.canceledBalancing = false
-	if p.logging() {
+	if p.logging {
 		p.logf("done")
 	}
 	p.logTree(p.finishedTree)

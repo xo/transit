@@ -313,11 +313,14 @@ var defaultRange = textRange{
 	endByte:    math.MaxUint32,
 }
 
-// log is the macro LOG. It writes a message with the character to the
-// logger, if the lexer has one.
-func (l *lexer) log(message string, character int32) {
-	if l.logger == nil {
-		return
+// logAdvance is ts_lexer__log_advance. It writes the character that the
+// lexer skips or consumes to the logger. Only loggedLexer calls it, so the
+// lexer has a logger.
+func (l *lexer) logAdvance(skip bool) {
+	character := l.data.Lookahead
+	message := "consume"
+	if skip {
+		message = "skip"
 	}
 	if 32 <= character && character < 127 {
 		l.writeLog(fmt.Sprintf("%s character:'%c'", message, character))
@@ -578,14 +581,6 @@ func (l *lexer) Advance(skip bool) {
 		return
 	}
 
-	if l.logger != nil {
-		if skip {
-			l.log("skip", l.data.Lookahead)
-		} else {
-			l.log("consume", l.data.Lookahead)
-		}
-	}
-
 	nextPosition := l.currentPosition.bytes + 1
 	if l.lookaheadSize == 1 &&
 		l.data.Lookahead != '\n' &&
@@ -604,6 +599,24 @@ func (l *lexer) Advance(skip bool) {
 	}
 
 	l.doAdvance(skip)
+}
+
+// loggedLexer is the lexer that a lex function and a scanner call when the
+// parser has a logger. Its Advance is ts_lexer__advance_logged, which logs
+// each character first. C swaps the function pointer advance of TSLexer,
+// and Go swaps the value of abi.Lexer.Funcs.
+type loggedLexer struct {
+	*lexer
+}
+
+// Advance is ts_lexer__advance_logged.
+//
+// `ts_lexer__advance`, logging each character first.
+func (l loggedLexer) Advance(skip bool) {
+	if l.chunk != nil {
+		l.logAdvance(skip)
+	}
+	l.lexer.Advance(skip)
 }
 
 // MarkEnd is ts_lexer__mark_end.
@@ -705,6 +718,17 @@ func (l *lexer) init() {
 	l.setIncludedRanges(nil)
 }
 
+// setLogger is ts_lexer_set_logger. With a logger, a lex function and a
+// scanner advance through loggedLexer.
+func (l *lexer) setLogger(logger logger) {
+	l.logger = logger
+	if logger != nil {
+		l.data.Funcs = loggedLexer{l}
+	} else {
+		l.data.Funcs = l
+	}
+}
+
 // setInput is ts_lexer_set_input.
 func (l *lexer) setInput(in input) {
 	l.input = in
@@ -737,7 +761,7 @@ func (l *lexer) start() {
 		}
 		if l.currentPosition.bytes == 0 {
 			if l.data.Lookahead == byteOrderMark {
-				l.Advance(true)
+				l.data.Funcs.Advance(true)
 			}
 			l.setColumnData(0)
 		}

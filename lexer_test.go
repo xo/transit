@@ -498,12 +498,12 @@ func TestLexerSkip(t *testing.T) {
 func TestLexerLogs(t *testing.T) {
 	l, _ := newTestLexer("a\n", 10, EncodingUTF8)
 	var messages []string
-	l.logger = func(typ LogType, msg string) {
+	l.setLogger(func(typ LogType, msg string) {
 		if typ != LogLex {
 			t.Errorf("the lexer logged with %v", typ)
 		}
 		messages = append(messages, msg)
-	}
+	})
 	l.start()
 	l.data.Advance(false)
 	l.data.Advance(true)
@@ -523,10 +523,16 @@ func TestLexerLogs(t *testing.T) {
 		t.Error("the buffer does not end with NUL")
 	}
 
-	// no logger, no message
-	l.logger = nil
+	// no logger, no message, and the lexer advances through itself
+	l.setLogger(nil)
 	l.data.Logf("z")
-	l.log("consume", 'a')
+	l.data.Advance(false)
+	if len(messages) != 1 {
+		t.Errorf("without a logger, the lexer logged %q", messages[1:])
+	}
+	if _, ok := l.data.Funcs.(*lexer); !ok {
+		t.Errorf("without a logger, the functions of the lexer are %T", l.data.Funcs)
+	}
 }
 
 func TestLexerStrings(t *testing.T) {
