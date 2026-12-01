@@ -12,11 +12,11 @@
 #
 # Usage, from any folder:
 #
-#   _samples/example/build.sh
+#   test/_prototypes/example/build.sh
 
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 TS=$ROOT/tree-sitter
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/transit
 BUILD=$CACHE/example
@@ -59,7 +59,7 @@ cc -O2 -std=c11 -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_DAR
 cc -O2 -std=c11 -I "$GRAMMAR/src" -c "$GRAMMAR/src/parser.c" -o "$BUILD/parser.o"
 cc -O2 -std=c11 -I "$GRAMMAR/src" -c "$GRAMMAR/src/scanner.c" -o "$BUILD/scanner.o"
 cc -O2 -std=c11 -Wall -Wextra -I "$TS/lib/include" \
-  -c "$ROOT/_samples/example/example.c" -o "$BUILD/example.o"
+  -c "$ROOT/test/_prototypes/example/example.c" -o "$BUILD/example.o"
 cc -o "$BUILD/example" "$BUILD/example.o" "$BUILD/parser.o" "$BUILD/scanner.o" "$BUILD/lib.o"
 
 echo "tree-sitter $BASE, $("$CLI" --version)"

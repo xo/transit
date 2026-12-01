@@ -3,7 +3,7 @@
 This document holds the target Go API of transit: what the runtime package
 exports, what a generated grammar package exports, and what the module
 `styles` exports. It comes from the
-working C example of phase 1 (D10), in `_samples/example/`, which uses the
+working C example of phase 1 (D10), in `test/_prototypes/example/`, which uses the
 upstream runtime at the base commit and a real grammar.
 
 The API follows the Rust binding, in idiomatic Go (D24, D25). A lookup that can
@@ -16,7 +16,7 @@ and so is the form of `QueryMatch::remove` (D89).
 
 ## The working C example
 
-`_samples/example/build.sh` builds the upstream tool at the base commit,
+`test/_prototypes/example/build.sh` builds the upstream tool at the base commit,
 generates the SQL grammar of `DerekStride/tree-sitter-sql` at the tag
 `v0.3.11` with it, compiles `example.c` with the upstream runtime, and runs it.
 Downloads and build output go to `$XDG_CACHE_HOME/transit`, outside the

@@ -13,4 +13,5 @@ parses a SQL statement with `tree_sitter_sql`, runs a highlight query, and
 prints each capture with its byte range. [`docs/PLAN.md`](../PLAN.md) says what
 the working example must add to it, so that it covers both highlighting and
 completion. The maintainer removed the sample on 2026-10-01, after the working
-example in `_samples/example/` replaced it.
+example in `_samples/example/` replaced it. On 2026-12-02 the folder moved
+to `test/_prototypes/example/`.

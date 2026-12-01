@@ -2,8 +2,8 @@
 // subtree of the runtime before subtree.c is ported. It is a prototype, and
 // the runtime does not import it. Run it with:
 //
-//	go test ./_samples/subtree -bench . -benchmem
-//	go test ./_samples/subtree -run Session -v
+//	cd test && go test ./_prototypes/subtree -bench . -benchmem
+//	cd test && go test ./_prototypes/subtree -run Session -v
 //
 // Form A is a pointer to a struct that holds a slice of its children, with
 // two variants: A-inline holds a small leaf inline in a value of 16 bytes, as

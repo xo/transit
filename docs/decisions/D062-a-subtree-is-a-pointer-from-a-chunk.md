@@ -7,7 +7,8 @@ a subtree of the Go runtime is a pointer to a struct that holds a slice of its
 children. A parser takes the nodes and the slices of children from chunks of
 a fixed size, and does not allocate each node alone.
 
-The benchmark is in `_samples/subtree`. It builds, walks and edits trees of
+The benchmark is in `test/_prototypes/subtree`, which was `_samples/subtree`
+until 2026-12-02. It builds, walks and edits trees of
 1,000 and of 200,000 leaves, whose height is 20 and 30, as the trees of a
 real grammar are. Each form holds the fields of `SubtreeHeapData`. It
 compared four forms:
