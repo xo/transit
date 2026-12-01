@@ -296,6 +296,7 @@ var goPackageTests = []namedTest{
 	{"TestTreeCursorChildForPoint", TestTreeCursorChildForPoint},
 	{"TestTreeNodeEquality", TestTreeNodeEquality},
 	{"TestGetChangedRanges", TestGetChangedRanges},
+	{"TestGetChangedRangesInsideRebuiltSubtreeWithError", TestGetChangedRangesInsideRebuiltSubtreeWithError},
 	{"TestConsistencyWithMidCodepointEdit", TestConsistencyWithMidCodepointEdit},
 	{"TestTreeCursorOnAliasedRootWithExtraChild", TestTreeCursorOnAliasedRootWithExtraChild},
 }

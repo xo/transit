@@ -475,6 +475,9 @@ func iteratorCompare(oldIter, newIter *changedRangesIterator) iteratorComparison
 		newState == tsTreeStateNone ||
 		((oldState == errorState) != (newState == errorState)) ||
 		oldErrorCost != newErrorCost ||
+		// Error recovery isn't local, so a rebuilt subtree containing an error can differ inside even
+		// when its summary matches.
+		(oldErrorCost > 0 && oldTree.ptr != newTree.ptr) ||
 		oldHasExternalTokens != newHasExternalTokens ||
 		oldTree.hasChanges() ||
 		(oldHasExternalTokens &&
