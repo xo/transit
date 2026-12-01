@@ -435,8 +435,8 @@ func (s *stack) addSlice(
 	node *stackNode,
 	subtrees subtreeArray,
 ) {
-	for i := len(s.slices) - 1; i >= 0; i-- {
-		version := s.slices[i].version
+	for i, existing := range slices.Backward(s.slices) {
+		version := existing.version
 		if s.heads[version].node == node {
 			slice := stackSlice{subtrees, version}
 			s.slices = slices.Insert(s.slices, i+1, slice)
