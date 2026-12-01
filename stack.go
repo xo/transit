@@ -864,8 +864,7 @@ func summarizeStackCallback(session *summarizeStackSession, iterator *stackItera
 	if depth > session.maxDepth {
 		return stackActionStop
 	}
-	for i := len(*session.summary) - 1; i >= 0; i-- {
-		entry := (*session.summary)[i]
+	for _, entry := range slices.Backward(*session.summary) {
 		if entry.depth < depth {
 			break
 		}
@@ -1160,7 +1159,7 @@ func (s *stack) printDotGraph(language *Language, w io.Writer) bool {
 				node.position.extent.column,
 				node.nodeCount,
 				node.errorCost,
-				int32(node.dynamicPrecedence),
+				node.dynamicPrecedence,
 			)
 
 			for j := range int(node.linkCount) {

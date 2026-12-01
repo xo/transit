@@ -482,7 +482,6 @@ func (l *lexer) gotoPosition(position length) {
 			includedRange.endByte > includedRange.startByte {
 			if includedRange.startByte >= l.currentPosition.bytes {
 				l.currentPosition = length{extent: includedRange.startPoint, bytes: includedRange.startByte}
-
 			}
 
 			l.currentIncludedRangeIndex = uint32(i)
@@ -547,7 +546,6 @@ func (l *lexer) doAdvance(skip bool) {
 		if l.currentIncludedRangeIndex < uint32(len(l.includedRanges)) {
 			currentRange = &l.includedRanges[l.currentIncludedRangeIndex]
 			l.currentPosition = length{extent: currentRange.startPoint, bytes: currentRange.startByte}
-
 		} else {
 			currentRange = nil
 			break
