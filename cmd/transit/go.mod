@@ -4,6 +4,7 @@ go 1.27.1
 
 require (
 	github.com/xo/ox v0.7.1
+	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/transit v0.7.12
 	github.com/xo/transit/grammars/bash v0.7.12
 	github.com/xo/transit/grammars/c v0.7.12
@@ -38,6 +39,8 @@ require (
 	github.com/xo/transit/grammars/ydb v0.7.12
 	github.com/xo/transit/styles v0.7.12
 )
+
+require github.com/goccy/go-yaml v1.19.2 // indirect
 
 replace github.com/xo/transit => ../..
 

@@ -25,6 +25,8 @@ import (
 	"text/tabwriter"
 
 	"github.com/xo/ox"
+	// The blank import gives the format YAML of config.yaml.
+	_ "github.com/xo/ox/yaml"
 
 	"github.com/xo/transit/styles"
 )
@@ -50,6 +52,18 @@ const (
 // highlights. A tree-sitter parser holds the whole tree of a text in
 // memory, so a larger text comes out as plain text, with a warning.
 const maxHighlightSize = 16 << 20
+
+// configPath returns the path of the config file of the command,
+// config.yaml in the folder transit of the config folder of the user, such
+// as ~/.config/transit/config.yaml, as hail and usql have theirs. It
+// returns "" when the user has no config folder. A test replaces it.
+var configPath = func() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "transit", "config.yaml")
+}
 
 func main() {
 	os.Exit(run(context.Background(), os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
@@ -94,6 +108,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		),
 		ox.Pipe(stdin, stdout, stderr),
 		ox.Args(args...),
+		configFiles(),
 		ox.Flags().
 			String("lang", "the language of the text (default: from the file name, or from a #! line)", ox.Short("l"), ox.Spec("LANGUAGE"), ox.Bind(&o.lang)).
 			String("filename", "the name of the file of the standard input, to find its language", ox.Spec("NAME"), ox.Bind(&o.filename)).
@@ -162,6 +177,20 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return 1
 	}
 	return 0
+}
+
+// configFiles returns the option that reads the config file of the
+// command. Each key of the file is the name of a flag, such as style or
+// line-numbers, and a key of a subcommand is under its name, such as
+// preview.all-styles. The command line and $TRANSIT_STYLE win over the file,
+// and the file wins over the defaults. A file that does not exist gives the
+// defaults.
+func configFiles() ox.Option {
+	var paths []string
+	if p := configPath(); p != "" {
+		paths = append(paths, p)
+	}
+	return ox.ConfigFiles(paths...)
 }
 
 // highlightFiles highlights each file, or the standard input when there is
@@ -281,8 +310,14 @@ func (o *options) renderer(stdout io.Writer) (*renderer, error) {
 }
 
 // loadStyle returns the style of a name, or of a style file when the name
-// is a path.
+// is a path. A path that starts with ~/ is in the home folder of the user,
+// so that config.yaml can name a style file there.
 func loadStyle(name string) (*styles.Style, error) {
+	if rest, ok := strings.CutPrefix(name, "~/"); ok {
+		if home, err := os.UserHomeDir(); err == nil {
+			name = filepath.Join(home, rest)
+		}
+	}
 	if strings.ContainsAny(name, `/\`) || strings.HasSuffix(name, ".json") {
 		data, err := os.ReadFile(filepath.Clean(name))
 		if err != nil {

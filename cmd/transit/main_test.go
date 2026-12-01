@@ -9,6 +9,54 @@ import (
 	"testing"
 )
 
+// TestMain points the config file of the command at a file that does not
+// exist, so that the config of the user does not change the tests.
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "transit-config-")
+	if err != nil {
+		panic(err)
+	}
+	configPath = func() string { return filepath.Join(dir, "config.yaml") }
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+// TestConfig makes sure that config.yaml gives the defaults of the flags,
+// and that the command line wins over it. It is not parallel, because it
+// changes configPath.
+func TestConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	config := "style: github\nline-numbers: true\ncolor: always\ncolor-depth: \"256\"\npreview:\n  styles: [dracula, vesper]\n"
+	if err := os.WriteFile(path, []byte(config), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old := configPath
+	configPath = func() string { return path }
+	defer func() { configPath = old }()
+
+	code, out, errs := runIO([]string{"-l", "go"}, "package main\n")
+	if code != 0 || !strings.Contains(out, "\x1b[38;5;") || !strings.HasPrefix(stripEscapes(out), "1 package main") {
+		t.Errorf("config: code %d, %q, %q", code, out, errs)
+	}
+	code, out, _ = runIO([]string{"-l", "go", "--color", "never", "-s", "onedark"}, "package main\n")
+	if code != 0 || out != "1 package main\n" {
+		t.Errorf("the command line over the config: code %d, %q", code, out)
+	}
+	code, out, _ = runIO([]string{"preview", "--color", "never", "json"}, "")
+	if code != 0 || !strings.Contains(out, "json in dracula") || !strings.Contains(out, "json in vesper") {
+		t.Errorf("the config of preview: code %d, %q", code, out)
+	}
+
+	// a config file that does not read is an error
+	if err := os.WriteFile(path, []byte("style: [\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := runIO([]string{"-l", "go"}, ""); code != 1 || errs == "" {
+		t.Errorf("a bad config: code %d, %q", code, errs)
+	}
+}
+
 // runIO runs the command with its arguments and a standard input, and
 // returns the exit code, the standard output and the standard error.
 func runIO(args []string, stdin string) (int, string, string) {
@@ -63,6 +111,12 @@ func TestHighlight(t *testing.T) {
 	code, out, _ = runIO([]string{"-n", "-b", "--color", "always", file}, "")
 	if code != 0 || !strings.Contains(stripEscapes(out), "1 package main\n") || !strings.Contains(out, "\x1b[K") {
 		t.Errorf("line numbers: code %d, %q", code, out)
+	}
+
+	// with the background, a tab becomes spaces that the background covers
+	code, out, _ = runIO([]string{"-b", "--color", "always", "-l", "go"}, "\tx\n")
+	if code != 0 || strings.Contains(out, "\t") || !strings.HasPrefix(stripEscapes(out), "        x") {
+		t.Errorf("tabs with the background: code %d, %q", code, out)
 	}
 
 	// HTML

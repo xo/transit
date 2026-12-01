@@ -11,6 +11,9 @@ import (
 	"github.com/xo/transit/styles"
 )
 
+// tabStop is the distance between the stops of a tab in a terminal.
+const tabStop = 8
+
 // The depths of the colors of a terminal.
 const (
 	depthTrueColor = 24
@@ -154,6 +157,11 @@ func (r *renderer) terminalSection(w out, heading string, src []byte, names []st
 			current = base
 			w.str(base)
 		}
+		// col is the column of the screen, for the stops of a tab
+		col := 0
+		if r.lineNumbers {
+			col = width + 1
+		}
 		text, newline := strings.CutSuffix(line, "\n")
 		for i := 0; i < len(text); {
 			name := names[offset+i]
@@ -170,7 +178,7 @@ func (r *renderer) terminalSection(w out, heading string, src []byte, names []st
 					current = escape
 				}
 			}
-			writeVisible(w, text[i:j])
+			col = writeVisible(w, text[i:j], col, r.color && r.background)
 			i = j
 		}
 		if r.color && r.background {
@@ -188,21 +196,36 @@ func (r *renderer) terminalSection(w out, heading string, src []byte, names []st
 
 // writeVisible writes text, with each control character but a tab and a
 // carriage return in the caret form, such as ^[ for an escape, so that the
-// text cannot drive the terminal.
-func writeVisible(w out, text string) {
-	for i := range len(text) {
-		switch c := text[i]; {
-		case c == '\t' || c == '\r':
-			w.byte(c)
+// text cannot drive the terminal. col is the column of the screen where the
+// text starts, and writeVisible returns the column after it. With
+// expandTabs, a tab becomes spaces up to the next stop of tabStop columns:
+// a terminal moves the cursor over a tab and paints no cell, so the
+// background of the style would not cover it.
+func writeVisible(w out, text string, col int, expandTabs bool) int {
+	for _, c := range text {
+		switch {
+		case c == '\t' && expandTabs:
+			n := tabStop - col%tabStop
+			w.str(strings.Repeat(" ", n))
+			col += n
+		case c == '\t':
+			w.byte('\t')
+			col += tabStop - col%tabStop
+		case c == '\r':
+			w.byte('\r')
 		case c < 0x20:
 			w.byte('^')
-			w.byte(c + '@')
+			w.byte(byte(c) + '@')
+			col += 2
 		case c == 0x7f:
 			w.str("^?")
+			col += 2
 		default:
-			w.byte(c)
+			w.str(string(c))
+			col++
 		}
 	}
+	return col
 }
 
 // splitLines splits src after each newline. The last line has no newline

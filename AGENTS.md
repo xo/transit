@@ -148,8 +148,10 @@ the next question is question 118.
    again with the command line that `README.md` gives.
 8. Do not add a Go package from outside this repository without the approval
    of the maintainers, and that includes a package that only a test imports
-   (D15). One package is approved: `github.com/xo/ox`, which only the module
-   `cmd/transit` imports, for its command line (D149).
+   (D15). One package is approved: `github.com/xo/ox`, with its loader
+   `github.com/xo/ox/yaml` and the package `github.com/goccy/go-yaml` that
+   the loader requires. Only the module `cmd/transit` imports them, for its
+   command line and its `config.yaml` (D149).
 9. transit does not import rline, usql or dbmeta (D6). transit does not use
    chroma. Its colors are the styles of the package `styles`, and a consumer
    never uses a chroma lexer (D14, D65).

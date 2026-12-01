@@ -440,6 +440,21 @@ as plain text. `--color` is `auto`, `always` or `never`, and with `auto` the
 command writes colors only to a terminal, and not when `NO_COLOR` is set.
 The default style is `onedark`, as in usql. `$TRANSIT_STYLE` gives the style
 when `--style` does not, and `--style` also takes the path of a style file.
+
+The file `config.yaml` in the folder `transit` of the config folder of the
+user, such as `~/.config/transit/config.yaml`, gives the defaults of the
+flags, as the config files of usql and hail do. Each key is the name of a
+flag, and a key of a subcommand is under its name. The command line and
+`$TRANSIT_STYLE` win over the file:
+
+```yaml
+style: github
+line-numbers: true
+background: true
+preview:
+  styles: [onedark, github]
+```
+
 An SVG image draws a red line under a parse error. The package
 `github.com/xo/transit/samples` holds the code sample of each language. The subcommand `generate` runs the
 generator, as `tree-sitter generate` does (D41).

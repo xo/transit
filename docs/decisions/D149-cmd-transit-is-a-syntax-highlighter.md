@@ -60,6 +60,30 @@ On the same day, the maintainer changed four parts of this shape:
 3. The default style is `onedark`, as in usql and hail.
 4. `preview` takes `--styles`, a list of styles separated by commas.
 
+Later on the same day, the maintainer asked for a config file, as hail and
+usql have one. The command reads `config.yaml` in the folder `transit` of the
+config folder of the user, which `os.UserConfigDir` gives, such as
+`~/.config/transit/config.yaml`, as hail does. `ox.ConfigFiles` reads it,
+and the blank import of `github.com/xo/ox/yaml` gives the format YAML. That
+module requires `github.com/goccy/go-yaml`, so the module `cmd/transit` also
+builds that package, as hail and usql do. Each key of the file is the name of
+a flag, and a key of a subcommand is under its name:
+
+```yaml
+style: github
+line-numbers: true
+color-depth: "256"
+preview:
+  styles: [onedark, github]
+```
+
+The command line and `$TRANSIT_STYLE` win over the file, and the file wins
+over the defaults. A file that does not exist gives the defaults. A path of a
+style file that starts with `~/` is in the home folder of the user.
+
+With `--background`, a tab comes out as spaces up to the next stop of 8
+columns, because a terminal paints no cell for a tab.
+
 This is the shape of the command:
 
 ```text
