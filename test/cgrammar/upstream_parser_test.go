@@ -384,7 +384,7 @@ func TestParsingAfterEditingBeginningOfCode(t *testing.T) {
 			"left: (number) "+
 			"right: (parenthesized_expression (binary_expression left: (number) right: (identifier))))))))")
 
-	urSlice(t, "strings_read", recorder.stringsRead(), []string{"123 || 5 "})
+	urSlice(t, "strings_read", recorder.stringsRead(), []string{"123 || 5 ", ";"})
 }
 
 func TestParsingAfterEditingEndOfCode(t *testing.T) {
@@ -415,7 +415,7 @@ func TestParsingAfterEditingEndOfCode(t *testing.T) {
 			"object: (identifier) "+
 			"property: (property_identifier)))))))")
 
-	urSlice(t, "strings_read", recorder.stringsRead(), []string{" * ", "abc.d)"})
+	urSlice(t, "strings_read", recorder.stringsRead(), []string{" * ", " abc.d)"})
 }
 
 func TestParsingEmptyFileWithReusedTree(t *testing.T) {

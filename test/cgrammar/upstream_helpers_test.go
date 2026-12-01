@@ -222,26 +222,24 @@ func (r *urReadRecorder) ReadAt(offset int, _ transit.Point) []byte {
 	return nil
 }
 
-// stringsRead is strings_read. As upstream does, it drops the first offset
-// after a gap.
+// stringsRead is strings_read. It merges the sorted offsets that the parser
+// read into runs of adjacent bytes.
 func (r *urReadRecorder) stringsRead() []string {
+	if len(r.indicesRead) == 0 {
+		return nil
+	}
+	first, rest := r.indicesRead[0], r.indicesRead[1:]
 	var result []string
-	start, end, has := 0, 0, false
-	for _, index := range r.indicesRead {
-		if has {
-			if end == index {
-				end++
-			} else {
-				result = append(result, string(r.content[start:end]))
-				has = false
-			}
+	start, end := first, first+1
+	for _, index := range rest {
+		if index == end {
+			end++
 		} else {
-			start, end, has = index, index+1, true
+			result = append(result, string(r.content[start:end]))
+			start, end = index, index+1
 		}
 	}
-	if has {
-		result = append(result, string(r.content[start:end]))
-	}
+	result = append(result, string(r.content[start:end]))
 	return result
 }
 
