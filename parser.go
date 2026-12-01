@@ -561,8 +561,12 @@ func (p *Parser) canReuseFirstLeaf(
 	}
 
 	// If the current state allows external tokens or other tokens that conflict with this
-	// token, this token is not reusable.
-	return currentLexMode.ExternalLexState == 0 && tableEntry.isReusable
+	// token, this token is not reusable. Neither is the word token if it was lexed under a
+	// different reserved word set.
+	return currentLexMode.ExternalLexState == 0 &&
+		tableEntry.isReusable &&
+		(leafSymbol != Symbol(p.language.tables.KeywordCaptureToken) ||
+			leafLexMode.ReservedWordSetID == currentLexMode.ReservedWordSetID)
 }
 
 // lex is ts_parser__lex.

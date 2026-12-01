@@ -621,6 +621,24 @@ func TestParsingAfterEditingTextAfterAZeroWidthToken(t *testing.T) {
 	}
 }
 
+// TestParsingAfterEditingTextBeforeAReservedWord is
+// test_parsing_after_editing_text_before_a_reserved_word of parser_test.rs.
+func TestParsingAfterEditingTextBeforeAReservedWord(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reuse_word_token_where_reserved"))
+
+	// An `alias` name can be any word, so `if` is an identifier here.
+	code := []byte("alias = if ;")
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (alias_statement (identifier)))")
+
+	// After `let =`, `if` is reserved, so that identifier must not be reused.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 5, insertedText: []byte("let")})
+	tree = urParse(t, parser, code, tree)
+	fresh := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", fresh.RootNode().String(), "(source_file (ERROR))")
+	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
+}
+
 func TestParsingAfterDetectingErrorInTheMiddleOfAStringToken(t *testing.T) {
 	parser := urParser(t, fixtureGrammar(t, "python").Language)
 
