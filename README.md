@@ -173,7 +173,7 @@ for m, i := range cursor.Captures(context.Background(), query, tree.RootNode(), 
 
 ```text
 keyword          func     #c678dd
-variable         c        #e06c75
+variable         c        #abb2bf
 type             Circle   #e5c07b
 function.method  Area     #61afef
 ...

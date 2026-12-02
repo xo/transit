@@ -75,20 +75,20 @@ func Example_highlight() {
 	}
 	// Output:
 	// keyword          func     #c678dd
-	// variable         c        #e06c75
+	// variable         c        #abb2bf
 	// type             Circle   #e5c07b
 	// function.method  Area     #61afef
-	// property         Area     #e06c75
+	// property         Area     #abb2bf
 	// type             float64  #e5c07b
 	// keyword          return   #c678dd
-	// variable         math     #e06c75
-	// property         Pi       #e06c75
-	// operator         *        #56b6c2
-	// variable         c        #e06c75
-	// property         R        #e06c75
-	// operator         *        #56b6c2
-	// variable         c        #e06c75
-	// property         R        #e06c75
+	// variable         math     #abb2bf
+	// property         Pi       #abb2bf
+	// operator         *        #c678dd
+	// variable         c        #abb2bf
+	// property         R        #abb2bf
+	// operator         *        #c678dd
+	// variable         c        #abb2bf
+	// property         R        #abb2bf
 }
 
 // This example writes Go code to a terminal in the colors of a style. It
@@ -119,5 +119,5 @@ func Example_ansi() {
 	b.Write(src[end:])
 	fmt.Printf("%q\n", b.String())
 	// Output:
-	// "\x1b[38;2;224;108;117mx\x1b[0m \x1b[38;2;86;182;194m:=\x1b[0m \x1b[38;2;152;195;121m\"hi\"\x1b[0m \x1b[38;2;127;132;142m// greet\x1b[0m"
+	// "\x1b[38;2;171;178;191mx\x1b[0m \x1b[38;2;198;120;221m:=\x1b[0m \x1b[38;2;152;195;121m\"hi\"\x1b[0m \x1b[38;2;92;99;112m// greet\x1b[0m"
 }
