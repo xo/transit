@@ -410,7 +410,7 @@ The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,
 The command `transit` highlights the syntax of a text in a terminal, as an
 HTML page or as an SVG image, with each grammar of the repository and each
 style of the package `styles`. It is pure Go, and it is in the module
-`github.com/xo/transit/cmd/transit` (D149). Each release from `v0.7.13` on
+`github.com/xo/transit/cmd/transit` (D149). Each release from `v0.8.0` on
 has an archive of the command for Linux, macOS and Windows, on amd64 and
 arm64. To build it from a clone of the repository, run `go build` in the
 folder `cmd/transit`.

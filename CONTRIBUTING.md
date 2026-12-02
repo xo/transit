@@ -17,7 +17,7 @@ own `github.com/xo/transit` and decide its plan.
 The maintainer accepted `docs/API.md` on 2026-10-01, and that ended phase 1
 (D103). Phases 2 to 5 are done. On 2026-10-10, phase 6 ported every upstream
 commit up to `e9930e09`, and transit follows upstream from there. On 2026-12-02,
-transit reached `7f893020`. The latest tag of each module is `v0.7.11`. The module `_example` has no tag. Code follows the
+transit reached `7f893020`. The latest tag of each module is `v0.8.0`. The module `_example` has no tag. Code follows the
 plan and the decisions.
 
 ## The upstream checkout
