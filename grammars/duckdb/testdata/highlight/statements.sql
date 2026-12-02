@@ -1,5 +1,5 @@
 COPY lineitem TO 'lineitem.csv' (FORMAT csv, HEADER);
--- <- keyword
+-- <- keyword.statement
 --   ^ type
 --            ^ keyword
 --               ^ string
@@ -15,11 +15,11 @@ ATTACH 'file.db' AS file_db (READ_ONLY); USE file_db; DETACH file_db;
 --                                                    ^ keyword
 --                                                           ^ module
 SET GLOBAL threads = 4; RESET threads; PRAGMA explain_output = PHYSICAL_ONLY;
--- <- keyword
+-- <- keyword.statement
 --  ^ keyword
 --         ^ variable.builtin
 --                   ^ number
---                      ^ keyword
+--                      ^ keyword.statement
 --                            ^ variable.builtin
 --                                     ^ keyword
 --                                            ^ function.builtin
@@ -28,24 +28,24 @@ INSTALL h3 FROM community; LOAD h3; EXPLAIN ANALYZE SELECT 1;
 -- <- keyword
 --      ^ module
 --              ^ module
---                         ^ keyword
+--                         ^ keyword.statement
 --                              ^ module
---                                  ^ keyword
---                                          ^ keyword
+--                                  ^ keyword.statement
+--                                          ^ keyword.statement
 PREPARE q AS SELECT $1; EXECUTE q(42); BEGIN TRANSACTION; COMMIT;
--- <- keyword
+-- <- keyword.statement
 --      ^ function
 --                  ^ variable.parameter
---                      ^ keyword
+--                      ^ keyword.statement
 --                              ^ function.call
 --                                     ^ keyword
---                                           ^ keyword
---                                                        ^ keyword
+--                                           ^ keyword.statement
+--                                                        ^ keyword.statement
 COMMENT ON TABLE t IS 'nice'; SHOW TABLES; DESCRIBE t; SUMMARIZE t;
--- <- keyword
+-- <- keyword.statement
 --               ^ type
 --                 ^ keyword
---                            ^ keyword
+--                            ^ keyword.statement
 --                                 ^ keyword
 --                                         ^ keyword
 --                                                     ^ keyword

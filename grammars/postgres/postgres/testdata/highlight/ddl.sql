@@ -1,5 +1,5 @@
 CREATE TABLE s.films (code int CONSTRAINT firstkey PRIMARY KEY, title text NOT NULL DEFAULT 'x', CHECK (code > 0));
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --           ^ module
 --             ^ type
@@ -18,14 +18,14 @@ CREATE TABLE s.films (code int CONSTRAINT firstkey PRIMARY KEY, title text NOT N
 --                                                                                               ^ keyword
 --                                                                                                      ^ variable.member
 ALTER TABLE films ADD COLUMN c int, ALTER COLUMN title SET DEFAULT 'y', DROP CONSTRAINT firstkey, OWNER TO bob;
--- <- keyword
+-- <- keyword.statement
 --          ^ type
---                ^ keyword
+--                ^ keyword.statement
 --                    ^ keyword
 --                           ^ variable.member
 --                                               ^ variable.member
---                                                     ^ keyword
---                                                                      ^ keyword
+--                                                     ^ keyword.statement
+--                                                                      ^ keyword.statement
 --                                                                           ^ keyword
 --                                                                                      ^ label
 --                                                                                                ^ keyword
@@ -44,7 +44,7 @@ CREATE SCHEMA app AUTHORIZATION bob;
 --            ^ module
 --                ^ keyword
 COMMENT ON COLUMN films.title IS 'The title';
--- <- keyword
+-- <- keyword.statement
 --      ^ keyword
 --         ^ keyword
 --                ^ type
@@ -52,7 +52,7 @@ COMMENT ON COLUMN films.title IS 'The title';
 --                            ^ keyword
 --                               ^ string
 DROP FUNCTION IF EXISTS app.f(a int);
--- <- keyword
+-- <- keyword.statement
 --   ^ keyword
 --            ^ keyword
 --               ^ keyword

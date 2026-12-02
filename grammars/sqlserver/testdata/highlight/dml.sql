@@ -1,5 +1,5 @@
 INSERT INTO dbo.t (a, b) OUTPUT inserted.a INTO @log VALUES (1, DEFAULT);
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --          ^ module
 --              ^ type
@@ -8,12 +8,12 @@ INSERT INTO dbo.t (a, b) OUTPUT inserted.a INTO @log VALUES (1, DEFAULT);
 --                              ^ type
 --                                         ^ keyword
 --                                              ^ variable.parameter
---                                                   ^ keyword
+--                                                   ^ keyword.statement
 --                                                              ^ keyword
 UPDATE TOP (5) t SET a += 1, c.WRITE(N'x', 0, NULL) FROM t JOIN u ON t.id = u.id WHERE CURRENT OF cur
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
---               ^ keyword
+--               ^ keyword.statement
 --                     ^ operator
 --                             ^ function.call
 --                                                  ^ keyword
@@ -22,7 +22,7 @@ UPDATE TOP (5) t SET a += 1, c.WRITE(N'x', 0, NULL) FROM t JOIN u ON t.id = u.id
 --                                                                                             ^ keyword
 --                                                                                                ^ variable
 DELETE FROM t WHERE a = 1
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --          ^ type
 MERGE t AS tgt USING s ON tgt.id = s.id WHEN NOT MATCHED BY TARGET THEN INSERT (id) VALUES (s.id) OUTPUT $action;
@@ -39,5 +39,5 @@ BULK INSERT t FROM 'f.csv' WITH (FORMAT = 'CSV')
 --                 ^ string
 --                               ^ keyword
 TRUNCATE TABLE t
--- <- keyword
+-- <- keyword.statement
 --       ^ keyword

@@ -1,5 +1,5 @@
 CREATE TABLE hr.t (id NUMBER CONSTRAINT t_pk PRIMARY KEY, name VARCHAR2(20) DEFAULT 'x' NOT NULL) TABLESPACE users;
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --           ^ module
 --              ^ type
@@ -24,8 +24,8 @@ CREATE UNIQUE INDEX t_ix ON t (name DESC) LOCAL;
 --                                  ^ keyword
 --                                        ^ keyword
 ALTER TABLE t ADD CONSTRAINT t_fk FOREIGN KEY (a) REFERENCES p (id) ON DELETE CASCADE;
--- <- keyword
---            ^ keyword
+-- <- keyword.statement
+--            ^ keyword.statement
 --                           ^ label
 --                                ^ keyword
 --                                            ^ punctuation.bracket
@@ -33,7 +33,7 @@ ALTER TABLE t ADD CONSTRAINT t_fk FOREIGN KEY (a) REFERENCES p (id) ON DELETE CA
 --                                                           ^ type
 --                                                                            ^ keyword
 DROP TABLE IF EXISTS t CASCADE CONSTRAINTS PURGE;
--- <- keyword
+-- <- keyword.statement
 --         ^ keyword
 --                   ^ type
 --                     ^ keyword

@@ -21,7 +21,7 @@ func TestHighlightNames(t *testing.T) {
 		{
 			"SELECT DISTINCT JSON col1, count(*) AS n FROM ks.users WHERE id = ? AND age >= 18 LIMIT 10 ALLOW FILTERING;",
 			[][2]string{
-				{"SELECT", "keyword"},
+				{"SELECT", "keyword.statement"},
 				{"DISTINCT", "keyword"},
 				{"col1", "field"},
 				{"count", "function.call"},
@@ -48,7 +48,7 @@ func TestHighlightNames(t *testing.T) {
 		{
 			"CREATE TABLE IF NOT EXISTS t (id uuid PRIMARY KEY, tags set<text>, m map<int, text>, u frozen<my_type>);",
 			[][2]string{
-				{"CREATE", "keyword"},
+				{"CREATE", "keyword.statement"},
 				{"NOT", "keyword.operator"},
 				{"t", "type"},
 				{"id", "field"},
@@ -66,7 +66,7 @@ func TestHighlightNames(t *testing.T) {
 		{
 			"UPDATE t USING TTL 60 SET a = 'x', b = true, c = null WHERE id = 5b6962dd-3f90-4c93-8f61-eabfa4a803e2;",
 			[][2]string{
-				{"UPDATE", "keyword"},
+				{"UPDATE", "keyword.statement"},
 				{"USING", "keyword"},
 				{"TTL", "keyword"},
 				{"60", "number"},

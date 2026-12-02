@@ -31,7 +31,7 @@ CREATE OR REPLACE PROCEDURE hr.p (a IN NUMBER, b OUT t.c%TYPE) AUTHID DEFINER IS
   CURSOR c IS SELECT a FROM t;
 --^ keyword
 --       ^ variable
---            ^ keyword
+--            ^ keyword.statement
 BEGIN
 -- <- keyword
   <<outer>>
@@ -62,7 +62,7 @@ BEGIN
 --                                                                 ^ keyword
 --                                                                      ^ keyword
   EXECUTE IMMEDIATE 'SELECT 1 FROM dual' INTO n;
---^ keyword
+--^ keyword.statement
 --        ^ keyword
 --                  ^ string
 --                                       ^ keyword
@@ -99,7 +99,7 @@ CREATE TRIGGER trg BEFORE INSERT ON t FOR EACH ROW BEGIN :new.id := s.NEXTVAL; E
 --     ^ keyword
 --             ^ function
 --                 ^ keyword
---                        ^ keyword
+--                        ^ keyword.statement
 --                                  ^ type
 --                                        ^ keyword
 --                                                       ^ variable.parameter

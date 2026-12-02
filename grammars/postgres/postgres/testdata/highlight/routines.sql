@@ -1,5 +1,5 @@
 CREATE OR REPLACE FUNCTION app.add(a int, b int DEFAULT 1) RETURNS int AS $$ SELECT a + b $$ LANGUAGE sql IMMUTABLE;
--- <- keyword
+-- <- keyword.statement
 --        ^ keyword
 --                ^ keyword
 --                         ^ module
@@ -24,7 +24,7 @@ CREATE TRIGGER check_update BEFORE UPDATE OF balance ON accounts FOR EACH ROW EX
 --                                           ^ variable.member
 --                                                      ^ type
 --                                                                   ^ keyword
---                                                                            ^ keyword
+--                                                                            ^ keyword.statement
 --                                                                                             ^ function.call
 CREATE EVENT TRIGGER abort_ddl ON ddl_command_start WHEN tag IN ('DROP TABLE') EXECUTE FUNCTION abort();
 --     ^ keyword
@@ -34,14 +34,14 @@ CREATE EVENT TRIGGER abort_ddl ON ddl_command_start WHEN tag IN ('DROP TABLE') E
 CREATE POLICY p ON accounts FOR SELECT TO managers USING (manager = current_user);
 --     ^ keyword
 --            ^ label
---                              ^ keyword
+--                              ^ keyword.statement
 --                                                 ^ keyword
 --                                                        ^ variable.member
 GRANT SELECT (a), UPDATE ON TABLE films TO PUBLIC WITH GRANT OPTION;
--- <- keyword
---    ^ keyword
+-- <- keyword.statement
+--    ^ keyword.statement
 --            ^ variable.member
---                ^ keyword
+--                ^ keyword.statement
 --                                ^ type
 --                                                           ^ keyword
 CREATE ROLE miriam WITH LOGIN PASSWORD 'x' VALID UNTIL '2030-01-01';

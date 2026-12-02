@@ -16,11 +16,11 @@ row users%ROWTYPE;
 c1 CURSOR (k int) FOR SELECT * FROM t WHERE id = k;
 -- ^ keyword
 --         ^ variable.parameter
---                    ^ keyword
+--                    ^ keyword.statement
 BEGIN
 -- <- keyword
 SELECT * INTO STRICT row FROM users WHERE id = 1;
--- <- keyword
+-- <- keyword.statement
 --                       ^ keyword
 IF quantity > 1 THEN NULL; ELSIF found THEN RETURN; END IF;
 -- <- keyword

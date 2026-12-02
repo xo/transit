@@ -22,7 +22,7 @@ SELECT CASE WHEN a IS NOT NULL THEN 1 ELSE 0 END, b NOT LIKE 'x' ESCAPE '\', c -
 --                                                                             ^ operator
 SELECT RAISE(ABORT, 'no'), EXISTS (SELECT 1), a BETWEEN 1 AND 2 -- the end
 --     ^ keyword.exception
---           ^ keyword
+--           ^ keyword.statement
 --                         ^ keyword
 --                                              ^ keyword
 --                                                              ^ comment

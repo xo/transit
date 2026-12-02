@@ -44,7 +44,7 @@ SELECT TOP 5 a FROM numbers(10) AS n UNION ALL SELECT 1 INTO OUTFILE 'out.csv';
 --                                                           ^ keyword
 --                                                                   ^ string
 EXPLAIN PLAN actions = 1 SELECT a FROM t WINDOW w AS (ORDER BY a);
--- <- keyword
+-- <- keyword.statement
 --      ^ keyword
 --           ^ variable.builtin
 --                                       ^ keyword

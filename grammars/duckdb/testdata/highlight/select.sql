@@ -2,7 +2,7 @@ FROM tbl t SELECT t.* EXCLUDE (a), COLUMNS('x.*') WHERE b > 1 QUALIFY row_number
 -- <- keyword
 --   ^ type
 --       ^ variable
---         ^ keyword
+--         ^ keyword.statement
 --                    ^ keyword
 --                                 ^ function.call
 --                                                            ^ keyword

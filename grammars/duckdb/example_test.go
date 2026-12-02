@@ -51,5 +51,5 @@ break';
 	}
 	// Output:
 	// (source_file (select_statement (select (string) (string) (string) (string))))
-	// patterns in queries/highlights.scm: 79
+	// patterns in queries/highlights.scm: 80
 }

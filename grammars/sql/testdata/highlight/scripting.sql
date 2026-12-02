@@ -1,5 +1,5 @@
 declare n int default 0;
--- <- keyword
+-- <- keyword.statement
 --      ^ variable
 --        ^ type.builtin
 --            ^ keyword
@@ -41,14 +41,14 @@ from t |> where a > 1 |> extend a div 2 as b;
 --                                ^ keyword
 --                                         ^ variable
 select * from emp start with boss is null connect by prior id = boss;
---                ^ keyword
+--                ^ keyword.statement
 --                                        ^ keyword
 --                                                   ^ keyword
 select * from events@v2 where a.id = b.id(+) for update;
 --                  ^ string.special
 --                                       ^ operator
 --                                           ^ keyword
---                                               ^ keyword
+--                                               ^ keyword.statement
 select f(date "2024-01-01"), a "Alias" from t;
 --       ^ type.builtin
 --            ^ string

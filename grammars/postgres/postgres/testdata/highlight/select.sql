@@ -1,5 +1,5 @@
 SELECT s.f(x)::int, count(*) OVER w FROM public.t AS u JOIN v ON u.id = v.id;
--- <- keyword
+-- <- keyword.statement
 --     ^ module
 --       ^ function.call
 --         ^ variable.member

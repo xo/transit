@@ -1,5 +1,5 @@
 CREATE TABLE dbo.Orders (id int IDENTITY(1, 1) CONSTRAINT pk PRIMARY KEY, c varchar(10) NOT NULL DEFAULT 'x') ON [PRIMARY];
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --           ^ module
 --               ^ type
@@ -17,11 +17,11 @@ CREATE TABLE dbo.Orders (id int IDENTITY(1, 1) CONSTRAINT pk PRIMARY KEY, c varc
 --                                                                                                       ^ string
 --                                                                                                               ^ module
 ALTER TABLE t WITH CHECK ADD CONSTRAINT fk FOREIGN KEY (a) REFERENCES p (id) ON DELETE CASCADE;
--- <- keyword
+-- <- keyword.statement
 --          ^ type
 --            ^ keyword
 --                 ^ keyword
---                       ^ keyword
+--                       ^ keyword.statement
 --                                      ^ label
 --                                         ^ keyword
 --                                                     ^ punctuation.bracket
@@ -29,7 +29,7 @@ ALTER TABLE t WITH CHECK ADD CONSTRAINT fk FOREIGN KEY (a) REFERENCES p (id) ON 
 --                                                         ^ keyword
 --                                                                    ^ type
 --                                                                       ^ variable.member
---                                                                              ^ keyword
+--                                                                              ^ keyword.statement
 --                                                                                     ^ keyword
 CREATE UNIQUE NONCLUSTERED INDEX ix ON dbo.t (a DESC) INCLUDE (b) WHERE a > 0 WITH (ONLINE = ON);
 --     ^ keyword
@@ -47,7 +47,7 @@ CREATE OR ALTER VIEW dbo.v WITH SCHEMABINDING AS SELECT a FROM dbo.t;
 --              ^ keyword
 --                       ^ type
 --                              ^ keyword
---                                               ^ keyword
+--                                               ^ keyword.statement
 --                                                      ^ variable.member
 CREATE LOGIN app WITH PASSWORD = 'p', CHECK_POLICY = OFF;
 --     ^ keyword
@@ -57,7 +57,7 @@ CREATE LOGIN app WITH PASSWORD = 'p', CHECK_POLICY = OFF;
 --                                    ^ keyword
 --                                                   ^ keyword
 GRANT SELECT, VIEW DEFINITION ON SCHEMA::Sales TO public WITH GRANT OPTION;
--- <- keyword
+-- <- keyword.statement
 --    ^ keyword
 --            ^ keyword
 --                               ^ keyword
@@ -67,14 +67,14 @@ GRANT SELECT, VIEW DEFINITION ON SCHEMA::Sales TO public WITH GRANT OPTION;
 --                                                ^ variable
 --                                                                  ^ keyword
 DROP TABLE IF EXISTS #t, dbo.t2;
--- <- keyword
+-- <- keyword.statement
 --         ^ keyword
 --            ^ keyword
 --                   ^ type
 --                       ^ module
 --                           ^ type
 UPDATE STATISTICS dbo.t ix WITH FULLSCAN;
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --                    ^ type
 --                      ^ label

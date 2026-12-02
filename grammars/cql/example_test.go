@@ -49,5 +49,5 @@ func ExampleLanguage() {
 	}
 	// Output:
 	// (source_file (alter_keyspace (keyspace_name) (replication_list (replication_list_item) (replication_list_item))))
-	// patterns in queries/highlights.scm: 61
+	// patterns in queries/highlights.scm: 62
 }

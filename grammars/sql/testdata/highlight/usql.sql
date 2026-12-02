@@ -1,5 +1,5 @@
 select 1 as n, 'two' as s from t where a = _v;
--- <- keyword
+-- <- keyword.statement
 --     ^ number
 --       ^ keyword
 --          ^ variable

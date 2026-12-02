@@ -1,19 +1,19 @@
 INSERT INTO hr.employees e (id, name) VALUES (1, DEFAULT) RETURNING id INTO :new_id;
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --          ^ module
 --             ^ type
 --                       ^ variable
 --                          ^ variable.member
---                                    ^ keyword
+--                                    ^ keyword.statement
 --                                               ^ keyword
 --                                                        ^ keyword
 --                                                                          ^ variable.parameter
 UPDATE employees e SET e.salary = 1 WHERE CURRENT OF emp_cur;
--- <- keyword
+-- <- keyword.statement
 --     ^ type
 --               ^ variable
---                 ^ keyword
+--                 ^ keyword.statement
 --                       ^ variable.member
 --                                        ^ keyword
 --                                                   ^ variable
@@ -25,14 +25,14 @@ MERGE INTO t USING s ON (t.id = s.id) WHEN MATCHED THEN UPDATE SET t.a = s.a LOG
 --                                                                           ^ keyword
 --                                                                               ^ keyword
 COMMIT WORK; SAVEPOINT s1; ROLLBACK TO SAVEPOINT s1;
--- <- keyword
---     ^ keyword
---           ^ keyword
+-- <- keyword.statement
+--     ^ keyword.statement
+--           ^ keyword.statement
 --                     ^ label
---                         ^ keyword
+--                         ^ keyword.statement
 --                                               ^ label
 ALTER SESSION SET nls_date_format = 'YYYY-MM-DD';
--- <- keyword
+-- <- keyword.statement
 --    ^ keyword
 --                ^ variable.builtin
 --                                  ^ string
@@ -42,14 +42,14 @@ ALTER SYSTEM KILL SESSION '13,8' IMMEDIATE;
 --                        ^ string
 --                               ^ keyword
 GRANT CREATE SESSION, UNLIMITED TABLESPACE TO app WITH ADMIN OPTION;
--- <- keyword
---    ^ keyword
+-- <- keyword.statement
+--    ^ keyword.statement
 --                    ^ keyword
 --                              ^ keyword
 --                                            ^ variable
 --                                                     ^ keyword
 COMMENT ON TABLE hr.employees IS 'staff';
--- <- keyword
+-- <- keyword.statement
 --                  ^ type
 --                            ^ keyword
 --                               ^ string

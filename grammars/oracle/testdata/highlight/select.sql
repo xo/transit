@@ -1,5 +1,5 @@
 SELECT e.last_name, COUNT(*) AS n FROM hr.employees e JOIN d ON e.d = d.id WHERE e.x(+) = 1 GROUP BY e.last_name;
--- <- keyword
+-- <- keyword.statement
 --     ^ type
 --       ^ variable.member
 --                  ^ function.call
@@ -35,7 +35,7 @@ WITH c AS (SELECT 1 x FROM dual) SELECT x FROM c ORDER BY x DESC NULLS LAST FETC
 -- <- keyword
 --   ^ type
 --                                                               ^ keyword
---                                                                          ^ keyword
+--                                                                          ^ keyword.statement
 --                                                                                            ^ keyword
 SELECT SUM(s) OVER (PARTITION BY d ORDER BY m ROWS UNBOUNDED PRECEDING) FROM t CONNECT BY PRIOR id = parent;
 --     ^ function.call

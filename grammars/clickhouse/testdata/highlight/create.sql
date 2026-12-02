@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS shop.t (id UInt64 DEFAULT 0 CODEC(ZSTD(3)), INDEX i id TYPE minmax GRANULARITY 2) ENGINE = MergeTree ORDER BY id;
--- <- keyword
+-- <- keyword.statement
 --                  ^ keyword
 --                         ^ module
 --                              ^ type
@@ -22,7 +22,7 @@ CREATE MATERIALIZED VIEW mv TO dst REFRESH EVERY 1 HOUR AS SELECT a FROM src;
 --                       ^ type
 --                          ^ keyword
 --                             ^ type
---                                 ^ keyword
+--                                 ^ keyword.statement
 --                                         ^ keyword
 --                                                 ^ keyword
 --                                                      ^ keyword
@@ -41,5 +41,5 @@ CREATE FUNCTION twice AS x -> x * 2; CREATE DATABASE lake ENGINE = Atomic COMMEN
 --                       ^ variable.parameter
 --                                                   ^ module
 --                                                                 ^ type.builtin
---                                                                        ^ keyword
+--                                                                        ^ keyword.statement
 --                                                                                ^ string

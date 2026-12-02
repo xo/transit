@@ -1,13 +1,13 @@
 SELECT 1
--- <- keyword
+-- <- keyword.statement
 GO 2
 -- <- keyword.directive
 -- ^ number
 select 2
--- <- keyword
+-- <- keyword.statement
 --     ^ number
 go
 -- <- keyword.directive
 select 3;
--- <- keyword
+-- <- keyword.statement
 --     ^ number

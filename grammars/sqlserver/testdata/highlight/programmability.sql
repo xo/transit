@@ -1,5 +1,5 @@
 CREATE PROCEDURE dbo.p @n int = 0 OUTPUT, @t dbo.tt READONLY WITH RECOMPILE AS
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --               ^ module
 --                   ^ function
@@ -12,7 +12,7 @@ CREATE PROCEDURE dbo.p @n int = 0 OUTPUT, @t dbo.tt READONLY WITH RECOMPILE AS
 --                                                                ^ keyword
 --                                                                          ^ keyword
 SELECT @n = COUNT(*) FROM @t
--- <- keyword
+-- <- keyword.statement
 --          ^ function.call
 GO
 -- <- keyword.directive
@@ -34,7 +34,7 @@ CREATE FUNCTION dbo.g () RETURNS TABLE AS RETURN SELECT 1 AS n
 --                  ^ function
 --                               ^ keyword
 --                                        ^ keyword.return
---                                               ^ keyword
+--                                               ^ keyword.statement
 GO
 CREATE FUNCTION dbo.h (@s nvarchar(max)) RETURNS bigint AS EXTERNAL NAME a.c.m
 --                  ^ function
@@ -49,11 +49,11 @@ CREATE TRIGGER dbo.tr ON dbo.t AFTER INSERT, UPDATE AS IF UPDATE(a) ROLLBACK
 --                    ^ keyword
 --                           ^ type
 --                             ^ keyword
---                                   ^ keyword
---                                           ^ keyword
+--                                   ^ keyword.statement
+--                                           ^ keyword.statement
 --                                                     ^ keyword.conditional
 --                                                        ^ function.call
---                                                                  ^ keyword
+--                                                                  ^ keyword.statement
 GO
 CREATE TRIGGER safety ON DATABASE FOR DROP_TABLE AS PRINT 1
 --             ^ function

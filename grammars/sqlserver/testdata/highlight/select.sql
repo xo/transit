@@ -1,5 +1,5 @@
 SELECT TOP (10) e.last_name, n = COUNT(*), @v += 1 FROM hr.dbo.employees AS e WITH (NOLOCK) JOIN d ON e.d = d.id;
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --          ^ number
 --              ^ type
@@ -43,7 +43,7 @@ WITH c AS (SELECT 1 x) SELECT x FROM c ORDER BY x DESC OFFSET 1 ROWS FETCH NEXT 
 --   ^ type
 --                                     ^ keyword
 --                                                     ^ keyword
---                                                                   ^ keyword
+--                                                                   ^ keyword.statement
 --                                                                                    ^ keyword
 --                                                                                         ^ keyword
 --                                                                                                 ^ keyword

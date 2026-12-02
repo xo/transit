@@ -1,12 +1,12 @@
 DECLARE @n int = 0, @t TABLE (id int PRIMARY KEY);
--- <- keyword
+-- <- keyword.statement
 --      ^ variable.parameter
 --         ^ type.builtin
 --                     ^ keyword
 --                            ^ variable.member
 --                                   ^ keyword
 SET NOCOUNT ON
--- <- keyword
+-- <- keyword.statement
 --  ^ keyword
 --          ^ keyword
 BEGIN TRAN t1
@@ -49,11 +49,11 @@ DECLARE c CURSOR LOCAL FOR SELECT a FROM t
 --        ^ keyword
 --               ^ keyword
 FETCH NEXT FROM c INTO @n
--- <- keyword
+-- <- keyword.statement
 --    ^ keyword
 --              ^ variable
 COMMIT
--- <- keyword
+-- <- keyword.statement
 USE master
 -- <- keyword
 --  ^ module

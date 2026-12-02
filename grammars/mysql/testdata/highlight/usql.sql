@@ -1,5 +1,5 @@
 select 1 as n, 'two' as s from t where a = _v;
--- <- keyword
+-- <- keyword.statement
 --     ^ number
 --       ^ keyword
 --          ^ variable
@@ -12,7 +12,7 @@ select 1 as n, 'two' as s from t where a = _v;
 --                                         ^ variable.member
 --                                           ^ punctuation.delimiter
 select _name, '_name', "_name", TRUE     from _tbl;
--- <- keyword
+-- <- keyword.statement
 --     ^ variable.member
 --            ^ string
 --                     ^ string

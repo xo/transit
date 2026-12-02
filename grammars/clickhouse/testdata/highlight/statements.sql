@@ -1,16 +1,16 @@
 DROP TABLE a PARALLEL WITH DROP TABLE b; DESCRIBE SELECT 1;
--- <- keyword
+-- <- keyword.statement
 --           ^ keyword
 --                    ^ keyword
---                         ^ keyword
+--                         ^ keyword.statement
 --                                       ^ keyword
---                                                ^ keyword
+--                                                ^ keyword.statement
 DROP TABLE IF EXISTS shop.orders ON CLUSTER main SYNC; OPTIMIZE TABLE orders FINAL DEDUPLICATE;
--- <- keyword
+-- <- keyword.statement
 --            ^ keyword
 --                   ^ module
 --                        ^ type
---                                  ^ keyword
+--                                  ^ keyword.statement
 --                                          ^ module
 --                                               ^ keyword
 --                                                     ^ keyword
@@ -18,14 +18,14 @@ DROP TABLE IF EXISTS shop.orders ON CLUSTER main SYNC; OPTIMIZE TABLE orders FIN
 --                                                                           ^ keyword
 --                                                                                 ^ keyword
 SHOW TABLES FROM shop LIKE 'o%' LIMIT 5; SHOW CREATE TABLE t; DESCRIBE TABLE t FORMAT Vertical;
--- <- keyword
+-- <- keyword.statement
 --   ^ keyword
 --               ^ type
 --                    ^ keyword
 --                         ^ string
 --                              ^ keyword
 --                                    ^ number
---                                            ^ keyword
+--                                            ^ keyword.statement
 --                                                            ^ keyword
 --                                                                                    ^ type.builtin
 SYSTEM STOP MERGES shop.orders; KILL QUERY WHERE query_id = 'q1' SYNC; SET max_threads = 8; USE shop;
@@ -36,12 +36,12 @@ SYSTEM STOP MERGES shop.orders; KILL QUERY WHERE query_id = 'q1' SYNC; SET max_t
 --                              ^ keyword
 --                                   ^ keyword
 --                                               ^ variable.member
---                                                                     ^ keyword
+--                                                                     ^ keyword.statement
 --                                                                         ^ variable.builtin
 --                                                                                          ^ keyword
 --                                                                                              ^ module
 GRANT SELECT(id), INSERT ON shop.* TO ann@'%' WITH GRANT OPTION; REVOKE ALL ON *.* FROM bob;
--- <- keyword
+-- <- keyword.statement
 --    ^ keyword
 --           ^ variable.member
 --                ^ keyword
@@ -49,7 +49,7 @@ GRANT SELECT(id), INSERT ON shop.* TO ann@'%' WITH GRANT OPTION; REVOKE ALL ON *
 --                          ^ module
 --                                       ^ punctuation.special
 --                                                       ^ keyword
---                                                               ^ keyword
+--                                                               ^ keyword.statement
 --                                                                      ^ keyword
 CREATE USER ann IDENTIFIED WITH sha256_password BY 'x' SETTINGS max_threads = 4 READONLY;
 --     ^ keyword

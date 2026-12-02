@@ -1,5 +1,5 @@
 CREATE OR REPLACE TABLE t (id INTEGER PRIMARY KEY, s VARCHAR DEFAULT 'x' NOT NULL, g AS (id * 2));
--- <- keyword
+-- <- keyword.statement
 --        ^ keyword
 --                      ^ type
 --                         ^ variable.member
@@ -10,8 +10,8 @@ CREATE OR REPLACE TABLE t (id INTEGER PRIMARY KEY, s VARCHAR DEFAULT 'x' NOT NUL
 --                                                                           ^ constant.builtin
 --                                                                                 ^ variable.member
 ALTER TABLE t ADD COLUMN IF NOT EXISTS k INTEGER, RENAME COLUMN a TO b;
--- <- keyword
---            ^ keyword
+-- <- keyword.statement
+--            ^ keyword.statement
 --                ^ keyword
 --                                     ^ variable.member
 --                                                ^ keyword
@@ -32,7 +32,7 @@ CREATE TYPE mood AS ENUM ('sad', 'happy'); DROP TABLE IF EXISTS t CASCADE;
 --     ^ keyword
 --          ^ type
 --                  ^ keyword
---                                         ^ keyword
+--                                         ^ keyword.statement
 --                                                       ^ keyword
 --                                                                ^ keyword
 CREATE TABLE t2 AS SELECT 1 WITH NO DATA;
@@ -41,7 +41,7 @@ CREATE TABLE t2 AS SELECT 1 WITH NO DATA;
 --                               ^ keyword
 --                                  ^ keyword
 CREATE SEQUENCE s START WITH 1 + 1 INCREMENT BY -2;
---                ^ keyword
+--                ^ keyword.statement
 --                           ^ number
 --                             ^ operator
 --                                 ^ keyword

@@ -1,5 +1,5 @@
 INSERT INTO s.films AS f (code, board[1]) VALUES ($1, DEFAULT) ON CONFLICT (code) DO NOTHING RETURNING f.code;
--- <- keyword
+-- <- keyword.statement
 --     ^ keyword
 --          ^ module
 --            ^ type
@@ -7,21 +7,21 @@ INSERT INTO s.films AS f (code, board[1]) VALUES ($1, DEFAULT) ON CONFLICT (code
 --                     ^ variable
 --                        ^ variable.member
 --                              ^ variable.member
---                                        ^ keyword
+--                                        ^ keyword.statement
 --                                                ^ variable.parameter
 --                                                    ^ keyword
 --                                                             ^ keyword
 --                                                                ^ keyword
 --                                                                          ^ variable.member
---                                                                                ^ keyword
+--                                                                                ^ keyword.statement
 --                                                                                   ^ keyword
 --                                                                                           ^ keyword
 --                                                                                                     ^ type
 --                                                                                                       ^ variable.member
 UPDATE t SET a = 1, b.c = DEFAULT WHERE CURRENT OF cur;
--- <- keyword
+-- <- keyword.statement
 --     ^ type
---       ^ keyword
+--       ^ keyword.statement
 --           ^ variable.member
 --                  ^ variable.member
 --                    ^ variable.member
@@ -29,7 +29,7 @@ UPDATE t SET a = 1, b.c = DEFAULT WHERE CURRENT OF cur;
 --                                              ^ keyword
 --                                                 ^ variable
 DELETE FROM t USING u WHERE t.id = u.id;
--- <- keyword
+-- <- keyword.statement
 --            ^ keyword
 --                  ^ type
 MERGE INTO w USING s ON s.id = w.id WHEN NOT MATCHED THEN INSERT VALUES (1) WHEN MATCHED THEN DELETE;
@@ -37,10 +37,10 @@ MERGE INTO w USING s ON s.id = w.id WHEN NOT MATCHED THEN INSERT VALUES (1) WHEN
 --                                  ^ keyword
 --                                           ^ keyword
 --                                                   ^ keyword
---                                                        ^ keyword
---                                                                                            ^ keyword
+--                                                        ^ keyword.statement
+--                                                                                            ^ keyword.statement
 COPY t (a) FROM STDIN WITH (FORMAT csv, HEADER);
--- <- keyword
+-- <- keyword.statement
 --      ^ variable.member
 --         ^ keyword
 --              ^ keyword
@@ -51,32 +51,32 @@ BEGIN ISOLATION LEVEL SERIALIZABLE; SAVEPOINT sp; ROLLBACK TO sp; COMMIT;
 -- <- keyword
 --    ^ keyword
 --                    ^ keyword
---                                  ^ keyword
+--                                  ^ keyword.statement
 --                                            ^ label
---                                                ^ keyword
+--                                                ^ keyword.statement
 --                                                            ^ label
---                                                                ^ keyword
+--                                                                ^ keyword.statement
 PREPARE q (int) AS SELECT $1; EXECUTE q (2); DEALLOCATE q;
--- <- keyword
+-- <- keyword.statement
 --      ^ function
 --         ^ type.builtin
---                            ^ keyword
+--                            ^ keyword.statement
 --                                    ^ function
 --                                                      ^ function
 SET LOCAL search_path TO public, "$user"; SET ROLE paul; SHOW ALL; RESET work_mem;
--- <- keyword
+-- <- keyword.statement
 --  ^ keyword
 --        ^ variable.builtin
 --                    ^ keyword
 --                                            ^ keyword
---                                                       ^ keyword
+--                                                       ^ keyword.statement
 --                                                                       ^ variable.builtin
 EXPLAIN (ANALYZE, COSTS off) SELECT 1; VACUUM FULL t; LOCK t IN ACCESS SHARE MODE;
--- <- keyword
+-- <- keyword.statement
 --       ^ property
 --                ^ property
---                                     ^ keyword
+--                                     ^ keyword.statement
 --                                            ^ keyword
---                                                    ^ keyword
+--                                                    ^ keyword.statement
 --                                                              ^ keyword
 --                                                                           ^ keyword

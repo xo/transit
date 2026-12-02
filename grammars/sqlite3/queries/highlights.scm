@@ -319,3 +319,13 @@
   "."
   ";"
 ] @punctuation.delimiter
+
+; The words that start a statement, such as SELECT and CREATE. This pattern
+; comes last, so it wins over the patterns above for these words, and a style
+; can color them apart from the other keywords, as the SQL syntax of Vim
+; does (D150).
+[
+  "ABORT" "ADD" "ALTER" "ANALYZE" "COMMIT" "CREATE" "DELETE" "DO" "DROP"
+  "EXPLAIN" "INSERT" "REINDEX" "RELEASE" "ROLLBACK" "SAVEPOINT" "SELECT" "SET"
+  "TRANSACTION" "UPDATE" "VACUUM" "VALUES"
+] @keyword.statement
