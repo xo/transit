@@ -256,9 +256,9 @@ func TestSamples(t *testing.T) {
 		}
 		highlighted := 0
 		for _, n := range names {
-			if n != "" {
+			if n.capture != "" {
 				highlighted++
-				_ = style.Lookup(n)
+				_ = style.LookupLanguage(n.capture, n.language)
 			}
 		}
 		if highlighted == 0 && l.highlights != nil {

@@ -309,3 +309,26 @@ func reaches(s *Style, capture string) bool {
 		name = name[:i]
 	}
 }
+
+func TestLookupLanguage(t *testing.T) {
+	s, err := Parse([]byte(`{"name": "x", "default": "#000000", "captures": {"keyword": "#111111", "keyword.operator": "#222222", "keyword.sql": "#333333", "keyword.statement.sql": "#444444"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		capture, language, want string
+	}{
+		{"keyword", "", "#111111"},
+		{"keyword", "go", "#111111"},
+		{"keyword", "sql", "#333333"},
+		{"keyword.operator", "sql", "#333333"},
+		{"keyword.operator", "go", "#222222"},
+		{"keyword.statement", "sql", "#444444"},
+		{"keyword.statement", "postgres", "#111111"},
+		{"string", "sql", "#000000"},
+	} {
+		if got := s.LookupLanguage(test.capture, test.language).Fg.String(); got != test.want {
+			t.Errorf("LookupLanguage(%q, %q) = %s, want %s", test.capture, test.language, got, test.want)
+		}
+	}
+}

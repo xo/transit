@@ -247,7 +247,7 @@ func (o *options) highlightFiles(ctx context.Context, files []string, stdin io.R
 			}
 			l, _ = detectLanguage(fileName, src)
 		}
-		names, errs := make([]string, len(src)), []bool(nil)
+		names, errs := make([]mark, len(src)), []bool(nil)
 		switch {
 		case l == nil:
 			// a text of a language that the command does not have is plain

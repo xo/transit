@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D149 record the answers and the other choices of
+came. The decisions D1 to D150 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 

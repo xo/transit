@@ -83,7 +83,7 @@ An open question is not a decision. It goes at the end of
 | [D62](D062-a-subtree-is-a-pointer-from-a-chunk.md) | A subtree is a pointer to a node from a chunk | Decided, amended by D64 |
 | [D63](D063-a-language-is-built-from-internal-tables.md) | A language is built from tables of an internal type | Decided |
 | [D64](D064-a-go-subtree-keeps-the-count-and-the-inline-flag.md) | A Go subtree keeps the reference count and the inline flag of C | Decided, amends D24 and D62 |
-| [D65](D065-transit-publishes-its-own-styles.md) | transit publishes its own styles as embedded JSON files | Decided, supersedes D32 and D48, amends D14, D15, D26, D43 and D49, amended by D98 and D99 |
+| [D65](D065-transit-publishes-its-own-styles.md) | transit publishes its own styles as embedded JSON files | Decided, supersedes D32 and D48, amends D14, D15, D26, D43 and D49, amended by D98, D99 and D150 |
 | [D66](D066-a-json-error-keeps-the-text-of-go.md) | An error of grammar.json keeps the text of Go | Decided |
 | [D67](D067-the-generator-logs-with-slog.md) | The generator logs with log/slog | Decided |
 | [D68](D068-node-equal-is-ts-node-eq.md) | Node.Equal is ts_node_eq, and == also compares the position | Decided |
@@ -168,3 +168,4 @@ An open question is not a decision. It goes at the end of
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
 | [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41 |
+| [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |

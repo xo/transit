@@ -949,6 +949,11 @@ func Parse(data []byte) (*Style, error)
 // then the default entry without its background. Background returns the
 // background of the default entry, which is the background of the style.
 func (s *Style) Lookup(capture string) Entry
+
+// LookupLanguage is Lookup with the language of the capture, such as "sql".
+// It tries each form of the capture name with ".sql" first, so that a style
+// can color one language apart (D150).
+func (s *Style) LookupLanguage(capture, language string) Entry
 func (s *Style) Background() Color
 
 // Entry is a whole entry: a field that it leaves out does not come from

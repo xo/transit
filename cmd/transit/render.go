@@ -105,7 +105,7 @@ func (r *renderer) end(w io.Writer) error {
 // image marks it. A title that is not empty comes before the text, as
 // preview writes the name of each sample and of each style. An SVG image
 // keeps the section until end.
-func (r *renderer) section(w io.Writer, title string, src []byte, names []string, errs []bool) error {
+func (r *renderer) section(w io.Writer, title string, src []byte, names []mark, errs []bool) error {
 	o := newOut(w)
 	switch r.format {
 	case formatHTML:
@@ -130,7 +130,7 @@ func (r *renderer) heading(title string) string {
 }
 
 // terminalSection writes a section with the escapes of a terminal.
-func (r *renderer) terminalSection(w out, heading string, src []byte, names []string) {
+func (r *renderer) terminalSection(w out, heading string, src []byte, names []mark) {
 	if heading != "" {
 		if r.color {
 			w.str("\x1b[1m" + heading + "\x1b[0m\n")
@@ -245,6 +245,12 @@ func splitLines(src []byte) []string {
 	return lines
 }
 
+// lookup returns the entry of a mark in the style, with the entry of its
+// language when the style has one.
+func (r *renderer) lookup(m mark) styles.Entry {
+	return r.style.LookupLanguage(m.capture, m.language)
+}
+
 // sgrBase returns the escape of the background of the style and of the
 // color of text that no capture names, with --background, or "".
 func (r *renderer) sgrBase() string {
@@ -257,11 +263,11 @@ func (r *renderer) sgrBase() string {
 // sgr returns the escape that selects the entry of a capture name. Text that
 // no capture names keeps the colors of the terminal, or with --background
 // the colors of the style.
-func (r *renderer) sgr(name string) string {
-	if name == "" {
+func (r *renderer) sgr(name mark) string {
+	if name.capture == "" {
 		return r.sgrBase()
 	}
-	e := r.style.Lookup(name)
+	e := r.lookup(name)
 	if r.background {
 		if !e.Fg.IsSet() {
 			e.Fg = r.style.Default.Fg
@@ -327,7 +333,7 @@ func (r *renderer) appendColor(codes []string, c styles.Color, background bool) 
 }
 
 // htmlSection writes a section as a heading and a pre element.
-func (r *renderer) htmlSection(w out, heading string, src []byte, names []string) {
+func (r *renderer) htmlSection(w out, heading string, src []byte, names []mark) {
 	if heading != "" {
 		w.printf("<h2>%s</h2>\n", html.EscapeString(heading))
 	}
@@ -346,7 +352,7 @@ func (r *renderer) htmlSection(w out, heading string, src []byte, names []string
 				j++
 			}
 			text := html.EscapeString(line[i:j])
-			if css := r.cssOf(r.style.Lookup(name), false); name != "" && css != "" {
+			if css := r.cssOf(r.lookup(name), false); name.capture != "" && css != "" {
 				w.printf(`<span style="%s">%s</span>`, css, text)
 			} else {
 				w.str(text)

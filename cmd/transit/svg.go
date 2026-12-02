@@ -30,8 +30,8 @@ type tile struct {
 	title string
 	style *styles.Style
 	src   []byte
-	// names is the capture name of each byte, or "".
-	names []string
+	// names is the highlight of each byte.
+	names []mark
 	// errs reports whether each byte is in an ERROR or a MISSING node.
 	errs []bool
 	// lineNumbers writes the number of each line before it.
@@ -42,7 +42,7 @@ type tile struct {
 type segment struct {
 	col  int
 	text string
-	name string
+	name mark
 	err  bool
 	// lineNumber is the number of the line, which is drawn faint.
 	lineNumber bool
@@ -172,8 +172,8 @@ func drawTile(o out, t *tile, lines [][]segment, x, y, w, h float64) {
 		o.printf(`<text y="%.1f" xml:space="preserve">`, base)
 		for _, r := range line {
 			e := t.style.Default
-			if r.name != "" {
-				e = t.style.Lookup(r.name)
+			if r.name.capture != "" {
+				e = t.style.LookupLanguage(r.name.capture, r.name.language)
 			}
 			attrs := fmt.Sprintf(`fill="%s"`, hex(e.Fg, fg))
 			if r.lineNumber {

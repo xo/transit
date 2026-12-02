@@ -54,6 +54,9 @@ func convert(src, version string, captures []string) (map[string][]byte, error) 
 	}
 	for _, p := range paths {
 		base := strings.TrimSuffix(filepath.Base(p), ".xml")
+		if replacedByThemes[base] {
+			continue
+		}
 		b, err := convertStyle(p, version, captures, types)
 		if err != nil {
 			return nil, fmt.Errorf("%s.xml: %w", base, err)
@@ -61,6 +64,14 @@ func convert(src, version string, captures []string) (map[string][]byte, error) 
 		files["chroma/"+base+".json"] = b
 	}
 	return files, nil
+}
+
+// replacedByThemes holds the styles of chroma that a style of
+// styles/themes replaces, so the command does not convert them. The onedark
+// of styles/themes follows the colors that joshdick/onedark.vim gives in
+// Neovim (D150).
+var replacedByThemes = map[string]bool{
+	"onedark": true,
 }
 
 // convertStyle converts the XML style at path into a style file.

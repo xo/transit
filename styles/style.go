@@ -93,6 +93,31 @@ func (s *Style) Lookup(capture string) Entry {
 	return e
 }
 
+// LookupLanguage returns the entry of a capture name in a language, such as
+// "keyword" in "sql". An entry for the language, such as "keyword.sql",
+// wins over an entry for the capture name alone, so that a style can color
+// one language apart, as an editor colors the syntax of each language. It
+// tries the capture name and each shorter form of it with the language
+// first, then without it, as Lookup does: for "keyword.operator" in "sql",
+// it tries "keyword.operator.sql", "keyword.sql", "keyword.operator" and
+// "keyword". With no language, it is Lookup.
+func (s *Style) LookupLanguage(capture, language string) Entry {
+	if language != "" {
+		name := capture
+		for {
+			if e, ok := s.Captures[name+"."+language]; ok {
+				return e
+			}
+			i := strings.LastIndexByte(name, '.')
+			if i < 0 {
+				break
+			}
+			name = name[:i]
+		}
+	}
+	return s.Lookup(capture)
+}
+
 // Background returns the background of the style, which is the background
 // of the default entry.
 func (s *Style) Background() Color {

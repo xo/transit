@@ -11,6 +11,15 @@ import (
 	"github.com/xo/transit/inject"
 )
 
+// mark is the highlight of one byte: the capture name, such as "keyword",
+// and the language of the layer that captured it, such as "sql". A style
+// can give a language an entry of its own, such as "keyword.sql"
+// (styles.LookupLanguage). The zero mark is a byte that no capture names.
+type mark struct {
+	capture  string
+	language string
+}
+
 // highlighter finds the capture name of each byte of a text. It parses the
 // text, finds its injections with the package inject, and runs the
 // highlight query of each layer.
@@ -77,7 +86,7 @@ func (h *highlighter) compile(l *language) (*compiled, error) {
 // ERROR or a MISSING node of the tree of l. An injected language that the
 // command does not have, or whose queries do not compile, keeps the colors
 // of the text around it.
-func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([]string, []bool, error) {
+func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([]mark, []bool, error) {
 	root, err := h.compile(l)
 	if err != nil {
 		return nil, nil, err
@@ -104,7 +113,7 @@ func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([
 	slices.SortStableFunc(layers, func(a, b inject.Layer) int {
 		return cmp.Compare(a.Depth, b.Depth)
 	})
-	names := make([]string, len(src))
+	names := make([]mark, len(src))
 	errs := make([]bool, len(src))
 	for _, layer := range layers {
 		if layer.Depth == 0 {
@@ -149,8 +158,9 @@ func markErrors(n transit.Node, errs []bool) {
 // patterns that capture one node the last one wins, as the highlight test of
 // transit keeps it (D80). A name that starts with an underscore belongs to a
 // predicate, and it is not a highlight.
-func (h *highlighter) capture(ctx context.Context, q *transit.Query, layer inject.Layer, names []string) {
+func (h *highlighter) capture(ctx context.Context, q *transit.Query, layer inject.Layer, names []mark) {
 	captureNames := q.CaptureNames()
+	language := layer.Config.Name()
 	root := layer.Tree.RootNode()
 	h.cursor.SetByteRange(root.StartByte(), root.EndByte())
 	for m, i := range h.cursor.Captures(ctx, q, root, layer.Text) {
@@ -163,7 +173,7 @@ func (h *highlighter) capture(ctx context.Context, q *transit.Query, layer injec
 			start := max(c.Node.StartByte(), r.StartByte)
 			end := min(c.Node.EndByte(), r.EndByte, len(names))
 			for b := start; b < end; b++ {
-				names[b] = name
+				names[b] = mark{capture: name, language: language}
 			}
 		}
 	}
