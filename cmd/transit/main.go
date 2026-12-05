@@ -31,7 +31,9 @@ import (
 	"github.com/xo/transit/styles"
 )
 
-// These variables are set at build time, with -ldflags.
+// These variables are set at build time, with -ldflags. When a build does
+// not set version, as go install does not, ox replaces the placeholder
+// 0.0.0-dev with the version of the module in the build info (D152).
 var (
 	name    = "transit"
 	version = "0.0.0-dev"

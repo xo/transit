@@ -3,7 +3,7 @@ module github.com/xo/transit/cmd/transit
 go 1.27.1
 
 require (
-	github.com/xo/ox v0.7.1
+	github.com/xo/ox v0.8.0
 	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/transit v0.8.1
 	github.com/xo/transit/grammars/bash v0.8.1
