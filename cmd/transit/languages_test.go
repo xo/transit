@@ -131,6 +131,11 @@ func TestLanguagesFollowTreeSitterJSON(t *testing.T) {
 				continue
 			}
 		}
+		// a highlight query of xo comes last, after the queries of the grammar
+		// (D151)
+		if _, err := fs.Stat(l.queries, "queries/"+xoHighlightsQuery); err == nil {
+			highlights = append(highlights, xoHighlightsQuery)
+		}
 		if !slices.Equal(l.highlights, highlights) || !slices.Equal(l.injections, injections) {
 			t.Errorf("%s: the queries are %q and %q, and tree-sitter.json names %q and %q", l.name, l.highlights, l.injections, highlights, injections)
 		}
@@ -277,5 +282,43 @@ func TestStyles(t *testing.T) {
 	}
 	if _, err := loadStyle("no-such-style"); err == nil {
 		t.Error("a style that does not exist loads")
+	}
+}
+
+// TestBashInterpolation makes sure that the highlight query of xo for bash
+// colors the parts of a string that the shell interpolates (D151).
+func TestBashInterpolation(t *testing.T) {
+	t.Parallel()
+	l, _ := findLanguage("bash")
+	src := `echo "a $x ${y:-z} $@ $(pwd) $((2 + n))"` + "\n"
+	names, _, err := newHighlighter().highlight(context.Background(), l, []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		text string
+		want string
+	}{
+		{`"a `, "string"},
+		{"$x", "variable"},
+		{"${", "punctuation.special"},
+		{"y", "variable"},
+		{":-", "keyword.operator"},
+		{"}", "punctuation.special"},
+		{"$@", "variable.builtin"},
+		{"$(", "punctuation.bracket"},
+		{"pwd", "function"},
+		{"$((", "punctuation.special"},
+		{"2", "number"},
+		{"n", "property"},
+	} {
+		i := strings.Index(src, test.text)
+		if test.text == "$@" {
+			// the $ of $@ is a variable, and @ is the special variable
+			i++
+		}
+		if got := names[i].capture; got != test.want {
+			t.Errorf("%q at byte %d is %q, want %q", test.text, i, got, test.want)
+		}
 	}
 }

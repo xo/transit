@@ -52,5 +52,6 @@ EOF
 	}
 	// Output:
 	// (program (redirected_statement body: (command (variable_assignment name: (variable_name) value: (word)) name: (command_name (word))) redirect: (heredoc_redirect (heredoc_start) redirect: (file_redirect descriptor: (file_descriptor) destination: (word)) redirect: (file_redirect destination: (word)) (heredoc_body) (heredoc_end))))
+	// patterns in queries/highlights-xo.scm: 10
 	// patterns in queries/highlights.scm: 10
 }

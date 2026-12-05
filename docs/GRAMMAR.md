@@ -174,6 +174,7 @@ A repository that holds one grammar, such as JSON, looks like this:
 | `grammars/json/example_more_test.go` | more example functions, if a person writes them, as in `json` and `html` (D53, D115) | a person |
 | `grammars/json/queries/*.scm` | `queries/*.scm` of the upstream repository | copied |
 | `grammars/json/queries/highlights.scm` | the highlight query, if the upstream repository has none, as in `cql` (D113) | a person |
+| `grammars/json/queries/highlights-xo.scm` | a highlight query that adds to a copied one, as in `bash`. A consumer reads it after the copied query, so its patterns win (D151) | a person |
 | `grammars/json/highlight_test.go` | a test that makes sure of the capture name of each word that it names in a text, if the grammar has no comment node to hold the assertions of `testdata/highlight`, as in `cql` | a person |
 | `grammars/json/testdata/corpus/` | `test/corpus/` of the upstream repository | copied |
 | `grammars/json/testdata/highlight/` | `test/highlight/`, if it exists | copied |
@@ -889,7 +890,9 @@ that the maintainers chose.
 4. Port each change to `scanner.go`, and change the tag and the commit in
    its doc comment.
 5. Copy `LICENSE`, `src/grammar.json`, `queries/` and the folders of `test/`
-   again. Delete a copied file that the new tag no longer has.
+   again. Delete a copied file that the new tag no longer has. Keep
+   `queries/highlights-xo.scm`, which xo writes (D151), and make sure that
+   its patterns still compile and still fit the new query.
 6. Change `tag`, `commit`, `parser_c` and `node_types` in
    `grammars/grammars.json`.
 7. Run the golden harness on the new tag. If the grammar has a Go package,

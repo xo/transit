@@ -1,18 +1,27 @@
 # The release of the command transit (D149). A pushed version tag of the
-# root module, such as v0.7.13, builds cmd/transit with cmd/transit/build.sh
+# root module, such as v0.8.1, builds cmd/transit with cmd/transit/build.sh
 # for each platform, and attaches the archives to the GitHub release of the
 # tag. The command is pure Go, so one Linux runner builds every platform.
 # The maintainers publish the release with its notes. When the release does
 # not exist yet, this workflow makes it, and the maintainers write its
 # notes.
+#
+# GitHub makes no push event for a push of more than three tags, so the root
+# tag goes in a push of its own. A maintainer can also run the workflow by
+# hand with the name of a tag.
 name: Release
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: the version tag to build, such as v0.8.0
+        required: true
 env:
   APP: transit
-  VER: ${{ github.ref_name }}
+  VER: ${{ inputs.tag || github.ref_name }}
 permissions:
   contents: write
 jobs:
@@ -32,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Setup Go
         uses: actions/setup-go@v5
         with:

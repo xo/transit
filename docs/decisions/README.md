@@ -131,7 +131,7 @@ An open question is not a decision. It goes at the end of
 | [D110](D110-no-grammar-for-bigquery-or-spanner.md) | No grammar for bigquery or spanner | Decided, amends D107 |
 | [D111](D111-inject-gives-the-replaced-text-of-a-layer.md) | inject gives the replaced text of a layer | Decided |
 | [D112](D112-the-usql-grammar-can-keep-a-block-in-one-statement.md) | The usql grammar can keep a block in one statement | Decided, amends D108, amended by D128 and D130 |
-| [D113](D113-xo-writes-the-highlight-queries-that-upstream-lacks.md) | xo writes the highlight queries that upstream lacks | Decided |
+| [D113](D113-xo-writes-the-highlight-queries-that-upstream-lacks.md) | xo writes the highlight queries that upstream lacks | Decided, amended by D151 |
 | [D114](D114-usql-language-has-the-options-of-postgres.md) | usql.Language has the options of PostgreSQL | Decided, amends D108 |
 | [D115](D115-each-grammar-package-has-a-generated-example.md) | Each grammar package has a generated example | Decided, amends D53 |
 | [D116](D116-phase-6-ports-upstream-in-strict-order.md) | Phase 6 ports upstream in strict order | Decided, amends D30 |
@@ -169,3 +169,4 @@ An open question is not a decision. It goes at the end of
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
 | [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41 |
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
+| [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |

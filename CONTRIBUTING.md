@@ -88,7 +88,9 @@ To release every module at a version such as `v0.2.0`:
    each other module except `test` and `_example`, such as
    `grammars/json/v0.2.0` and `styles/v0.2.0`. No program imports the test
    module or the module of the sample programs.
-4. Push the commit and the tags.
+4. Push the commit and the tags. Push the root tag, such as `v0.2.0`, in a
+   push of its own: GitHub makes no push event for a push of more than three
+   tags, and the workflow `Release` starts on the push of the root tag.
 5. The workflow `Release` builds the command `transit` for each platform
    with `cmd/transit/build.sh`, and attaches the archives to the GitHub
    release of the tag (D149). Write the notes of the release with

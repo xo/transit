@@ -50,6 +50,10 @@ import (
 const (
 	highlightsQuery = "highlights.scm"
 	injectionsQuery = "injections.scm"
+	// xoHighlightsQuery is the highlight query that xo writes for a grammar
+	// whose highlight query is copied from its repository. It comes after
+	// the copied query, so its patterns win (D151).
+	xoHighlightsQuery = "highlights-xo.scm"
 )
 
 // language is a language that the command highlights: a grammar package,
@@ -91,7 +95,7 @@ var languages = []*language{
 		interpreters: []string{"bash", "sh", "zsh"},
 		grammar:      bash.Language,
 		queries:      bash.Queries,
-		highlights:   []string{highlightsQuery},
+		highlights:   []string{highlightsQuery, xoHighlightsQuery},
 	},
 	{
 		name:       "c",
