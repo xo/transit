@@ -3,19 +3,19 @@ module github.com/xo/transit/_example
 go 1.27.1
 
 require (
-	github.com/xo/transit v0.8.1
-	github.com/xo/transit/grammars/clickhouse v0.8.1
-	github.com/xo/transit/grammars/cql v0.8.1
-	github.com/xo/transit/grammars/duckdb v0.8.1
-	github.com/xo/transit/grammars/mysql v0.8.1
-	github.com/xo/transit/grammars/oracle v0.8.1
-	github.com/xo/transit/grammars/postgres v0.8.1
-	github.com/xo/transit/grammars/sql v0.8.1
-	github.com/xo/transit/grammars/sqlite3 v0.8.1
-	github.com/xo/transit/grammars/sqlserver v0.8.1
-	github.com/xo/transit/grammars/trino v0.8.1
-	github.com/xo/transit/grammars/usql v0.8.1
-	github.com/xo/transit/styles v0.8.1
+	github.com/xo/transit v0.8.2
+	github.com/xo/transit/grammars/clickhouse v0.8.2
+	github.com/xo/transit/grammars/cql v0.8.2
+	github.com/xo/transit/grammars/duckdb v0.8.2
+	github.com/xo/transit/grammars/mysql v0.8.2
+	github.com/xo/transit/grammars/oracle v0.8.2
+	github.com/xo/transit/grammars/postgres v0.8.2
+	github.com/xo/transit/grammars/sql v0.8.2
+	github.com/xo/transit/grammars/sqlite3 v0.8.2
+	github.com/xo/transit/grammars/sqlserver v0.8.2
+	github.com/xo/transit/grammars/trino v0.8.2
+	github.com/xo/transit/grammars/usql v0.8.2
+	github.com/xo/transit/styles v0.8.2
 )
 
 replace github.com/xo/transit => ..
