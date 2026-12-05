@@ -4,6 +4,9 @@
 #   ./gen.sh -m            write the replace block of each go.mod (D49)
 #   ./gen.sh -r VERSION    make each go.mod require VERSION of each module of
 #                          the repository that it requires, for a release
+#   ./gen.sh -i VERSION    drop the replace block of cmd/transit, and write its
+#                          go.sum from the published modules of VERSION, so
+#                          that go install works at the tag of a release (D152)
 #
 # A module of this repository that requires another module of this
 # repository gets a replace directive that points at the folder of that
@@ -14,7 +17,7 @@ set -eu
 root=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
-  echo "usage: $0 -m | -r VERSION" >&2
+  echo "usage: $0 -m | -r VERSION | -i VERSION" >&2
   exit 2
 }
 
@@ -85,10 +88,32 @@ requireVersion() {
   done
 }
 
+# installable makes cmd/transit build with go install at the version $1: it
+# drops each replace directive of a module of the repository, and writes
+# go.sum from the module proxy. Every other module of the repository must
+# have the tag of $1 on the proxy already. The release commits the result on
+# a commit of its own, which only the tag cmd/transit/$1 names (D152).
+installable() {
+  dir="$root/cmd/transit"
+  for old in $(replaces "$dir/go.mod"); do
+    (cd "$dir" && go mod edit -dropreplace="$old")
+  done
+  for path in $(requires "$dir/go.mod"); do
+    case $path in
+      github.com/xo/transit|github.com/xo/transit/*)
+        (cd "$dir" && go mod edit -require="$path@$1") ;;
+    esac
+  done
+  (cd "$dir" && GOWORK=off GOFLAGS=-mod=mod go mod tidy)
+}
+
 case $# in
   1) [ "$1" = -m ] || usage
      replaceBlocks ;;
-  2) [ "$1" = -r ] || usage
-     requireVersion "$2" ;;
+  2) case $1 in
+       -r) requireVersion "$2" ;;
+       -i) installable "$2" ;;
+       *) usage ;;
+     esac ;;
   *) usage ;;
 esac

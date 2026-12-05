@@ -412,8 +412,14 @@ HTML page or as an SVG image, with each grammar of the repository and each
 style of the package `styles`. It is pure Go, and it is in the module
 `github.com/xo/transit/cmd/transit` (D149). Each release from `v0.8.0` on
 has an archive of the command for Linux, macOS and Windows, on amd64 and
-arm64. To build it from a clone of the repository, run `go build` in the
-folder `cmd/transit`.
+arm64. From `v0.8.1` on, `go install` builds it too:
+
+```sh
+go install github.com/xo/transit/cmd/transit@latest
+```
+
+To build it from a clone of the repository, run `go build` in the folder
+`cmd/transit`.
 
 ```sh
 # highlight a file, with its language from its name

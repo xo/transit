@@ -85,9 +85,9 @@ To release every module at a version such as `v0.2.0`:
    build in the repository still uses the folders.
 2. Run the commands under "Before you stage" in `AGENTS.md`, and commit.
 3. Tag the commit `v0.2.0` for the root module, and `<folder>/v0.2.0` for
-   each other module except `test` and `_example`, such as
+   each other module except `test`, `_example` and `cmd/transit`, such as
    `grammars/json/v0.2.0` and `styles/v0.2.0`. No program imports the test
-   module or the module of the sample programs.
+   module or the module of the sample programs. Step 6 tags `cmd/transit`.
 4. Push the commit and the tags. Push the root tag, such as `v0.2.0`, in a
    push of its own: GitHub makes no push event for a push of more than three
    tags, and the workflow `Release` starts on the push of the root tag.
@@ -96,3 +96,11 @@ To release every module at a version such as `v0.2.0`:
    release of the tag (D149). Write the notes of the release with
    `gh release create`, or with `gh release edit` when the workflow made
    the release first.
+6. When the proxy serves each module of step 3, as
+   `curl https://proxy.golang.org/github.com/xo/transit/styles/@v/v0.2.0.info`
+   shows, make the commit that `go install` builds (D152). On a detached
+   `HEAD` at the release commit, run `./gen.sh -i v0.2.0`, which drops the
+   replace block of `cmd/transit` and writes its `go.sum`, and commit
+   `cmd/transit/go.mod` and `cmd/transit/go.sum`. Tag that commit
+   `cmd/transit/v0.2.0`, push only that tag, and check out `main` again.
+   No branch holds the commit, and CI does not run on a tag.
