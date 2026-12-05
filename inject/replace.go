@@ -18,6 +18,9 @@ type Option func(*options)
 // options holds the options of one call of Layers.
 type options struct {
 	replacer Replacer
+	// offset reads the directive #offset! of an injection pattern
+	// (WithOffset).
+	offset bool
 }
 
 // Replacer gives the text that takes the place of the node n of a parent

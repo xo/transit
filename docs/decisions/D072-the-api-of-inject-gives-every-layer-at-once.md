@@ -1,6 +1,6 @@
 # D72. The API of inject gives every layer at once
 
-Status: Decided.
+Status: Decided, amended by D153.
 
 The maintainer decided on 2026-09-30, answering question 62, the Go API of the
 package `inject` (D27, D71). Upstream has no public API for injections.

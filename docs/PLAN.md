@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D151 record the answers and the other choices of
+came. The decisions D1 to D153 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -1047,23 +1047,10 @@ answers. Question 112 asked whether xo writes the generic SQL grammar, and
 D143 records the answer. On 2026-11-12, the list of small grammars for
 the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115,
 and D145 to D147 record the answers. The command `transit` of D149 raised
-questions 116 and 117 on 2026-12-02. The next question is question 118.
+questions 116 and 117 on 2026-12-02, and D152 records the answer to
+question 116. The next question is question 118.
 
 Raise a new question here rather than deciding one alone.
-
-### Question 116. Must `go install` build the command transit?
-
-The `go.mod` of `cmd/transit` has a `replace` directive for each module of
-the repository that it requires, as each module here has one (D49). `go
-install github.com/xo/transit/cmd/transit@VERSION` refuses a main module
-with a `replace` directive. So a person gets the command from the archives
-of a release, or builds it from a clone of the repository. Ken decides one
-of these:
-
-1. The archives and a clone are enough, and `go install` does not work.
-2. `./gen.sh -r` drops the `replace` directives of `cmd/transit` for a
-   release, so that `go install` works at the tag of a release.
-3. Another way that Ken names.
 
 ### Question 117. Does xo write a highlight query for sparql?
 

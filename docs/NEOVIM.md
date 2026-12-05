@@ -37,7 +37,7 @@ transit keeps each one as a general predicate.
 | `#has-ancestor?`, `#not-has-ancestor?` | predicate | tests the kinds of the ancestors of a node | the same |
 | `#has-parent?`, `#not-has-parent?` | predicate | tests the kind of the parent of a node | the same |
 | `#kind-eq?`, `#not-kind-eq?` | predicate | tests the kind of a node | the same |
-| `#offset!` | directive | moves the start and the end of the range of a capture | the capture keeps its whole range |
+| `#offset!` | directive | moves the start and the end of the range of a capture | the capture keeps its whole range. With the option `WithOffset`, `inject` reads it on the content capture of an injection pattern (D153) |
 | `#trim!` | directive | removes blank space from the ends of the range of a capture | the same |
 | `#gsub!` | directive | replaces text in the text of a capture, with a Lua pattern | the text stays as it is |
 | `#make-range!` | directive | makes one capture from the ranges of two nodes | the capture does not exist |

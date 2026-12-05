@@ -225,6 +225,7 @@ var languages = []*language{
 		grammar:    mysql.Language,
 		queries:    mysql.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "oracle",
@@ -233,6 +234,7 @@ var languages = []*language{
 		grammar:    oracle.Language,
 		queries:    oracle.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:         "php",
@@ -309,6 +311,7 @@ var languages = []*language{
 		grammar:    sql.Language,
 		queries:    sql.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "sqlite3",
@@ -325,6 +328,7 @@ var languages = []*language{
 		grammar:    sqlserver.Language,
 		queries:    sqlserver.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "surrealql",
@@ -341,6 +345,7 @@ var languages = []*language{
 		grammar:    trino.Language,
 		queries:    trino.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "tsx",

@@ -104,7 +104,9 @@ func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([
 		queries[c.config] = c.query
 		return c.config, true
 	}
-	layers, err := root.config.Layers(ctx, h.parser, src, lookup)
+	// WithOffset reads #offset!, which trims the quotes of a string that an
+	// injection query gives to another language (D153)
+	layers, err := root.config.Layers(ctx, h.parser, src, lookup, inject.WithOffset())
 	if err != nil {
 		return nil, nil, fmt.Errorf("parsing the %s text: %w", l.name, err)
 	}
@@ -119,7 +121,17 @@ func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([
 		if layer.Depth == 0 {
 			markErrors(layer.Tree.RootNode(), errs)
 		}
-		if q := queries[layer.Config]; q != nil {
+		q := queries[layer.Config]
+		if layer.Depth > 0 && q != nil {
+			// The text of an injected layer is code, so the colors of the
+			// layer around it, such as the color of a string, do not stay
+			// under it. The delimiters, which are outside its ranges, keep
+			// them.
+			for _, r := range layer.Ranges {
+				clear(names[min(r.StartByte, len(names)):min(r.EndByte, len(names))])
+			}
+		}
+		if q != nil {
 			h.capture(ctx, q, layer, names)
 		}
 	}

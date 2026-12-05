@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/xo/transit/inject"
 	"github.com/xo/transit/internal/corpus"
 )
 
@@ -39,7 +40,7 @@ func Spans(ctx context.Context, dir string, own Grammar, others []Grammar, src [
 	case config == nil:
 		return nil, fmt.Errorf("finding the highlight query of %s: the grammar has none", own.Language.Name())
 	}
-	layers, err := config.inject.Layers(ctx, l.parser, src, l.injectionConfig)
+	layers, err := config.inject.Layers(ctx, l.parser, src, l.injectionConfig, inject.WithOffset())
 	if err != nil {
 		return nil, fmt.Errorf("highlighting the source: %w", err)
 	}

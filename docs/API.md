@@ -647,6 +647,11 @@ type Replacer func(name string, n transit.Node, src []byte) ([]byte, bool)
 // WithReplacer makes Layers ask r about the nodes of the parent layer inside
 // the ranges of an injected layer, before it parses that layer.
 func WithReplacer(r Replacer) Option
+
+// WithOffset makes Layers read the directive #offset! on the content capture
+// of an injection pattern, as Neovim does, so that a layer can parse the text
+// of a string without its quotes (D153).
+func WithOffset() Option
 ```
 
 `inject` takes UTF-8 only, and a Rust oracle in the test module compares its

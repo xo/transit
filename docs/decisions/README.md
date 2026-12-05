@@ -67,7 +67,7 @@ An open question is not a decision. It goes at the end of
 | [D46](D046-scanner-character-functions-can-be-swapped-in-tests.md) | Scanner character functions can be swapped in tests | Decided, amends D39 |
 | [D47](D047-phase-3-measures-with-a-prototype-go-lexer.md) | Phase 3 measures with a prototype of the Go output | Decided, amends D31 and D37 |
 | [D48](D048-the-chroma-module-is-chromastyles.md) | The chroma module is chromastyles | Decided, amends D26, D32 and D43, superseded by D65 |
-| [D49](D049-local-modules-are-wired-with-generated-replace-blocks.md) | Local modules are wired with generated replace blocks | Decided, amended by D65 |
+| [D49](D049-local-modules-are-wired-with-generated-replace-blocks.md) | Local modules are wired with generated replace blocks | Decided, amended by D65 and D152 |
 | [D50](D050-one-unit-of-work-per-change.md) | One unit of work per change | Decided, amended by D61 |
 | [D51](D051-a-grammar-is-pinned-by-its-commit.md) | A grammar is pinned by its commit | Decided |
 | [D52](D052-the-concurrency-guarantees-follow-upstream.md) | The concurrency guarantees follow upstream, in Go terms | Decided |
@@ -90,7 +90,7 @@ An open question is not a decision. It goes at the end of
 | [D69](D069-the-neovim-dialect-waits-for-the-tier-1-grammars.md) | The Neovim dialect of queries waits for the tier 1 grammars | Decided, amends D55 |
 | [D70](D070-statesat-stops-before-the-first-token-after-the-offset.md) | StatesAt stops before the first token that ends after the offset | Decided |
 | [D71](D071-inject-takes-utf-8-and-a-rust-oracle-tests-it.md) | The package inject takes UTF-8, and a Rust oracle tests it | Decided |
-| [D72](D072-the-api-of-inject-gives-every-layer-at-once.md) | The API of inject gives every layer at once | Decided |
+| [D72](D072-the-api-of-inject-gives-every-layer-at-once.md) | The API of inject gives every layer at once | Decided, amended by D153 |
 | [D73](D073-the-measurements-of-the-prototype.md) | The measurements of the prototype of phase 3 | Decided |
 | [D74](D074-the-go-backend-writes-literal-tables-and-a-lexer-as-data.md) | The Go backend writes literal tables and a lexer as data | Decided, amended by D121 |
 | [D75](D075-phase-4-starts-before-the-review-of-api-md.md) | Phase 4 starts before the review of API.md | Decided |
@@ -167,6 +167,8 @@ An open question is not a decision. It goes at the end of
 | [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
-| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41 |
+| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152 |
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
+| [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
+| [D153](D153-the-sql-grammars-inject-embedded-code.md) | The SQL grammars inject embedded code | Decided, amends D72 |

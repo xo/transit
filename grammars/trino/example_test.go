@@ -52,4 +52,5 @@ line';
 	// Output:
 	// (source_file (select_statement (select (string) (string) (string))))
 	// patterns in queries/highlights.scm: 116
+	// patterns in queries/injections.scm: 1
 }

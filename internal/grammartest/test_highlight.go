@@ -326,7 +326,8 @@ func getHighlightPositions(l *loader, config *highlightConfiguration, sourceByte
 	}
 
 	ctx := context.Background()
-	layers, err := config.inject.Layers(ctx, l.parser, []byte(source), l.injectionConfig)
+	// the test reads #offset! as a consumer of transit does (D153)
+	layers, err := config.inject.Layers(ctx, l.parser, []byte(source), l.injectionConfig, inject.WithOffset())
 	if err != nil {
 		return nil, fmt.Errorf("highlighting the source: %w", err)
 	}

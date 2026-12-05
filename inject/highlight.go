@@ -169,6 +169,7 @@ func (c *Config) Layers(ctx context.Context, p *transit.Parser, src []byte, look
 		src:            src,
 		lookup:         lookup,
 		replacer:       o.replacer,
+		offset:         o.offset,
 		capturesCursor: transit.NewQueryCursor(),
 		matchesCursor:  transit.NewQueryCursor(),
 	}
@@ -210,6 +211,8 @@ type builder struct {
 	lookup func(name string) (*Config, bool)
 	// replacer is the replacer of WithReplacer, or nil.
 	replacer Replacer
+	// offset reads the directive #offset! (WithOffset).
+	offset bool
 
 	// capturesCursor runs the injection query of each layer in turn.
 	// matchesCursor runs the query of the combined injections inside
@@ -358,7 +361,16 @@ func (b *builder) injections(ctx context.Context, parentName string, layer Layer
 		if !ok {
 			continue
 		}
-		ranges := intersectRanges(layer.Ranges, []transit.Node{inj.contentNode}, inj.includeChildren)
+		var ranges []transit.Range
+		if o, ok := contentOffset(config, m.PatternIndex); b.offset && ok {
+			// WithOffset: the layer parses the range that #offset! gives
+			// (D153). It ports no upstream code.
+			if r, ok := offsetRange(inj.contentNode, o, b.src); ok {
+				ranges = clipRanges(layer.Ranges, r)
+			}
+		} else {
+			ranges = intersectRanges(layer.Ranges, []transit.Node{inj.contentNode}, inj.includeChildren)
+		}
 		if len(ranges) == 0 {
 			continue
 		}

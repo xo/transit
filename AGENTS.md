@@ -109,8 +109,8 @@ A bare number, such as D3, names a decision of this repository, in
 `docs/decisions/`. A decision of another repository names that repository,
 such as dbmeta D110. An open question has a number, and it is at the end of
 `docs/PLAN.md` until the maintainers answer it. The numbers do not repeat:
-questions 1 to 115 are answered, questions 116 and 117 are open, and
-the next question is question 118.
+questions 1 to 116 are answered, question 117 is open, and the next
+question is question 118.
 
 ## Hard rules
 
@@ -206,7 +206,7 @@ these files:
 | `doc.go` | the comment of the root package, which holds the runtime |
 | `language.go`, `lexer.go`, `subtree.go`, `stack.go`, `parser.go`, `reusable_node.go`, `tree.go`, `node.go`, `tree_cursor.go`, `get_changed_ranges.go`, `query.go`, `length.go`, `point.go`, `assert.go` | the runtime. One Go file ports one file of `lib/src` of upstream (D24) |
 | `query_binding.go` | the query API and the predicates of the Rust binding (D27) |
-| `inject/` | the package `inject`, which finds the injections of a text and parses their layers. `highlight.go` ports the injection part of `crates/highlight/src/highlight.rs` (D27, D72). `replace.go` and `states_at.go` port no upstream file. They hold `WithReplacer` and `Layer.StatesAt` (D28, D101, D111) |
+| `inject/` | the package `inject`, which finds the injections of a text and parses their layers. `highlight.go` ports the injection part of `crates/highlight/src/highlight.rs` (D27, D72). `replace.go`, `offset.go` and `states_at.go` port no upstream file. They hold `WithReplacer`, `WithOffset` and `Layer.StatesAt` (D28, D101, D111, D153) |
 | `states_at.go` | `StatesAt`, the first API that upstream does not have (D57, D70). It ports no upstream file (D28) |
 | `node_type.go` | `NodeType`, the form of `node-types.json` that the `NodeTypes` function of a grammar package returns. It ports no upstream file (D28) |
 | `internal/abi/` | the tables of a grammar in the shape of `TSLanguage`, a port of `lib/src/parser.h` (D63), `Uint16Table`, the string form of the dense parse table (D121), `LexTable`, which runs a lex table that the Go backend writes as data (D74), and `TablesOf`, which gives a grammar package the tables of a language, for the options of the usql grammar (D108) |
