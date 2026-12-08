@@ -102,6 +102,13 @@ linters:
         # with `as`, which cut a value the same way (D25). G115 reports each
         # one.
         - G115
+    errcheck:
+      # A deferred call that cleans up has no caller to give its error to.
+      # The golden harness removes its work folders, and the parser of inject
+      # gets its default range back, which it always takes.
+      exclude-functions:
+        - os.RemoveAll
+        - (*github.com/xo/transit.Parser).SetIncludedRanges
     errorlint:
       errorf: true
       asserts: true

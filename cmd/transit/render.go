@@ -44,8 +44,7 @@ type renderer struct {
 }
 
 // out is a buffered writer. A bufio.Writer keeps the first error of a write,
-// and Flush returns it, so the methods of out drop the error of each write,
-// and flush returns it.
+// and Flush returns it, so the methods of out drop the error of each write.
 type out struct {
 	w *bufio.Writer
 }
@@ -70,12 +69,6 @@ func (o out) printf(format string, args ...any) {
 	_, _ = fmt.Fprintf(o.w, format, args...)
 }
 
-// flush writes what is in the buffer, and returns the first error of a
-// write.
-func (o out) flush() error {
-	return o.w.Flush()
-}
-
 // begin writes what comes before the sections of an HTML page.
 func (r *renderer) begin(w io.Writer, title string) error {
 	if r.format != formatHTML {
@@ -84,7 +77,7 @@ func (r *renderer) begin(w io.Writer, title string) error {
 	o := newOut(w)
 	o.printf("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>%s</title>\n", html.EscapeString(title))
 	o.printf("<style>\nbody { margin: 0; }\npre { margin: 0; padding: 1em; %s}\nh2 { font: bold 1em sans-serif; margin: 1em; }\n.ln { opacity: 0.5; user-select: none; }\n</style>\n</head>\n<body>\n", r.cssOf(r.style.Default, true))
-	return o.flush()
+	return o.w.Flush()
 }
 
 // end writes what comes after the sections of an HTML page, or the SVG
@@ -97,7 +90,7 @@ func (r *renderer) end(w io.Writer) error {
 	case formatSVG:
 		drawSheet(o, r.tiles, r.columns)
 	}
-	return o.flush()
+	return o.w.Flush()
 }
 
 // section writes src with the capture name of each byte in names. errs
@@ -118,7 +111,7 @@ func (r *renderer) section(w io.Writer, title string, src []byte, names []mark, 
 	default:
 		r.terminalSection(o, r.heading(title), src, names)
 	}
-	return o.flush()
+	return o.w.Flush()
 }
 
 // heading returns the heading of a section with a title, or "" for none.

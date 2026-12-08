@@ -154,11 +154,9 @@ const endOfInput = min(math.MaxInt, math.MaxUint32)
 // part of the Iterator of HighlightIter for each layer, as Highlighter::highlight
 // does when its events are read to the end.
 func (c *Config) Layers(ctx context.Context, p *transit.Parser, src []byte, lookup func(name string) (*Config, bool), opts ...Option) ([]Layer, error) {
-	defer func() {
-		// Clearing the ranges gives the parser its default range, which it
-		// always takes.
-		_ = p.SetIncludedRanges(nil)
-	}()
+	// Clearing the ranges gives the parser its default range, which it
+	// always takes.
+	defer p.SetIncludedRanges(nil)
 
 	var o options
 	for _, opt := range opts {

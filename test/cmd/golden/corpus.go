@@ -66,7 +66,7 @@ func (h *harness) corpusGrammars(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = os.RemoveAll(filepath.Dir(transit)) }()
+	defer os.RemoveAll(filepath.Dir(transit))
 
 	byRepo := map[string][]int{}
 	var repos []string
@@ -186,7 +186,7 @@ func (h *harness) corpusRepo(ctx context.Context, rec *record, indices []int, tr
 		if err != nil {
 			return nil, fmt.Errorf("making a folder for the corpus: %w", err)
 		}
-		defer func() { _ = os.RemoveAll(copyDir) }()
+		defer os.RemoveAll(copyDir)
 		if _, err := command(ctx, "", "cp", "-a", cached+"/.", copyDir); err != nil {
 			return nil, err
 		}

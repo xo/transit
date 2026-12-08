@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"iter"
 	"maps"
+	"math/bits"
 	"slices"
 )
 
@@ -972,10 +973,10 @@ func (s *TokenSet) Len() int {
 		n++
 	}
 	for _, w := range s.terminalBits.Words() {
-		n += popCount(w)
+		n += bits.OnesCount64(w)
 	}
 	for _, w := range s.externalBits.Words() {
-		n += popCount(w)
+		n += bits.OnesCount64(w)
 	}
 	return n
 }

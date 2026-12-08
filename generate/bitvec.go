@@ -252,8 +252,3 @@ func setBits(words []uint64) iter.Seq[int] {
 		}
 	}
 }
-
-// popCount returns the number of set bits in a word.
-func popCount(w uint64) int {
-	return bits.OnesCount64(w)
-}

@@ -310,7 +310,7 @@ func (h *harness) writeGrammarJSON(ctx context.Context, repo, path string) error
 	if err != nil {
 		return fmt.Errorf("making a folder for grammar.json: %w", err)
 	}
-	defer func() { _ = os.RemoveAll(out) }()
+	defer os.RemoveAll(out)
 	cmd := exec.CommandContext(ctx, h.tool, "generate", "--no-parser", js, "-o", out)
 	cmd.Dir = dir
 	cmd.Env = cleanEnv()

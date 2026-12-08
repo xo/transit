@@ -49,7 +49,7 @@ func (h *harness) testGrammar(ctx context.Context, src, dst string, report *cove
 	if err != nil {
 		return fmt.Errorf("making a folder for %s: %w", name, err)
 	}
-	defer func() { _ = os.RemoveAll(work) }()
+	defer os.RemoveAll(work)
 	if err := os.CopyFS(work, os.DirFS(src)); err != nil {
 		return fmt.Errorf("copying the test grammar %s: %w", name, err)
 	}
