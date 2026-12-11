@@ -1,6 +1,6 @@
 # D106. The grammars of phase 5
 
-Status: Decided, amends D42, amended by D107, D122, D124, D126, D127 and D143.
+Status: Decided, amends D42, amended by D107, D122, D124, D126, D127, D143 and D155.
 
 The maintainer decided on 2026-10-01, answering questions 73 to 75:
 

@@ -3,21 +3,22 @@
     {
       "name": "cypher",
       "camelcase": "Cypher",
-      "scope": "source.cql",
+      "scope": "source.cypher",
       "path": ".",
       "file-types": [
-        "cql"
+        "cypher",
+        "cyp"
       ],
-      "highlights": "./queries/highlights.scm"
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(cypher|neo4j)$"
     }
   ],
   "metadata": {
-    "version": "0.0.1",
-    "license": "UNLICENSE",
-    "description": "Cypher Tree-sitter grammar",
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of Cypher, the query language of Neo4j",
     "links": {
-      "repository": "git+https://github.com/taekwombo/tree-sitter-cypher.git"
+      "repository": "https://github.com/xo/transit"
     }
-  },
-  "bindings": {}
+  }
 }

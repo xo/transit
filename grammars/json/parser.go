@@ -18,10 +18,10 @@ func Language() *transit.Language {
 	return language()
 }
 
-// language builds the language once. The tables are static data, so this
-// copies no table.
+// language builds the language once. It unpacks the constant tables onto
+// the heap (D154).
 var language = sync.OnceValue(func() *transit.Language {
-	return transit.NewLanguage(&abi.Language{
+	l := &abi.Language{
 		ABIVersion:             15,
 		SymbolCount:            25,
 		AliasCount:             0,
@@ -32,30 +32,17 @@ var language = sync.OnceValue(func() *transit.Language {
 		ProductionIDCount:      2,
 		FieldCount:             2,
 		MaxAliasSequenceLength: 4,
-		ParseTable:             parseTable,
-		SmallParseTable:        smallParseTable,
-		SmallParseTableMap:     smallParseTableMap,
-		ParseActions:           parseActions,
 		SymbolNames:            symbolNames,
 		FieldNames:             fieldNames,
-		FieldMapSlices:         fieldMapSlices,
-		FieldMapEntries:        fieldMapEntries,
 		SymbolMetadata:         symbolMetadata,
-		PublicSymbolMap:        publicSymbolMap,
-		AliasMap:               aliasMap,
-		AliasSequences:         aliasSequences,
-		LexModes:               lexModes,
-		LexFn:                  lex,
 		KeywordCaptureToken:    0,
-		PrimaryStateIDs:        primaryStateIDs,
 		Name:                   "json",
 		MaxReservedWordSetSize: 0,
 		SupertypeCount:         1,
-		SupertypeSymbols:       supertypeSymbols,
-		SupertypeMapSlices:     supertypeMapSlices,
-		SupertypeMapEntries:    supertypeMapEntries,
 		Metadata:               abi.LanguageMetadata{MajorVersion: 0, MinorVersion: 24, PatchVersion: 8},
-	})
+	}
+	l.Unpack(tables)
+	return transit.NewLanguage(l)
 })
 
 // Queries holds queries/ of the grammar json: its own queries, and in
@@ -125,22 +112,6 @@ const (
 	FieldValue transit.FieldID = 2 // "value"
 )
 
-// The short names of the types of the tables.
-type (
-	action = abi.ParseAction
-	header = abi.EntryHeader
-	shift  = abi.ShiftAction
-	reduce = abi.ReduceAction
-)
-
-// The kinds of a parse action.
-const (
-	typeShift   = abi.ParseActionTypeShift
-	typeReduce  = abi.ParseActionTypeReduce
-	typeAccept  = abi.ParseActionTypeAccept
-	typeRecover = abi.ParseActionTypeRecover
-)
-
 // symbolNames is ts_symbol_names.
 var symbolNames = []string{
 	BuiltinSymEnd:         "end",
@@ -206,323 +177,8 @@ var fieldNames = []string{
 	FieldValue: "value",
 }
 
-// parseTable is ts_parse_table, one row of SymbolCount values for each large
-// state. Each value is two bytes in little-endian order, plus
-// abi.Uint16TableBias.
-const parseTable abi.Uint16Table = "" +
-	// states 0 to 6
-	"! ! ! ! ! ! ! !   ! ! ! ! ! #                     % '       )   +     - - - - # > \" (   ( (   \"     / '       )   +     - - - - #   # (   ( (   #     1 3       6   9     < < < < #   # (   ( (   #       '       ) ? +     - - - - #   5 (   ( (         A A A A A A A A     A A A A #                     C C C C C C C C     C C C C #                     "
-
-// smallParseTable is ts_small_parse_table. The entries of a small state
-// are its number of groups, and for each group its value, its number of
-// symbols and the symbols.
-var smallParseTable = []uint16{
-	// state 7
-	2, 3, 1, 14, 37, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 8
-	2, 3, 1, 14, 39, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 9
-	2, 3, 1, 14, 41, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 10
-	7, 3, 1, 14, 7, 1, 1, 9, 1, 5, 11, 1, 7, 29, 1, 16,
-	8, 3, 17, 19, 20, 13, 4, 10, 11, 12, 13,
-	// state 11
-	2, 3, 1, 14, 43, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 12
-	2, 3, 1, 14, 45, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 13
-	7, 3, 1, 14, 7, 1, 1, 9, 1, 5, 11, 1, 7, 28, 1, 16,
-	8, 3, 17, 19, 20, 13, 4, 10, 11, 12, 13,
-	// state 14
-	2, 3, 1, 14, 47, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 15
-	2, 3, 1, 14, 49, 11, 0, 1, 2, 3, 5, 6, 7, 10, 11, 12,
-	13,
-	// state 16
-	5, 3, 1, 14, 11, 1, 7, 51, 1, 3, 20, 1, 18, 31, 1, 20,
-	// state 17
-	4, 53, 1, 7, 57, 1, 14, 18, 1, 21, 55, 2, 8, 9,
-	// state 18
-	4, 57, 1, 14, 59, 1, 7, 19, 1, 21, 61, 2, 8, 9,
-	// state 19
-	4, 57, 1, 14, 63, 1, 7, 19, 1, 21, 65, 2, 8, 9,
-	// state 20
-	4, 3, 1, 14, 68, 1, 2, 70, 1, 3, 22, 1, 23,
-	// state 21
-	4, 3, 1, 14, 72, 1, 2, 74, 1, 6, 24, 1, 24,
-	// state 22
-	4, 3, 1, 14, 68, 1, 2, 76, 1, 3, 25, 1, 23,
-	// state 23
-	4, 3, 1, 14, 11, 1, 7, 27, 1, 18, 31, 1, 20,
-	// state 24
-	4, 3, 1, 14, 72, 1, 2, 78, 1, 6, 26, 1, 24,
-	// state 25
-	4, 3, 1, 14, 80, 1, 2, 83, 1, 3, 25, 1, 23,
-	// state 26
-	4, 3, 1, 14, 85, 1, 2, 88, 1, 6, 26, 1, 24,
-	// state 27
-	2, 3, 1, 14, 83, 2, 2, 3,
-	// state 28
-	2, 3, 1, 14, 90, 2, 2, 3,
-	// state 29
-	2, 3, 1, 14, 88, 2, 2, 6,
-	// state 30
-	2, 3, 1, 14, 92, 1, 0,
-	// state 31
-	2, 3, 1, 14, 94, 1, 4,
-}
-
-// smallParseTableMap is ts_small_parse_table_map.
-var smallParseTableMap = []uint32{
-	0, 17, 34, 51, 78, 95, 112, 139, 156, 173, 189, 203, 217, 231, 244, 257,
-	270, 283, 296, 309, 322, 330, 338, 346, 353,
-}
-
-// parseActions is ts_parse_actions. Each group of actions is one entry
-// with the header of the group, and then its actions.
-var parseActions = []abi.ParseActionEntry{
-	{Entry: header{Count: 0}},
-	{Entry: header{Count: 1}}, {Action: action{Type: typeRecover}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{Extra: true}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 0, Symbol: 15}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 16}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 4}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 17}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 8}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 1, Symbol: 15}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 22}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 22}}}, {Action: action{Type: typeShift, Shift: shift{State: 16, Repetition: true}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 22}}}, {Action: action{Type: typeShift, Shift: shift{State: 4, Repetition: true}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 22}}}, {Action: action{Type: typeShift, Shift: shift{State: 17, Repetition: true}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 22}}}, {Action: action{Type: typeShift, Shift: shift{State: 8, Repetition: true}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 9}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 20}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 3, Symbol: 20}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 17}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 1, Symbol: 16}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 19}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 3, Symbol: 17}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 4, Symbol: 17}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 3, Symbol: 19}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 4, Symbol: 19}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 7}}},
-	{Entry: header{Count: 1}}, {Action: action{Type: typeShift, Shift: shift{State: 5}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 18}}},
-	{Entry: header{Count: 1}}, {Action: action{Type: typeShift, Shift: shift{Extra: true}}},
-	{Entry: header{Count: 1}}, {Action: action{Type: typeShift, Shift: shift{State: 6}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 19}}},
-	{Entry: header{Count: 1}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 21}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 21}}}, {Action: action{Type: typeShift, Shift: shift{State: 19, Repetition: true}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 23}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 11}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 10}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 14}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 12}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 15}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 23}}}, {Action: action{Type: typeShift, Shift: shift{State: 23, Repetition: true}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 23}}},
-	{Entry: header{Count: 2, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 24}}}, {Action: action{Type: typeShift, Shift: shift{State: 10, Repetition: true}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 2, Symbol: 24}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeReduce, Reduce: reduce{ChildCount: 3, Symbol: 18, ProductionID: 1}}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeAccept}},
-	{Entry: header{Count: 1, Reusable: true}}, {Action: action{Type: typeShift, Shift: shift{State: 13}}},
-}
-
-// fieldMapSlices is ts_field_map_slices.
-var fieldMapSlices = []abi.MapSlice{
-	{},
-	{Index: 0, Length: 2},
-}
-
-// fieldMapEntries is ts_field_map_entries.
-var fieldMapEntries = []abi.FieldMapEntry{
-	{FieldID: 1, ChildIndex: 0},
-	{FieldID: 2, ChildIndex: 2},
-}
-
-// publicSymbolMap is ts_symbol_map.
-var publicSymbolMap = []uint16{
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-	16, 17, 18, 19, 20, 21, 22, 23, 24,
-}
-
-// aliasMap is ts_non_terminal_alias_map.
-var aliasMap = []uint16{
-	0,
-}
-
-// aliasSequences is ts_alias_sequences, MaxAliasSequenceLength entries for each production.
-var aliasSequences = []uint16{
-	0, 0, 0, 0, 0, 0, 0, 0,
-}
-
-// lexModes is ts_lex_modes.
-var lexModes = []abi.LexerMode{
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{LexState: 1},
-	{LexState: 1},
-	{LexState: 1},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-}
-
-// primaryStateIDs is ts_primary_state_ids.
-var primaryStateIDs = []uint16{
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-	16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-}
-
-// supertypeSymbols is ts_supertype_symbols.
-var supertypeSymbols = []uint16{
-	16,
-}
-
-// supertypeMapSlices is ts_supertype_map_slices.
-var supertypeMapSlices = []abi.MapSlice{
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{},
-	{Index: 0, Length: 7},
-}
-
-// supertypeMapEntries is ts_supertype_map_entries.
-var supertypeMapEntries = []uint16{
-	19, 12, 13, 10, 17, 20, 11,
-}
-
-// lex is the main lex function, which mainLexTable runs.
-func lex(lexer *abi.Lexer, state uint16) bool {
-	return mainLexTable.Lex(lexer, state)
-}
-
-// mainLexTable is the lex table of lex. The ranges of each state are sorted.
-var mainLexTable = abi.LexTable{
-	States: []abi.LexState{
-		{Count: 17, EOFState: 21, HasEOF: true},
-		{Start: 17, Count: 14},
-		{Start: 31, Count: 4},
-		{Start: 35, Count: 2},
-		{Start: 37, Count: 6},
-		{Start: 43, Count: 4},
-		{Start: 47, Count: 2},
-		{Start: 49, Count: 2},
-		{Start: 51, Count: 1},
-		{Start: 52, Count: 1},
-		{Start: 53, Count: 1},
-		{Start: 54, Count: 1},
-		{Start: 55, Count: 1},
-		{Start: 56, Count: 1},
-		{Start: 57, Count: 1},
-		{Start: 58, Count: 1},
-		{Start: 59, Count: 1},
-		{Start: 60, Count: 1},
-		{Start: 61, Count: 8},
-		{Start: 69, Count: 1},
-		{Start: 70, Count: 16, EOFState: 21, HasEOF: true},
-		{Start: 86, Accept: 0, HasAccept: true},
-		{Start: 86, Accept: 1, HasAccept: true},
-		{Start: 86, Accept: 2, HasAccept: true},
-		{Start: 86, Accept: 3, HasAccept: true},
-		{Start: 86, Accept: 4, HasAccept: true},
-		{Start: 86, Accept: 5, HasAccept: true},
-		{Start: 86, Accept: 6, HasAccept: true},
-		{Start: 86, Accept: 7, HasAccept: true},
-		{Start: 86, Count: 7, Accept: 8, HasAccept: true},
-		{Start: 93, Count: 9, Accept: 8, HasAccept: true},
-		{Start: 102, Count: 7, Accept: 8, HasAccept: true},
-		{Start: 109, Count: 11, Accept: 8, HasAccept: true},
-		{Start: 120, Count: 5, Accept: 8, HasAccept: true},
-		{Start: 125, Accept: 9, HasAccept: true},
-		{Start: 125, Count: 3, Accept: 10, HasAccept: true},
-		{Start: 128, Count: 4, Accept: 10, HasAccept: true},
-		{Start: 132, Count: 3, Accept: 10, HasAccept: true},
-		{Start: 135, Count: 1, Accept: 10, HasAccept: true},
-		{Start: 136, Accept: 11, HasAccept: true},
-		{Start: 136, Accept: 12, HasAccept: true},
-		{Start: 136, Accept: 13, HasAccept: true},
-		{Start: 136, Accept: 14, HasAccept: true},
-		{Start: 136, Count: 3, Accept: 14, HasAccept: true},
-	},
-	Ranges: []abi.LexRange{
-		{Lo: '\t', Hi: '\r', State: 20, Skip: true}, {Lo: ' ', Hi: ' ', State: 20, Skip: true}, {Lo: '"', Hi: '"', State: 28}, {Lo: ',', Hi: ',', State: 23},
-		{Lo: '-', Hi: '-', State: 7}, {Lo: '/', Hi: '/', State: 3}, {Lo: '0', Hi: '0', State: 35}, {Lo: '1', Hi: '9', State: 36},
-		{Lo: ':', Hi: ':', State: 25}, {Lo: '[', Hi: '[', State: 26}, {Lo: '\\', Hi: '\\', State: 18}, {Lo: ']', Hi: ']', State: 27},
-		{Lo: 'f', Hi: 'f', State: 8}, {Lo: 'n', Hi: 'n', State: 17}, {Lo: 't', Hi: 't', State: 14}, {Lo: '{', Hi: '{', State: 22},
-		{Lo: '}', Hi: '}', State: 24}, {Lo: -2147483648, Hi: -1, State: 33}, {Lo: 0x01, Hi: 0x08, State: 33}, {Lo: '\t', Hi: '\t', State: 32},
-		{Lo: '\n', Hi: '\n', State: 2, Skip: true}, {Lo: 0x0b, Hi: '\r', State: 32}, {Lo: 0x0e, Hi: 0x1f, State: 33}, {Lo: ' ', Hi: ' ', State: 32},
-		{Lo: '!', Hi: '!', State: 33}, {Lo: '"', Hi: '"', State: 28}, {Lo: '#', Hi: '.', State: 33}, {Lo: '/', Hi: '/', State: 29},
-		{Lo: '0', Hi: '[', State: 33}, {Lo: '\\', Hi: '\\', State: 18}, {Lo: ']', Hi: 0x7fffffff, State: 33}, {Lo: '\t', Hi: '\r', State: 2, Skip: true},
-		{Lo: ' ', Hi: ' ', State: 2, Skip: true}, {Lo: '"', Hi: '"', State: 28}, {Lo: '/', Hi: '/', State: 3}, {Lo: '*', Hi: '*', State: 5},
-		{Lo: '/', Hi: '/', State: 43}, {Lo: -2147483648, Hi: -1, State: 5}, {Lo: 0x01, Hi: ')', State: 5}, {Lo: '*', Hi: '*', State: 4},
-		{Lo: '+', Hi: '.', State: 5}, {Lo: '/', Hi: '/', State: 42}, {Lo: '0', Hi: 0x7fffffff, State: 5}, {Lo: -2147483648, Hi: -1, State: 5},
-		{Lo: 0x01, Hi: ')', State: 5}, {Lo: '*', Hi: '*', State: 4}, {Lo: '+', Hi: 0x7fffffff, State: 5}, {Lo: '-', Hi: '-', State: 19},
-		{Lo: '0', Hi: '9', State: 38}, {Lo: '0', Hi: '0', State: 35}, {Lo: '1', Hi: '9', State: 36}, {Lo: 'a', Hi: 'a', State: 11},
-		{Lo: 'e', Hi: 'e', State: 39}, {Lo: 'e', Hi: 'e', State: 40}, {Lo: 'l', Hi: 'l', State: 15}, {Lo: 'l', Hi: 'l', State: 41},
-		{Lo: 'l', Hi: 'l', State: 12}, {Lo: 'r', Hi: 'r', State: 16}, {Lo: 's', Hi: 's', State: 10}, {Lo: 'u', Hi: 'u', State: 9},
-		{Lo: 'u', Hi: 'u', State: 13}, {Lo: '"', Hi: '"', State: 34}, {Lo: '/', Hi: '/', State: 34}, {Lo: '\\', Hi: '\\', State: 34},
-		{Lo: 'b', Hi: 'b', State: 34}, {Lo: 'f', Hi: 'f', State: 34}, {Lo: 'n', Hi: 'n', State: 34}, {Lo: 'r', Hi: 'r', State: 34},
-		{Lo: 't', Hi: 'u', State: 34}, {Lo: '0', Hi: '9', State: 38}, {Lo: '\t', Hi: '\r', State: 20, Skip: true}, {Lo: ' ', Hi: ' ', State: 20, Skip: true},
-		{Lo: '"', Hi: '"', State: 28}, {Lo: ',', Hi: ',', State: 23}, {Lo: '-', Hi: '-', State: 7}, {Lo: '/', Hi: '/', State: 3},
-		{Lo: '0', Hi: '0', State: 35}, {Lo: '1', Hi: '9', State: 36}, {Lo: ':', Hi: ':', State: 25}, {Lo: '[', Hi: '[', State: 26},
-		{Lo: ']', Hi: ']', State: 27}, {Lo: 'f', Hi: 'f', State: 8}, {Lo: 'n', Hi: 'n', State: 17}, {Lo: 't', Hi: 't', State: 14},
-		{Lo: '{', Hi: '{', State: 22}, {Lo: '}', Hi: '}', State: 24}, {Lo: -2147483648, Hi: -1, State: 33}, {Lo: 0x01, Hi: '\t', State: 33},
-		{Lo: 0x0b, Hi: '!', State: 33}, {Lo: '#', Hi: ')', State: 33}, {Lo: '*', Hi: '*', State: 31}, {Lo: '+', Hi: '[', State: 33},
-		{Lo: ']', Hi: 0x7fffffff, State: 33}, {Lo: -2147483648, Hi: -1, State: 31}, {Lo: 0x01, Hi: '\t', State: 31}, {Lo: 0x0b, Hi: '!', State: 31},
-		{Lo: '#', Hi: ')', State: 31}, {Lo: '*', Hi: '*', State: 30}, {Lo: '+', Hi: '.', State: 31}, {Lo: '/', Hi: '/', State: 33},
-		{Lo: '0', Hi: '[', State: 31}, {Lo: ']', Hi: 0x7fffffff, State: 31}, {Lo: -2147483648, Hi: -1, State: 31}, {Lo: 0x01, Hi: '\t', State: 31},
-		{Lo: 0x0b, Hi: '!', State: 31}, {Lo: '#', Hi: ')', State: 31}, {Lo: '*', Hi: '*', State: 30}, {Lo: '+', Hi: '[', State: 31},
-		{Lo: ']', Hi: 0x7fffffff, State: 31}, {Lo: -2147483648, Hi: -1, State: 33}, {Lo: 0x01, Hi: 0x08, State: 33}, {Lo: '\t', Hi: '\t', State: 32},
-		{Lo: 0x0b, Hi: '\r', State: 32}, {Lo: 0x0e, Hi: 0x1f, State: 33}, {Lo: ' ', Hi: ' ', State: 32}, {Lo: '!', Hi: '!', State: 33},
-		{Lo: '#', Hi: '.', State: 33}, {Lo: '/', Hi: '/', State: 29}, {Lo: '0', Hi: '[', State: 33}, {Lo: ']', Hi: 0x7fffffff, State: 33},
-		{Lo: -2147483648, Hi: -1, State: 33}, {Lo: 0x01, Hi: '\t', State: 33}, {Lo: 0x0b, Hi: '!', State: 33}, {Lo: '#', Hi: '[', State: 33},
-		{Lo: ']', Hi: 0x7fffffff, State: 33}, {Lo: '.', Hi: '.', State: 37}, {Lo: 'E', Hi: 'E', State: 6}, {Lo: 'e', Hi: 'e', State: 6},
-		{Lo: '.', Hi: '.', State: 37}, {Lo: '0', Hi: '9', State: 36}, {Lo: 'E', Hi: 'E', State: 6}, {Lo: 'e', Hi: 'e', State: 6},
-		{Lo: '0', Hi: '9', State: 37}, {Lo: 'E', Hi: 'E', State: 6}, {Lo: 'e', Hi: 'e', State: 6}, {Lo: '0', Hi: '9', State: 38},
-		{Lo: -2147483648, Hi: -1, State: 43}, {Lo: 0x01, Hi: '\t', State: 43}, {Lo: 0x0b, Hi: 0x7fffffff, State: 43},
-	},
-}
+// tables holds the parse tables, the parse actions, the lex modes, the lex
+// tables and the other tables of numbers of the language, as abi.Pack writes
+// them: 1083 bytes, compressed with compress/flate (D154).
+const tables = "" +
+	"\x9d \xbc\x93\xedn\x1b\xc5\x17\xc6\x7fg\xbd\xb6c;v\xec\xd8\x89\x9d\xa6\xed\x8e\xd7\xff\xb4I\xdd6\x89\xf2OK\xfaBU\xa0\x15\xaaP\x85\xa8@Ui\x81\"\xd1O\x80\x10\x14\x09\x09U\xf4\x03\x12H\xbd\x05n\x01q\x05\\\x01W\xc0\x15\xc0\x05\xf0\xdd\xc8{fv\xc6\x8e\xd3\xb4\xb4\xea\xac\x9e\x9d\xf3\xccy\xce9\xf3\xfa\x9b\xf4\xcd\xe4g\x02{`f\xb55s\xd2Z\x1b\xc6\x98af\x9d\xb1\xdf\xc0\xbcnR\xb3n\x8cY\xcf\xfei\xe6\xdd|j\x841\x83 Bkn\x9b\x1d\x1bq\xce\x18\xb3\x97Y\x97\xec7;\xc2\x045\xae\xcc\xa8\xb1\x1bDh\xbb:\xf5\x85c\xb3W\xfe\xe6\xd4\x17\x8e\xcd\x8e\xf8;\x8a( 4X\xa3\x06\x08c^\xa4D\x99*5\xe6\xa9\xe3\x14'\x0fUl\x1c\xa8([E\x19A\xa8 \x14\xa9!\x949\x86\xd0d\x8e\x02-\xdat\xa8\x13\xef\xcb;<\xb4\xf2\x99\xffP\xf9\xe83T\xde<\xb4\xf2\xf6\x81\x8a\xa2Uh\xb5\x1d\x84\x02\x1d\x84E\x12\x84\x0e1\xbb\x99g/S-\",q\x9e\x889*\xc4v\xf4b\xa6hg\xbe\xcbS\xbe+\x81\xefj\xee\xd3\x9ao!D\\\xcfj.#ts\xcf\xdb\x99\xe7\x06B\x89\x1eBo*\xe6\x9d,fe\"FW\xb0:1\xf70\xdb\xcd,\xdb\x91\x89l\xeff\x9e[3\xb2\xbd\x9fyn\x071n/o\x11e\xb6\xe3w\xa6\xf8\xed\x8c\x97r~\x17\x81\x9c}\x84\x10\xb3\x02\xd0\x02R`\x07\xb8\x09|\x0c|\x05<\x01~\x01~\x05~\x07\xfe\x00\xfe\x04\xfe\x02\xfe\x01D\xa0!\xb0*\xb0.\xb0+\xf0\x86\xc0\x0d\x81\xf7\x04\xee\x08\xdc\x17\xf8\x04\x84\x82\x08 \x88\x08\x0b\xa0\xe1M\xedb\xedZ\xda\xcde\x9d\x88SI\xb4\x0c@\x94[4A\x02\x1aO\xd2\xd6$\x9d\xcb\x92P\xb1\xc9:.m!\xb7\xa2\x96\xb3\xa4\x99\x8f\xb5s]\xee\x8ds\xab\x90{cgQ\x06\x04\x8a\xca\x16\x01\x01\x10\x04J:\xd8V\x1e-\xe5\x0bR\x8b\xb6\xce\xb1\xab\xb2\x9avU\xed\x1a\xda\xcdk\xb7`\x03\xbb\x00\xd0\xd5i[:v\xf4\x00\xa0j\x1d\xbd|\xca\x8bv\xff#\x11\xea@\x04d]$\xda\xb1\xe2\x9efl\x1f\xe7\xf8\x91\xb8\x07\xda`\x81&-\x16\xb3\xe7\xbf\xc42]z\x08\xcc1\xd5\x0c\xaf\xa4\xc9\xbe\xff\xcbj\xe6\xf9\xf7a\x85#\xacr\x94c\x1c'\x01\x19+^\xb8\x95)\xb7\xb3\x9aUZt\xa8\x01\xa7\x01\x9bz\x89hl4\x00\x00\x12 \x06\x00\x18\x00\x11\x00\xc0\x1aP\x02\x00\x18\x86\xb2\xcdP\xb6\x1d\x92\x1d@\x00\x00\xfe\x1f\x92\xdd\x90\x9c\x0b\xc9\xf9\x90\xbc\x16\x92\xbd\x90\\\x08\xc9\xc5\x90\\\x0a\xc9e\x82\xbbu-\xf4\\\x07\x9an\x0f>\xc07qDB\x12\x85\xa4\x10\x928$\xc5\x90\x94BRv\xa4l\xa7$\xf7\x80\x8a#\x0fB\xcf\x17@\xcd\x91\xefl\xda\x8c<\x02\xb0q\xf2\xc8N\xa5\x0a\xc8c v\xe4\xc7\xd0\xf3\x13 \x8e\xfc\x0c\x00\xd4B2\x1f\x92zH\x1a\x8e\x14\x1cy\"\x15+\xea \x060j\xa6\xc0\x18G\xe14\x8a.\x9cAQ\x86M\x14\x05\xd8B1\x80m`\x0f\xf8\x1f\\\xb0\xc7\xba\x02\x1f\xa28\x02wQ,\xc2=\x14\xab\xf0\x00\xc5\x1c|\x89\xa2\x05\x0fQ4\xe0{\x14\xcb\xf0\x08E\x0f\x80\xc7\xa3\xd1h\xd4\x07\xd1h\xfaPAa\xa0\x8a\"Bj@\x1d0\xd0\x00\x12\xa0\x0fn\xc5&c\x0e\xc1\xe2\x07\xc0Y\x1du+>\x06[vA\xfd}\x0b\x1a\x8dF?\xd89\xd4\xb5\xb0+\x11Mlj\xb0}\xa7P\x14\xfd\xe8\xd0\xaf\xad\x08\x02l\xa8\xc0ic\xd5\x9c\x9d\x0c;\x05[v\x0e\xc5g\xcc`\xb5\xee`\xdb\x9aa\x0f8q\xd0\xc1\xdeGQ\x83\xcfP\x9c\xf4\xe6:|\x8eb\xc1\x9b\x1b\xde\x9c\x87\xafQ4\xe1\x1b\x14U\xf8\x16E\xc5\x9bu\x7f\x16\xa9_f\xeaw=\x85OQ\xa4\xfe\x1a\xa5\xfe\x1a\xa5\xbeZ\x0a\x0fm\xdetb\x99\xaf\xf6\x05\xbc\xf4k_\x01\xfaP\xf3\xf7w\x00l\xa8\xe9\x8e;\x81\xa1\xbf\xb4\xc1Mu\xc9\x12\x9f,\xf1\xc9\x12\x9f,\xf1\xc9\x8e\xfb\xdb\x97\xf8}\xe8\xfbw\x91\xf8\x12\xc9\x0b\x9588\xd9\x81o\xfey\x1e\xfa\xa1\xaf{\xc6F=u\xd7\xf7\x87\x9d\xb5%\xd6\xe0\x1a\x8a\x92\x7f-\xa5\x09\xc1\x96\xbf;\xb3\xb5N\xb0v\x98\xe0\x84\x9f\xef\xd0\xcfw\x085;\xb3!\xc0\xbf\x03\x00"

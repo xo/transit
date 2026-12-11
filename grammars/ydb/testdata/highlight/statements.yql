@@ -1,0 +1,55 @@
+SELECT DISTINCT a, COUNT(*) AS n FROM plato.Input WHERE id = $id AND name LIKE 'a%';
+-- <- keyword.statement
+--     ^ keyword
+--              ^ variable
+--                 ^ function.builtin
+--                       ^ operator
+--                          ^ keyword
+--                             ^ variable
+--                               ^ keyword
+--                                    ^ module
+--                                          ^ type
+--                                                      ^ variable
+--                                                         ^ operator
+--                                                           ^ variable.parameter
+--                                                               ^ keyword.operator
+--                                                                        ^ keyword.operator
+--                                                                             ^ string
+CREATE TABLE series (id Uint64 NOT NULL, info Optional<Json>, PRIMARY KEY (id));
+-- <- keyword.statement
+--     ^ keyword
+--           ^ type
+--                   ^ variable.member
+--                      ^ type.builtin
+--                             ^ keyword.operator
+--                                 ^ constant.builtin
+--                                       ^ variable.member
+--                                            ^ type.builtin
+--                                                     ^ type.builtin
+--                                                            ^ keyword
+$f = ($x) -> { RETURN String::ToUpper($x); }; -- a comment
+-- <- variable.parameter
+--        ^ operator
+--             ^ keyword.return
+--                    ^ module
+--                          ^ punctuation.delimiter
+--                            ^ function.call
+--                                            ^ comment
+SELECT CAST(a AS Int32), <|k: 1|>, CASE WHEN true THEN 1u END FROM `my/table`;
+--     ^ keyword
+--               ^ type.builtin
+--                       ^ punctuation.bracket
+--                         ^ property
+--                                 ^ keyword.conditional
+--                                           ^ boolean
+--                                                     ^ number
+--                                                        ^ keyword.conditional
+--                                                                 ^ type
+UPSERT INTO t (a, b) VALUES (1, "x");
+-- <- keyword.statement
+--     ^ keyword
+--          ^ type
+--             ^ variable.member
+--                ^ variable.member
+--                   ^ keyword.statement
+--                              ^ string

@@ -1,0 +1,171 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+SELECT 1 FROM t; // another comment
+SELECT /* a block
+comment */ 2 FROM t;
+
+---
+
+(source_file
+  (comment)
+  (statement
+    (keyword)
+    (number)
+    (keyword)
+    (identifier))
+  (comment)
+  (statement
+    (keyword)
+    (comment)
+    (number)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Strings
+================================================================================
+
+SELECT 'it''s', $$a 'quoted' body$$ FROM t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Numbers
+================================================================================
+
+SELECT 1, -2, 3.5, 1e10, .5, 0xCAFE, NaN, Infinity FROM t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (keyword)
+    (identifier)))
+
+================================================================================
+UUIDs and durations
+================================================================================
+
+SELECT * FROM t WHERE id = 123e4567-e89b-12d3-a456-426614174000
+  AND d = 1h30m AND e = P1DT2H;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Constants
+================================================================================
+
+UPDATE t SET a = true, b = FALSE, c = null WHERE k = 1;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (boolean)
+    (identifier)
+    (operator)
+    (boolean)
+    (identifier)
+    (operator)
+    (null)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Names in double quotes
+================================================================================
+
+SELECT "Column", "a""b" FROM "Table";
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Bind markers
+================================================================================
+
+SELECT * FROM t WHERE a = ? AND b = :name;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter)))
+
+================================================================================
+A statement with no semicolon
+================================================================================
+
+USE ks
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)))

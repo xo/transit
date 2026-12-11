@@ -7,13 +7,11 @@ SELECT * FROM employees;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A query without FROM
@@ -24,10 +22,10 @@ SELECT 1, SYSDATE;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (pseudocolumn))))
+  (statement
+    (keyword)
+    (number)
+    (keyword)))
 
 ================================================================================
 DISTINCT and UNIQUE
@@ -39,22 +37,18 @@ SELECT UNIQUE b FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Aliases of columns
@@ -65,26 +59,19 @@ SELECT a x, b AS y, c "Z", t.* FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (aliased_expression
-        (column_reference
-          (identifier))
-        (identifier))
-      (aliased_expression
-        (column_reference
-          (identifier))
-        (identifier))
-      (aliased_expression
-        (column_reference
-          (identifier))
-        (identifier))
-      (all_columns
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (member)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 All the columns of a table with its schema
@@ -95,22 +82,20 @@ SELECT hr.employees.*, e.* FROM hr.employees, employees e;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns
-        (identifier)
-        (identifier))
-      (all_columns
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)
-            (identifier)))
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (member)
+    (identifier)
+    (member)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (identifier)))
 
 ================================================================================
 A table with a schema and a database link
@@ -121,24 +106,21 @@ SELECT * FROM hr.employees@remote, departments@db.example.com d;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)
-            (identifier)
-            (database_link
-              (identifier))))
-        (table_reference
-          (object_reference
-            (identifier)
-            (database_link
-              (identifier)
-              (identifier)
-              (identifier)))
-          (identifier))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (identifier))
+    (identifier)))
 
 ================================================================================
 Aliases of tables with AS
@@ -149,14 +131,13 @@ SELECT * FROM employees AS e;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The joins of the standard
@@ -167,61 +148,58 @@ SELECT * FROM a JOIN b ON a.id = b.id INNER JOIN c USING (id) LEFT JOIN d ON 1 =
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (join
-          (join
-            (join
-              (join
-                (join
-                  (join
-                    (join
-                      (join
-                        (table_reference
-                          (object_reference
-                            (identifier)))
-                        (table_reference
-                          (object_reference
-                            (identifier)))
-                        (binary_expression
-                          (column_reference
-                            (identifier)
-                            (identifier))
-                          (operator)
-                          (column_reference
-                            (identifier)
-                            (identifier))))
-                      (table_reference
-                        (object_reference
-                          (identifier)))
-                      (identifier))
-                    (table_reference
-                      (object_reference
-                        (identifier)))
-                    (binary_expression
-                      (number)
-                      (operator)
-                      (number)))
-                  (table_reference
-                    (object_reference
-                      (identifier)))
-                  (boolean))
-                (table_reference
-                  (object_reference
-                    (identifier)))
-                (boolean))
-              (table_reference
-                (object_reference
-                  (identifier)))
-              (boolean))
-            (table_reference
-              (object_reference
-                (identifier))))
-          (table_reference
-            (object_reference
-              (identifier))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (boolean)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (boolean)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (boolean)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A join in parentheses
@@ -232,38 +210,33 @@ SELECT * FROM a JOIN (b JOIN c ON b.id = c.id) ON a.id = b.id;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (join
-          (table_reference
-            (object_reference
-              (identifier)))
-          (parenthesized_join
-            (join
-              (table_reference
-                (object_reference
-                  (identifier)))
-              (table_reference
-                (object_reference
-                  (identifier)))
-              (binary_expression
-                (column_reference
-                  (identifier)
-                  (identifier))
-                (operator)
-                (column_reference
-                  (identifier)
-                  (identifier)))))
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)
-              (identifier))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))))
 
 ================================================================================
 CROSS APPLY and OUTER APPLY
@@ -274,40 +247,39 @@ SELECT * FROM d CROSS APPLY (SELECT * FROM e WHERE e.d = d.id) OUTER APPLY TABLE
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (join
-          (join
-            (table_reference
-              (object_reference
-                (identifier)))
-            (derived_table
-              (subquery
-                (select
-                  (all_columns)
-                  (from_clause
-                    (table_reference
-                      (object_reference
-                        (identifier))))
-                  (where_clause
-                    (binary_expression
-                      (column_reference
-                        (identifier)
-                        (identifier))
-                      (operator)
-                      (column_reference
-                        (identifier)
-                        (identifier))))))))
-          (collection_table
-            (function_call
-              (identifier)
-              (arguments
-                (column_reference
-                  (identifier)
-                  (identifier))))
-            (identifier)))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (operator)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (member
+              (identifier))))))
+    (identifier)))
 
 ================================================================================
 A partitioned outer join
@@ -318,29 +290,30 @@ SELECT * FROM t PARTITION BY (t.p) RIGHT OUTER JOIN u ON t.id = u.id;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (join
-          (table_reference
-            (object_reference
-              (identifier)))
-          (query_partition_clause
-            (column_reference
-              (identifier)
-              (identifier)))
-          (table_reference
-            (object_reference
-              (identifier)))
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)
-              (identifier))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))))
 
 ================================================================================
 A lateral inline view
@@ -351,31 +324,27 @@ SELECT * FROM d, LATERAL (SELECT * FROM e WHERE e.d = d.id) v;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))
-        (derived_table
-          (subquery
-            (select
-              (all_columns)
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))
-              (where_clause
-                (binary_expression
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (operator)
-                  (column_reference
-                    (identifier)
-                    (identifier))))))
-          (identifier))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (operator)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (identifier)))
 
 ================================================================================
 A table collection expression
@@ -386,22 +355,29 @@ SELECT * FROM TABLE(my_pkg.get_rows(1)) t, TABLE(t.nums) (+);
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (collection_table
-          (function_call
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
+          (call
             (identifier)
-            (identifier)
-            (arguments
-              (number)))
-          (identifier))
-        (collection_table
-          (column_reference
-            (identifier)
-            (identifier))
-          (outer_join))))))
+            (element
+              (number))))))
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (list
+      (element
+        (operator)))))
 
 ================================================================================
 A table named left
@@ -412,20 +388,16 @@ SELECT left.a FROM t left, u right;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier))
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (keyword)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)))
 
 ================================================================================
 A WHERE clause
@@ -436,20 +408,15 @@ SELECT a FROM t WHERE a > 1;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
 
 ================================================================================
 A hierarchical query
@@ -460,32 +427,28 @@ SELECT last_name, LEVEL FROM employees START WITH manager_id IS NULL CONNECT BY 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (pseudocolumn)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (start_with_clause
-        (is_expression
-          (column_reference
-            (identifier))
-          (null)))
-      (connect_by_clause
-        (binary_expression
-          (unary_expression
-            (column_reference
-              (identifier)))
-          (operator)
-          (column_reference
-            (identifier)))))
-    (order_by_clause
-      (order_by_item
-        (column_reference
-          (identifier))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (null)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CONNECT BY before START WITH
@@ -496,27 +459,22 @@ SELECT a FROM t CONNECT BY PRIOR id = parent START WITH parent IS NULL;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (connect_by_clause
-        (binary_expression
-          (unary_expression
-            (column_reference
-              (identifier)))
-          (operator)
-          (column_reference
-            (identifier))))
-      (start_with_clause
-        (is_expression
-          (column_reference
-            (identifier))
-          (null))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (null)))
 
 ================================================================================
 GROUP BY and HAVING
@@ -527,29 +485,25 @@ SELECT d, COUNT(*) FROM t GROUP BY d HAVING COUNT(*) > 1;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (function_call
-        (identifier)
-        (arguments
-          (all_columns)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (group_by_clause
-        (column_reference
-          (identifier)))
-      (having_clause
-        (binary_expression
-          (function_call
-            (identifier)
-            (arguments
-              (all_columns)))
-          (operator)
-          (number))))))
+  (statement
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (operator)
+    (number)))
 
 ================================================================================
 GROUP BY with ROLLUP, CUBE and GROUPING SETS
@@ -560,39 +514,41 @@ SELECT a, b, SUM(c) FROM t GROUP BY ROLLUP (a, b), CUBE (a), GROUPING SETS ((a, 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
         (identifier))
-      (column_reference
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (list
+          (element
+            (identifier))
+          (element
+            (identifier))))
+      (element
         (identifier))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (group_by_clause
-        (rollup
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier)))
-        (cube
-          (column_reference
-            (identifier)))
-        (grouping_sets
-          (list
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier)))
-          (column_reference
-            (identifier))
-          (empty_grouping_set))))))
+      (element
+        (list)))))
 
 ================================================================================
 GROUP BY an alias and a position
@@ -603,24 +559,21 @@ SELECT a AS x, COUNT(*) FROM t GROUP BY x, 1;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (aliased_expression
-        (column_reference
-          (identifier))
-        (identifier))
-      (function_call
-        (identifier)
-        (arguments
-          (all_columns)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (group_by_clause
-        (column_reference
-          (identifier))
-        (number)))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (number)))
 
 ================================================================================
 Set operations
@@ -631,54 +584,38 @@ SELECT a FROM t UNION SELECT a FROM u UNION ALL SELECT a FROM v MINUS SELECT a F
 ---
 
 (source_file
-  (select_statement
-    (set_operation
-      (set_operation
-        (set_operation
-          (set_operation
-            (set_operation
-              (select
-                (column_reference
-                  (identifier))
-                (from_clause
-                  (table_reference
-                    (object_reference
-                      (identifier)))))
-              (select
-                (column_reference
-                  (identifier))
-                (from_clause
-                  (table_reference
-                    (object_reference
-                      (identifier))))))
-            (select
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))))
-          (select
-            (column_reference
-              (identifier))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier))))))
-        (select
-          (column_reference
-            (identifier))
-          (from_clause
-            (table_reference
-              (object_reference
-                (identifier))))))
-      (select
-        (column_reference
-          (identifier))
-        (from_clause
-          (table_reference
-            (object_reference
-              (identifier))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Set operations in parentheses
@@ -689,35 +626,28 @@ Set operations in parentheses
 ---
 
 (source_file
-  (select_statement
-    (set_operation
-      (parenthesized_query
-        (set_operation
-          (select
-            (column_reference
-              (identifier))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier)))))
-          (select
-            (column_reference
-              (identifier))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier)))))))
-      (parenthesized_query
-        (select
-          (column_reference
-            (identifier))
-          (from_clause
-            (table_reference
-              (object_reference
-                (identifier)))))))
-    (order_by_clause
-      (order_by_item
-        (number)))))
+  (statement
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (number)))
 
 ================================================================================
 ORDER BY
@@ -728,23 +658,22 @@ SELECT a FROM t ORDER BY a ASC, b DESC NULLS FIRST, 3 NULLS LAST;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (order_by_clause
-      (order_by_item
-        (column_reference
-          (identifier)))
-      (order_by_item
-        (column_reference
-          (identifier)))
-      (order_by_item
-        (number)))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 OFFSET and FETCH
@@ -757,41 +686,43 @@ SELECT a FROM t FETCH FIRST ROW ONLY;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (order_by_clause
-      (order_by_item
-        (column_reference
-          (identifier))))
-    (offset_clause
-      (number))
-    (fetch_clause
-      (number)))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (fetch_clause
-      (number)))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (fetch_clause)))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)))
 
 ================================================================================
 FOR UPDATE
@@ -805,50 +736,44 @@ SELECT a FROM t FOR UPDATE SKIP LOCKED;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (for_update_clause))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (for_update_clause
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier))
-      (wait_clause)))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (for_update_clause
-      (wait_clause
-        (number))))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (for_update_clause)))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (number))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 WITH
@@ -859,50 +784,45 @@ WITH d AS (SELECT * FROM dept), e (id, name) AS (SELECT id, name FROM emp) SELEC
 ---
 
 (source_file
-  (select_statement
-    (with_clause
-      (cte
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (operator)
+        (keyword)
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier))
+      (element
         (identifier)
-        (subquery
-          (select
-            (all_columns)
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier)))))))
-      (cte
-        (identifier)
-        (column_list
-          (identifier)
-          (identifier))
-        (subquery
-          (select
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier))))))))
-    (select
-      (all_columns)
-      (from_clause
-        (join
-          (table_reference
-            (object_reference
-              (identifier)))
-          (table_reference
-            (object_reference
-              (identifier)))
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)
-              (identifier))))))))
+        (keyword)
+        (identifier)))
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))))
 
 ================================================================================
 A recursive WITH with SEARCH and CYCLE
@@ -913,72 +833,71 @@ WITH r (id, parent) AS (SELECT id, parent FROM t WHERE parent IS NULL UNION ALL 
 ---
 
 (source_file
-  (select_statement
-    (with_clause
-      (cte
+  (statement
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier))
+      (element
         (identifier)
-        (column_list
-          (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (null)
+        (keyword)
+        (keyword)
+        (keyword)
+        (identifier)
+        (member
+          (identifier)))
+      (element
+        (identifier)
+        (member
           (identifier))
-        (subquery
-          (set_operation
-            (select
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))
-              (where_clause
-                (is_expression
-                  (column_reference
-                    (identifier))
-                  (null))))
-            (select
-              (column_reference
-                (identifier)
-                (identifier))
-              (column_reference
-                (identifier)
-                (identifier))
-              (from_clause
-                (join
-                  (table_reference
-                    (object_reference
-                      (identifier)))
-                  (table_reference
-                    (object_reference
-                      (identifier)))
-                  (binary_expression
-                    (column_reference
-                      (identifier)
-                      (identifier))
-                    (operator)
-                    (column_reference
-                      (identifier)
-                      (identifier))))))))
-        (search_clause
-          (order_by_item
-            (column_reference
-              (identifier)))
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
           (identifier))
-        (cycle_clause
-          (identifier)
-          (identifier)
-          (string)
-          (string))))
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (order_by_clause
-      (order_by_item
-        (column_reference
-          (identifier))))))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (string)
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A subquery with a restriction
@@ -989,31 +908,30 @@ SELECT * FROM (SELECT a FROM t WITH READ ONLY), (SELECT b FROM u WITH CHECK OPTI
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (derived_table
-          (subquery
-            (select
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))
-              (subquery_restriction))))
-        (derived_table
-          (subquery
-            (select
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))
-              (subquery_restriction
-                (identifier)))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)))
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (keyword)
+        (keyword)
+        (identifier)))))
 
 ================================================================================
 VALUES as a table
@@ -1024,23 +942,30 @@ SELECT * FROM (VALUES (1, 'a'), (2, 'b')) v (id, name);
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (derived_table
-          (subquery
-            (values
-              (value_list
-                (number)
-                (string))
-              (value_list
-                (number)
-                (string))))
-          (identifier)
-          (column_list
-            (identifier)
-            (identifier)))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (list
+          (element
+            (number))
+          (element
+            (string))))
+      (element
+        (list
+          (element
+            (number))
+          (element
+            (string)))))
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))))
 
 ================================================================================
 A query of values
@@ -1051,13 +976,17 @@ VALUES (1, 2), (3, 4);
 ---
 
 (source_file
-  (select_statement
-    (values
-      (value_list
-        (number)
+  (statement
+    (keyword)
+    (list
+      (element
         (number))
-      (value_list
-        (number)
+      (element
+        (number)))
+    (list
+      (element
+        (number))
+      (element
         (number)))))
 
 ================================================================================
@@ -1073,73 +1002,66 @@ SELECT * FROM t AS OF PERIOD FOR valid_time DATE '2026-01-01';
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (flashback_clause
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (typed_literal
-                (type)
-                (string)
-                (interval_qualifier))))))))
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (flashback_clause
-            (number))
-          (identifier)))))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (flashback_clause
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier)))))))
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (flashback_clause
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (number))
-            (column_reference
-              (identifier)))))))
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (flashback_clause
-            (identifier)
-            (typed_literal
-              (string))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (identifier)
+    (string)
+    (identifier))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (number)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (number)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (string)))
 
 ================================================================================
 SAMPLE
@@ -1151,26 +1073,30 @@ SELECT * FROM t SAMPLE BLOCK (5) SEED (42) s;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (sample_clause
-            (number))))))
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (sample_clause
-            (number)
-            (number))
-          (identifier))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (number))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (number)))
+    (identifier)
+    (list
+      (element
+        (number)))
+    (identifier)))
 
 ================================================================================
 A partition of a table
@@ -1181,22 +1107,24 @@ SELECT * FROM sales PARTITION (sales_q1) s, sales SUBPARTITION FOR (2026, 'x');
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (partition_extension
-            (identifier))
-          (identifier))
-        (table_reference
-          (object_reference
-            (identifier))
-          (partition_extension
-            (number)
-            (string)))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (string)))))
 
 ================================================================================
 PIVOT
@@ -1207,44 +1135,48 @@ SELECT * FROM (SELECT d, q, s FROM t) PIVOT (SUM(s) AS total, COUNT(*) FOR q IN 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (derived_table
-          (subquery
-            (select
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))))
-          (pivot_clause
-            (aliased_expression
-              (function_call
-                (identifier)
-                (arguments
-                  (column_reference
-                    (identifier))))
-              (identifier))
-            (function_call
-              (identifier)
-              (arguments
-                (all_columns)))
-            (identifier)
-            (aliased_expression
-              (number)
-              (identifier))
-            (aliased_expression
-              (number)
-              (identifier))
-            (number))
-          (identifier))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier))
+      (element
+        (identifier))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (keyword)
+        (identifier))
+      (element
+        (call
+          (identifier)
+          (element
+            (operator)))
+        (keyword)
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (number)
+            (keyword)
+            (identifier))
+          (element
+            (number)
+            (identifier))
+          (element
+            (number)))))
+    (identifier)))
 
 ================================================================================
 PIVOT XML with ANY
@@ -1255,22 +1187,29 @@ SELECT * FROM t PIVOT XML (SUM(s) FOR (a, b) IN (ANY));
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (keyword)
+        (list
+          (element
             (identifier))
-          (pivot_clause
-            (function_call
-              (identifier)
-              (arguments
-                (column_reference
-                  (identifier))))
-            (column_list
-              (identifier)
-              (identifier))))))))
+          (element
+            (identifier)))
+        (keyword)
+        (list
+          (element
+            (keyword)))))))
 
 ================================================================================
 UNPIVOT
@@ -1281,28 +1220,40 @@ SELECT * FROM t UNPIVOT INCLUDE NULLS (value FOR quarter IN (q1 AS 'Q1', q2 AS '
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (unpivot_clause
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (list
+          (element
             (identifier)
+            (keyword)
+            (string))
+          (element
             (identifier)
-            (unpivot_item
-              (identifier)
-              (string))
-            (unpivot_item
-              (identifier)
-              (string))
-            (unpivot_item
-              (column_list
-                (identifier)
+            (keyword)
+            (string))
+          (element
+            (list
+              (element
                 (identifier))
-              (list
-                (string)
+              (element
+                (identifier)))
+            (keyword)
+            (list
+              (element
+                (string))
+              (element
                 (string)))))))))
 
 ================================================================================
@@ -1323,94 +1274,115 @@ SELECT * FROM ticker MATCH_RECOGNIZE (
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)
+        (member
+          (identifier))
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (member
+              (identifier))))
+        (keyword)
+        (identifier))
+      (element
+        (call
+          (identifier))
+        (keyword)
+        (identifier))
+      (element
+        (call
+          (identifier))
+        (keyword)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (identifier)
+            (operator)
+            (identifier)
+            (operator)
+            (operator)
+            (operator)
+            (identifier)
+            (object
+              (element
+                (number))
+              (element
+                (number)))
+            (operator)
+            (list
+              (element
+                (identifier)
+                (operator)
+                (identifier)))
+            (operator)
+            (operator)))
+        (identifier)
+        (identifier)
+        (operator)
+        (list
+          (element
             (identifier))
-          (match_recognize_clause
-            (partition_by_clause
-              (column_reference
-                (identifier)))
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier))))
-            (measures_clause
-              (measure
-                (column_reference
-                  (identifier)
-                  (identifier))
-                (identifier))
-              (measure
-                (function_call
-                  (identifier)
-                  (arguments
-                    (column_reference
-                      (identifier)
-                      (identifier))))
-                (identifier))
-              (measure
-                (function_call
-                  (identifier)
-                  (arguments))
-                (identifier))
-              (measure
-                (function_call
-                  (identifier)
-                  (arguments))
-                (identifier)))
-            (skip_clause
-              (identifier))
-            (pattern_clause
-              (row_pattern
-                (identifier)
-                (identifier)
-                (operator)
-                (identifier)
-                (operator)
-                (identifier)
-                (operator)
-                (row_pattern
-                  (identifier)
-                  (identifier))
-                (operator)))
-            (subset_clause
-              (subset
-                (identifier)
-                (column_list
-                  (identifier)
-                  (identifier))))
-            (define_clause
-              (pattern_definition
-                (identifier)
-                (binary_expression
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (operator)
-                  (function_call
-                    (identifier)
-                    (arguments
-                      (column_reference
-                        (identifier)
-                        (identifier))))))
-              (pattern_definition
-                (identifier)
-                (binary_expression
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (operator)
-                  (function_call
-                    (identifier)
-                    (arguments
-                      (column_reference
-                        (identifier)
-                        (identifier))))))))
-          (identifier))))))
+          (element
+            (identifier)))
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (member
+              (identifier)))))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (member
+              (identifier))))))
+    (identifier)))
 
 ================================================================================
 MATCH_RECOGNIZE with all rows
@@ -1421,35 +1393,50 @@ SELECT * FROM t MATCH_RECOGNIZE (ORDER BY a ALL ROWS PER MATCH WITH UNMATCHED RO
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (match_recognize_clause
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier))))
-            (skip_clause)
-            (pattern_clause
-              (row_pattern
-                (row_pattern
-                  (identifier))
-                (row_pattern
-                  (identifier))
-                (row_pattern
-                  (identifier))))
-            (define_clause
-              (pattern_definition
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (object
+              (element
+                (operator)
                 (identifier)
-                (binary_expression
-                  (column_reference
-                    (identifier))
-                  (operator)
-                  (number))))))))))
+                (operator)))
+            (identifier)
+            (list
+              (element
+                (identifier))
+              (element
+                (identifier)))))
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (operator)
+        (number)))))
 
 ================================================================================
 MODEL
@@ -1473,105 +1460,134 @@ ORDER BY country;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (keyword)
+    (list
+      (element
         (identifier))
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (model_clause
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (aliased_expression
-          (column_reference
-            (identifier))
-          (identifier))
-        (model_rules
-          (model_rule
-            (cell_reference
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (array
+          (element
+            (identifier)
+            (operator)
+            (string))
+          (element
+            (identifier)
+            (operator)
+            (number)))
+        (operator)
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number)))
+        (operator)
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number))))
+      (element
+        (keyword)
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number)))
+        (operator)
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number))))
+      (element
+        (identifier)
+        (array
+          (element
+            (keyword))
+          (element
+            (number)))
+        (operator)
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (array
+          (element
+            (call
               (identifier)
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (operator)
+              (element
+                (identifier))))
+          (element
+            (identifier)
+            (operator)
+            (number))))
+      (element
+        (identifier)
+        (array
+          (element
+            (keyword)
+            (identifier)
+            (keyword)
+            (list
+              (element
                 (string))
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (operator)
-                (number)))
-            (binary_expression
-              (cell_reference
-                (identifier)
-                (string)
-                (number))
-              (operator)
-              (cell_reference
-                (identifier)
-                (string)
-                (number))))
-          (model_rule
-            (cell_reference
-              (identifier)
-              (string)
-              (number))
-            (cell_reference
-              (identifier)
-              (string)
-              (number)))
-          (model_rule
-            (cell_reference
-              (identifier)
-              (number))
-            (cell_reference
-              (function_call
-                (identifier)
-                (arguments
-                  (column_reference
-                    (identifier))))
-              (function_call
-                (identifier)
-                (arguments
-                  (column_reference
-                    (identifier))))
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (operator)
-                (number))))
-          (model_rule
-            (cell_reference
-              (identifier)
-              (model_for_loop
-                (identifier)
-                (string)
-                (string))
-              (model_for_loop
-                (identifier)
-                (number)
-                (number)
-                (number)))
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier))))
-            (number)))))
-    (order_by_clause
-      (order_by_item
-        (column_reference
-          (identifier))))))
+              (element
+                (string))))
+          (element
+            (keyword)
+            (identifier)
+            (keyword)
+            (number)
+            (keyword)
+            (number)
+            (keyword)
+            (number)))
+        (keyword)
+        (keyword)
+        (identifier)
+        (operator)
+        (number)))
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 MODEL with a reference model and ITERATE
@@ -1582,53 +1598,70 @@ SELECT * FROM t MODEL REFERENCE r ON (SELECT a, b FROM u) DIMENSION BY (a) MEASU
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (model_clause
-        (reference_model
-          (identifier)
-          (subquery
-            (select
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))))
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier)))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier))
+      (element
         (identifier)
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (model_rules
-          (number)
-          (binary_expression
-            (cell_reference
-              (identifier)
-              (number))
-            (operator)
-            (number))
-          (model_rule
-            (cell_reference
-              (identifier)
-              (number))
-            (binary_expression
-              (cell_reference
-                (identifier)
-                (number))
-              (operator)
-              (number))))))))
+        (keyword)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (number)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (array
+          (element
+            (number)))
+        (operator)
+        (number)))
+    (list
+      (element
+        (identifier)
+        (array
+          (element
+            (number)))
+        (operator)
+        (identifier)
+        (array
+          (element
+            (number)))
+        (operator)
+        (number)))))
 
 ================================================================================
 JSON_TABLE
@@ -1645,49 +1678,70 @@ SELECT jt.* FROM po, JSON_TABLE(po.doc, '$.items[*]' ERROR ON ERROR COLUMNS (
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))
-        (json_table
-          (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (member)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (member
+          (identifier)))
+      (element
+        (string)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
             (identifier)
+            (keyword)
             (identifier))
-          (string)
-          (json_columns
-            (json_column
-              (identifier))
-            (json_column
+          (element
+            (identifier)
+            (call
               (identifier)
-              (type
-                (type_modifiers
-                  (number)))
-              (string))
-            (json_column
+              (element
+                (number)))
+            (identifier)
+            (string))
+          (element
+            (identifier)
+            (identifier)
+            (identifier)
+            (string)
+            (keyword)
+            (number)
+            (keyword)
+            (identifier))
+          (element
+            (identifier)
+            (call
               (identifier)
-              (type)
-              (string)
-              (number))
-            (json_column
-              (identifier)
-              (type
-                (type_modifiers
-                  (number)))
-              (string))
-            (json_column
-              (string)
-              (json_columns
-                (json_column
+              (element
+                (number)))
+            (keyword)
+            (identifier)
+            (string))
+          (element
+            (identifier)
+            (identifier)
+            (string)
+            (identifier)
+            (list
+              (element
+                (identifier)
+                (call
                   (identifier)
-                  (type
-                    (type_modifiers
-                      (number)))
-                  (string)))))
-          (identifier))))))
+                  (element
+                    (number)))
+                (identifier)
+                (string)))))))
+    (identifier)))
 
 ================================================================================
 XMLTABLE
@@ -1698,33 +1752,40 @@ SELECT x.* FROM t, XMLTABLE('/emps/emp' PASSING t.doc COLUMNS id NUMBER PATH '@i
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))
-        (xml_table
-          (string)
-          (column_reference
-            (identifier)
-            (identifier))
-          (xml_column
-            (identifier)
-            (type)
-            (string))
-          (xml_column
-            (identifier)
-            (type
-              (type_modifiers
-                (number)))
-            (string)
-            (string))
-          (xml_column
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (string)
+        (identifier)
+        (identifier)
+        (member
+          (identifier))
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (string))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (identifier)
+        (string)
+        (keyword)
+        (string))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (identifier)))
 
 ================================================================================
 SELECT INTO
@@ -1735,26 +1796,19 @@ SELECT a, b INTO v_a, :b FROM t WHERE id = 1;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (into_clause
-        (column_reference
-          (identifier))
-        (bind_variable))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (parameter)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
 
 ================================================================================
 BULK COLLECT INTO
@@ -1765,17 +1819,15 @@ SELECT a BULK COLLECT INTO v_list FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (into_clause
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A table function
@@ -1786,25 +1838,23 @@ SELECT * FROM DBMS_XPLAN.DISPLAY_CURSOR(format => 'ALLSTATS') p, my_macro(t);
 ---
 
 (source_file
-  (select_statement
-    (select
-      (all_columns)
-      (from_clause
-        (function_table
-          (function_call
-            (identifier)
-            (identifier)
-            (arguments
-              (named_argument
-                (identifier)
-                (string))))
-          (identifier))
-        (function_table
-          (function_call
-            (identifier)
-            (arguments
-              (column_reference
-                (identifier)))))))))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (member
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (operator)
+          (string))))
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))))
 
 ================================================================================
 NESTED of a JSON column
@@ -1815,33 +1865,42 @@ SELECT g.gram FROM base g NESTED data COLUMNS (gram, NESTED posting[*] COLUMNS (
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier)
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
         (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
+      (element
+        (identifier)
+        (identifier)
+        (array
+          (element
+            (operator)))
+        (identifier)
+        (list
+          (element
             (identifier))
-          (identifier)
-          (nested_clause
-            (column_reference
-              (identifier))
-            (json_columns
-              (json_column
-                (identifier))
-              (json_column
+          (element
+            (identifier)
+            (identifier)
+            (array
+              (element
+                (operator)))
+            (identifier)
+            (list
+              (element
                 (identifier)
-                (json_columns
-                  (json_column
-                    (identifier))
-                  (json_column
-                    (identifier)
-                    (json_columns
-                      (json_column
-                        (identifier)
-                        (string)))))))))))))
+                (identifier)
+                (string)))))))))
 
 ================================================================================
 A measure of a reference model
@@ -1855,55 +1914,67 @@ SELECT c, y, s FROM sales
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
         (identifier))
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (model_clause
-        (reference_model
-          (identifier)
-          (subquery
-            (select
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))
-              (from_clause
-                (table_reference
-                  (object_reference
-                    (identifier))))))
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier)))
+      (element
         (identifier)
-        (column_reference
+        (keyword)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number)))
+        (operator)
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (number)))
+        (operator)
+        (identifier)
+        (member
           (identifier))
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier))
-        (model_rules
-          (model_rule
-            (cell_reference
-              (identifier)
-              (string)
-              (number))
-            (binary_expression
-              (cell_reference
-                (identifier)
-                (string)
-                (number))
-              (operator)
-              (cell_reference
-                (identifier)
-                (identifier)
-                (string)))))))))
+        (array
+          (element
+            (string)))))))

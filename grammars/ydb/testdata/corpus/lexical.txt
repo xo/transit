@@ -1,0 +1,137 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+SELECT 1; /* a block
+comment */ SELECT 2;
+
+---
+
+(source_file
+  (comment)
+  (statement
+    (keyword)
+    (number))
+  (comment)
+  (statement
+    (keyword)
+    (number)))
+
+================================================================================
+Strings
+================================================================================
+
+SELECT 'it\'s', "a \"b\"", 'text'u, '{"a": 1}'j, @@a
+multiline @@@@ string@@;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)))
+
+================================================================================
+Numbers
+================================================================================
+
+SELECT 1, -2, 3.5, 1e10, .5, 0xFF, 0o17, 0b101, 1u, 10ul, 2.5f;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Constants
+================================================================================
+
+SELECT true, FALSE, null;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (boolean)
+    (boolean)
+    (null)))
+
+================================================================================
+Names in backticks
+================================================================================
+
+SELECT `my column` FROM `/Root/db/my table`;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Named expressions and parameters
+================================================================================
+
+DECLARE $id AS Uint64;
+$x = SELECT * FROM t WHERE id = $id;
+SELECT * FROM $x;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (parameter)
+    (keyword)
+    (identifier))
+  (statement
+    (parameter)
+    (operator)
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (parameter)))
+
+================================================================================
+A statement with no semicolon
+================================================================================
+
+SELECT 1
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (number)))

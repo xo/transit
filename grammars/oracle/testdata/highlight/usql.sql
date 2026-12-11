@@ -7,22 +7,14 @@ select 1 as n, 'two' as s from t where a = _v;
 --                        ^ keyword
 --                             ^ type
 --                               ^ keyword
---                                     ^ variable.member
+--                                     ^ variable
 --                                       ^ operator
---                                         ^ variable.member
+--                                         ^ variable
 --                                           ^ punctuation.delimiter
-select _name, '_name', "_name", TRUE     from _tbl;
--- <- keyword.statement
---     ^ variable.member
+select _name, '_name', "_name", TRUE from _tbl where id = :id;
+--     ^ variable
 --            ^ string
---                     ^ variable.member
+--                     ^ variable
 --                              ^ boolean
---                                       ^ keyword
---                                            ^ type
-select * from "_tbl" where TRUE      and _id = :id;
---     ^ punctuation.special
---            ^ type
---                         ^ boolean
---                                   ^ keyword
---                                       ^ variable.member
---                                             ^ variable.parameter
+--                                        ^ type
+--                                                        ^ variable.parameter

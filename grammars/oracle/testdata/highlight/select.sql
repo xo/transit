@@ -1,46 +1,46 @@
-SELECT e.last_name, COUNT(*) AS n FROM hr.employees e JOIN d ON e.d = d.id WHERE e.x(+) = 1 GROUP BY e.last_name;
+SELECT DISTINCT e.ename, COUNT(*) AS n, NVL(e.comm, 0) FROM scott.emp e
 -- <- keyword.statement
---     ^ type
---       ^ variable.member
---                  ^ function.call
---                       ^ punctuation.bracket
---                           ^ keyword
---                              ^ variable
+--     ^ keyword
+--              ^ variable
+--                ^ variable.member
+--                       ^ function.builtin
+--                             ^ operator
 --                                ^ keyword
---                                     ^ module
---                                        ^ type
---                                                  ^ variable
---                                                    ^ keyword
---                                                           ^ keyword
---                                                                                  ^ operator
---                                                                                          ^ keyword
---                                                                                                ^ keyword
-SELECT DATE '2026-10-31', INTERVAL '1' DAY, CAST(a AS VARCHAR2(10)), NULL, ROWNUM FROM dual;
---     ^ type.builtin
---          ^ string
---                        ^ type.builtin
---                                     ^ type.builtin
---                                          ^ function.call
---                                                    ^ type.builtin
---                                                             ^ number
---                                                                   ^ constant.builtin
---                                                                         ^ variable.builtin
---                                                                                     ^ type
-SELECT dbms_lob.getlength(doc), q'[it's]' FROM t; -- a comment
---     ^ module
---              ^ function.call
---                              ^ string
---                                                ^ comment
-WITH c AS (SELECT 1 x FROM dual) SELECT x FROM c ORDER BY x DESC NULLS LAST FETCH FIRST 1 ROW ONLY;
--- <- keyword
---   ^ type
---                                                               ^ keyword
---                                                                          ^ keyword.statement
---                                                                                            ^ keyword
-SELECT SUM(s) OVER (PARTITION BY d ORDER BY m ROWS UNBOUNDED PRECEDING) FROM t CONNECT BY PRIOR id = parent;
---     ^ function.call
+--                                   ^ variable
+--                                      ^ function.builtin
+--                                            ^ variable.member
+--                                                  ^ number
+--                                                     ^ keyword
+--                                                          ^ module
+--                                                                ^ type
+  JOIN dept d ON d.deptno = e.deptno WHERE e.sal BETWEEN 1000 AND 2000
+--^ keyword
+--     ^ type
 --            ^ keyword
---                  ^ keyword
---                                                           ^ keyword
---                                                                             ^ keyword
---                                                                                        ^ keyword
+--                 ^ variable.member
+--                                               ^ keyword.operator
+--                                                            ^ keyword.operator
+  AND ROWNUM <= 10 AND e.hired > SYSDATE - 30 AND x IS NOT NULL;
+--    ^ variable.builtin
+--           ^ operator
+--                               ^ variable.builtin
+--                                                  ^ keyword.operator
+--                                                     ^ keyword.operator
+--                                                         ^ constant.builtin
+SELECT q'[it's]', N'n', CAST(a AS NUMBER), t.a(+) FROM t@remote;
+--     ^ string
+--                ^ string
+--                      ^ function.builtin
+--                                ^ type.builtin
+--                                             ^ operator
+--                                                      ^ operator
+--                                                       ^ module
+SELECT CASE WHEN a > 1 THEN 'x' ELSE 'y' END FROM dual CONNECT BY PRIOR id = pid;
+--     ^ keyword.conditional
+--          ^ keyword.conditional
+--                     ^ keyword.conditional
+--                              ^ keyword.conditional
+--                                       ^ keyword
+--                                                ^ type
+--                                                     ^ keyword
+--                                                                ^ keyword.operator

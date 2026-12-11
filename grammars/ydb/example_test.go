@@ -14,8 +14,8 @@ import (
 )
 
 // This example parses a text of the grammar yql, the input of the corpus case
-// "basics/Simple select literal", and prints its tree. Then it compiles each
-// query of the package, and prints the number of its patterns.
+// "lexical/Comments", and prints its tree. Then it compiles each query of the
+// package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := ydb.Language()
 	parser := transit.NewParser()
@@ -23,7 +23,9 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	src := []byte(`
-SELECT 1;
+-- a comment
+SELECT 1; /* a block
+comment */ SELECT 2;
 `)
 	tree, err := parser.Parse(context.Background(), src, nil)
 	if err != nil {
@@ -49,7 +51,6 @@ SELECT 1;
 		log.Fatal(err)
 	}
 	// Output:
-	// (source_file (select_statement (select_body (select_clause (select_list (select_item (integer_literal)))))))
-	// patterns in queries/highlights.scm: 207
-	// patterns in queries/locals.scm: 14
+	// (source_file (comment) (statement (keyword) (number)) (comment) (statement (keyword) (number)))
+	// patterns in queries/highlights.scm: 27
 }

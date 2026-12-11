@@ -1,42 +1,24 @@
 {
-  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
       "name": "surrealql",
       "camelcase": "SurrealQL",
-      "title": "SurrealQL",
       "scope": "source.surrealql",
+      "path": ".",
       "file-types": [
         "surql",
         "surrealql"
       ],
-      "injection-regex": "^surrealql$",
-      "class-name": "TreeSitterSurrealQL"
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(surrealql|surrealdb|surql)$"
     }
   ],
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "Tree-sitter grammar for SurrealQL.",
-    "authors": [
-      {
-        "name": "Foretag",
-        "url": ""
-      }
-    ],
+    "description": "A small grammar of SurrealQL, the query language of SurrealDB",
     "links": {
-      "repository": "",
-      "funding": ""
+      "repository": "https://github.com/xo/transit"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": false,
-    "java": false,
-    "node": false,
-    "python": false,
-    "rust": false,
-    "swift": false,
-    "zig": false
   }
 }

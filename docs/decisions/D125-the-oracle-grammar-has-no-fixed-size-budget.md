@@ -1,6 +1,6 @@
 # D125. The Oracle grammar has no fixed size budget
 
-Status: Decided, amends D124.
+Status: Decided, amends D124, amended by D155.
 
 D124 point 4 keeps the tables of the Oracle grammar small, and the work set a
 target of about 3 MB added to a binary. The first part of the grammar already

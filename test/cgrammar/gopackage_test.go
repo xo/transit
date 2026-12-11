@@ -60,9 +60,12 @@ func goPackageEntry(t *testing.T, root, name string) fixture {
 		}
 	}
 	if len(found) > 1 {
+		// the module folder of a grammar that xo writes is its path, even
+		// when the entry of a grammar that it replaces comes first, as for
+		// the small grammars of D155
 		dir := filepath.Join(root, "grammars", golang.ModuleFolderName(found[0].Repository))
-		if found[0].Set == "xo" {
-			dir = filepath.Join(root, filepath.FromSlash(found[0].Path))
+		if i := slices.IndexFunc(found, func(f fixture) bool { return f.Set == "xo" }); i >= 0 {
+			dir = filepath.Join(root, filepath.FromSlash(found[i].Path))
 		}
 		rec, err := golang.FindRecord(dir, name)
 		if err != nil {

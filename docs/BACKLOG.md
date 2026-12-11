@@ -34,14 +34,6 @@ an `Option<Conflict>`, and only `log_conflict` reads it. The Go checks
 return a bool, because nothing reads the conflict yet. Port `Conflict` and
 `log_conflict` with the logger.
 
-### Measure the small parse table as a string
-
-D121 writes the dense parse table as a string and keeps the small parse
-table as a literal. With the small parse table as a string too, a cold build
-of postgres takes 0.77 s in place of 1.08 s, and of sql 0.61 s in place of
-1.11 s. Its parse cost was measured only without the pad of `Language`.
-Measure it with the pad, and change the form if D121 still holds.
-
 ## The runtime
 
 ### Compare the highlight test with the upstream tool
@@ -187,78 +179,6 @@ These faults remain:
   `(a AND b) SOUNDS LIKE c`, where MySQL reads `a AND (b SOUNDS LIKE c)`.
 - The words of an interval unit that MySQL reserves, such as `DAY_HOUR`,
   are one token with the other units, so they are not in the reserved set.
-
-### Finish the Oracle grammar
-
-The Oracle grammar that xo writes (D124) reads the queries of Oracle
-Database 23ai, the statements that change data, the statements of
-transactions, of sessions and of privileges, the statements that define
-objects, and PL/SQL. It leaves out these forms of a query:
-
-- `GRAPH_TABLE` of the property graphs of 23ai, the analytic views, and the
-  operations of `JSON_TRANSFORM`, such as `SET '$.a' = 1`.
-- `FROM FIRST` and `FROM LAST` after `NTH_VALUE`. `FROM` after a function
-  call can also start the `FROM` of the query, and the parser cannot tell
-  the two apart with one token of lookahead.
-- `PARTITION BY` in the arguments, as in `APPROX_RANK(PARTITION BY a ORDER
-  BY b)`, and `OF ANOMALY` of `PREDICTION_PROBABILITY`.
-
-It leaves out these forms of the other statements:
-
-- A parameter of `ALTER SYSTEM SET` that holds a reserved word, as in
-  `SET ENCRYPTION KEY IDENTIFIED BY w`, and the privilege
-  `ON COMMIT REFRESH`, whose `ON` starts the object of `GRANT`.
-
-It leaves out these forms of the statements that define objects:
-
-- The source text of `CREATE JAVA SOURCE ... AS` and of
-  `CREATE MLE MODULE ... AS`. It is Java or JavaScript, not SQL.
-- The form of GraphQL of `CREATE JSON RELATIONAL DUALITY VIEW`, as in
-  `AS dept @insert { _id: deptno }`, and `UNNEST` in the form of SQL.
-- `DOMAIN d (a, b)` as an element of `CREATE TABLE`, which gives a domain
-  of several columns to the columns. With this form, a column with the
-  name `domain` would have an error.
-- `CREATE OUTLINE ... ON` a statement. The statement is a list of words.
-- `SCOPE FOR` and `REF ... WITH ROWID` of a column of type `REF`.
-
-The physical options of a table, an index, a materialized view and the
-other objects are a list of words, as are the clauses of `ALTER` but
-`ALTER TABLE`. The words of a time of refresh, as in `NEXT SYSDATE + 1`,
-and the `FROM` and the `WHERE` of a bitmap join index are words of such a
-list too. An expression there costs large parse states, because many words
-can come after it. A column without parentheses after `ADD` or `MODIFY`
-of `ALTER TABLE` is the last clause of the statement, for the same reason.
-
-A keyword that Oracle does not reserve and that can come after the table of
-a statement, such as `LOG`, `RETURNING` or `WHEN`, is not an alias of the
-table there. So `DELETE FROM t log WHERE a = 1` has an error. In the same
-way, a view with the name `log` after `DROP MATERIALIZED VIEW` has an
-error, because `LOG` continues the kind of the object.
-
-It leaves out these forms of PL/SQL:
-
-- A variable or a parameter whose name is a word that Oracle SQL reserves
-  and PL/SQL does not, such as `row`, `level` or `uid`. A reserved set of
-  tree-sitter applies to the steps of one rule, and an expression of
-  PL/SQL uses the rules of an expression of SQL.
-- A constructor with `NEW`, as in `NEW food_t('x')`. `new` can also be a
-  column or a name of a trigger, as in `WHEN (new.a > 0)`, and the parser
-  cannot tell the two forms apart with one token of lookahead.
-- A function whose name is a reserved word, such as `SET(t)`, `USER()` and
-  a method `EXISTS` in a package specification.
-- A name of an element of an associative array that is an expression with
-  an operator, as in `t('a' || 'b' => 1)`. A literal, a sign and a function
-  call can be the name.
-- An attribute of a cursor variable that is a bind variable, as in
-  `:c%ISOPEN`.
-- Conditional compilation in a part of a declaration or a statement, as in
-  a parameter list. It can hold whole declarations and statements.
-- A statement that starts with a word that is also a keyword of PL/SQL,
-  such as a procedure with the name `open` or `close`.
-
-The words that only PL/SQL reserves, such as `BEGIN` and `END`, are not in
-the reserved set. A reserved set changes only the lexer, so these words
-save no parse states (D125).
 
 ### Forms that the SQL Server grammar leaves out
 

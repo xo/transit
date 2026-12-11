@@ -10,14 +10,28 @@ SET ROLE NONE;
 ---
 
 (source_file
-  (set_role_statement
+  (statement
+    (keyword)
     (identifier)
     (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
     (identifier))
-  (set_role_statement
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
     (identifier))
-  (set_role_statement)
-  (set_role_statement))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 ALTER SESSION SET
@@ -35,49 +49,69 @@ ALTER SESSION SET plsql_warnings = 'ENABLE:ALL';
 ---
 
 (source_file
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (string)))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier))))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier)))
-    (parameter
-      (identifier)
-      (boolean)))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier))))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier)))
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier))))
-  (alter_session_statement
-    (parameter
-      (column_reference
-        (identifier))))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (string)))
-  (alter_session_statement
-    (parameter
-      (identifier)
-      (string))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (string))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (boolean))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (string))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (string)))
 
 ================================================================================
 The other forms of ALTER SESSION
@@ -93,33 +127,45 @@ ALTER SESSION SYNC WITH PRIMARY;
 ---
 
 (source_file
-  (alter_session_statement
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_session_statement
+  (statement
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (number))
-  (alter_session_statement
+  (statement
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
     (keyword))
-  (alter_session_statement
-    (keyword)
-    (keyword))
-  (alter_session_statement
+  (statement
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
     (number)
-    (keyword)
+    (identifier)
     (string))
-  (alter_session_statement
+  (statement
     (keyword)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)))
 
@@ -136,47 +182,59 @@ ALTER SYSTEM RESET open_cursors SCOPE = SPFILE;
 ---
 
 (source_file
-  (alter_system_statement
-    (parameter
-      (identifier)
-      (boolean)))
-  (alter_system_statement
-    (parameter
-      (identifier)
-      (number))
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier)))
-    (parameter
-      (identifier)
-      (string)))
-  (alter_system_statement
-    (parameter
-      (identifier)
-      (string)
-      (string))
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier))))
-  (alter_system_statement
-    (parameter
-      (identifier)
-      (string))
-    (parameter
-      (string))
-    (parameter
-      (identifier))
-    (parameter
-      (identifier)))
-  (alter_system_statement
-    (parameter
-      (identifier))
-    (parameter
-      (identifier)
-      (column_reference
-        (identifier)))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (boolean))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (string))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (string)
+    (string)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (string)
+    (keyword)
+    (operator)
+    (string)
+    (identifier)
+    (identifier)
+    (operator)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier)))
 
 ================================================================================
 The other forms of ALTER SYSTEM
@@ -194,37 +252,53 @@ ALTER SYSTEM REGISTER;
 ---
 
 (source_file
-  (alter_system_statement
+  (statement
     (keyword)
-    (keyword)
-    (string)
-    (keyword))
-  (alter_system_statement
-    (keyword)
+    (identifier)
+    (identifier)
     (keyword)
     (string)
     (keyword))
-  (alter_system_statement
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (string)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
     (keyword))
-  (alter_system_statement
+  (statement
     (keyword)
-    (keyword))
-  (alter_system_statement
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
-    (keyword))
-  (alter_system_statement
-    (keyword)
-    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)
     (keyword)
     (string))
-  (alter_system_statement
+  (statement
     (keyword)
+    (identifier)
     (keyword)
+    (identifier)
     (keyword))
-  (alter_system_statement
-    (keyword)))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 EXPLAIN PLAN
@@ -237,43 +311,47 @@ EXPLAIN PLAN INTO hr.plans FOR DELETE FROM t;
 ---
 
 (source_file
-  (explain_plan_statement
-    (select_statement
-      (select
-        (column_reference
-          (identifier))
-        (from_clause
-          (table_reference
-            (object_reference
-              (identifier)))))))
-  (explain_plan_statement
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
     (string)
-    (object_reference
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (update_statement
-      (object_reference
-        (identifier))
-      (assignment
-        (column_reference
-          (identifier))
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number)))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number)))))
-  (explain_plan_statement
-    (object_reference
-      (identifier)
-      (identifier))
-    (delete_statement
-      (object_reference
-        (identifier)))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CALL
@@ -287,34 +365,44 @@ CALL hr.pkg.p();
 ---
 
 (source_file
-  (call_statement
-    (function_call
-      (identifier)
-      (identifier)
-      (arguments
-        (number))))
-  (call_statement
-    (field_expression
-      (function_call
+  (statement
+    (identifier)
+    (identifier)
+    (member
+      (call
         (identifier)
-        (arguments
-          (number)
-          (string)
-          (number)))
-      (function_call
-        (identifier)
-        (arguments)))
-    (bind_variable))
-  (call_statement
-    (function_call
+        (element
+          (number)))))
+  (statement
+    (identifier)
+    (call
       (identifier)
-      (arguments
+      (element
+        (number))
+      (element
+        (string))
+      (element
         (number)))
-    (bind_variable)
-    (bind_variable))
-  (call_statement
-    (function_call
+    (member
+      (call
+        (identifier)))
+    (keyword)
+    (parameter))
+  (statement
+    (identifier)
+    (call
       (identifier)
-      (identifier)
-      (identifier)
-      (arguments))))
+      (element
+        (number)))
+    (keyword)
+    (parameter)
+    (identifier)
+    (parameter))
+  (statement
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (call
+        (identifier)))))

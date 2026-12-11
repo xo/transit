@@ -1,6 +1,6 @@
 # D23. The grammars that exist for dbmeta's languages join the set now
 
-Status: Decided.
+Status: Decided, amended by D155.
 
 The maintainer accepted on 2026-09-29 the recommendation of question 28. The
 grammars that exist today for the languages of dbmeta's dialects (D21) join the

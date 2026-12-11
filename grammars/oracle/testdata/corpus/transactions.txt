@@ -8,8 +8,11 @@ COMMIT WORK;
 ---
 
 (source_file
-  (commit_statement)
-  (commit_statement))
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)))
 
 ================================================================================
 COMMIT with a comment and WRITE
@@ -22,10 +25,21 @@ COMMIT WORK WRITE WAIT IMMEDIATE;
 ---
 
 (source_file
-  (commit_statement
+  (statement
+    (keyword)
+    (keyword)
     (string))
-  (commit_statement)
-  (commit_statement))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)))
 
 ================================================================================
 COMMIT FORCE
@@ -38,12 +52,20 @@ COMMIT FORCE CORRUPT_XID_ALL;
 ---
 
 (source_file
-  (commit_statement
+  (statement
+    (keyword)
+    (identifier)
     (string)
     (number))
-  (commit_statement
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
     (string))
-  (commit_statement))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 ROLLBACK
@@ -58,13 +80,24 @@ ROLLBACK FORCE '25.32.87';
 ---
 
 (source_file
-  (rollback_statement)
-  (rollback_statement)
-  (rollback_statement
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
     (identifier))
-  (rollback_statement
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
     (identifier))
-  (rollback_statement
+  (statement
+    (keyword)
+    (identifier)
     (string)))
 
 ================================================================================
@@ -76,7 +109,8 @@ SAVEPOINT banda_sal;
 ---
 
 (source_file
-  (savepoint_statement
+  (statement
+    (keyword)
     (identifier)))
 
 ================================================================================
@@ -93,14 +127,42 @@ SET TRANSACTION NAME 'batch';
 ---
 
 (source_file
-  (set_transaction_statement
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
     (string))
-  (set_transaction_statement)
-  (set_transaction_statement)
-  (set_transaction_statement)
-  (set_transaction_statement
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
     (identifier))
-  (set_transaction_statement
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
     (string)))
 
 ================================================================================
@@ -113,13 +175,19 @@ SET CONSTRAINT emp_job_nn, hr.emp_salary_min DEFERRED;
 ---
 
 (source_file
-  (set_constraints_statement)
-  (set_constraints_statement
-    (object_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
-      (identifier)
-      (identifier))))
+    (identifier)))
 
 ================================================================================
 LOCK TABLE
@@ -135,31 +203,61 @@ LOCK TABLE t IN SHARE UPDATE MODE;
 ---
 
 (source_file
-  (lock_table_statement
-    (object_reference
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (wait_clause))
-  (lock_table_statement
-    (object_reference
-      (identifier)
-      (identifier)
-      (database_link
-        (identifier))))
-  (lock_table_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (wait_clause
-      (number)))
-  (lock_table_statement
-    (object_reference
-      (identifier))
-    (partition_extension
-      (identifier)))
-  (lock_table_statement
-    (object_reference
-      (identifier)))
-  (lock_table_statement
-    (object_reference
-      (identifier))))
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (number))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)))

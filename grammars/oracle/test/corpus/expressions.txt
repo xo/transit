@@ -7,50 +7,31 @@ SELECT a + b * c - d / e, 'a' || 'b' || c, -a, +b, 2 ** 3 FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (binary_expression
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier))))
-        (operator)
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (column_reference
-            (identifier))))
-      (binary_expression
-        (binary_expression
-          (string)
-          (operator)
-          (string))
-        (operator)
-        (column_reference
-          (identifier)))
-      (unary_expression
-        (operator)
-        (column_reference
-          (identifier)))
-      (unary_expression
-        (operator)
-        (column_reference
-          (identifier)))
-      (binary_expression
-        (number)
-        (operator)
-        (number))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (string)
+    (operator)
+    (string)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (number)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Precedence of AND and OR
@@ -61,33 +42,24 @@ SELECT a FROM t WHERE a = 1 OR b = 2 AND NOT c = 3;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (number))
-          (binary_expression
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (number))
-            (unary_expression
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (operator)
-                (number)))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
 
 ================================================================================
 Comparison operators
@@ -98,62 +70,43 @@ SELECT a FROM t WHERE a = 1 AND b <> 2 AND c != 3 AND d ^= 4 AND e < 5 AND f >= 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (binary_expression
-              (binary_expression
-                (binary_expression
-                  (binary_expression
-                    (binary_expression
-                      (binary_expression
-                        (column_reference
-                          (identifier))
-                        (operator)
-                        (number))
-                      (binary_expression
-                        (column_reference
-                          (identifier))
-                        (operator)
-                        (number)))
-                    (binary_expression
-                      (column_reference
-                        (identifier))
-                      (operator)
-                      (number)))
-                  (binary_expression
-                    (column_reference
-                      (identifier))
-                    (operator)
-                    (number)))
-                (binary_expression
-                  (column_reference
-                    (identifier))
-                  (operator)
-                  (number)))
-              (binary_expression
-                (column_reference
-                  (identifier))
-                (operator)
-                (number)))
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (number)))
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (number)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
 
 ================================================================================
 IS NULL and the other IS conditions
@@ -164,50 +117,47 @@ SELECT a FROM t WHERE a IS NULL AND b IS NOT NULL AND c IS NAN AND d IS NOT INFI
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (binary_expression
-              (binary_expression
-                (binary_expression
-                  (binary_expression
-                    (binary_expression
-                      (is_expression
-                        (column_reference
-                          (identifier))
-                        (null))
-                      (is_expression
-                        (column_reference
-                          (identifier))
-                        (null)))
-                    (is_expression
-                      (column_reference
-                        (identifier))))
-                  (is_expression
-                    (column_reference
-                      (identifier))))
-                (is_expression
-                  (column_reference
-                    (identifier))))
-              (is_expression
-                (column_reference
-                  (identifier))))
-            (is_expression
-              (column_reference
-                (identifier))
-              (boolean)))
-          (is_expression
-            (column_reference
-              (identifier))
-            (boolean)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (null)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (null)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (boolean)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (boolean)))
 
 ================================================================================
 IS OF a type
@@ -218,25 +168,25 @@ SELECT a FROM t WHERE VALUE(p) IS OF TYPE (ONLY employee_t, person_t);
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (keyword)
         (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (is_expression
-          (function_call
-            (identifier)
-            (arguments
-              (column_reference
-                (identifier))))
-          (type
-            (identifier))
-          (type
-            (identifier)))))))
+      (element
+        (identifier)))))
 
 ================================================================================
 IS JSON
@@ -247,24 +197,24 @@ SELECT a FROM t WHERE doc IS JSON AND b IS NOT JSON STRICT WITH UNIQUE KEYS;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (is_expression
-            (column_reference
-              (identifier))
-            (json_condition))
-          (is_expression
-            (column_reference
-              (identifier))
-            (json_condition)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 LIKE with ESCAPE
@@ -275,30 +225,26 @@ SELECT a FROM t WHERE a LIKE 'x%' AND b NOT LIKE 'a\_b' ESCAPE '\' AND c LIKEC '
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (like_expression
-            (column_reference
-              (identifier))
-            (string))
-          (like_expression
-            (column_reference
-              (identifier))
-            (string)
-            (binary_expression
-              (string)
-              (like_expression
-                (column_reference
-                  (identifier))
-                (string)))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (string)
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (identifier)
+    (string)))
 
 ================================================================================
 BETWEEN
@@ -309,28 +255,24 @@ SELECT a FROM t WHERE a BETWEEN 1 AND 10 AND b NOT BETWEEN c AND d;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (between_expression
-            (column_reference
-              (identifier))
-            (number)
-            (number))
-          (between_expression
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 IN with a list and a subquery
@@ -341,54 +283,57 @@ SELECT a FROM t WHERE a IN (1, 2, 3) AND b NOT IN (SELECT b FROM u) AND (c, d) I
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (list
+      (element
         (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (binary_expression
-              (in_expression
-                (column_reference
-                  (identifier))
-                (list
-                  (number)
-                  (number)
-                  (number)))
-              (in_expression
-                (column_reference
-                  (identifier))
-                (subquery
-                  (select
-                    (column_reference
-                      (identifier))
-                    (from_clause
-                      (table_reference
-                        (object_reference
-                          (identifier))))))))
-            (in_expression
-              (list
-                (column_reference
-                  (identifier))
-                (column_reference
-                  (identifier)))
-              (list
-                (list
-                  (number)
-                  (number))
-                (list
-                  (number)
-                  (number)))))
-          (in_expression
-            (column_reference
-              (identifier))
-            (parenthesized_expression
-              (number))))))))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (list
+          (element
+            (number))
+          (element
+            (number))))
+      (element
+        (list
+          (element
+            (number))
+          (element
+            (number)))))
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (number)))))
 
 ================================================================================
 ANY, SOME and ALL
@@ -399,43 +344,39 @@ SELECT a FROM t WHERE a = ANY (1, 2) AND b > ALL (SELECT b FROM u) AND c < SOME 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (quantified_expression
-                (number)
-                (number)))
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (quantified_expression
-                (select
-                  (column_reference
-                    (identifier))
-                  (from_clause
-                    (table_reference
-                      (object_reference
-                        (identifier))))))))
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (quantified_expression
-              (number)
-              (number))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (list
+      (element
+        (number))
+      (element
+        (number)))))
 
 ================================================================================
 EXISTS
@@ -446,42 +387,36 @@ SELECT a FROM t WHERE EXISTS (SELECT 1 FROM u WHERE u.id = t.id) AND NOT EXISTS 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (exists_expression
-            (subquery
-              (select
-                (number)
-                (from_clause
-                  (table_reference
-                    (object_reference
-                      (identifier))))
-                (where_clause
-                  (binary_expression
-                    (column_reference
-                      (identifier)
-                      (identifier))
-                    (operator)
-                    (column_reference
-                      (identifier)
-                      (identifier)))))))
-          (unary_expression
-            (exists_expression
-              (subquery
-                (select
-                  (number)
-                  (from_clause
-                    (table_reference
-                      (object_reference
-                        (identifier)))))))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (number)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (number)
+        (keyword)
+        (identifier)))))
 
 ================================================================================
 MEMBER OF and SUBMULTISET
@@ -492,25 +427,22 @@ SELECT a FROM t WHERE 1 MEMBER OF nums AND b NOT SUBMULTISET OF c;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (member_expression
-            (number)
-            (column_reference
-              (identifier)))
-          (member_expression
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 MULTISET operators
@@ -521,30 +453,24 @@ SELECT a MULTISET UNION DISTINCT b, c MULTISET EXCEPT ALL d, e MULTISET INTERSEC
 ---
 
 (source_file
-  (select_statement
-    (select
-      (binary_expression
-        (column_reference
-          (identifier))
-        (multiset_operator)
-        (column_reference
-          (identifier)))
-      (binary_expression
-        (column_reference
-          (identifier))
-        (multiset_operator)
-        (column_reference
-          (identifier)))
-      (binary_expression
-        (column_reference
-          (identifier))
-        (multiset_operator)
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The outer join operator
@@ -555,37 +481,34 @@ SELECT a FROM t, u WHERE t.id = u.id(+) AND t.x = u.x (+);
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)
-              (identifier)
-              (outer_join)))
-          (binary_expression
-            (column_reference
-              (identifier)
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)
-              (identifier)
-              (outer_join))))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (call
+        (identifier)
+        (element
+          (operator))))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (operator)))))
 
 ================================================================================
 A simple CASE
@@ -596,22 +519,23 @@ SELECT CASE grade WHEN 'A' THEN 4 WHEN 'B' THEN 3 ELSE 0 END FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (case_expression
-        (column_reference
-          (identifier))
-        (when_clause
-          (string)
-          (number))
-        (when_clause
-          (string)
-          (number))
-        (number))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (number)
+    (keyword)
+    (string)
+    (keyword)
+    (number)
+    (keyword)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A searched CASE
@@ -622,22 +546,20 @@ SELECT CASE WHEN a > 1 THEN 'big' END AS size_class FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (aliased_expression
-        (case_expression
-          (when_clause
-            (binary_expression
-              (column_reference
-                (identifier))
-              (operator)
-              (number))
-            (string)))
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 PRIOR and CONNECT_BY_ROOT
@@ -648,26 +570,20 @@ SELECT CONNECT_BY_ROOT last_name, PRIOR id FROM t CONNECT BY PRIOR id = manager_
 ---
 
 (source_file
-  (select_statement
-    (select
-      (unary_expression
-        (column_reference
-          (identifier)))
-      (unary_expression
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (connect_by_clause
-        (binary_expression
-          (unary_expression
-            (column_reference
-              (identifier)))
-          (operator)
-          (column_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)))
 
 ================================================================================
 AT TIME ZONE and AT LOCAL
@@ -678,24 +594,23 @@ SELECT d AT TIME ZONE 'UTC', e AT LOCAL, f AT TIME ZONE SESSIONTIMEZONE FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (at_time_zone_expression
-        (column_reference
-          (identifier))
-        (string))
-      (at_time_zone_expression
-        (column_reference
-          (identifier)))
-      (at_time_zone_expression
-        (column_reference
-          (identifier))
-        (column_reference
-          (identifier)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 COLLATE
@@ -706,22 +621,18 @@ SELECT a COLLATE BINARY_CI FROM t ORDER BY b COLLATE xfrench;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (collate_expression
-        (column_reference
-          (identifier))
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))
-    (order_by_clause
-      (order_by_item
-        (collate_expression
-          (column_reference
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 An interval expression
@@ -732,30 +643,29 @@ SELECT (SYSTIMESTAMP - start_time) DAY(9) TO SECOND, (a - b) YEAR TO MONTH FROM 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (interval_expression
-        (parenthesized_expression
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier))))
-        (type_modifiers
-          (number)))
-      (interval_expression
-        (parenthesized_expression
-          (binary_expression
-            (column_reference
-              (identifier))
-            (operator)
-            (column_reference
-              (identifier)))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (operator)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Pseudocolumns
@@ -766,23 +676,20 @@ SELECT ROWNUM, ROWID, LEVEL, SYSDATE, USER, UID FROM t WHERE ROWNUM < 10;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (pseudocolumn)
-      (pseudocolumn)
-      (pseudocolumn)
-      (pseudocolumn)
-      (pseudocolumn)
-      (pseudocolumn)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (pseudocolumn)
-          (operator)
-          (number))))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (operator)
+    (number)))
 
 ================================================================================
 Sequences
@@ -793,19 +700,18 @@ SELECT emp_seq.NEXTVAL, hr.emp_seq.CURRVAL FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A cursor expression
@@ -816,34 +722,30 @@ SELECT d.name, CURSOR(SELECT e.name FROM e WHERE e.d = d.id) FROM d;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (list
+      (element
+        (keyword)
         (identifier)
-        (identifier))
-      (cursor_expression
-        (subquery
-          (select
-            (column_reference
-              (identifier)
-              (identifier))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier))))
-            (where_clause
-              (binary_expression
-                (column_reference
-                  (identifier)
-                  (identifier))
-                (operator)
-                (column_reference
-                  (identifier)
-                  (identifier)))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (member
+          (identifier))
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A scalar subquery
@@ -854,25 +756,21 @@ SELECT (SELECT MAX(b) FROM u) AS m FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (aliased_expression
-        (subquery
-          (select
-            (function_call
-              (identifier)
-              (arguments
-                (column_reference
-                  (identifier))))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier))))))
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The dot notation of JSON and of objects
@@ -883,30 +781,28 @@ SELECT t.doc.a.b, (p).name, f(x).attr FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (field_expression
-        (column_reference
-          (identifier)
-          (identifier)
-          (identifier))
-        (identifier))
-      (field_expression
-        (parenthesized_expression
-          (column_reference
-            (identifier)))
-        (identifier))
-      (field_expression
-        (function_call
-          (identifier)
-          (arguments
-            (column_reference
-              (identifier))))
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (identifier))
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier)))
+    (member
+      (identifier))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Booleans
@@ -917,14 +813,12 @@ SELECT TRUE, FALSE, NULL FROM dual WHERE TRUE;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (boolean)
-      (boolean)
-      (null)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (boolean)))))
+  (statement
+    (keyword)
+    (boolean)
+    (boolean)
+    (null)
+    (keyword)
+    (identifier)
+    (keyword)
+    (boolean)))

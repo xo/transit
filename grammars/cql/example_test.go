@@ -14,8 +14,7 @@ import (
 )
 
 // This example parses a text of the grammar cql, the input of the corpus case
-// "alterKeyspace/ALTER KEYSPACE keyspace WITH REPLICATION = { 'foo' : 'bar',
-// 'baz' : 5};", and prints its tree. Then it compiles each query of the
+// "lexical/Comments", and prints its tree. Then it compiles each query of the
 // package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := cql.Language()
@@ -23,7 +22,12 @@ func ExampleLanguage() {
 	if err := parser.SetLanguage(language); err != nil {
 		log.Fatal(err)
 	}
-	src := []byte(`ALTER KEYSPACE keyspace WITH REPLICATION = { 'foo' : 'bar', 'baz' : 5};`)
+	src := []byte(`
+-- a comment
+SELECT 1 FROM t; // another comment
+SELECT /* a block
+comment */ 2 FROM t;
+`)
 	tree, err := parser.Parse(context.Background(), src, nil)
 	if err != nil {
 		log.Fatal(err)
@@ -48,6 +52,6 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	// Output:
-	// (source_file (alter_keyspace (keyspace_name) (replication_list (replication_list_item) (replication_list_item))))
-	// patterns in queries/highlights.scm: 62
+	// (source_file (comment) (statement (keyword) (number) (keyword) (identifier)) (comment) (statement (keyword) (comment) (number) (keyword) (identifier)))
+	// patterns in queries/highlights.scm: 28
 }

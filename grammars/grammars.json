@@ -1,7 +1,7 @@
 {
   "upstream": "7f8930203e9ae88da94d33b53cb4946d0fa1181a",
   "tool": "tree-sitter 0.28.0 (7f8930203e9ae88da94d33b53cb4946d0fa1181a)",
-  "rust": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "grammars": [
     {
       "name": "scheme",
@@ -10916,6 +10916,63 @@
       }
     },
     {
+      "name": "cql",
+      "package": "cql",
+      "repository": "https://github.com/xo/transit",
+      "commit": "",
+      "path": "grammars/cql",
+      "license": "MIT",
+      "scanner": false,
+      "set": "xo",
+      "status": "available",
+      "golden": {
+        "abi14": {
+          "parser_c": "a4bf4fb92c8307a2e58122ab1d6d6f6f1eb5296a696c5b4ba3af2a23e1e24dd8",
+          "node_types": "d8ff8de0499418a7aaea40f54555ac64f3321886db5f62ad1a447568196a6e90",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "large character set",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 14 lex modes"
+          ]
+        },
+        "abi15": {
+          "parser_c": "b95c1b8532dce53c88d9d08fd54245ec6cdd81b4712605e6fd47bb803f5a597e",
+          "node_types": "d8ff8de0499418a7aaea40f54555ac64f3321886db5f62ad1a447568196a6e90",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "large character set",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 15 lex modes",
+            "grammar version"
+          ]
+        }
+      },
+      "corpus": {
+        "tests": 24,
+        "failures": 0,
+        "transit": "same"
+      }
+    },
+    {
       "name": "duckdb",
       "package": "duckdb",
       "repository": "https://github.com/xo/transit",
@@ -11048,28 +11105,24 @@
       }
     },
     {
-      "name": "oracle",
-      "package": "oracle",
+      "name": "cypher",
+      "package": "cypher",
       "repository": "https://github.com/xo/transit",
       "commit": "",
-      "path": "grammars/oracle",
+      "path": "grammars/neo4j",
       "license": "MIT",
-      "scanner": true,
+      "scanner": false,
       "set": "xo",
       "status": "available",
       "golden": {
         "abi14": {
-          "parser_c": "72598e86ddebd083c7e9a6335dec45cee344c006a91fcb887ed4c308dbbbc973",
-          "node_types": "10d0cc4df3bc06a634b420f137fd52637b42c68780aa87a2dd3cd41d7cb97132",
+          "parser_c": "e9f9e81c42993424c6acf9de5719001b10846c5b0b9913ca1d4e0d6385302bfc",
+          "node_types": "b188ef41b2c7dae42ed92a8cb24df988c2e94bba847127e5ad61852dd874875d",
           "paths": [
             "field map",
-            "inherited field",
             "alias sequences",
-            "named unique alias",
             "non-terminal alias map",
             "keyword lexer",
-            "external scanner",
-            "external lex state",
             "ADVANCE_MAP",
             "SKIP",
             "eof action",
@@ -11081,19 +11134,13 @@
           ]
         },
         "abi15": {
-          "parser_c": "ac6c9efcba9e3b498f7d7e7b09c9d94f9465a43765c8c2c9e36e793a026dcb5e",
-          "node_types": "10d0cc4df3bc06a634b420f137fd52637b42c68780aa87a2dd3cd41d7cb97132",
+          "parser_c": "ec0a355d548503bd07015f73a35b2dc5e96d4a4db0ed209e3704965e9dab01b2",
+          "node_types": "b188ef41b2c7dae42ed92a8cb24df988c2e94bba847127e5ad61852dd874875d",
           "paths": [
             "field map",
-            "inherited field",
             "alias sequences",
-            "named unique alias",
             "non-terminal alias map",
             "keyword lexer",
-            "reserved words",
-            "reserved word set of a state",
-            "external scanner",
-            "external lex state",
             "ADVANCE_MAP",
             "SKIP",
             "eof action",
@@ -11107,7 +11154,62 @@
         }
       },
       "corpus": {
-        "tests": 283,
+        "tests": 22,
+        "failures": 0,
+        "transit": "same"
+      }
+    },
+    {
+      "name": "oracle",
+      "package": "oracle",
+      "repository": "https://github.com/xo/transit",
+      "commit": "",
+      "path": "grammars/oracle",
+      "license": "MIT",
+      "scanner": false,
+      "set": "xo",
+      "status": "available",
+      "golden": {
+        "abi14": {
+          "parser_c": "2d776245dbc6bf0c077d70c40efcc8aae09fb544841383f9271d04cd0b70d62b",
+          "node_types": "952a402875a73f2590739fd652cdd8e75d2b458f711319ac48829643ebbd0689",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 14 lex modes"
+          ]
+        },
+        "abi15": {
+          "parser_c": "4443f6beccad2ef398a4b3bf1ca89e3cf3a4670c988463e139e0fe8a7481b3ac",
+          "node_types": "952a402875a73f2590739fd652cdd8e75d2b458f711319ac48829643ebbd0689",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 15 lex modes",
+            "grammar version"
+          ]
+        }
+      },
+      "corpus": {
+        "tests": 284,
         "failures": 0,
         "transit": "same"
       }
@@ -11436,6 +11538,63 @@
       }
     },
     {
+      "name": "surrealql",
+      "package": "surrealql",
+      "repository": "https://github.com/xo/transit",
+      "commit": "",
+      "path": "grammars/surrealdb",
+      "license": "MIT",
+      "scanner": false,
+      "set": "xo",
+      "status": "available",
+      "golden": {
+        "abi14": {
+          "parser_c": "a2d844fc5c6c07f0218dcf6aeeac52571a672624e33e84fff10fa180c5946e38",
+          "node_types": "373ebf25001fa09912fa8f1634b4d62b2e65169da5bb85c912501116a11809b5",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "large character set",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 14 lex modes"
+          ]
+        },
+        "abi15": {
+          "parser_c": "dd8460e9becd5a8873b85cdd3733f744da4e4230d3dbaf2b0046ea18203d3b85",
+          "node_types": "373ebf25001fa09912fa8f1634b4d62b2e65169da5bb85c912501116a11809b5",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "large character set",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 15 lex modes",
+            "grammar version"
+          ]
+        }
+      },
+      "corpus": {
+        "tests": 19,
+        "failures": 0,
+        "transit": "same"
+      }
+    },
+    {
       "name": "trino",
       "package": "trino",
       "repository": "https://github.com/xo/transit",
@@ -11544,7 +11703,62 @@
         }
       },
       "corpus": {
-        "tests": 76,
+        "tests": 80,
+        "failures": 0,
+        "transit": "same"
+      }
+    },
+    {
+      "name": "yql",
+      "package": "yql",
+      "repository": "https://github.com/xo/transit",
+      "commit": "",
+      "path": "grammars/ydb",
+      "license": "MIT",
+      "scanner": false,
+      "set": "xo",
+      "status": "available",
+      "golden": {
+        "abi14": {
+          "parser_c": "db329a4811484d00e79187082fe79e26b3a04491de1a622f215af10ffaf574ad",
+          "node_types": "bd06089d0e668a8aec4b318c485503c6caae74730d970e3837074b69b81272c4",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 14 lex modes"
+          ]
+        },
+        "abi15": {
+          "parser_c": "d50256b0f9f3e763556c108cbe7fc40f340fb2c155009808e6661fe4ff1bdf27",
+          "node_types": "bd06089d0e668a8aec4b318c485503c6caae74730d970e3837074b69b81272c4",
+          "paths": [
+            "field map",
+            "alias sequences",
+            "non-terminal alias map",
+            "keyword lexer",
+            "ADVANCE_MAP",
+            "SKIP",
+            "eof action",
+            "small parse table",
+            "SHIFT_REPEAT",
+            "SHIFT_EXTRA",
+            "RECOVER",
+            "ABI 15 lex modes",
+            "grammar version"
+          ]
+        }
+      },
+      "corpus": {
+        "tests": 19,
         "failures": 0,
         "transit": "same"
       }

@@ -39,9 +39,9 @@ An open question is not a decision. It goes at the end of
 | [D18](D018-the-grammar-set-is-the-three-tiers-and-the-sql-grammars.md) | The grammar set is the three tiers and the SQL grammars | Decided |
 | [D19](D019-golden-files-are-made-at-abi-14-and-abi-15.md) | Golden files are made at ABI 14 and ABI 15 | Decided |
 | [D20](D020-a-grammar-with-no-license-is-accepted.md) | A freely available grammar with no license is accepted | Decided |
-| [D21](D021-transit-will-support-the-languages-of-every-dbmeta-dialect.md) | transit will support the languages of every dbmeta dialect | Decided |
+| [D21](D021-transit-will-support-the-languages-of-every-dbmeta-dialect.md) | transit will support the languages of every dbmeta dialect | Decided, amended by D155 |
 | [D22](D022-transit-does-not-generate-abi-13.md) | transit does not generate ABI 13, and the runtime keeps upstream's ABI 13 branch | Decided |
-| [D23](D023-grammars-for-dbmeta-languages-join-the-set-now.md) | The grammars that exist for dbmeta's languages join the set now | Decided |
+| [D23](D023-grammars-for-dbmeta-languages-join-the-set-now.md) | The grammars that exist for dbmeta's languages join the set now | Decided, amended by D155 |
 | [D24](D024-the-port-and-the-generated-code-are-idiomatic-go.md) | The port and the generated code are idiomatic Go | Decided, amends D1, amended by D64 |
 | [D25](D025-the-go-api-follows-the-rust-binding-in-go-idioms.md) | The Go API follows the Rust binding, in Go idioms | Decided |
 | [D26](D026-the-packages-and-modules-of-transit.md) | The packages and modules of transit | Decided, amended by D48, D65, D99, D107 and D149 |
@@ -124,14 +124,14 @@ An open question is not a decision. It goes at the end of
 | [D103](D103-the-maintainer-accepts-the-target-api.md) | The maintainer accepts the target API | Decided, amended by D119 |
 | [D104](D104-a-grammar-that-xo-writes-lives-in-grammars.md) | A grammar that xo writes lives in grammars | Decided, amends D42 |
 | [D105](D105-the-maintainer-accepts-the-usql-grammar.md) | The maintainer accepts the usql grammar | Decided, amends D101 and D102, amended by D108 and D142 |
-| [D106](D106-the-grammars-of-phase-5.md) | The grammars of phase 5 | Decided, amends D42, amended by D107, D122, D124, D126, D127 and D143 |
-| [D107](D107-a-grammar-module-takes-the-name-of-its-dialect.md) | A grammar module takes the name of its dialect | Decided, amends D26 and D106, amended by D108 and D110 |
+| [D106](D106-the-grammars-of-phase-5.md) | The grammars of phase 5 | Decided, amends D42, amended by D107, D122, D124, D126, D127, D143 and D155 |
+| [D107](D107-a-grammar-module-takes-the-name-of-its-dialect.md) | A grammar module takes the name of its dialect | Decided, amends D26 and D106, amended by D108, D110 and D155 |
 | [D108](D108-the-usql-grammar-is-one-language-that-takes-options.md) | The usql grammar is one language that takes options | Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140 and D142 |
 | [D109](D109-the-grammar-modules-fit-a-runner-of-ci.md) | The grammar modules fit a runner of CI | Decided |
 | [D110](D110-no-grammar-for-bigquery-or-spanner.md) | No grammar for bigquery or spanner | Decided, amends D107 |
 | [D111](D111-inject-gives-the-replaced-text-of-a-layer.md) | inject gives the replaced text of a layer | Decided |
 | [D112](D112-the-usql-grammar-can-keep-a-block-in-one-statement.md) | The usql grammar can keep a block in one statement | Decided, amends D108, amended by D128 and D130 |
-| [D113](D113-xo-writes-the-highlight-queries-that-upstream-lacks.md) | xo writes the highlight queries that upstream lacks | Decided, amended by D151 |
+| [D113](D113-xo-writes-the-highlight-queries-that-upstream-lacks.md) | xo writes the highlight queries that upstream lacks | Decided, amended by D151 and D155 |
 | [D114](D114-usql-language-has-the-options-of-postgres.md) | usql.Language has the options of PostgreSQL | Decided, amends D108 |
 | [D115](D115-each-grammar-package-has-a-generated-example.md) | Each grammar package has a generated example | Decided, amends D53 |
 | [D116](D116-phase-6-ports-upstream-in-strict-order.md) | Phase 6 ports upstream in strict order | Decided, amends D30 |
@@ -139,11 +139,11 @@ An open question is not a decision. It goes at the end of
 | [D118](D118-the-nightly-tier-of-ci-starts.md) | The nightly tier of CI starts | Decided, amends D36 |
 | [D119](D119-the-go-api-gets-the-forms-that-upstream-tests-need.md) | The Go API gets the forms that the upstream tests need | Decided, amends D103 |
 | [D120](D120-transit-does-not-report-the-nul-byte-fault.md) | transit does not report the NUL byte fault upstream | Decided |
-| [D121](D121-the-go-backend-can-change-the-form-of-its-tables.md) | The Go backend can change the form of its tables | Decided, amends D74 |
+| [D121](D121-the-go-backend-can-change-the-form-of-its-tables.md) | The Go backend can change the form of its tables | Decided, amends D74, amended by D154 |
 | [D122](D122-xo-writes-the-postgresql-grammars.md) | xo writes the PostgreSQL grammars | Decided, amends D106 |
 | [D123](D123-the-mysql-grammar-tunes-its-identifier-rules.md) | The MySQL grammar tunes its identifier rules | Decided |
-| [D124](D124-xo-writes-the-oracle-and-sql-server-grammars.md) | xo writes the Oracle and SQL Server grammars | Decided, amends D106, amended by D125 |
-| [D125](D125-the-oracle-grammar-has-no-fixed-size-budget.md) | The Oracle grammar has no fixed size budget | Decided, amends D124 |
+| [D124](D124-xo-writes-the-oracle-and-sql-server-grammars.md) | xo writes the Oracle and SQL Server grammars | Decided, amends D106, amended by D125 and D155 |
+| [D125](D125-the-oracle-grammar-has-no-fixed-size-budget.md) | The Oracle grammar has no fixed size budget | Decided, amends D124, amended by D155 |
 | [D126](D126-xo-writes-the-sqlite-and-duckdb-grammars.md) | xo writes the SQLite and DuckDB grammars | Decided, amends D106 |
 | [D127](D127-xo-writes-the-clickhouse-and-trino-grammars.md) | xo writes the ClickHouse and Trino grammars | Decided, amends D106, amended by D131 and D134 |
 | [D128](D128-the-usql-grammar-can-keep-an-anonymous-block-in-one-statement.md) | The usql grammar can keep an anonymous block in one statement | Decided, amends D112, amended by D131, D135 and D138 |
@@ -172,3 +172,5 @@ An open question is not a decision. It goes at the end of
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
 | [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
 | [D153](D153-the-sql-grammars-inject-embedded-code.md) | The SQL grammars inject embedded code | Decided, amends D72 |
+| [D154](D154-the-go-backend-compresses-its-tables.md) | The Go backend compresses its tables | Decided, amends D121 |
+| [D155](D155-xo-writes-small-grammars-for-five-languages-of-usql.md) | xo writes small grammars for five languages of usql | Decided, amends D21, D23, D106, D107, D113, D124 and D125 |

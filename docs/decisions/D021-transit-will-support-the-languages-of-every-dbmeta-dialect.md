@@ -1,6 +1,6 @@
 # D21. transit will support the languages of every dbmeta dialect
 
-Status: Decided.
+Status: Decided, amended by D155.
 
 The maintainer decided on 2026-09-29 that usql supports SQL-like languages as
 well as SQL, and that the languages of the dialects that dbmeta tests, verifies

@@ -149,11 +149,7 @@ func writeParser(out *output, pkg string, queries bool) string {
 
 	w = &writer{}
 	w.printf("%s\n", head)
-	writeLargeTables(w, &out.tables)
-	writeLexTable(w, "mainLexTable", "lex", "the main lex function", out.mainLex)
-	if out.keywordLex != nil {
-		writeLexTable(w, "keywordLexTable", "lexKeywords", "the lex function of the keywords", out.keywordLex)
-	}
+	writePacked(w, abi.Pack(&out.tables, out.mainLex, out.keywordLex))
 	return strings.TrimRight(w.String(), "\n") + "\n"
 }
 
@@ -172,8 +168,8 @@ func writeHeader(w *writer, out *output, pkg string, queries bool) {
 	}
 	w.comment(doc)
 	w.printf("func Language() *transit.Language {\n\treturn language()\n}\n\n")
-	w.printf("// language builds the language once. The tables are static data, so this\n// copies no table.\n")
-	w.printf("var language = sync.OnceValue(func() *transit.Language {\n\treturn transit.NewLanguage(&abi.Language{\n")
+	w.printf("// language builds the language once. It unpacks the constant tables onto\n// the heap (D154).\n")
+	w.printf("var language = sync.OnceValue(func() *transit.Language {\n\tl := &abi.Language{\n")
 	field := func(name, value string) {
 		w.printf("\t\t%s: %s,\n", name, value)
 	}
@@ -195,46 +191,25 @@ func writeHeader(w *writer, out *output, pkg string, queries bool) {
 	number("ProductionIDCount", t.ProductionIDCount)
 	number("FieldCount", t.FieldCount)
 	number("MaxAliasSequenceLength", uint32(t.MaxAliasSequenceLength))
-	table("ParseTable", len(t.ParseTable))
-	table("SmallParseTable", len(t.SmallParseTable))
-	table("SmallParseTableMap", len(t.SmallParseTableMap))
-	table("ParseActions", len(t.ParseActions))
 	table("SymbolNames", len(t.SymbolNames))
 	table("FieldNames", len(t.FieldNames))
-	table("FieldMapSlices", len(t.FieldMapSlices))
-	table("FieldMapEntries", len(t.FieldMapEntries))
 	table("SymbolMetadata", len(t.SymbolMetadata))
-	table("PublicSymbolMap", len(t.PublicSymbolMap))
-	table("AliasMap", len(t.AliasMap))
-	table("AliasSequences", len(t.AliasSequences))
-	table("LexModes", len(t.LexModes))
-	field("LexFn", "lex")
-	if out.keywordLex != nil {
-		field("KeywordLexFn", "lexKeywords")
-	}
 	number("KeywordCaptureToken", uint32(t.KeywordCaptureToken))
 	if out.hasExternalScanner {
 		w.printf("\t\tExternalScanner: abi.ExternalScanner{\n")
-		w.printf("\t\t\tStates: externalScannerStates,\n")
-		w.printf("\t\t\tSymbolMap: externalScannerSymbolMap,\n")
 		w.printf("\t\t\tCreate: func() abi.Scanner { return newScanner() },\n")
 		w.printf("\t\t},\n")
 	}
-	table("PrimaryStateIDs", len(t.PrimaryStateIDs))
 	if t.Name != "" {
 		field("Name", strconv.Quote(t.Name))
 	}
-	table("ReservedWords", len(t.ReservedWords))
 	number("MaxReservedWordSetSize", uint32(t.MaxReservedWordSetSize))
 	number("SupertypeCount", t.SupertypeCount)
-	table("SupertypeSymbols", len(t.SupertypeSymbols))
-	table("SupertypeMapSlices", len(t.SupertypeMapSlices))
-	table("SupertypeMapEntries", len(t.SupertypeMapEntries))
 	if t.Metadata != (abi.LanguageMetadata{}) {
 		field("Metadata", fmt.Sprintf("abi.LanguageMetadata{MajorVersion: %d, MinorVersion: %d, PatchVersion: %d}",
 			t.Metadata.MajorVersion, t.Metadata.MinorVersion, t.Metadata.PatchVersion))
 	}
-	w.printf("\t})\n})\n\n")
+	w.printf("\t}\n\tl.Unpack(tables)\n\treturn transit.NewLanguage(l)\n})\n\n")
 
 	if queries {
 		w.comment(fmt.Sprintf("Queries holds queries/ of the grammar %s: its own queries, and in queries/<grammar>/ the queries of another grammar that its tree-sitter.json lists (D84).", out.name))
@@ -292,11 +267,6 @@ func writeConstants(w *writer, out *output) {
 // the names of the fields, by their constants.
 func writeSymbolTables(w *writer, out *output) {
 	t := &out.tables
-	w.printf("// The short names of the types of the tables.\n")
-	w.printf("type (\n\taction = abi.ParseAction\n\theader = abi.EntryHeader\n\tshift = abi.ShiftAction\n\treduce = abi.ReduceAction\n)\n\n")
-	w.printf("// The kinds of a parse action.\n")
-	w.printf("const (\n\ttypeShift = abi.ParseActionTypeShift\n\ttypeReduce = abi.ParseActionTypeReduce\n\ttypeAccept = abi.ParseActionTypeAccept\n\ttypeRecover = abi.ParseActionTypeRecover\n)\n\n")
-
 	w.printf("// symbolNames is ts_symbol_names.\nvar symbolNames = []string{\n")
 	for _, c := range out.symbols {
 		w.printf("\t%s: %s,\n", c.name, strconv.Quote(t.SymbolNames[c.value]))
@@ -335,303 +305,36 @@ func lowerFirst(name string) string {
 	return strings.ToLower(name[:1]) + name[1:]
 }
 
-// numbers writes a table of numbers, 16 on a line. rowLen is the length of
-// a row of the table that gets a comment with the row number, such as a
-// state of the parse table, or 0 for none.
-func numbers[T ~uint16 | ~uint32](w *writer, name, doc, typ string, v []T, rowLen int) {
-	if len(v) == 0 {
-		return
-	}
-	w.printf("// %s is %s.\nvar %s = []%s{", name, doc, name, typ)
-	for i, x := range v {
-		col := i % 16
-		if rowLen > 0 {
-			col = i % rowLen % 16
-			if i%rowLen == 0 {
-				w.printf("\n\t// state %d", i/rowLen)
+// packedLineSize is the number of packed bytes on a line of the constant
+// tables. The compiler takes time in proportion to the square of the number
+// of strings that a constant joins, so a line is long.
+const packedLineSize = 1 << 12
+
+// hexDigits are the digits of a hexadecimal escape.
+const hexDigits = "0123456789abcdef"
+
+// writePacked writes the packed tables as the constant tables. Each line is
+// a string literal of packedLineSize bytes. A byte that is printable ASCII
+// is itself, and any other byte is an escape.
+func writePacked(w *writer, packed string) {
+	w.comment(fmt.Sprintf("tables holds the parse tables, the parse actions, the lex modes, the lex tables and the other tables of numbers of the language, as abi.Pack writes them: %d bytes, compressed with compress/flate (D154).", len(packed)))
+	w.printf("const tables = \"\"")
+	for len(packed) > 0 {
+		n := min(len(packed), packedLineSize)
+		line := []byte(" +\n\t\"")
+		for i := range n {
+			switch c := packed[i]; {
+			case c == '"' || c == '\\':
+				line = append(line, '\\', c)
+			case c >= ' ' && c <= '~':
+				line = append(line, c)
+			default:
+				line = append(line, '\\', 'x', hexDigits[c>>4], hexDigits[c&0xf])
 			}
 		}
-		if col == 0 {
-			w.printf("\n\t")
-		} else {
-			w.printf(" ")
-		}
-		w.printf("%d,", x)
+		line = append(line, '"')
+		_, _ = w.Write(line)
+		packed = packed[n:]
 	}
-	w.printf("\n}\n\n")
-}
-
-// writeLargeTables writes the tables that go/format does not read, each in a
-// form that gofmt keeps as it is.
-func writeLargeTables(w *writer, t *abi.Language) {
-	if len(t.ParseTable) > 0 {
-		starts := make([]uint32, t.LargeStateCount+1)
-		for i := range starts {
-			starts[i] = uint32(i) * t.SymbolCount
-		}
-		uint16Table(w, "parseTable", "ts_parse_table, one row of SymbolCount values for each large state", t.ParseTable, starts, 0)
-	}
-	writeSmallParseTable(w, t)
-	numbers(w, "smallParseTableMap", "ts_small_parse_table_map", "uint32", t.SmallParseTableMap, 0)
-	writeParseActions(w, t)
-
-	if len(t.FieldMapSlices) > 0 {
-		w.printf("// fieldMapSlices is ts_field_map_slices.\nvar fieldMapSlices = []abi.MapSlice{\n")
-		for _, s := range t.FieldMapSlices {
-			w.printf("\t%s,\n", mapSlice(s))
-		}
-		w.printf("}\n\n")
-	}
-	if len(t.FieldMapEntries) > 0 {
-		w.printf("// fieldMapEntries is ts_field_map_entries.\nvar fieldMapEntries = []abi.FieldMapEntry{\n")
-		for _, e := range t.FieldMapEntries {
-			w.printf("\t{FieldID: %d, ChildIndex: %d", e.FieldID, e.ChildIndex)
-			if e.Inherited {
-				w.printf(", Inherited: true")
-			}
-			w.printf("},\n")
-		}
-		w.printf("}\n\n")
-	}
-
-	numbers(w, "publicSymbolMap", "ts_symbol_map", "uint16", t.PublicSymbolMap, 0)
-	numbers(w, "aliasMap", "ts_non_terminal_alias_map", "uint16", t.AliasMap, 0)
-	numbers(w, "aliasSequences", "ts_alias_sequences, MaxAliasSequenceLength entries for each production", "uint16", t.AliasSequences, 0)
-
-	w.printf("// lexModes is ts_lex_modes.\nvar lexModes = []abi.LexerMode{\n")
-	for _, m := range t.LexModes {
-		var parts []string
-		if m.LexState != 0 {
-			parts = append(parts, fmt.Sprintf("LexState: %d", m.LexState))
-		}
-		if m.ExternalLexState != 0 {
-			parts = append(parts, fmt.Sprintf("ExternalLexState: %d", m.ExternalLexState))
-		}
-		if m.ReservedWordSetID != 0 {
-			parts = append(parts, fmt.Sprintf("ReservedWordSetID: %d", m.ReservedWordSetID))
-		}
-		w.printf("\t{%s},\n", strings.Join(parts, ", "))
-	}
-	w.printf("}\n\n")
-
-	numbers(w, "primaryStateIDs", "ts_primary_state_ids", "uint16", t.PrimaryStateIDs, 0)
-	numbers(w, "reservedWords", "ts_reserved_words, MaxReservedWordSetSize entries for each set", "uint16", t.ReservedWords, 0)
-	numbers(w, "supertypeSymbols", "ts_supertype_symbols", "uint16", t.SupertypeSymbols, 0)
-	if len(t.SupertypeMapSlices) > 0 {
-		w.printf("// supertypeMapSlices is ts_supertype_map_slices.\nvar supertypeMapSlices = []abi.MapSlice{\n")
-		for _, s := range t.SupertypeMapSlices {
-			w.printf("\t%s,\n", mapSlice(s))
-		}
-		w.printf("}\n\n")
-	}
-	numbers(w, "supertypeMapEntries", "ts_supertype_map_entries", "uint16", t.SupertypeMapEntries, 0)
-
-	if len(t.ExternalScanner.States) > 0 {
-		w.printf("// externalScannerStates is ts_external_scanner_states, one row of\n// ExternalTokenCount entries for each external lex state.\nvar externalScannerStates = []bool{")
-		width := int(t.ExternalTokenCount)
-		for i, b := range t.ExternalScanner.States {
-			if i%width == 0 {
-				w.printf("\n\t")
-			} else {
-				w.printf(" ")
-			}
-			w.printf("%t,", b)
-		}
-		w.printf("\n}\n\n")
-		numbers(w, "externalScannerSymbolMap", "ts_external_scanner_symbol_map", "uint16", t.ExternalScanner.SymbolMap, 0)
-	}
-}
-
-// mapSlice returns the Go literal of a MapSlice.
-func mapSlice(s abi.MapSlice) string {
-	if s == (abi.MapSlice{}) {
-		return "{}"
-	}
-	return fmt.Sprintf("{Index: %d, Length: %d}", s.Index, s.Length)
-}
-
-// writeSmallParseTable writes ts_small_parse_table, with a comment before
-// the groups of each small state.
-func writeSmallParseTable(w *writer, t *abi.Language) {
-	if len(t.SmallParseTable) == 0 {
-		return
-	}
-	w.printf("// smallParseTable is ts_small_parse_table. The entries of a small state\n")
-	w.printf("// are its number of groups, and for each group its value, its number of\n")
-	w.printf("// symbols and the symbols.\n")
-	w.printf("var smallParseTable = []uint16{")
-	for k, start := range t.SmallParseTableMap {
-		end := uint32(len(t.SmallParseTable))
-		if k+1 < len(t.SmallParseTableMap) {
-			end = t.SmallParseTableMap[k+1]
-		}
-		w.printf("\n\t// state %d", int(t.LargeStateCount)+k)
-		for i, x := range t.SmallParseTable[start:end] {
-			if i%16 == 0 {
-				w.printf("\n\t")
-			} else {
-				w.printf(" ")
-			}
-			w.printf("%d,", x)
-		}
-	}
-	w.printf("\n}\n\n")
-}
-
-// tableLineSize is the size in bytes of the values of most lines of a
-// uint16Table. The compiler takes time in proportion to the square of the
-// number of strings that a constant joins, so a line holds many states.
-const tableLineSize = 1 << 13
-
-// uint16Table writes a table of uint16 values as a constant string of
-// abi.Uint16Table. The values of state firstState+k are the values from
-// starts[k] to starts[k+1]. Each line holds the values of whole states,
-// after a comment with the numbers of the states. A line ends after the
-// state that brings it to tableLineSize bytes or more.
-func uint16Table(w *writer, name, doc string, t abi.Uint16Table, starts []uint32, firstState uint32) {
-	w.comment(fmt.Sprintf("%s is %s. Each value is two bytes in little-endian order, plus abi.Uint16TableBias.", name, doc))
-	w.printf("const %s abi.Uint16Table = \"\"", name)
-	for k := 0; k < len(starts)-1; {
-		end := k + 1
-		for end < len(starts)-1 && 2*(starts[end]-starts[k]) < tableLineSize {
-			end++
-		}
-		if end == k+1 {
-			w.printf(" +\n\t// state %d", firstState+uint32(k))
-		} else {
-			w.printf(" +\n\t// states %d to %d", firstState+uint32(k), firstState+uint32(end-1))
-		}
-		w.printf("\n\t%s", strconv.Quote(string(t.From(starts[k])[:2*(starts[end]-starts[k])])))
-		k = end
-	}
-	w.printf("\n\n")
-}
-
-// writeParseActions writes ts_parse_actions, one group of actions on each
-// line.
-func writeParseActions(w *writer, t *abi.Language) {
-	w.printf("// parseActions is ts_parse_actions. Each group of actions is one entry\n")
-	w.printf("// with the header of the group, and then its actions.\n")
-	w.printf("var parseActions = []abi.ParseActionEntry{\n")
-	for i := 0; i < len(t.ParseActions); {
-		h := t.ParseActions[i].Entry
-		w.printf("\t{Entry: header{Count: %d", h.Count)
-		if h.Reusable {
-			w.printf(", Reusable: true")
-		}
-		w.printf("}},")
-		for k := 1; k <= int(h.Count); k++ {
-			w.printf(" {Action: %s},", actionLiteral(t.ParseActions[i+k].Action))
-		}
-		w.printf("\n")
-		i += 1 + int(h.Count)
-	}
-	w.printf("}\n\n")
-}
-
-// actionLiteral returns the Go literal of a parse action.
-func actionLiteral(a abi.ParseAction) string {
-	switch a.Type {
-	case abi.ParseActionTypeShift:
-		var parts []string
-		if a.Shift.State != 0 {
-			parts = append(parts, "State: "+strconv.Itoa(int(a.Shift.State)))
-		}
-		if a.Shift.Extra {
-			parts = append(parts, "Extra: true")
-		}
-		if a.Shift.Repetition {
-			parts = append(parts, "Repetition: true")
-		}
-		return "action{Type: typeShift, Shift: shift{" + strings.Join(parts, ", ") + "}}"
-	case abi.ParseActionTypeReduce:
-		r := a.Reduce
-		s := fmt.Sprintf("action{Type: typeReduce, Reduce: reduce{ChildCount: %d, Symbol: %d", r.ChildCount, r.Symbol)
-		if r.DynamicPrecedence != 0 {
-			s += fmt.Sprintf(", DynamicPrecedence: %d", r.DynamicPrecedence)
-		}
-		if r.ProductionID != 0 {
-			s += fmt.Sprintf(", ProductionID: %d", r.ProductionID)
-		}
-		return s + "}}"
-	case abi.ParseActionTypeAccept:
-		return "action{Type: typeAccept}"
-	case abi.ParseActionTypeRecover:
-		return "action{Type: typeRecover}"
-	}
-	panic("golang: a parse action of an unknown type")
-}
-
-// writeLexTable writes a lex table and its lex function.
-func writeLexTable(w *writer, name, fn, doc string, t *abi.LexTable) {
-	w.printf("// %s is %s, which %s runs.\n", fn, doc, name)
-	w.printf("func %s(lexer *abi.Lexer, state uint16) bool {\n\treturn %s.Lex(lexer, state)\n}\n\n", fn, name)
-	w.printf("// %s is the lex table of %s. The ranges of each state are sorted.\n", name, fn)
-	w.printf("var %s = abi.LexTable{\n\tStates: []abi.LexState{\n", name)
-	for _, s := range t.States {
-		var parts []string
-		if s.Start != 0 {
-			parts = append(parts, fmt.Sprintf("Start: %d", s.Start))
-		}
-		if s.Count != 0 {
-			parts = append(parts, fmt.Sprintf("Count: %d", s.Count))
-		}
-		if s.HasAccept {
-			parts = append(parts, fmt.Sprintf("Accept: %d, HasAccept: true", s.Accept))
-		}
-		if s.HasEOF {
-			parts = append(parts, fmt.Sprintf("EOFState: %d, HasEOF: true", s.EOFState))
-		}
-		if s.EOFSkip {
-			parts = append(parts, "EOFSkip: true")
-		}
-		w.printf("\t\t{%s},\n", strings.Join(parts, ", "))
-	}
-	if len(t.Ranges) == 0 {
-		w.printf("\t},\n}\n\n")
-		return
-	}
-	w.printf("\t},\n\tRanges: []abi.LexRange{")
-	for i, r := range t.Ranges {
-		if i%4 == 0 {
-			w.printf("\n\t\t")
-		} else {
-			w.printf(" ")
-		}
-		w.printf("{Lo: %s, Hi: %s, State: %d", character(r.Lo), character(r.Hi), r.State)
-		if r.Skip {
-			w.printf(", Skip: true")
-		}
-		w.printf("},")
-	}
-	w.printf("\n\t},\n}\n\n")
-}
-
-// character returns a character of a lex range as a Go expression: a rune
-// literal for an ASCII character that prints, as add_character writes it in
-// C, and a number for any other value.
-//
-// character is Generator::add_character, for Go.
-func character(c int32) string {
-	switch c {
-	case '\'':
-		return `'\''`
-	case '\\':
-		return `'\\'`
-	case '\f':
-		return `'\f'`
-	case '\n':
-		return `'\n'`
-	case '\t':
-		return `'\t'`
-	case '\r':
-		return `'\r'`
-	}
-	switch {
-	case c == ' ' || c >= '!' && c <= '~':
-		return "'" + string(c) + "'"
-	case c < 0:
-		return strconv.Itoa(int(c))
-	}
-	return fmt.Sprintf("0x%02x", c)
+	w.printf("\n")
 }

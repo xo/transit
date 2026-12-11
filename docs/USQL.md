@@ -175,12 +175,11 @@ writes the PostgreSQL grammar and the PL/pgSQL grammar from the manual in
 `grammars/mysql` (D106). Its package adds about 1 MB to a binary (D123).
 `andreasmaierde/tree-sitter-plsql` has not changed since 2023 and has no
 corpus, so xo writes the Oracle grammar from the references of Oracle
-Database 23ai in `grammars/oracle` (D124). One grammar reads SQL and
-PL/SQL, because PL/SQL is not in a quoted string in Oracle. A `/` alone on
-its line ends a statement or a PL/SQL unit, as in a script of SQL*Plus.
-The Oracle grammar reads it as the end of a statement. The Oracle grammar
-reads a whole PL/SQL unit, such as a package body, as one statement. The
-usql grammar reads a line with only `/` as the text of a statement, as
+Database 23ai in `grammars/oracle` (D124). It is a small grammar of D155,
+which reads the tokens of each statement and not its form. One grammar
+reads SQL and PL/SQL, because PL/SQL is not in a quoted string in Oracle.
+A `/` alone on its line ends a statement or a PL/SQL unit, as in a script
+of SQL*Plus. The usql grammar reads a line with only `/` as the text of a statement, as
 psql does (D138). `Crary-Systems/tree-sitter-tsql` covers
 little of Transact-SQL, so xo writes the SQL Server grammar from the
 Transact-SQL reference of SQL Server 2025 in `grammars/sqlserver` (D124).
@@ -261,10 +260,9 @@ for the flag `-dialect`, with these options of `usql.Options`:
 | `cql` | `github.com/xo/transit/grammars/cql` | `DollarQuotes`, `BlockComments`, `SlashComments`, `Batches`, `DashComments` |
 | `generic` | `github.com/xo/transit/grammars/sql` | `BlockComments`, `DashComments` |
 
-usql keeps this match itself. The repository of `cql` has no highlight
-query, so xo wrote the highlight query of its package (D113). xo writes the
-highlight queries of `oracle`, `sqlite3`, `duckdb`, `clickhouse`, `trino`,
-`sqlserver` and `sql` with their grammars. The generic grammar reads names
+usql keeps this match itself. xo writes the highlight queries of
+`oracle`, `cql`, `sqlite3`, `duckdb`, `clickhouse`, `trino`, `sqlserver`
+and `sql` with their grammars (D113, D155). The generic grammar reads names
 in backticks, the comments with `#` and `//`, backslash escapes and strings
 in `$$`, but the dialect `generic` turns on only `BlockComments` and
 `DashComments`. usql chooses these options for each dialect.
@@ -350,9 +348,8 @@ The option does not cover these texts:
    `WHILE`, so the block stays open. A T-SQL `;WITH` right after `BEGIN`
    makes that `BEGIN` a transaction.
 
-The Oracle grammar reads each of these texts of Oracle when it gets the
-whole text. When the usql grammar gives it one part of such a text, the
-Oracle grammar finds an error in that part.
+The Oracle grammar is a small grammar of D155, so it reads each part of
+such a text with no error. It ends a statement at each `;`.
 
 An anonymous block of PL/SQL has no `CREATE`. It starts with `BEGIN` or
 `DECLARE`. In SQLite, MySQL and PostgreSQL, a `BEGIN` with no `CREATE`

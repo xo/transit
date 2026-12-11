@@ -8,22 +8,16 @@ SeLeCt b FrOm u
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))))
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Quoted identifiers
@@ -34,17 +28,13 @@ SELECT "First Name", "select" FROM "My Table" "t";
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier))))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 Identifiers with dollar and number signs
@@ -55,18 +45,16 @@ SELECT v$session.sid, sys.obj# FROM v$session;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Strings with a quote doubled
@@ -77,14 +65,12 @@ SELECT 'it''s', '' FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (string)
-      (string)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 National strings
@@ -95,14 +81,12 @@ SELECT N'abc', n'x' FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (string)
-      (string)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Strings with the alternative quoting
@@ -113,19 +97,17 @@ SELECT q'[it's]', Q'{a}b}', q'(x)', q'<y>', q'!z!', nq'[n]', NQ'#w#' FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (string)
-      (string)
-      (string)
-      (string)
-      (string)
-      (string)
-      (string)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A string with the alternative quoting and a bracket inside
@@ -136,13 +118,11 @@ SELECT q'[a]b]' FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (string)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Numbers
@@ -153,20 +133,18 @@ SELECT 1, 1.5, .5, 1e10, 2.5E-3, 1.5f, 2D, 10e3d FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (number)
-      (number)
-      (number)
-      (number)
-      (number)
-      (number)
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Line comments
@@ -179,16 +157,14 @@ FROM dual; -- end
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (comment)
-      (number)
-      (comment)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))))
+  (statement
+    (keyword)
+    (number)
+    (comment)
+    (number)
+    (comment)
+    (keyword)
+    (identifier))
   (comment))
 
 ================================================================================
@@ -200,16 +176,13 @@ SELECT /*+ FULL(t) */ a /* the column */ FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (comment)
-      (column_reference
-        (identifier))
-      (comment)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (comment)
+    (identifier)
+    (comment)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A slash alone on its line ends a statement
@@ -223,20 +196,18 @@ SELECT 2 FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))))
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier))
+  (statement
+    (operator)))
 
 ================================================================================
 A slash with white space around it
@@ -249,20 +220,17 @@ SELECT 2 FROM dual
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))))
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (keyword)
+    (identifier))
+  (statement
+    (operator)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A slash at the start of the input
@@ -274,13 +242,12 @@ SELECT 1 FROM dual
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (operator)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A slash in an expression is a division
@@ -292,16 +259,13 @@ SELECT 4
 ---
 
 (source_file
-  (select_statement
-    (select
-      (binary_expression
-        (number)
-        (operator)
-        (number))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Empty statements
@@ -313,13 +277,11 @@ Empty statements
 ---
 
 (source_file
-  (select_statement
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Bind variables
@@ -330,21 +292,17 @@ SELECT :name, :1, :b_2 FROM t WHERE a = :x;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (bind_variable)
-      (bind_variable)
-      (bind_variable)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (bind_variable))))))
+  (statement
+    (keyword)
+    (parameter)
+    (parameter)
+    (parameter)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter)))
 
 ================================================================================
 A field of a bind variable
@@ -355,18 +313,16 @@ SELECT :new.salary, :old.id FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (bind_variable)
-        (identifier))
-      (column_reference
-        (bind_variable)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (parameter)
+    (member
+      (identifier))
+    (parameter)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Reserved words after a dot
@@ -377,18 +333,25 @@ SELECT t.level, t.date, s.nextval FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))
+
+================================================================================
+A group that does not close
+:error
+================================================================================
+
+SELECT count( FROM t;
+
+---

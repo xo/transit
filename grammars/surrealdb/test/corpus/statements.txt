@@ -1,0 +1,298 @@
+================================================================================
+Select
+================================================================================
+
+SELECT name, count() AS total, ->knows->person.name AS friends
+FROM ONLY person WHERE age > 18 AND tags CONTAINS 'admin'
+GROUP BY name ORDER BY total DESC LIMIT 10 START 5 FETCH friends TIMEOUT 5s;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (call
+      (identifier))
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)))
+
+================================================================================
+Create, update and upsert
+================================================================================
+
+CREATE person:tobie CONTENT { name: 'Tobie', tags: ['a', 'b'] };
+UPDATE person SET age += 1, active = true WHERE age < 30 RETURN AFTER;
+UPSERT person:jaime MERGE { settings: { marketing: false } };
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (record_id)
+    (keyword)
+    (object
+      (element
+        (identifier)
+        (string))
+      (element
+        (identifier)
+        (array
+          (element
+            (string))
+          (element
+            (string))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (identifier)
+    (operator)
+    (boolean)
+    (keyword)
+    (identifier)
+    (number)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (record_id)
+    (keyword)
+    (object
+      (element
+        (identifier)
+        (object
+          (element
+            (identifier)
+            (boolean)))))))
+
+================================================================================
+Relate and insert
+================================================================================
+
+RELATE person:tobie->wrote->article:one SET time.written = time::now();
+INSERT INTO company (name, founded) VALUES ('SurrealDB', '2021-09-10');
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (record_id)
+    (operator)
+    (identifier)
+    (operator)
+    (record_id)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (path
+      (call
+        (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (string))
+      (element
+        (string)))))
+
+================================================================================
+Delete
+================================================================================
+
+DELETE person WHERE age < 18 RETURN NONE;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (number)
+    (keyword)
+    (null)))
+
+================================================================================
+Define a table and fields
+================================================================================
+
+DEFINE TABLE user SCHEMAFULL PERMISSIONS FOR select WHERE id = $auth.id;
+DEFINE FIELD email ON TABLE user TYPE string ASSERT string::is::email($value);
+DEFINE FIELD tags ON user TYPE option<array<string>> DEFAULT [];
+DEFINE INDEX email ON user FIELDS email UNIQUE;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter)
+    (member
+      (identifier)))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (path
+      (identifier))
+    (path
+      (call
+        (identifier)
+        (element
+          (parameter)))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (array))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)))
+
+================================================================================
+Define a function and an event
+================================================================================
+
+DEFINE FUNCTION fn::greet($name: string) -> string {
+  RETURN "Hello, " + $name + "!";
+};
+DEFINE EVENT changed ON TABLE user WHEN $before.email != $after.email THEN (
+  CREATE log SET user = $value.id, at = time::now()
+);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (path
+      (call
+        (identifier)
+        (element
+          (parameter)
+          (identifier))))
+    (operator)
+    (identifier)
+    (object
+      (element
+        (keyword)
+        (string)
+        (operator)
+        (parameter)
+        (operator)
+        (string))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (parameter)
+    (member
+      (identifier))
+    (operator)
+    (parameter)
+    (member
+      (identifier))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (operator)
+        (parameter)
+        (member
+          (identifier)))
+      (element
+        (keyword)
+        (operator)
+        (identifier)
+        (path
+          (call
+            (identifier)))))))

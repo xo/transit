@@ -1,0 +1,175 @@
+================================================================================
+Casts and closures
+================================================================================
+
+RETURN <int> "42", <record<person>> "person:tobie", <future> { time::now() };
+LET $double = |$n: number| $n * 2;
+RETURN $double(21);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (string)
+    (identifier)
+    (identifier)
+    (string)
+    (identifier)
+    (object
+      (element
+        (identifier)
+        (path
+          (call
+            (identifier))))))
+  (statement
+    (keyword)
+    (parameter)
+    (operator)
+    (operator)
+    (parameter)
+    (identifier)
+    (operator)
+    (parameter)
+    (operator)
+    (number))
+  (statement
+    (keyword)
+    (parameter)
+    (list
+      (element
+        (number)))))
+
+================================================================================
+Blocks and conditions
+================================================================================
+
+IF $x > 10 {
+  RETURN 'big';
+} ELSE IF $x > 5 {
+  RETURN 'medium';
+} ELSE {
+  RETURN 'small';
+};
+FOR $p IN (SELECT * FROM person) { UPDATE $p SET seen = true; };
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (parameter)
+    (number)
+    (object
+      (element
+        (keyword)
+        (string)))
+    (keyword)
+    (keyword)
+    (parameter)
+    (number)
+    (object
+      (element
+        (keyword)
+        (string)))
+    (keyword)
+    (object
+      (element
+        (keyword)
+        (string))))
+  (statement
+    (keyword)
+    (parameter)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (operator)
+        (keyword)
+        (identifier)))
+    (object
+      (element
+        (keyword)
+        (parameter)
+        (keyword)
+        (identifier)
+        (operator)
+        (boolean)))))
+
+================================================================================
+Transactions and use
+================================================================================
+
+BEGIN TRANSACTION;
+USE NS test DB test;
+COMMIT TRANSACTION;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)))
+
+================================================================================
+Graph paths and idioms
+================================================================================
+
+SELECT ->purchased->product<-purchased<-person->purchased->product AS also
+FROM person:tobie;
+SELECT owner.{ id, name }, tags[WHERE value = 'a'], friends.*.name FROM user;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (record_id))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (object
+        (element
+          (identifier))
+        (element
+          (identifier))))
+    (identifier)
+    (array
+      (element
+        (keyword)
+        (keyword)
+        (operator)
+        (string)))
+    (identifier)
+    (member
+      (operator))
+    (member
+      (identifier))
+    (keyword)
+    (identifier)))

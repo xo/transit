@@ -1,54 +1,34 @@
-CREATE TABLE hr.t (id NUMBER CONSTRAINT t_pk PRIMARY KEY, name VARCHAR2(20) DEFAULT 'x' NOT NULL) TABLESPACE users;
+CREATE TABLE hr.emp (id NUMBER(10) PRIMARY KEY, name VARCHAR2(100) NOT NULL, kind t_kind);
 -- <- keyword.statement
 --     ^ keyword
 --           ^ module
 --              ^ type
---                 ^ variable.member
---                    ^ type.builtin
---                           ^ keyword
---                                      ^ label
---                                           ^ keyword
---                                                        ^ variable.member
---                                                             ^ type.builtin
---                                                                          ^ keyword
---                                                                                  ^ string
---                                                                                      ^ keyword
---                                                                                                ^ keyword
---                                                                                                           ^ keyword
-CREATE UNIQUE INDEX t_ix ON t (name DESC) LOCAL;
---     ^ keyword
---                  ^ type
---                       ^ keyword
---                          ^ type
---                             ^ variable.member
---                                  ^ keyword
---                                        ^ keyword
-ALTER TABLE t ADD CONSTRAINT t_fk FOREIGN KEY (a) REFERENCES p (id) ON DELETE CASCADE;
--- <- keyword.statement
---            ^ keyword.statement
---                           ^ label
---                                ^ keyword
---                                            ^ punctuation.bracket
---                                                ^ keyword
---                                                           ^ type
---                                                                            ^ keyword
-DROP TABLE IF EXISTS t CASCADE CONSTRAINTS PURGE;
--- <- keyword.statement
---         ^ keyword
---                   ^ type
---                     ^ keyword
---                                         ^ keyword
-CREATE OR REPLACE TYPE person_t AS OBJECT (name VARCHAR2(20), MEMBER FUNCTION get_name RETURN VARCHAR2);
---        ^ keyword
---                     ^ type
+--                   ^ variable.member
+--                      ^ type.builtin
+--                             ^ number
 --                                 ^ keyword
---                                         ^ variable.member
---                                                            ^ keyword
---                                                                            ^ function
---                                                                                     ^ keyword
-CREATE SEQUENCE s START WITH 1 NOCACHE;
---     ^ keyword
---              ^ type
+--                                         ^ keyword
+--                                              ^ variable.member
+--                                                   ^ type.builtin
+--                                                                           ^ variable.member
+--                                                                                ^ type
+CREATE OR REPLACE TYPE point_t AS OBJECT (x NUMBER, y NUMBER);
+-- <- keyword.statement
+--     ^ keyword.operator
+--        ^ keyword
 --                ^ keyword
---                           ^ number
---                             ^ keyword
+--                     ^ variable
+--                                        ^ variable.member
+--                                          ^ type.builtin
+CREATE INDEX emp_ix ON emp (name) TABLESPACE users; -- a comment
+--     ^ keyword
+--           ^ type
+--                  ^ keyword
+--                                ^ variable
+--                                                  ^ comment
+DROP VIEW IF EXISTS v;
+-- <- keyword.statement
+--   ^ keyword
+--        ^ keyword.conditional
+--           ^ keyword.operator
+--                  ^ type

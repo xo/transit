@@ -14,8 +14,8 @@ import (
 )
 
 // This example parses a text of the grammar surrealql, the input of the corpus
-// case "misc/comments :: this is a comment", and prints its tree. Then it
-// compiles each query of the package, and prints the number of its patterns.
+// case "misc/Blocks and conditions", and prints its tree. Then it compiles each
+// query of the package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := surrealdb.Language()
 	parser := transit.NewParser()
@@ -23,7 +23,14 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	src := []byte(`
-42
+IF $x > 10 {
+  RETURN 'big';
+} ELSE IF $x > 5 {
+  RETURN 'medium';
+} ELSE {
+  RETURN 'small';
+};
+FOR $p IN (SELECT * FROM person) { UPDATE $p SET seen = true; };
 `)
 	tree, err := parser.Parse(context.Background(), src, nil)
 	if err != nil {
@@ -49,6 +56,6 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	// Output:
-	// (SurrealQL (Number (Int)))
-	// patterns in queries/highlights.scm: 40
+	// (source_file (statement (keyword) (parameter) (number) (object (element (keyword) (string))) (keyword) (keyword) (parameter) (number) (object (element (keyword) (string))) (keyword) (object (element (keyword) (string)))) (statement (keyword) (parameter) (keyword) (list (element (keyword) (operator) (keyword) (identifier))) (object (element (keyword) (parameter) (keyword) (identifier) (operator) (boolean)))))
+	// patterns in queries/highlights.scm: 29
 }

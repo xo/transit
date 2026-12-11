@@ -7,59 +7,67 @@ SELECT CAST(a AS VARCHAR2(10)), CAST(b AS VARCHAR2(10 CHAR)), CAST(c AS NUMBER(1
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)
+            (identifier)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (operator))
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)
+            (identifier)))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The types of dates and intervals
@@ -70,60 +78,74 @@ SELECT CAST(a AS DATE), CAST(b AS TIMESTAMP(6)), CAST(c AS TIMESTAMP WITH TIME Z
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (interval_qualifier
-              (type_modifiers
-                (number))))))
-      (function_call
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (interval_qualifier
-              (type_modifiers
-                (number))
-              (type_modifiers
-                (number))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The types of the standard
@@ -134,71 +156,79 @@ SELECT CAST(a AS DOUBLE PRECISION), CAST(b AS CHARACTER VARYING(10)), CAST(c AS 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)
-              (number)))))
-      (function_call
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The other types
@@ -209,70 +239,67 @@ SELECT CAST(a AS BINARY_FLOAT), CAST(b AS RAW(16)), CAST(c AS ROWID), CAST(d AS 
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (type_modifiers
-              (number)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (function_call
+        (keyword)
+        (keyword)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier)
-            (type_modifiers
-              (number)
-              (identifier)))))
-      (function_call
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (identifier)))))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (identifier)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A user-defined type with a schema
@@ -283,27 +310,24 @@ SELECT CAST(MULTISET(SELECT a FROM u) AS hr.num_list) FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
-        (identifier)
-        (arguments
-          (multiset_expression
-            (subquery
-              (select
-                (column_reference
-                  (identifier))
-                (from_clause
-                  (table_reference
-                    (object_reference
-                      (identifier)))))))
-          (type
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (call
+          (identifier)
+          (element
+            (keyword)
             (identifier)
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+            (keyword)
+            (identifier)))
+        (keyword)
+        (identifier)
+        (member
+          (identifier))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The type of a column and of a row
@@ -314,24 +338,23 @@ SELECT CAST(a AS t.a%TYPE), CAST(b AS t%ROWTYPE) FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier)
-            (identifier))))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (member
+          (identifier))
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)))
+    (keyword)
+    (identifier)))

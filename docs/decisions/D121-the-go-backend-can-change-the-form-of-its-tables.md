@@ -1,6 +1,6 @@
 # D121. The Go backend can change the form of its tables
 
-Status: Decided, amends D74.
+Status: Decided, amends D74, amended by D154.
 
 D74 chose Go literals for the tables that the Go backend writes. The
 PostgreSQL grammar package has a `parser.go` of 510,701 lines, and 432,086 of

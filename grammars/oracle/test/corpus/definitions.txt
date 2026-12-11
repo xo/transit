@@ -9,44 +9,50 @@ CREATE BITMAP INDEX emp_dept_bx ON employees (department_id) LOCAL NOLOGGING;
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier)
-      (identifier))
-    (index_column
-      (column_reference
-        (identifier)))
-    (index_column
-      (column_reference
-        (identifier)))
+  (statement
     (keyword)
-    (keyword))
-  (create_index_statement
-    (object_reference
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (function_call
+    (list
+      (element
+        (identifier))
+      (element
         (identifier)
-        (arguments
-          (column_reference
+        (keyword)))
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
             (identifier)))))
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
+    (identifier)
     (keyword)
-    (keyword))
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)))
-    (keyword)
-    (keyword)))
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE INDEX with options
@@ -60,50 +66,64 @@ CREATE INDEX cl_ix ON CLUSTER emp_dept;
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)))
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (string))
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
-        (identifier)))
-    (keyword)
-    (keyword))
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
+    (identifier)
+    (member
       (identifier))
     (identifier)
-    (index_column
-      (field_expression
-        (column_reference
-          (identifier)
-          (identifier)
+    (list
+      (element
+        (string))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (member
           (identifier))
-        (function_call
-          (identifier)
-          (arguments)))))
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))))
+        (member
+          (identifier))
+        (member
+          (call
+            (identifier))))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE INDEX partitioned
@@ -115,40 +135,62 @@ CREATE INDEX s_lx ON sales (amount) LOCAL (PARTITION p1 TABLESPACE a, PARTITION 
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)))
     (keyword)
-    (table_partitioning
-      (column_list
-        (identifier))
-      (partition_definition
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (list
+      (element
+        (keyword)
         (identifier)
-        (number))
-      (partition_definition
-        (identifier))))
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (number))))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier))))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)))
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)))))
 
 ================================================================================
 CREATE BITMAP JOIN INDEX
@@ -159,26 +201,32 @@ CREATE BITMAP INDEX sales_cust_bjx ON sales (c.cust_city) FROM sales s, customer
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
-        (identifier)))
+        (member
+          (identifier))))
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)))
 
 ================================================================================
 CREATE VECTOR INDEX
@@ -189,29 +237,34 @@ CREATE VECTOR INDEX v_ix ON docs (v) ORGANIZATION INMEMORY NEIGHBOR GRAPH DISTAN
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (index_column
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
+    (identifier)
+    (identifier)
     (number)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (number)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (number)))))
 
 ================================================================================
 CREATE VIEW
@@ -222,26 +275,27 @@ CREATE OR REPLACE VIEW emp_v AS SELECT employee_id, last_name FROM employees WHE
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
-      (identifier))
-    (select
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number)))
-      (subquery_restriction
-        (identifier)))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE VIEW with columns and options
@@ -254,33 +308,51 @@ CREATE OR REPLACE FORCE EDITIONABLE VIEW hr.emp_v (id, name, CONSTRAINT emp_v_pk
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
-      (identifier)
-      (identifier))
-    (column_definition
-      (identifier))
-    (column_definition
-      (identifier))
-    (table_constraint
-      (identifier)
-      (column_list
-        (identifier)))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
     (identifier)
-    (annotations
-      (annotation
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
         (string)))
-    (select
-      (column_reference
-        (identifier))
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (subquery_restriction))))
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)))
 
 ================================================================================
 CREATE VIEW IF NOT EXISTS
@@ -291,15 +363,18 @@ CREATE VIEW IF NOT EXISTS v AS SELECT 1 FROM dual;
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
-      (identifier))
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE JSON RELATIONAL DUALITY VIEW
@@ -316,57 +391,72 @@ CREATE OR REPLACE JSON RELATIONAL DUALITY VIEW dept_dv AS
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
-      (identifier))
-    (select
-      (json_constructor
-        (keyword)
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (object
+      (element
         (string)
-        (column_reference
-          (identifier)
-          (identifier))
-        (string)
-        (column_reference
-          (identifier)
-          (identifier))
-        (string)
-        (subquery
-          (select
-            (function_call
-              (identifier)
-              (arguments
-                (json_constructor
-                  (keyword)
-                  (string)
-                  (column_reference
-                    (identifier)
-                    (identifier))
-                  (string)
-                  (column_reference
-                    (identifier)
-                    (identifier)))))
-            (from_clause
-              (table_reference
-                (object_reference
-                  (identifier))
-                (identifier)))
-            (subquery_restriction)
-            (where_clause
-              (binary_expression
-                (column_reference
-                  (identifier)
-                  (identifier))
-                (operator)
-                (column_reference
-                  (identifier)
-                  (identifier)))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
+        (identifier)
+        (member
           (identifier)))
-      (subquery_restriction))))
+      (element
+        (string)
+        (identifier)
+        (member
+          (identifier))
+        (keyword)
+        (identifier))
+      (element
+        (string)
+        (list
+          (element
+            (keyword)
+            (call
+              (identifier)
+              (element
+                (identifier)
+                (object
+                  (element
+                    (string)
+                    (identifier)
+                    (member
+                      (identifier)))
+                  (element
+                    (string)
+                    (identifier)
+                    (member
+                      (identifier))))))
+            (keyword)
+            (identifier)
+            (identifier)
+            (keyword)
+            (keyword)
+            (keyword)
+            (keyword)
+            (identifier)
+            (member
+              (identifier))
+            (operator)
+            (identifier)
+            (member
+              (identifier))))))
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)))
 
 ================================================================================
 CREATE MATERIALIZED VIEW
@@ -379,33 +469,34 @@ CREATE MATERIALIZED VIEW sales_mv
 ---
 
 (source_file
-  (create_materialized_view_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
-    (select
-      (column_reference
-        (identifier))
-      (aliased_expression
-        (function_call
-          (identifier)
-          (arguments
-            (column_reference
-              (identifier))))
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (group_by_clause
-        (column_reference
-          (identifier))))))
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE MATERIALIZED VIEW with a refresh time
@@ -416,11 +507,13 @@ CREATE MATERIALIZED VIEW m REFRESH COMPLETE START WITH SYSDATE NEXT SYSDATE + 1/
 ---
 
 (source_file
-  (create_materialized_view_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)
     (keyword)
     (keyword)
@@ -433,14 +526,12 @@ CREATE MATERIALIZED VIEW m REFRESH COMPLETE START WITH SYSDATE NEXT SYSDATE + 1/
     (keyword)
     (keyword)
     (keyword)
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)
-            (database_link
-              (identifier))))))))
+    (keyword)
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE MATERIALIZED VIEW on a prebuilt table
@@ -451,18 +542,26 @@ CREATE MATERIALIZED VIEW m2 ON PREBUILT TABLE WITH REDUCED PRECISION REFRESH FOR
 ---
 
 (source_file
-  (create_materialized_view_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE MATERIALIZED VIEW LOG
@@ -473,16 +572,23 @@ CREATE MATERIALIZED VIEW LOG ON sales WITH ROWID, SEQUENCE (region, amount) INCL
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
     (keyword)
-    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
     (keyword)))
 
 ================================================================================
@@ -495,9 +601,11 @@ CREATE SEQUENCE IF NOT EXISTS s2 SCALE EXTEND SESSION;
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
     (keyword)
     (keyword)
@@ -505,19 +613,23 @@ CREATE SEQUENCE IF NOT EXISTS s2 SCALE EXTEND SESSION;
     (keyword)
     (keyword)
     (number)
-    (keyword)
+    (identifier)
     (operator)
     (number)
-    (keyword)
+    (identifier)
     (number)
-    (keyword)
+    (identifier)
     (keyword)
     (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)))
 
 ================================================================================
@@ -530,22 +642,30 @@ CREATE SYNONYM r FOR scott.t@remote.example.com;
 ---
 
 (source_file
-  (create_synonym_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
       (identifier)))
-  (create_synonym_statement
-    (object_reference
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
-      (identifier)
-      (identifier)
-      (database_link
-        (identifier)
-        (identifier)
-        (identifier)))))
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (identifier))))
 
 ================================================================================
 CREATE DATABASE LINK
@@ -556,14 +676,20 @@ CREATE SHARED PUBLIC DATABASE LINK remote.example.com CONNECT TO scott IDENTIFIE
 ---
 
 (source_file
-  (create_statement
-    (database_link
-      (identifier)
-      (identifier)
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (member
       (identifier))
     (keyword)
     (keyword)
-    (keyword)
+    (identifier)
     (keyword)
     (keyword)
     (identifier)
@@ -580,13 +706,19 @@ CREATE LIBRARY ext_lib AS '/u01/lib/ext.so';
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
     (string))
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
     (string)))
 
 ================================================================================
@@ -599,31 +731,34 @@ CREATE USER ext IDENTIFIED EXTERNALLY AS 'cn=ext';
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
     (identifier)
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (number)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
-    (keyword)
+    (identifier)
     (keyword)
     (string)))
 
@@ -637,21 +772,23 @@ CREATE PROFILE app_prof LIMIT SESSIONS_PER_USER 2 PASSWORD_LIFE_TIME 180 FAILED_
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
     (keyword)
     (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
+    (identifier)
     (number)
-    (keyword)
+    (identifier)
     (number)
-    (keyword)
-    (keyword)))
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE TABLESPACE
@@ -663,36 +800,40 @@ CREATE TEMPORARY TABLESPACE temp2 TEMPFILE '/u01/temp02.dbf' SIZE 50M;
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (string)
+    (identifier)
+    (number)
+    (identifier)
+    (identifier)
+    (keyword)
     (keyword)
     (number)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
     (keyword)
-    (keyword)
-    (keyword)
-    (number)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
-    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (string)
-    (keyword)
+    (identifier)
     (number)
-    (keyword)))
+    (identifier)))
 
 ================================================================================
 CREATE CLUSTER
@@ -703,18 +844,25 @@ CREATE CLUSTER emp_dept (department_id NUMBER(4)) SIZE 512 STORAGE (INITIAL 100K
 ---
 
 (source_file
-  (create_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (identifier)
     (number)
-    (keyword)
-    (number)
-    (keyword)
-    (keyword)
-    (number)
-    (keyword)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (number)
+        (identifier)))))
 
 ================================================================================
 CREATE other objects
@@ -731,83 +879,100 @@ CREATE PFILE = '/tmp/init.ora' FROM SPFILE;
 ---
 
 (source_file
-  (create_statement
-    (object_reference
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (operator)
+    (list
+      (element
+        (string))
+      (element
+        (string))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
     (keyword)
     (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (database_link
+    (identifier)
+    (member
       (identifier))
     (keyword)
     (string)
-    (string))
-  (create_statement
-    (object_reference
-      (identifier))
+    (identifier)
+    (identifier)
+    (keyword))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
     (keyword)
+    (call
+      (identifier)
+      (element
+        (keyword)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
+    (call
+      (identifier)
+      (element
+        (keyword))))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword)
+    (identifier))
+  (statement
     (keyword)
-    (keyword)
+    (identifier)
+    (operator)
     (string)
     (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (object_reference
-      (identifier))
-    (select
-      (function_call
-        (identifier)
-        (arguments
-          (pseudocolumn)))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (group_by_clause
-        (function_call
-          (identifier)
-          (arguments
-            (pseudocolumn))))))
-  (create_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword))
-  (create_statement
-    (string)
-    (keyword)
-    (keyword)))
+    (identifier)))
 
 ================================================================================
 CREATE TYPE as an object
@@ -826,49 +991,84 @@ CREATE OR REPLACE TYPE person_t FORCE AUTHID DEFINER AS OBJECT (
 ---
 
 (source_file
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (type_attribute
-      (identifier)
-      (type))
-    (type_attribute
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (type_method
-      (identifier)
-      (parameters
-        (parameter_declaration
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (call
           (identifier)
-          (type
+          (element
+            (number))))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (keyword)
+            (keyword)
+            (keyword)
+            (identifier))
+          (element
+            (identifier)
             (identifier)))
-        (parameter_declaration
-          (identifier)
-          (type))))
-    (type_method
-      (identifier)
-      (type))
-    (type_method
-      (identifier)
-      (parameters
-        (parameter_declaration
-          (identifier)
-          (type)
-          (string))))
-    (type_method
-      (identifier)
-      (parameters
-        (parameter_declaration
-          (identifier)
-          (type)
-          (number)))
-      (type
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (keyword)
+            (identifier)
+            (keyword)
+            (string))))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (identifier)
+            (operator)
+            (number)))
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
         (identifier)))
-    (type_method
-      (identifier)
-      (type))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TYPE under another type
@@ -879,19 +1079,29 @@ CREATE TYPE student_t UNDER person_t (school VARCHAR2(50), OVERRIDING MEMBER FUN
 ---
 
 (source_file
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (type_attribute
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (type_method
-      (identifier)
-      (type))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number))))
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TYPE as a collection
@@ -905,25 +1115,44 @@ CREATE TYPE incomplete_t;
 ---
 
 (source_file
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (number)
-    (type
-      (type_modifiers
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (number)))
+    (keyword)
+    (call
+      (identifier)
+      (element
         (number))))
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (type
-      (identifier)))
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (type))
-  (create_type_statement
-    (object_reference
-      (identifier))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (null))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE DOMAIN
@@ -938,101 +1167,148 @@ CREATE FLEXIBLE DOMAIN temp_d (val, unit) CHOOSE DOMAIN USING (u VARCHAR2(1)) FR
 ---
 
 (source_file
-  (create_domain_statement
-    (object_reference
-      (identifier))
-    (type
-      (type_modifiers
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
         (number)))
-    (column_constraint
-      (identifier)
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
             (identifier))
-          (string))))
-    (function_call
+          (element
+            (string)))))
+    (identifier)
+    (call
       (identifier)
-      (arguments
-        (column_reference
-          (identifier))))
-    (function_call
+      (element
+        (identifier)))
+    (keyword)
+    (call
       (identifier)
-      (arguments
-        (column_reference
-          (identifier))))
-    (annotations
-      (annotation
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
         (identifier)
         (string))))
-  (create_domain_statement
-    (object_reference
-      (identifier))
-    (type
-      (type_modifiers
-        (number)))
-    (default_clause
-      (number))
-    (column_constraint))
-  (create_domain_statement
-    (object_reference
-      (identifier))
-    (enum_item
-      (identifier)
-      (string))
-    (enum_item
-      (identifier)
-      (string))
-    (enum_item
-      (identifier)))
-  (create_domain_statement
-    (object_reference
-      (identifier))
+  (statement
+    (keyword)
     (identifier)
-    (type
-      (type_modifiers
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
         (number)))
     (identifier)
-    (type
-      (type_modifiers
-        (number)))
-    (column_constraint
-      (identifier)
-      (is_expression
-        (column_reference
-          (identifier))
-        (null))))
-  (create_domain_statement
-    (object_reference
-      (identifier))
-    (column_list
-      (identifier)
-      (identifier))
+    (keyword)
+    (keyword)
+    (null)
+    (number)
+    (keyword)
+    (null))
+  (statement
+    (keyword)
     (identifier)
-    (type
-      (type_modifiers
-        (number)))
-    (parenthesized_expression
-      (case_expression
-        (column_reference
-          (identifier))
-        (when_clause
-          (string)
-          (function_call
-            (identifier)
-            (arguments
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier)))))
-        (function_call
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (string))
+      (element
+        (identifier)
+        (operator)
+        (string))
+      (element
+        (identifier))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (call
           (identifier)
-          (arguments
-            (column_reference
-              (identifier))
-            (column_reference
-              (identifier))))))))
+          (element
+            (number))))
+      (element
+        (identifier)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (keyword)
+        (null))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (string)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (identifier))
+          (element
+            (identifier)))
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (identifier))
+          (element
+            (identifier)))
+        (keyword)))))
 
 ================================================================================
 CREATE PROPERTY GRAPH
@@ -1053,43 +1329,78 @@ CREATE PROPERTY GRAPH IF NOT EXISTS bank_graph
 ---
 
 (source_file
-  (create_property_graph_statement
-    (object_reference
-      (identifier))
-    (graph_element_table
-      (object_reference
-        (identifier))
-      (column_list
-        (identifier))
-      (identifier)
-      (column_reference
-        (identifier))
-      (aliased_expression
-        (column_reference
-          (identifier))
-        (identifier)))
-    (graph_element_table
-      (object_reference
-        (identifier))
-      (identifier)
-      (column_list
-        (identifier)))
-    (graph_element_table
-      (object_reference
-        (identifier))
-      (column_list
-        (identifier))
-      (column_list
-        (identifier))
-      (identifier)
-      (column_list
-        (identifier))
-      (column_list
-        (identifier))
-      (identifier)
-      (column_list
-        (identifier))
-      (identifier))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier))
+          (element
+            (identifier)
+            (keyword)
+            (identifier))))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier)))))
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)))))
 
 ================================================================================
 CREATE SCHEMA AUTHORIZATION
@@ -1103,29 +1414,32 @@ CREATE SCHEMA AUTHORIZATION hr
 ---
 
 (source_file
-  (create_schema_statement
+  (statement
+    (keyword)
     (identifier)
-    (create_table_statement
-      (object_reference
-        (identifier))
-      (column_definition
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
-        (type)))
-    (create_view_statement
-      (object_reference
-        (identifier))
-      (select
-        (column_reference
-          (identifier))
-        (from_clause
-          (table_reference
-            (object_reference
-              (identifier))))))
-    (grant_statement
-      (privilege)
-      (object_reference
-        (identifier))
-      (identifier))))
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 ALTER statements of other objects
@@ -1151,114 +1465,144 @@ ALTER DOMAIN email_d ADD DISPLAY UPPER(email_d);
 ---
 
 (source_file
-  (alter_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
     (number)
-    (keyword)
+    (identifier)
     (number))
-  (alter_statement
-    (object_reference
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (string)
+    (identifier)
+    (number)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (member
       (identifier))
     (keyword)
     (keyword)
     (identifier)
     (keyword)
     (keyword)
+    (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (number)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (string)
-    (keyword)
-    (number)
-    (keyword))
-  (alter_statement
-    (keyword))
-  (alter_statement
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_statement
-    (database_link
-      (identifier)
-      (identifier)
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
+    (identifier)
     (number))
-  (alter_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))))
 
 ================================================================================
 DROP statements
@@ -1287,84 +1631,120 @@ DROP DATABASE;
 ---
 
 (source_file
-  (drop_statement
-    (object_reference
-      (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
     (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (member
       (identifier))
-    (keyword)
-    (keyword))
-  (drop_statement
-    (object_reference
+    (member
       (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier))
-    (keyword))
-  (drop_statement
-    (object_reference
-      (identifier))
-    (keyword))
-  (drop_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (drop_statement
-    (object_reference
-      (identifier))
-    (keyword))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (database_link
-      (identifier)
-      (identifier)
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword))
-  (drop_statement
-    (object_reference
-      (identifier)))
-  (drop_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword))
-  (drop_statement))
+    (identifier)))
 
 ================================================================================
 ASSOCIATE and DISASSOCIATE STATISTICS
@@ -1378,33 +1758,64 @@ DISASSOCIATE STATISTICS FROM PACKAGES app_pkg FORCE;
 ---
 
 (source_file
-  (associate_statistics_statement
-    (column_reference
-      (identifier)
-      (identifier)
+  (statement
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (member
       (identifier))
-    (column_reference
-      (identifier)
+    (member
       (identifier))
-    (object_reference
+    (identifier)
+    (member
       (identifier))
-    (number)
-    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))))
+  (statement
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
     (number))
-  (associate_statistics_statement
-    (object_reference
+  (statement
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
-      (identifier)
-      (identifier))
-    (number))
-  (associate_statistics_statement
-    (object_reference
-      (identifier)
-      (identifier)))
-  (disassociate_statistics_statement
-    (object_reference
-      (identifier))))
+    (keyword)
+    (null)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE INDEX with quoted names and FILTER BY
@@ -1415,26 +1826,32 @@ CREATE INDEX "CTX"."IX" ON "CTX"."DOCS" ("TEXT") INDEXTYPE IS "CTXSYS"."CONTEXT"
 ---
 
 (source_file
-  (create_index_statement
-    (object_reference
-      (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
-      (identifier)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (index_column
-      (column_reference
+    (list
+      (element
         (identifier)))
+    (identifier)
     (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
     (keyword)
     (identifier)
     (identifier)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (string)))
+    (identifier)
+    (list
+      (element
+        (string)))))
 
 ================================================================================
 CREATE VIEW of an object type
@@ -1446,37 +1863,50 @@ CREATE OR REPLACE VIEW db_summary OF XMLType WITH OBJECT ID ('DB_SUMMARY') AS SE
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (object_reference
+    (identifier)
+    (member
       (identifier))
-    (column_reference
-      (identifier))
-    (select
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
-        (identifier)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
-          (identifier)))))
-  (create_view_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (string)
-    (select
-      (number)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (string)))
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TYPE with REF attributes
@@ -1488,25 +1918,32 @@ CREATE TYPE cat_list AS TABLE OF REF category_typ;
 ---
 
 (source_file
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (type_attribute
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (type_attribute
-      (identifier)
-      (type
-        (object_reference
-          (identifier)))))
-  (create_type_statement
-    (object_reference
-      (identifier))
-    (type
-      (object_reference
-        (identifier)))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number))))
+      (element
+        (identifier)
+        (identifier)
+        (identifier))))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE JSON DUALITY VIEW with an array in brackets
@@ -1519,42 +1956,50 @@ CREATE JSON DUALITY VIEW team_dv AS
 ---
 
 (source_file
-  (create_view_statement
-    (object_reference
-      (identifier))
-    (select
-      (json_constructor
-        (keyword)
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (object
+      (element
         (string)
-        (column_reference
-          (identifier)
-          (identifier))
-        (string)
-        (select
-          (json_constructor
-            (keyword)
-            (string)
-            (column_reference
-              (identifier)
-              (identifier)))
-          (from_clause
-            (table_reference
-              (object_reference
-                (identifier))
-              (identifier)))
-          (subquery_restriction)
-          (where_clause
-            (binary_expression
-              (column_reference
-                (identifier)
-                (identifier))
-              (operator)
-              (column_reference
-                (identifier)
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))
+        (identifier)
+        (member
           (identifier)))
-      (subquery_restriction))))
+      (element
+        (string)
+        (array
+          (element
+            (keyword)
+            (identifier)
+            (object
+              (element
+                (string)
+                (identifier)
+                (member
+                  (identifier))))
+            (keyword)
+            (identifier)
+            (identifier)
+            (keyword)
+            (keyword)
+            (keyword)
+            (identifier)
+            (member
+              (identifier))
+            (operator)
+            (identifier)
+            (member
+              (identifier))))))
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)))

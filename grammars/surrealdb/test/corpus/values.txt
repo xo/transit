@@ -1,0 +1,166 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+RETURN 1; // another comment
+# a third comment
+RETURN /* a block
+comment */ 2;
+
+---
+
+(source_file
+  (comment)
+  (statement
+    (keyword)
+    (number))
+  (comment)
+  (comment)
+  (statement
+    (keyword)
+    (comment)
+    (number)))
+
+================================================================================
+Strings
+================================================================================
+
+RETURN 'it\'s', "a \"b\"", r"person:tobie", d"2024-01-01T00:00:00Z",
+  u"0190a7ec-5b47-7000-8000-000000000000", $"hello {name}";
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)
+    (string)))
+
+================================================================================
+Numbers and durations
+================================================================================
+
+RETURN 1, -2, 3.5, 1e10, 1.5dec, 10f, 1h30m, 2w, 500ms;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Constants
+================================================================================
+
+RETURN true, FALSE, NONE, null;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (boolean)
+    (boolean)
+    (null)
+    (null)))
+
+================================================================================
+Record IDs
+================================================================================
+
+SELECT * FROM person:tobie, person:100, person:⟨a b⟩, temp:[1, 2];
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (record_id)
+    (record_id)
+    (record_id)
+    (identifier)
+    (array
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Names in backticks
+================================================================================
+
+SELECT `my field` FROM `my table`;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Parameters
+================================================================================
+
+LET $name = 'Tobie';
+SELECT * FROM person WHERE name = $name AND tags[$] = $parent.tag;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (parameter)
+    (operator)
+    (string))
+  (statement
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (parameter)
+    (keyword)
+    (identifier)
+    (array
+      (element
+        (parameter)))
+    (operator)
+    (parameter)
+    (member
+      (identifier))))
+
+================================================================================
+A statement with no semicolon
+================================================================================
+
+INFO FOR DB
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)))

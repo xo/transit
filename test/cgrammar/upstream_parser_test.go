@@ -2010,7 +2010,7 @@ func TestGrammarThatShouldHangAndNotSegfault(t *testing.T) {
 		if err := cmd.Process.Kill(); err != nil {
 			t.Fatal(err)
 		}
-		<-done
+		<-done //nolint:errcheck // the process was killed, so its error is expected
 	}
 }
 

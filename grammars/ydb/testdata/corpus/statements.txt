@@ -1,0 +1,490 @@
+================================================================================
+Select
+================================================================================
+
+SELECT DISTINCT a, COUNT(*) AS n FROM plato.Input AS t
+LEFT JOIN `other` AS o ON t.key = o.key
+WHERE t.value LIKE 'a%' AND t.x BETWEEN 1 AND 10
+GROUP BY a HAVING n > 1 ORDER BY n DESC LIMIT 10 OFFSET 5;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (number)
+    (keyword)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (number)))
+
+================================================================================
+Insert, upsert and replace
+================================================================================
+
+INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y');
+UPSERT INTO t SELECT * FROM s;
+REPLACE INTO t (a) VALUES (3);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (string)))
+    (list
+      (element
+        (number))
+      (element
+        (string))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (number)))))
+
+================================================================================
+Update and delete
+================================================================================
+
+UPDATE t SET a = a + 1 WHERE b = 2 RETURNING a;
+DELETE FROM t WHERE a IS NULL;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (null)))
+
+================================================================================
+Create a table
+================================================================================
+
+CREATE TABLE IF NOT EXISTS series (
+  series_id Uint64 NOT NULL,
+  title Utf8,
+  info Optional<Json>,
+  tags List<String>,
+  INDEX idx GLOBAL ON (title),
+  PRIMARY KEY (series_id)
+) WITH (AUTO_PARTITIONING_BY_SIZE = ENABLED, TTL = Interval("P1D") ON created);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (null))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier)
+        (operator))
+      (element
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier)
+        (operator))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (identifier))))
+      (element
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)))))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (identifier))
+      (element
+        (identifier)
+        (operator)
+        (call
+          (identifier)
+          (element
+            (string)))
+        (keyword)
+        (identifier)))))
+
+================================================================================
+Alter and drop
+================================================================================
+
+ALTER TABLE t ADD COLUMN c Utf8, DROP COLUMN d;
+DROP TABLE t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Modules and lambdas
+================================================================================
+
+$f = ($x, $y) -> { $z = $x + 1; RETURN $z * 2; };
+SELECT String::ToUpper(name), Math::Pi(), $f(a) FROM t;
+
+---
+
+(source_file
+  (statement
+    (parameter)
+    (operator)
+    (list
+      (element
+        (parameter))
+      (element
+        (parameter)))
+    (operator)
+    (object
+      (element
+        (parameter)
+        (operator)
+        (parameter)
+        (operator)
+        (number))
+      (element
+        (keyword)
+        (parameter)
+        (operator)
+        (number))))
+  (statement
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (identifier)
+    (call
+      (identifier))
+    (parameter)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)))
+
+================================================================================
+Structs, lists and dicts
+================================================================================
+
+SELECT <|a: 1, b: 'x'|> AS s, [1, 2, 3] AS l, {'k': 1} AS d, (1, 'a') AS t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (object
+      (element
+        (identifier)
+        (number))
+      (element
+        (identifier)
+        (string)))
+    (keyword)
+    (identifier)
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (object
+      (element
+        (string)
+        (number)))
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (number))
+      (element
+        (string)))
+    (keyword)
+    (identifier)))
+
+================================================================================
+Cast and case
+================================================================================
+
+SELECT CAST(a AS Int32), CASE WHEN b > 0 THEN 'pos' ELSE 'neg' END,
+  IF(c, 1, 2), c ?? 0 FROM t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (string)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
+        (number))
+      (element
+        (number)))
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Pragma and use
+================================================================================
+
+PRAGMA TablePathPrefix = "/Root/db";
+USE plato;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (string))
+  (statement
+    (keyword)
+    (identifier)))
+
+================================================================================
+Define and evaluate
+================================================================================
+
+DEFINE ACTION $hello($name) AS
+  SELECT "Hello, " || $name;
+END DEFINE;
+EVALUATE FOR $n IN AsList("a", "b") DO $hello($n);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (parameter)
+    (list
+      (element
+        (parameter)))
+    (keyword)
+    (keyword)
+    (string)
+    (operator)
+    (parameter))
+  (statement
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (parameter)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (string))
+      (element
+        (string)))
+    (keyword)
+    (parameter)
+    (list
+      (element
+        (parameter)))))
+
+================================================================================
+Window functions
+================================================================================
+
+SELECT ROW_NUMBER() OVER w AS rn FROM t
+WINDOW w AS (PARTITION BY a ORDER BY b ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (call
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (keyword)
+        (keyword)
+        (keyword)
+        (keyword)
+        (keyword)))))

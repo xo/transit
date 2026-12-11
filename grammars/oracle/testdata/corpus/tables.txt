@@ -15,64 +15,83 @@ CREATE TABLE hr.employees (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
       (identifier))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (column_constraint
-        (identifier)))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (column_constraint))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (column_constraint
-        (identifier)))
-    (column_definition
-      (identifier)
-      (type)
-      (default_clause
-        (pseudocolumn))
-      (column_constraint))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)
-          (number)))
-      (column_constraint
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (number))))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (column_constraint
-        (references_clause
-          (object_reference
-            (identifier))
-          (column_list
-            (identifier)))))))
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)
+            (identifier))))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (null))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (identifier)
+        (keyword))
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (keyword)
+        (keyword)
+        (null))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number)))
+        (keyword)
+        (list
+          (element
+            (identifier)
+            (operator)
+            (number))))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (keyword)
+        (keyword)
+        (null)))))
 
 ================================================================================
 CREATE TABLE with out of line constraints
@@ -91,43 +110,68 @@ CREATE TABLE order_items (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (table_constraint
-      (identifier)
-      (column_list
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
         (identifier))
-      (using_index_clause
-        (identifier)))
-    (table_constraint
-      (identifier)
-      (column_list
+      (element
+        (identifier)
         (identifier))
-      (references_clause
-        (object_reference
-          (identifier))
-        (column_list
-          (identifier))))
-    (table_constraint
-      (column_list
-        (identifier)))
-    (table_constraint
-      (binary_expression
-        (column_reference
-          (identifier))
-        (operator)
-        (number)))))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (identifier))
+          (element
+            (identifier)))
+        (keyword)
+        (keyword)
+        (identifier)
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (keyword)
+        (keyword)
+        (identifier)
+        (identifier)
+        (identifier))
+      (element
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (keyword)
+        (identifier))
+      (element
+        (keyword)
+        (list
+          (element
+            (identifier)
+            (operator)
+            (number)))))))
 
 ================================================================================
 CREATE TABLE with identity and virtual columns
@@ -145,56 +189,77 @@ CREATE TABLE customers (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type)
-      (identity_clause))
-    (column_definition
-      (identifier)
-      (type)
-      (identity_clause
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (identifier)
         (keyword)
         (keyword)
-        (number)
+        (keyword)
+        (null)
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (keyword)
+            (keyword)
+            (number)
+            (keyword)
+            (keyword)
+            (number))))
+      (element
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)
+            (operator)
+            (string)
+            (operator)
+            (identifier)))
+        (identifier))
+      (element
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (identifier)
+            (operator)
+            (identifier))))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
         (keyword)
         (keyword)
-        (number)))
-    (column_definition
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (string))
-        (operator)
-        (column_reference
-          (identifier))))
-    (column_definition
-      (identifier)
-      (type)
-      (binary_expression
-        (column_reference
-          (identifier))
-        (operator)
-        (column_reference
-          (identifier))))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (default_clause
-        (string)))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (identifier))))
+        (null)
+        (string)
+        (identifier))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (identifier)
+        (identifier)))))
 
 ================================================================================
 CREATE TABLE IF NOT EXISTS with 23ai types and annotations
@@ -211,45 +276,54 @@ CREATE TABLE IF NOT EXISTS docs (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type)
-      (column_constraint))
-    (column_definition
-      (identifier)
-      (type
-        (identifier)))
-    (column_definition
-      (identifier)
-      (type
-        (identifier))
-      (default_clause
-        (boolean)))
-    (column_definition
-      (identifier)
-      (type
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
-        (type_modifiers
-          (number)
-          (identifier))))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number)))
-      (object_reference
+        (identifier)
+        (keyword)
+        (keyword))
+      (element
+        (identifier)
         (identifier))
-      (annotations
-        (annotation
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (boolean))
+      (element
+        (identifier)
+        (call
           (identifier)
-          (string))
-        (annotation
-          (identifier))))
-    (annotations
-      (annotation
+          (element
+            (number))
+          (element
+            (identifier))))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))
+        (identifier)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (string))
+          (element
+            (identifier)))))
+    (identifier)
+    (list
+      (element
+        (keyword)
         (identifier)
         (string)))))
 
@@ -262,12 +336,20 @@ CREATE GLOBAL TEMPORARY TABLE tmp_orders (id NUMBER) ON COMMIT PRESERVE ROWS;
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)))
 
 ================================================================================
 CREATE PRIVATE TEMPORARY TABLE
@@ -278,12 +360,20 @@ CREATE PRIVATE TEMPORARY TABLE ora$ptt_x (id NUMBER) ON COMMIT DROP DEFINITION;
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TABLE AS a query
@@ -294,23 +384,22 @@ CREATE TABLE emp_copy NOLOGGING PARALLEL 4 AS SELECT * FROM employees WHERE 1 = 
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (number)
+    (keyword)
+    (keyword)
+    (operator)
+    (keyword)
+    (identifier)
     (keyword)
     (number)
-    (select
-      (all_columns)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (number)
-          (operator)
-          (number))))))
+    (operator)
+    (number)))
 
 ================================================================================
 CREATE TABLE with physical options
@@ -327,52 +416,61 @@ CREATE TABLE t (a NUMBER, b CLOB)
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
         (identifier)))
-    (keyword)
+    (identifier)
     (number)
-    (keyword)
+    (identifier)
     (number)
-    (keyword)
+    (identifier)
     (number)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (number)
+        (identifier)
+        (keyword)
+        (number)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (keyword)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
     (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)))
     (keyword)
-    (number)
-    (keyword)
-    (keyword)
-    (number)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
+    (identifier)
     (keyword)
     (identifier)
     (keyword)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)))
 
 ================================================================================
 CREATE TABLE organized as an index and as external
@@ -384,30 +482,38 @@ CREATE TABLE countries (id CHAR(2), name VARCHAR2(40), CONSTRAINT c_pk PRIMARY K
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (table_constraint
-      (identifier)
-      (column_list
-        (identifier)))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number))))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number))))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (identifier)))))
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)))
 
 ================================================================================
 CREATE TABLE ORGANIZATION EXTERNAL
@@ -423,39 +529,48 @@ CREATE TABLE ext_t (id NUMBER, name VARCHAR2(20))
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (identifier)
+            (keyword)
+            (identifier)
+            (identifier)
+            (identifier)
+            (keyword)
+            (string)))
+        (identifier)
+        (list
+          (element
+            (string)))))
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (string)
-    (keyword)
-    (string)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)))
 
 ================================================================================
 CREATE TABLE partitioned by range
@@ -471,37 +586,61 @@ CREATE TABLE sales (id NUMBER, sold DATE, amount NUMBER)
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (table_partitioning
-      (column_list
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
         (identifier))
-      (function_call
+      (element
         (identifier)
-        (arguments
-          (number)
-          (string)))
-      (partition_definition
+        (identifier))
+      (element
         (identifier)
-        (function_call
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (call
           (identifier)
-          (arguments
-            (string)
-            (string)))
+          (element
+            (number))
+          (element
+            (string)))))
+    (list
+      (element
         (keyword)
-        (keyword))
-      (partition_definition
-        (identifier)))))
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (call
+              (identifier)
+              (element
+                (string))
+              (element
+                (string)))))
+        (identifier)
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (identifier)))))))
 
 ================================================================================
 CREATE TABLE partitioned by list and hash with subpartitions
@@ -518,36 +657,65 @@ CREATE TABLE orders (id NUMBER, region VARCHAR2(10))
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type
-        (type_modifiers
-          (number))))
-    (table_partitioning
-      (column_list
-        (identifier))
-      (column_list
-        (identifier))
-      (number)
-      (partition_definition
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
-        (string)
-        (string))
-      (partition_definition
+        (identifier))
+      (element
         (identifier)
-        (string)
-        (partition_definition
-          (identifier))
-        (partition_definition
-          (identifier)))
-      (partition_definition
-        (identifier)))))
+        (call
+          (identifier)
+          (element
+            (number)))))
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (number)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (string))
+          (element
+            (string))))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (string)))
+        (list
+          (element
+            (identifier)
+            (identifier))
+          (element
+            (identifier)
+            (identifier))))
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (list
+          (element
+            (keyword)))))))
 
 ================================================================================
 CREATE TABLE partitioned by hash
@@ -558,18 +726,28 @@ CREATE TABLE h (id NUMBER) PARTITION BY HASH (id) PARTITIONS 8 STORE IN (ts1, ts
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (table_partitioning
-      (column_list
-        (identifier))
-      (number)
-      (column_list
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (number)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
         (identifier)))))
 
 ================================================================================
@@ -581,11 +759,12 @@ CREATE TABLE people OF person_t;
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TABLE with a nested table column
@@ -596,21 +775,26 @@ CREATE TABLE depts (id NUMBER, emps emp_list) NESTED TABLE emps STORE AS emps_ta
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
         (identifier)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)))
+    (identifier)))
 
 ================================================================================
 CREATE TABLE with a period and supplemental logging
@@ -628,30 +812,40 @@ CREATE TABLE contracts (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (period_definition
-      (identifier)
-      (column_list
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
-        (identifier)))
-    (supplemental_logging
-      (keyword)
-      (keyword)
-      (keyword))))
+        (identifier))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier))
+          (element
+            (identifier))))
+      (element
+        (identifier)
+        (identifier)
+        (identifier)
+        (list
+          (element
+            (keyword)))
+        (identifier)))))
 
 ================================================================================
 CREATE IMMUTABLE BLOCKCHAIN TABLE
@@ -662,25 +856,28 @@ CREATE BLOCKCHAIN TABLE ledger (id NUMBER) NO DROP UNTIL 31 DAYS IDLE NO DELETE 
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (keyword)
-    (keyword)
-    (keyword)
-    (number)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
+  (statement
     (keyword)
     (identifier)
     (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (number)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
     (identifier)))
 
 ================================================================================
@@ -694,46 +891,58 @@ ALTER TABLE employees ADD note VARCHAR2(100) DEFAULT 'x' NOT NULL;
 ---
 
 (source_file
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (column_definition
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
         (identifier)
-        (type
-          (type_modifiers
-            (number)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
             (number)))
-        (default_clause
-          (number)))
-      (column_definition
+        (keyword)
+        (number))
+      (element
         (identifier)
-        (type))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (table_constraint
-        (identifier)
-        (column_list
-          (identifier))
-        (references_clause
-          (object_reference
-            (identifier))
-          (column_list
-            (identifier))))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (column_definition
-        (identifier)
-        (type
-          (type_modifiers
-            (number)))
-        (default_clause
-          (string))
-        (column_constraint)))))
+        (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (number)))
+    (keyword)
+    (string)
+    (keyword)
+    (null)))
 
 ================================================================================
 ALTER TABLE MODIFY
@@ -746,34 +955,43 @@ ALTER TABLE employees MODIFY last_name VARCHAR2(50);
 ---
 
 (source_file
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (modify_clause
-      (column_definition
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
         (identifier)
-        (type
-          (type_modifiers
-            (number)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
             (number)))
-        (column_constraint))
-      (column_definition
-        (identifier))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (modify_clause
-      (identifier))
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (modify_clause
-      (column_definition
+        (keyword)
+        (null))
+      (element
         (identifier)
-        (type
-          (type_modifiers
-            (number)))))))
+        (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (number)))))
 
 ================================================================================
 ALTER TABLE DROP
@@ -789,44 +1007,59 @@ ALTER TABLE sales DROP PARTITION p2020 UPDATE GLOBAL INDEXES;
 ---
 
 (source_file
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause
-      (identifier))
+  (statement
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause
-      (column_list
-        (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
         (identifier))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause
-      (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
     (keyword)
     (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause
-      (identifier))
+  (statement
     (keyword)
     (keyword)
-    (keyword)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 ALTER TABLE RENAME and SET UNUSED
@@ -841,35 +1074,50 @@ ALTER TABLE employees SET UNUSED COLUMN c;
 ---
 
 (source_file
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (rename_clause
-      (identifier)
-      (identifier)))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (rename_clause
-      (identifier)
-      (identifier)))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (rename_clause
-      (identifier)))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (set_unused_clause
-      (column_list
-        (identifier)
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier))
+      (element
         (identifier))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (set_unused_clause
-      (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 ALTER TABLE with other clauses
@@ -890,98 +1138,129 @@ ALTER TABLE IF EXISTS t ADD (c NUMBER) ANNOTATIONS (DROP display);
 ---
 
 (source_file
-  (alter_table_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
     (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
     (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+  (statement
     (keyword)
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (number)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier))
+      (element
+        (keyword)
+        (identifier))))
+  (statement
     (keyword)
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
     (keyword)
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
     (keyword)
-    (number)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (partition_definition
-        (identifier)
+    (identifier)
+    (identifier)
+    (list
+      (element
         (number))))
-  (alter_table_statement
-    (object_reference
-      (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (string))))))
+  (statement
     (keyword)
     (keyword)
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
-    (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (set_unused_clause
-      (keyword)
-      (keyword)
-      (number)
-      (string)))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (column_definition
+    (list
+      (element
         (identifier)
-        (type)))
-    (annotations
-      (annotation
+        (identifier)))
+    (identifier)
+    (list
+      (element
+        (keyword)
         (identifier)))))
 
 ================================================================================
@@ -993,18 +1272,23 @@ CREATE TABLE categories_tab OF category_typ (category_id PRIMARY KEY) NESTED TAB
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (column_constraint))
+  (statement
     (keyword)
     (keyword)
+    (identifier)
     (keyword)
-    (keyword)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (keyword)))
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TABLE with attribute clustering
@@ -1019,56 +1303,75 @@ ALTER TABLE sales_ac DROP CLUSTERING;
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
-    (column_definition
-      (identifier)
-      (type))
-    (clustering_clause
-      (object_reference
-        (identifier))
-      (object_reference
-        (identifier))
-      (parenthesized_expression
-        (binary_expression
-          (column_reference
-            (identifier)
-            (identifier))
-          (operator)
-          (column_reference
-            (identifier)
-            (identifier))))
-      (column_reference
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
         (identifier)
         (identifier))
-      (column_reference
-        (identifier)
-        (identifier))
-      (column_reference
+      (element
         (identifier)
         (identifier)))
+    (identifier)
+    (identifier)
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (add_clause
-      (clustering_clause
-        (column_reference
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
           (identifier))
-        (column_reference
+        (operator)
+        (identifier)
+        (member
           (identifier))))
     (keyword)
+    (identifier)
     (keyword)
-    (keyword))
-  (alter_table_statement
-    (object_reference
-      (identifier))
-    (drop_clause)))
+    (list
+      (element
+        (list
+          (element
+            (identifier)
+            (member
+              (identifier)))
+          (element
+            (identifier)
+            (member
+              (identifier)))))
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CREATE TABLE with the access parameters of an external table
@@ -1083,31 +1386,39 @@ CREATE TABLE ext (a NUMBER) ORGANIZATION EXTERNAL (
 ---
 
 (source_file
-  (create_table_statement
-    (object_reference
-      (identifier))
-    (column_definition
-      (identifier)
-      (type))
+  (statement
     (keyword)
     (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (keyword)
-    (string)
-    (keyword)
-    (keyword)
-    (string)
-    (keyword)
-    (keyword)
-    (string)))
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (identifier)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (identifier)
+            (keyword)
+            (identifier)
+            (identifier)
+            (identifier)
+            (string)
+            (identifier)
+            (identifier)
+            (string)))
+        (identifier)
+        (list
+          (element
+            (identifier)
+            (string)))))))

@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D153 record the answers and the other choices of
+came. The decisions D1 to D155 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -69,7 +69,9 @@ grammars passes in Go, and the sample programs run, and that ended phase 5.
 After phase 5, xo wrote more grammars in this repository: `postgres` and
 `plpgsql` (D122), `oracle` and `sqlserver` (D124), `sqlite3` and `duckdb`
 (D126), `clickhouse` and `trino` (D127), and the generic grammar `sql`
-(D143). `README.md` lists each grammar package.
+(D143). On 2026-12-11, xo wrote small grammars for `cql`, `cypher`,
+`surrealql` and `yql`, and a small grammar `oracle` in place of the large
+one (D155). `README.md` lists each grammar package.
 
 Phase 6 ports the upstream commits after the base commit, in order (D116).
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
@@ -78,9 +80,11 @@ from there when the maintainers ask (D117). On 2026-12-02, it ported every
 upstream commit up to `7f893020`. `upstream.txt` names the upstream commit that
 transit matches.
 
-On 2026-10-31, the Go backend writes the dense parse table as a string
-constant that the runtime reads in place (D121). The other tables are still
-Go literals.
+On 2026-10-31, the Go backend wrote the dense parse table as a string
+constant that the runtime reads in place (D121). On 2026-12-11, it writes the
+tables of numbers of a grammar as one string constant, compressed with
+`compress/flate`, and `Language` unpacks them once (D154). The names and the
+metadata of the symbols and the fields are still Go literals.
 
 ## Purpose
 
@@ -790,7 +794,9 @@ On 2026-10-09 the end conditions hold, and phase 5 is done. These are its parts:
    `plpgsql`, `sqlserver`, `oracle` and `cql`. The modules take the names of
    the dialects (D107). `bigquery` and `spanner` get no grammar (D110).
 2. The grammars of the languages of dbmeta that are not SQL are Go packages
-   (D21, D23): `neo4j`, `surrealdb`, `sparql`, `graphql` and `ydb`.
+   (D21, D23): `neo4j`, `surrealdb`, `sparql`, `graphql` and `ydb`. On
+   2026-12-11, xo wrote small grammars of their own for `cql`, `neo4j`,
+   `surrealdb`, `ydb` and `oracle` (D155).
 3. The usql grammar is one language that takes the options of a dialect
    (D101, D102, D105, D108). The MySQL grammar is in `grammars/mysql`.
 4. `inject.WithReplacer`, `Layer.Text` and `Layer.StatesAt` are the APIs of
@@ -1048,7 +1054,9 @@ D143 records the answer. On 2026-11-12, the list of small grammars for
 the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115,
 and D145 to D147 record the answers. The command `transit` of D149 raised
 questions 116 and 117 on 2026-12-02, and D152 records the answer to
-question 116. The next question is question 118.
+question 116. The usql peer asked for smaller grammar tables on
+2026-12-11, and D154 records the answer to question 118. The next question is
+question 119.
 
 Raise a new question here rather than deciding one alone.
 
@@ -1056,5 +1064,6 @@ Raise a new question here rather than deciding one alone.
 
 The repository `GordianDziwis/tree-sitter-sparql` has no queries, so the
 command shows a text of SPARQL with no colors. For cql, xo wrote
-`queries/highlights.scm` of its package (D113). Ken decides whether xo
+`queries/highlights.scm` of its package (D113). Since D155, xo writes the
+whole grammar `cql`. Ken decides whether xo
 writes one for sparql in the same way.

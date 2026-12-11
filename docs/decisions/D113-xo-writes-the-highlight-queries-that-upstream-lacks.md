@@ -1,6 +1,6 @@
 # D113. xo writes the highlight queries that upstream lacks
 
-Status: Decided, amended by D151.
+Status: Decided, amended by D151 and D155.
 
 The repositories of `Crary-Systems/tree-sitter-tsql`,
 `andreasmaierde/tree-sitter-plsql` and `shotover/tree-sitter-cql` have no

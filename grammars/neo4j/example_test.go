@@ -14,9 +14,8 @@ import (
 )
 
 // This example parses a text of the grammar cypher, the input of the corpus
-// case "M21/CIP-2018-10-29/CIP2018-10-29 - NullPredicateExpression", and prints
-// its tree. Then it compiles each query of the package, and prints the number
-// of its patterns.
+// case "clauses/Optional match and patterns", and prints its tree. Then it
+// compiles each query of the package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := neo4j.Language()
 	parser := transit.NewParser()
@@ -24,8 +23,8 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	src := []byte(`
-// Name changes to: StringListNullOperatorExpression and NullOperatorExpression.
-RETURN 1 IS NOT NULL;
+OPTIONAL MATCH (a)<-[:LIKES]-(b), (c)--(d), (e)<-->(f)
+RETURN a, b, c;
 `)
 	tree, err := parser.Parse(context.Background(), src, nil)
 	if err != nil {
@@ -51,6 +50,6 @@ RETURN 1 IS NOT NULL;
 		log.Fatal(err)
 	}
 	// Output:
-	// (cypher (comment) (statement (query (regular_query (single_query (single_part_query (return (projection_body (projection_items (projection_item (expression (string_list_null_predicate_expression (expression (atom (literal (number_literal (integer_literal (decimal_integer)))))) (null_predicate_expression)))))))))))))
-	// patterns in queries/highlights.scm: 14
+	// (source_file (statement (keyword) (keyword) (list (element (identifier))) (operator) (array (element (label))) (operator) (list (element (identifier))) (list (element (identifier))) (operator) (list (element (identifier))) (list (element (identifier))) (operator) (list (element (identifier))) (keyword) (identifier) (identifier) (identifier)))
+	// patterns in queries/highlights.scm: 24
 }

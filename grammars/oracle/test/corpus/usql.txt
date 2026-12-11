@@ -7,25 +7,20 @@ select 1 as n, 'two' as s from t where a = _v;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (aliased_expression
-        (number)
-        (identifier))
-      (aliased_expression
-        (string)
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (column_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (string)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)))
 
 ================================================================================
 A placeholder of a variable
@@ -36,21 +31,15 @@ select _name from _tbl where id = _id;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (column_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)))
 
 ================================================================================
 A placeholder of a string variable
@@ -61,19 +50,15 @@ select '_name' from t where a = '_value';
 ---
 
 (source_file
-  (select_statement
-    (select
-      (string)
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (binary_expression
-          (column_reference
-            (identifier))
-          (operator)
-          (string))))))
+  (statement
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (string)))
 
 ================================================================================
 A placeholder of a quoted identifier variable
@@ -84,14 +69,11 @@ select "_name" from "_tbl";
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
-        (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A placeholder of a test of a variable
@@ -102,9 +84,9 @@ select TRUE     , 1 where TRUE      ;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (boolean)
-      (number)
-      (where_clause
-        (boolean)))))
+  (statement
+    (keyword)
+    (boolean)
+    (number)
+    (keyword)
+    (boolean)))

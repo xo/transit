@@ -165,19 +165,6 @@ func TestPackageName(t *testing.T) {
 	}
 }
 
-// TestCharacter checks the Go form of a character of a lex range.
-func TestCharacter(t *testing.T) {
-	t.Parallel()
-	for c, want := range map[int32]string{
-		'a': "'a'", ' ': "' '", '\'': `'\''`, '\\': `'\\'`, '\n': `'\n'`,
-		0: "0x00", 0x7f: "0x7f", 0xe9: "0xe9", -1: "-1", 0x10ffff: "0x10ffff",
-	} {
-		if got := character(c); got != want {
-			t.Errorf("character(%d) = %s, want %s", c, got, want)
-		}
-	}
-}
-
 // TestTests makes sure that gofmt leaves each form of grammar_test.go as it
 // is, that the corpus test and the highlight test are there only with their
 // folders, and that the corpus test names no case, because the cases that

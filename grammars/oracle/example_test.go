@@ -14,8 +14,8 @@ import (
 )
 
 // This example parses a text of the grammar oracle, the input of the corpus
-// case "select/A query without FROM", and prints its tree. Then it compiles
-// each query of the package, and prints the number of its patterns.
+// case "definitions/CREATE INDEX partitioned", and prints its tree. Then it
+// compiles each query of the package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := oracle.Language()
 	parser := transit.NewParser()
@@ -23,7 +23,8 @@ func ExampleLanguage() {
 		log.Fatal(err)
 	}
 	src := []byte(`
-SELECT 1, SYSDATE;
+CREATE INDEX s_ix ON sales (sold) GLOBAL PARTITION BY RANGE (sold) (PARTITION p1 VALUES LESS THAN (10), PARTITION p2 VALUES LESS THAN (MAXVALUE));
+CREATE INDEX s_lx ON sales (amount) LOCAL (PARTITION p1 TABLESPACE a, PARTITION p2 TABLESPACE b);
 `)
 	tree, err := parser.Parse(context.Background(), src, nil)
 	if err != nil {
@@ -49,7 +50,7 @@ SELECT 1, SYSDATE;
 		log.Fatal(err)
 	}
 	// Output:
-	// (source_file (select_statement (select (number) (pseudocolumn))))
-	// patterns in queries/highlights.scm: 146
+	// (source_file (statement (keyword) (keyword) (identifier) (keyword) (identifier) (list (element (identifier))) (keyword) (keyword) (keyword) (identifier) (list (element (identifier))) (list (element (keyword) (identifier) (keyword) (identifier) (identifier) (list (element (number)))) (element (keyword) (identifier) (keyword) (identifier) (identifier) (list (element (identifier)))))) (statement (keyword) (keyword) (identifier) (keyword) (identifier) (list (element (identifier))) (identifier) (list (element (keyword) (identifier) (identifier) (identifier)) (element (keyword) (identifier) (identifier) (identifier)))))
+	// patterns in queries/highlights.scm: 40
 	// patterns in queries/injections.scm: 4
 }

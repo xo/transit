@@ -153,6 +153,14 @@ ClickHouse grammar that xo writes has the name of its dialect,
 `clickhouse`, and the Trino grammar that xo writes has the name of its
 dialect, `trino` (D127).
 
+The small grammars of CQL, Cypher, SurrealQL and YQL that xo writes replace
+the grammars of `shotover/tree-sitter-cql`, `taekwombo/tree-sitter-cypher`,
+`surrealdb/surrealql-tree-sitter` and `udovin/tree-sitter-yql` (D155).
+Each has the name of the grammar that it replaces, `cql`, `cypher`,
+`surrealql` and `yql`, and the `tree-sitter.json` of its module names
+`xo/transit`, so each package takes the entry of xo. The four grammars of
+the other repositories stay in the golden set, but they get no Go package.
+
 ## The layout of a grammar
 
 D26 holds where a grammar lives: one Go module for each upstream repository,
@@ -166,16 +174,15 @@ A repository that holds one grammar, such as JSON, looks like this:
 | `grammars/json/LICENSE` | the license file of the upstream repository | copied |
 | `grammars/json/grammar.json` | `src/grammar.json` of the upstream repository | copied |
 | `grammars/json/tree-sitter.json` | `tree-sitter.json` of the upstream repository, which gives the version of the grammar | copied |
-| `grammars/json/parser.go` | `Language`, the constants, `Queries`, `NodeTypes`, `Keywords`, the tables and the lexer. The dense parse table is a string constant, and the other tables are Go literals (D121) | `transit generate` |
+| `grammars/json/parser.go` | `Language`, the constants, `Queries`, `NodeTypes`, `Keywords`, the tables and the lexer. The tables of numbers and the lex tables are one string constant, compressed with `compress/flate`, which `Language` unpacks once. The names and the metadata of the symbols and the fields are Go literals (D154) | `transit generate` |
 | `grammars/json/node-types.json` | the node types, which `parser.go` embeds | `transit generate` |
 | `grammars/json/grammar_test.go` | the tests of "Tests" below, which call the package `internal/grammartest` | `transit generate` |
 | `grammars/json/scanner.go` | the external scanner, if the grammar has one | a person, as a port |
 | `grammars/json/example_test.go` | `ExampleLanguage`, the example that pkg.go.dev shows for `Language`, as "The example" below says (D115) | `transit generate` |
 | `grammars/json/example_more_test.go` | more example functions, if a person writes them, as in `json` and `html` (D53, D115) | a person |
 | `grammars/json/queries/*.scm` | `queries/*.scm` of the upstream repository | copied |
-| `grammars/json/queries/highlights.scm` | the highlight query, if the upstream repository has none, as in `cql` (D113) | a person |
+| `grammars/json/queries/highlights.scm` | the highlight query, if the upstream repository has none (D113) | a person |
 | `grammars/json/queries/highlights-xo.scm` | a highlight query that adds to a copied one, as in `bash`. A consumer reads it after the copied query, so its patterns win (D151) | a person |
-| `grammars/json/highlight_test.go` | a test that makes sure of the capture name of each word that it names in a text, if the grammar has no comment node to hold the assertions of `testdata/highlight`, as in `cql` | a person |
 | `grammars/json/testdata/corpus/` | `test/corpus/` of the upstream repository | copied |
 | `grammars/json/testdata/highlight/` | `test/highlight/`, if it exists | copied |
 | `grammars/json/testdata/failing.txt` | the names of the corpus cases that fail upstream, if a case fails, as "Tests" below says | the golden harness |
@@ -319,9 +326,10 @@ Each one follows these rules, in addition to the rest of this document:
    injection query of `postgres` gives the body of a function or of a `DO`
    block to `plpgsql` or to `postgres`, as its `LANGUAGE` says. Oracle
    does not put PL/SQL in a quoted string, so the Oracle grammar reads SQL
-   and PL/SQL in one grammar, and it has no injection query (D124). The SQL
-   Server grammar reads the procedural statements of Transact-SQL in the
-   same way.
+   and PL/SQL in one grammar (D124). Its injection query gives only the SQL
+   of `EXECUTE IMMEDIATE` to the grammar `oracle` (D153). The SQL Server
+   grammar reads the procedural statements of Transact-SQL in the same
+   way.
 7. A SQL grammar keeps its parse tables small (D122, D123). The token
    `identifier` is the word of the grammar, so one token covers each
    keyword that the language does not reserve. The reserved words of the
@@ -329,11 +337,7 @@ Each one follows these rules, in addition to the rest of this document:
    than 64 columns takes the large form, which holds a column for each
    symbol of the grammar. The comment at the top of
    `grammars/mysql/grammar.js` gives the ways that keep the states few and
-   small. The Oracle grammar reads a long list of options, such as the
-   physical options of a table, with one identifier that takes an empty
-   reserved set, as the comment at the top of `grammars/oracle/grammar.js`
-   says. Then a reserved word in the list does not give a large state of
-   its own. The SQL Server grammar reads the reserved words that name
+   small. The SQL Server grammar reads the reserved words that name
    functions, such as `LEFT` and `CURRENT_USER`, with one token for each
    group of them, and not with one keyword for each word. Then each state
    where an expression starts has fewer than 64 columns, and it does not
@@ -385,10 +389,6 @@ Each one follows these rules, in addition to the rest of this document:
    in place of the words, and 18 states take the large form. The comment
    at the top of `grammars/sqlserver/src/scanner.c` gives the rules of the
    token.
-   The parser cannot merge two states when only one of them takes a token
-   of the external scanner. So a statement of PL/SQL ends at a `;` or at a
-   `/` alone on its line, as a statement of SQL does, and the states after
-   them are the same.
    The upstream tool merges two states that reduce the same rule in two
    places, and the merged state takes the reserved words and the keywords
    of both places. So a word of a list of options can be read as a
@@ -611,6 +611,18 @@ Each one follows these rules, in addition to the rest of this document:
    Snowflake cost about 230 states, so the grammar leaves it out. The
    grammar has 5,905 parse states, 88 of them large, and its `parser.go` is
    2.6 MB.
+   The small grammars of D155, `cql`, `cypher`, `surrealql`, `yql` and
+   `oracle`, read no statement word by word. A statement is a list of
+   items up to a `;`: keywords, names, literals, operators, function calls
+   and groups in parentheses, brackets or braces. A group holds its items
+   in nodes `element`, one for each part between two commas, so that an
+   anchor of a query can find the first item of a part. The keywords are
+   one node `keyword`, with an alias for each word, so the parse states of
+   all keywords merge. The rule `identifier` comes after the rules that
+   hold keywords, such as `boolean` and `null`, because the first rule
+   wins when two tokens match the same text. Each grammar has 51 to 101
+   parse states, and each `parser.go` is 36 to 68 KB. Each package adds
+   about 70 KB to a binary, beside the runtime.
 
 A change to such a grammar is a change to transit. It follows "Before you
 stage" in `AGENTS.md`, and its golden files are made again.
@@ -618,12 +630,14 @@ stage" in `AGENTS.md`, and its golden files are made again.
 The folder `grammars/<name>` is the module of the grammar, and it is laid
 out as the checkout of a grammar repository and as a grammar module at once.
 `grammars/usql` holds one grammar, `usql`, at the root of the module. Its
-package is `usql`. `grammars/mysql`, `grammars/oracle` and
-`grammars/sqlserver` are laid out the same way. `grammars/sqlite3` is laid
-out the same way, but it has no `src/scanner.c` and no `scanner.go`,
-because the SQLite grammar needs no external scanner. `grammars/trino` is
-laid out as `grammars/sqlite3`, because the Trino grammar needs no external
-scanner either, and so is `grammars/sql`. `grammars/duckdb` and
+package is `usql`. `grammars/mysql` and `grammars/sqlserver` are laid out
+the same way. `grammars/sqlite3` is laid out the same way, but it has no
+`src/scanner.c` and no `scanner.go`, because the SQLite grammar needs no
+external scanner. `grammars/trino` is laid out as `grammars/sqlite3`,
+because the Trino grammar needs no external scanner either, and so are
+`grammars/sql` and the small grammars of D155 in `grammars/cql`,
+`grammars/neo4j`, `grammars/oracle`, `grammars/surrealdb` and
+`grammars/ydb`. `grammars/duckdb` and
 `grammars/clickhouse` are laid out as `grammars/mysql`. `grammars/postgres`
 holds the grammars `postgres` and `plpgsql` in the folders of their
 packages, `grammars/postgres/postgres` and `grammars/postgres/plpgsql`. Each folder holds the same files as

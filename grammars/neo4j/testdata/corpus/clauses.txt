@@ -1,0 +1,659 @@
+================================================================================
+Match
+================================================================================
+
+MATCH (a:Person {name: 'Ann'})-[r:KNOWS*1..3]->(b:Person)
+WHERE a.age > 30 AND NOT b.name STARTS WITH 'B'
+RETURN a.name AS name, count(b) AS friends
+ORDER BY friends DESC SKIP 1 LIMIT 10;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)
+        (object
+          (element
+            (identifier)
+            (string)))))
+    (operator)
+    (array
+      (element
+        (identifier)
+        (label)
+        (operator)
+        (number)
+        (operator)
+        (number)))
+    (operator)
+    (list
+      (element
+        (identifier)
+        (label)))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (number)))
+
+================================================================================
+Optional match and patterns
+================================================================================
+
+OPTIONAL MATCH (a)<-[:LIKES]-(b), (c)--(d), (e)<-->(f)
+RETURN a, b, c;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (array
+      (element
+        (label)))
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)))
+
+================================================================================
+Create and merge
+================================================================================
+
+CREATE (n:Person:Employee {name: $name, since: date()})
+MERGE (c:City {name: 'Paris'})
+  ON CREATE SET c.created = timestamp()
+  ON MATCH SET c.seen = c.seen + 1
+MERGE (n)-[:LIVES_IN]->(c);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)
+        (label)
+        (object
+          (element
+            (identifier)
+            (parameter))
+          (element
+            (identifier)
+            (call
+              (identifier))))))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)
+        (object
+          (element
+            (identifier)
+            (string)))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (call
+      (identifier))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (number)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (array
+      (element
+        (label)))
+    (operator)
+    (list
+      (element
+        (identifier)))))
+
+================================================================================
+Set, remove and delete
+================================================================================
+
+MATCH (n {id: 1})
+SET n += {age: 3}, n:Active
+REMOVE n.temp, n:Old
+DETACH DELETE n;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (object
+          (element
+            (identifier)
+            (number)))))
+    (keyword)
+    (identifier)
+    (operator)
+    (object
+      (element
+        (identifier)
+        (number)))
+    (identifier)
+    (label)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (identifier)
+    (label)
+    (keyword)
+    (keyword)
+    (identifier)))
+
+================================================================================
+With and unwind
+================================================================================
+
+UNWIND [1, 2, 3] AS x
+WITH x, x * 2 AS y WHERE y > 2
+RETURN collect(DISTINCT x) AS xs;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
+
+================================================================================
+Case
+================================================================================
+
+MATCH (n)
+RETURN CASE WHEN n.age < 18 THEN 'minor' ELSE 'adult' END AS kind;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (number)
+    (keyword)
+    (string)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Subqueries
+================================================================================
+
+MATCH (p:Person)
+WHERE EXISTS { MATCH (p)-[:OWNS]->(:Car) }
+CALL (p) {
+  MATCH (p)-[:KNOWS]->(f)
+  RETURN count(f) AS n
+}
+RETURN p, n;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)))
+    (keyword)
+    (keyword)
+    (object
+      (element
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (operator)
+        (array
+          (element
+            (label)))
+        (operator)
+        (list
+          (element
+            (label)))))
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (object
+      (element
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (operator)
+        (array
+          (element
+            (label)))
+        (operator)
+        (list
+          (element
+            (identifier)))
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (identifier)))
+
+================================================================================
+Procedures
+================================================================================
+
+CALL db.labels() YIELD label RETURN label;
+CALL apoc.text.join(['a', 'b'], '-') YIELD value;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (call
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (call
+        (identifier)
+        (element
+          (array
+            (element
+              (string))
+            (element
+              (string))))
+        (element
+          (string))))
+    (keyword)
+    (identifier)))
+
+================================================================================
+List comprehensions and map projections
+================================================================================
+
+MATCH (n)
+RETURN [x IN range(1, 10) WHERE x % 2 = 0 | x ^ 2] AS squares,
+  n {.name, .age, total: 1};
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (array
+      (element
+        (identifier)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number)))
+        (keyword)
+        (identifier)
+        (operator)
+        (number)
+        (operator)
+        (number)
+        (operator)
+        (identifier)
+        (operator)
+        (number)))
+    (keyword)
+    (identifier)
+    (identifier)
+    (object
+      (element
+        (member
+          (identifier)))
+      (element
+        (member
+          (identifier)))
+      (element
+        (identifier)
+        (number)))))
+
+================================================================================
+Label expressions and regular expressions
+================================================================================
+
+MATCH (n:A|B&!C) WHERE n.name =~ 'A.*' RETURN n;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)
+        (operator)
+        (identifier)
+        (operator)
+        (operator)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (string)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Load CSV
+================================================================================
+
+LOAD CSV WITH HEADERS FROM 'file:///a.csv' AS row FIELDTERMINATOR ';'
+CREATE (:Row {id: toInteger(row.id)});
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (list
+      (element
+        (label)
+        (object
+          (element
+            (identifier)
+            (call
+              (identifier)
+              (element
+                (identifier)
+                (member
+                  (identifier))))))))))
+
+================================================================================
+Foreach and union
+================================================================================
+
+MATCH p = (a)-->(b)
+FOREACH (n IN nodes(p) | SET n.marked = true)
+RETURN a
+UNION ALL
+RETURN 1 AS a;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (operator)
+        (keyword)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (boolean)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Schema
+================================================================================
+
+CREATE CONSTRAINT person_name IF NOT EXISTS
+FOR (p:Person) REQUIRE p.name IS UNIQUE;
+CREATE INDEX FOR (n:Person) ON (n.age);
+SHOW INDEXES YIELD name, type;
+DROP INDEX i IF EXISTS;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
+          (identifier)))))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)))
+
+================================================================================
+Administration
+================================================================================
+
+CREATE DATABASE db IF NOT EXISTS;
+CREATE USER u SET PASSWORD 'p' CHANGE NOT REQUIRED;
+GRANT ROLE r TO u;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (string)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)))

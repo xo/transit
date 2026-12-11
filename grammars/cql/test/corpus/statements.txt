@@ -1,0 +1,596 @@
+================================================================================
+Select
+================================================================================
+
+SELECT DISTINCT JSON col1, count(*) AS n FROM ks.users
+WHERE id IN (1, 2) AND tags CONTAINS 'a'
+GROUP BY col1 ORDER BY col1 DESC LIMIT 10 ALLOW FILTERING;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (keyword)))
+
+================================================================================
+Insert
+================================================================================
+
+INSERT INTO ks.t (a, b, c) VALUES (1, [1, 2], {'k': 'v'})
+IF NOT EXISTS USING TTL 86400 AND TIMESTAMP 123;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (array
+          (element
+            (number))
+          (element
+            (number))))
+      (element
+        (object
+          (element
+            (string)
+            (string)))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (number)))
+
+================================================================================
+Insert JSON
+================================================================================
+
+INSERT INTO t JSON '{"a": 1}' DEFAULT UNSET;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)))
+
+================================================================================
+Update
+================================================================================
+
+UPDATE t USING TTL 10 SET a = a + {'x'}, m['k'] = 'v' WHERE k = 1 IF a = 2;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (object
+      (element
+        (string)))
+    (identifier)
+    (array
+      (element
+        (string)))
+    (operator)
+    (string)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Delete
+================================================================================
+
+DELETE a, m['k'] FROM t WHERE k = 1 IF EXISTS;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (array
+      (element
+        (string)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)))
+
+================================================================================
+Batch
+================================================================================
+
+BEGIN UNLOGGED BATCH
+  INSERT INTO t (a) VALUES (1);
+  DELETE FROM t WHERE a = 2;
+APPLY BATCH;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (number))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number))
+  (statement
+    (keyword)
+    (keyword)))
+
+================================================================================
+Create a keyspace
+================================================================================
+
+CREATE KEYSPACE IF NOT EXISTS ks
+  WITH replication = {'class': 'NetworkTopologyStrategy', 'dc1': 3}
+  AND durable_writes = true;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (object
+      (element
+        (string)
+        (string))
+      (element
+        (string)
+        (number)))
+    (keyword)
+    (identifier)
+    (operator)
+    (boolean)))
+
+================================================================================
+Create a table
+================================================================================
+
+CREATE TABLE IF NOT EXISTS ks.t (
+  id uuid,
+  ts timestamp,
+  tags set<text>,
+  m map<int, text>,
+  u frozen<my_type>,
+  v vector<float, 3>,
+  PRIMARY KEY ((id), ts)
+) WITH CLUSTERING ORDER BY (ts DESC) AND comment = 'x';
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (keyword)
+        (operator)
+        (identifier)
+        (operator))
+      (element
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier))
+      (element
+        (identifier)
+        (operator))
+      (element
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier)
+        (operator))
+      (element
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier))
+      (element
+        (number)
+        (operator))
+      (element
+        (keyword)
+        (keyword)
+        (list
+          (element
+            (list
+              (element
+                (identifier))))
+          (element
+            (identifier)))))
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (keyword)))
+    (keyword)
+    (identifier)
+    (operator)
+    (string)))
+
+================================================================================
+Alter a table
+================================================================================
+
+ALTER TABLE t ADD c text;
+ALTER TABLE t RENAME a TO b;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Create an index and a view
+================================================================================
+
+CREATE INDEX i ON t (KEYS(m));
+CREATE MATERIALIZED VIEW v AS SELECT a, b FROM t
+  WHERE a IS NOT NULL AND b IS NOT NULL PRIMARY KEY (a, b);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (keyword)
+        (list
+          (element
+            (identifier))))))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (null)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (null)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))))
+
+================================================================================
+Create a function
+================================================================================
+
+CREATE OR REPLACE FUNCTION ks.f (a int, b int)
+  RETURNS NULL ON NULL INPUT RETURNS int
+  LANGUAGE java AS $$ return a + b; $$;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier)))
+    (keyword)
+    (null)
+    (keyword)
+    (null)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)))
+
+================================================================================
+Create a type and an aggregate
+================================================================================
+
+CREATE TYPE address (street text, zip int);
+CREATE AGGREGATE ks.avg_state (int) SFUNC f STYPE tuple<int, bigint>
+  FINALFUNC g INITCOND (0, 0);
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (identifier)
+        (identifier))))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Roles and permissions
+================================================================================
+
+CREATE ROLE r WITH PASSWORD = 'p' AND LOGIN = true;
+GRANT SELECT ON KEYSPACE ks TO r;
+REVOKE MODIFY ON ALL KEYSPACES FROM r;
+LIST ROLES;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (operator)
+    (string)
+    (keyword)
+    (keyword)
+    (operator)
+    (boolean))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier))
+  (statement
+    (identifier)
+    (keyword)))
+
+================================================================================
+Cast and functions
+================================================================================
+
+SELECT CAST(a AS text), toJson(b), writetime(c), token(k) FROM t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)))
+
+================================================================================
+Drop and truncate
+================================================================================
+
+DROP TABLE IF EXISTS ks.t;
+TRUNCATE TABLE t;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (member
+      (identifier)))
+  (statement
+    (keyword)
+    (keyword)
+    (identifier)))

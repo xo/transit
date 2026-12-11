@@ -1,0 +1,136 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+RETURN 1; /* a block
+comment */ RETURN 2;
+
+---
+
+(source_file
+  (comment)
+  (statement
+    (keyword)
+    (number))
+  (comment)
+  (statement
+    (keyword)
+    (number)))
+
+================================================================================
+Strings
+================================================================================
+
+RETURN 'it\'s', "a \"b\"", 'line\nbreak';
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (string)
+    (string)
+    (string)))
+
+================================================================================
+Numbers
+================================================================================
+
+RETURN 1, -2, 3.5, 1e10, .5, 0xFF, 0o17, 1_000_000;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (number)
+    (operator)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Constants
+================================================================================
+
+RETURN true, FALSE, null;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (boolean)
+    (boolean)
+    (null)))
+
+================================================================================
+Names in backticks
+================================================================================
+
+MATCH (`my node`:`My Label`) RETURN `my node`.`a b`;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (label)))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))))
+
+================================================================================
+Parameters
+================================================================================
+
+MATCH (n) WHERE n.name = $name AND n.id IN $0 RETURN n;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (parameter)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (parameter)
+    (keyword)
+    (identifier)))
+
+================================================================================
+A statement with no semicolon
+================================================================================
+
+MATCH (n) RETURN n
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)))

@@ -7,46 +7,46 @@ SELECT UPPER(a), NVL(b, 0), SUBSTR(c, 1, 2), SYS_GUID(), DBMS_RANDOM.VALUE(1, 10
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (number)))
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (number))
+      (element
+        (number)))
+    (call
+      (identifier))
+    (identifier)
+    (member
+      (call
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (function_call
+        (element
+          (number))
+        (element
+          (number))))
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (call
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (number)))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (number)
-          (number)))
-      (function_call
-        (identifier)
-        (arguments))
-      (function_call
-        (identifier)
-        (identifier)
-        (arguments
-          (number)
-          (number)))
-      (function_call
-        (identifier)
-        (identifier)
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (element
+          (identifier))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Aggregate functions
@@ -57,31 +57,29 @@ SELECT COUNT(*), COUNT(DISTINCT a), SUM(ALL b), AVG(UNIQUE c) FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
-        (identifier)
-        (arguments
-          (all_columns)))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A named argument
@@ -92,22 +90,22 @@ SELECT my_pkg.f(p_id => 1, p_name => 'x') FROM dual;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (identifier)
+    (member
+      (call
         (identifier)
-        (identifier)
-        (arguments
-          (named_argument
-            (identifier)
-            (number))
-          (named_argument
-            (identifier)
-            (string))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (element
+          (identifier)
+          (operator)
+          (number))
+        (element
+          (identifier)
+          (operator)
+          (string))))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The analytic functions
@@ -118,62 +116,68 @@ SELECT ROW_NUMBER() OVER (PARTITION BY d ORDER BY s DESC NULLS LAST), SUM(s) OVE
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
         (identifier)
-        (arguments)
-        (over_clause
-          (window_specification
-            (column_reference
-              (identifier))
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier)))))))
-      (function_call
+        (keyword)
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier)))
-        (over_clause
-          (window_specification
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier))))
-            (frame_clause
-              (frame_bound)
-              (frame_bound)))))
-      (function_call
+        (keyword)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier)))
-        (over_clause
-          (window_specification
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier))))
-            (frame_clause
-              (frame_bound
-                (typed_literal
-                  (type)
-                  (string)
-                  (interval_qualifier)))
-              (frame_bound
-                (number))))))
-      (function_call
+        (keyword)
+        (keyword)
         (identifier)
-        (arguments
-          (all_columns))
-        (over_clause
-          (window_specification)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (identifier)
+        (keyword)
+        (keyword)
+        (keyword)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)
+        (identifier)
+        (keyword)
+        (identifier)
+        (string)
+        (identifier)
+        (identifier)
+        (keyword)
+        (number)
+        (identifier)
+        (identifier)
+        (keyword)))
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (list)
+    (keyword)
+    (identifier)))
 
 ================================================================================
 A named window
@@ -184,35 +188,33 @@ SELECT SUM(s) OVER w, RANK() OVER (w ORDER BY a) FROM t WINDOW w AS (PARTITION B
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)
+    (call
+      (identifier))
+    (keyword)
+    (list
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier)))
-        (over_clause
-          (identifier)))
-      (function_call
-        (identifier)
-        (arguments)
-        (over_clause
-          (window_specification
-            (identifier)
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier)))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (window_clause
-        (window_definition
-          (identifier)
-          (window_specification
-            (column_reference
-              (identifier))))))))
+        (keyword)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)
+    (identifier)
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)))))
 
 ================================================================================
 LAG with IGNORE NULLS
@@ -223,37 +225,36 @@ SELECT LAG(a, 1) IGNORE NULLS OVER (ORDER BY b), FIRST_VALUE(c IGNORE NULLS) OVE
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (number)))
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (number))
-        (null_treatment)
-        (over_clause
-          (window_specification
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier)))))))
-      (function_call
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (null_treatment))
-        (over_clause
-          (window_specification
-            (order_by_clause
-              (order_by_item
-                (column_reference
-                  (identifier)))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 KEEP of an aggregate function
@@ -264,22 +265,22 @@ SELECT MAX(salary) KEEP (DENSE_RANK FIRST ORDER BY hire_date) FROM employees;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier)))
-        (keep_clause
-          (order_by_clause
-            (order_by_item
-              (column_reference
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (keyword)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 WITHIN GROUP
@@ -290,33 +291,41 @@ SELECT LISTAGG(name, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT) WITHIN GROUP (O
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (string)
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (string)
-          (string))
-        (within_group_clause
-          (order_by_clause
-            (order_by_item
-              (column_reference
-                (identifier))))))
-      (function_call
+        (keyword)
+        (string)
+        (keyword)
+        (identifier)))
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (number)))
+    (identifier)
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (keyword)
         (identifier)
-        (arguments
-          (number))
-        (within_group_clause
-          (order_by_clause
-            (order_by_item
-              (column_reference
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 EXTRACT and TRIM
@@ -327,35 +336,33 @@ SELECT EXTRACT(YEAR FROM hire_date), TRIM(BOTH ' ' FROM a), TRIM(LEADING FROM b)
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
-      (function_call
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (string)
-          (column_reference
-            (identifier))))
-      (function_call
+        (string)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (function_call
-        (identifier)
-        (arguments
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 CAST with a default on a conversion error
@@ -366,28 +373,33 @@ SELECT CAST(a AS NUMBER DEFAULT 0 ON CONVERSION ERROR), TO_NUMBER(b DEFAULT -1 O
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (type)
-          (number)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (unary_expression
-            (operator)
-            (number))
-          (string)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (number)
+        (keyword)
+        (identifier)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (keyword)
+        (operator)
+        (number)
+        (keyword)
+        (identifier)
+        (identifier))
+      (element
+        (string)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 TRANSLATE with USING
@@ -398,19 +410,16 @@ SELECT TRANSLATE(a USING NCHAR_CS) FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (column_reference
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 JSON_VALUE and JSON_QUERY
@@ -421,32 +430,46 @@ SELECT JSON_VALUE(doc, '$.a' RETURNING NUMBER DEFAULT 0 ON ERROR), JSON_QUERY(do
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (string)
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (string)
-          (type)
-          (number)))
-      (function_call
+        (keyword)
+        (number)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (string)
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (string)))
-      (function_call
+        (keyword)
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (string)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (identifier)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (identifier)
+        (identifier))
+      (element
+        (string)
+        (null)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 JSON_OBJECT and JSON_ARRAY
@@ -457,36 +480,44 @@ SELECT JSON_OBJECT(KEY 'a' VALUE 1, 'b' : 2, 'c' VALUE d ABSENT ON NULL RETURNIN
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (string)
         (identifier)
-        (arguments
-          (typed_literal
-            (type)
-            (string))
-          (number)
-          (string)
-          (number)
-          (string)
-          (column_reference
-            (identifier))
-          (type
-            (identifier))))
-      (function_call
+        (number))
+      (element
+        (string)
+        (number))
+      (element
+        (string)
         (identifier)
-        (arguments
-          (number)
-          (string)
-          (null)))
-      (function_call
         (identifier)
-        (arguments
-          (all_columns)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (identifier)
+        (keyword)
+        (null)
+        (keyword)
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (number))
+      (element
+        (string))
+      (element
+        (null)
+        (null)
+        (keyword)
+        (null)))
+    (call
+      (identifier)
+      (element
+        (operator)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 JSON_ARRAYAGG with ORDER BY
@@ -497,26 +528,21 @@ SELECT JSON_ARRAYAGG(name ORDER BY name, id RETURNING CLOB) FROM t;
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (order_by_clause
-            (order_by_item
-              (column_reference
-                (identifier)))
-            (order_by_item
-              (column_reference
-                (identifier))))
-          (type
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (keyword)
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 JSON_EXISTS with PASSING
@@ -527,23 +553,22 @@ SELECT a FROM t WHERE JSON_EXISTS(doc, '$?(@.a == $v)' PASSING 1 AS "v");
 ---
 
 (source_file
-  (select_statement
-    (select
-      (column_reference
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier))))
-      (where_clause
-        (function_call
-          (identifier)
-          (arguments
-            (column_reference
-              (identifier))
-            (string)
-            (number)
-            (identifier)))))))
+      (element
+        (string)
+        (identifier)
+        (number)
+        (keyword)
+        (identifier)))))
 
 ================================================================================
 XMLELEMENT and XMLAGG
@@ -554,40 +579,36 @@ SELECT XMLELEMENT(NAME "emp", XMLATTRIBUTES(id AS "id"), name), XMLAGG(XMLELEMEN
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (keyword)
+        (identifier))
+      (element
+        (call
           (identifier)
-          (function_call
+          (element
             (identifier)
-            (arguments
-              (column_reference
-                (identifier))
-              (type
-                (identifier))))
-          (column_reference
+            (keyword)
             (identifier))))
-      (function_call
-        (identifier)
-        (arguments
-          (function_call
-            (identifier)
-            (arguments
-              (column_reference
-                (identifier))
-              (column_reference
-                (identifier))))
-          (order_by_clause
-            (order_by_item
-              (column_reference
-                (identifier))))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+      (element
+        (identifier)))
+    (call
+      (identifier)
+      (element
+        (call
+          (identifier)
+          (element
+            (identifier))
+          (element
+            (identifier)))
+        (keyword)
+        (keyword)
+        (identifier)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 The functions of data mining
@@ -598,31 +619,32 @@ SELECT PREDICTION(m USING *), PREDICTION_PROBABILITY(m, 1 USING *), PREDICTION(m
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (all_columns)))
-      (function_call
+        (keyword)
+        (operator)))
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (number)
+        (keyword)
+        (operator)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (number)
-          (all_columns)))
-      (function_call
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (all_columns)))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (identifier)
+        (keyword)
+        (operator)))
+    (keyword)
+    (identifier)))
 
 ================================================================================
 Arguments with an alias and all the columns of a table
@@ -633,30 +655,27 @@ SELECT PREDICTION(m USING 'F' gender, 50 age), COUNT(t.*), JSON_OBJECT(t.*) FROM
 ---
 
 (source_file
-  (select_statement
-    (select
-      (function_call
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (column_reference
-            (identifier))
-          (aliased_expression
-            (string)
-            (identifier))
-          (aliased_expression
-            (number)
-            (identifier))))
-      (function_call
+        (keyword)
+        (string)
+        (identifier))
+      (element
+        (number)
+        (identifier)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (all_columns
-            (identifier))))
-      (function_call
+        (member)))
+    (call
+      (identifier)
+      (element
         (identifier)
-        (arguments
-          (all_columns
-            (identifier))))
-      (from_clause
-        (table_reference
-          (object_reference
-            (identifier)))))))
+        (member)))
+    (keyword)
+    (identifier)))

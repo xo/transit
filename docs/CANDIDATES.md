@@ -97,6 +97,7 @@ A grammar that is freely available and names no license is accepted (D20).
 Three are in the set: `tree-sitter-grammars/tree-sitter-move`,
 `madskjeldgaard/tree-sitter-supercollider` and `udovin/tree-sitter-yql`.
 The rule of D20 holds for them in the Go stage too.
+`udovin/tree-sitter-yql` has no Go package now (D155).
 
 ## Features
 
@@ -257,7 +258,9 @@ written in transit (D42). xo writes the PostgreSQL grammars in place of
 those of `gmr/tree-sitter-postgres`, which stay in the golden set without a
 Go package (D122). xo writes the Oracle grammar in place of that of
 `andreasmaierde/tree-sitter-plsql`, which stays in the golden set without
-a Go package (D124). In the same way, xo writes the SQL Server grammar in
+a Go package (D124). xo writes the small CQL grammar in place of that of
+`shotover/tree-sitter-cql`, which stays in the golden set without a Go
+package (D155). In the same way, xo writes the SQL Server grammar in
 place of that of `Crary-Systems/tree-sitter-tsql`, which stays in the
 golden set without a Go package (D124). xo writes the SQLite grammar,
 because the one SQLite grammar that the search found,
@@ -393,6 +396,11 @@ of "Features" above.
 | `GordianDziwis/tree-sitter-sparql` | SPARQL | 16 | 2025-10-15 | MIT | no | 141 | FSW |
 | `bkegley/tree-sitter-graphql` | GraphQL | 32 | 2024-06-07 | MIT | no | 74 | none |
 | `udovin/tree-sitter-yql` | YQL | 0 | 2026-03-18 | none (D20) | no | 142 | FSW |
+
+xo writes small grammars of Cypher, SurrealQL and YQL in place of
+`taekwombo/tree-sitter-cypher`, `surrealdb/surrealql-tree-sitter` and
+`udovin/tree-sitter-yql` (D155). The three grammars stay in the golden set,
+but they have no Go package.
 
 ### What is missing
 

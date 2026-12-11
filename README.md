@@ -494,30 +494,13 @@ packages, one for each fixture grammar:
 | `github.com/xo/transit/grammars/typescript/tsx` | [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) | `v0.23.2` |
 | `github.com/xo/transit/grammars/typescript/typescript` | [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) | `v0.23.2` |
 
-These packages hold SQL grammars of the set for usql (D106). A module that
-holds the language of one dialect has the name of the dialect, so the
-package name can differ from the grammar name (D107):
-
-| Package | Grammar | Upstream repository | Tag |
-| --- | --- | --- | --- |
-| `github.com/xo/transit/grammars/cql` | `cql` | [shotover/tree-sitter-cql](https://github.com/shotover/tree-sitter-cql) | `v0.2.0` |
-
-The repository of `cql` has no highlight query, so xo wrote
-`queries/highlights.scm` of this package (D113).
-
 These packages hold the grammars of the languages of dbmeta that are not SQL
-(D21, D23). A module that holds the language of one dialect has the name of
-the dialect, so the package name can differ from the grammar name (D107).
-`udovin/tree-sitter-yql` has no license file, so `grammars/ydb` has none
-(D20):
+(D21, D23):
 
 | Package | Grammar | Upstream repository | Tag |
 | --- | --- | --- | --- |
-| `github.com/xo/transit/grammars/neo4j` | `cypher` | [taekwombo/tree-sitter-cypher](https://github.com/taekwombo/tree-sitter-cypher) | `M23-legacy` |
-| `github.com/xo/transit/grammars/surrealdb` | `surrealql` | [surrealdb/surrealql-tree-sitter](https://github.com/surrealdb/surrealql-tree-sitter) | the branch `master` at `329dcec` |
 | `github.com/xo/transit/grammars/sparql` | `sparql` | [GordianDziwis/tree-sitter-sparql](https://github.com/GordianDziwis/tree-sitter-sparql) | `0.1.0` |
 | `github.com/xo/transit/grammars/graphql` | `graphql` | [bkegley/tree-sitter-graphql](https://github.com/bkegley/tree-sitter-graphql) | the branch `master` at `5e66e96` |
-| `github.com/xo/transit/grammars/ydb` | `yql` | [udovin/tree-sitter-yql](https://github.com/udovin/tree-sitter-yql) | the branch `main` at `7e8d3e1` |
 
 xo writes some grammars in this repository (D42, D104). The package
 `github.com/xo/transit/grammars/usql` holds the grammar `usql` of the input
@@ -561,36 +544,6 @@ part. The option `BeginEndBlocks` of `usql.Options` keeps the body in one
 statement (D112). It is off by default. One identifier token covers each
 keyword that MySQL does not reserve, and the reserved words of MySQL 8.4
 are not identifiers, so the package adds about 1 MB to a binary (D123).
-
-The package `github.com/xo/transit/grammars/oracle` holds the grammar
-`oracle`, which xo writes from the SQL Language Reference and the PL/SQL
-Language Reference of Oracle Database 23ai (D124). It covers the lexical
-structure, with the strings of the form `q'[...]'`, the expressions, the
-types, the function calls with their analytic clauses, and the full
-`SELECT`, with `CONNECT BY`, `PIVOT`, `MODEL`, `MATCH_RECOGNIZE` and
-`JSON_TABLE`. It also covers the statements that change data, such as
-`INSERT`, `UPDATE`, `DELETE` and `MERGE`, the statements of transactions
-and of sessions, such as `COMMIT` and `ALTER SESSION`, and `GRANT`,
-`REVOKE`, `COMMENT`, `TRUNCATE` and the other statements of the SQL
-Language Reference that do not create or change an object. It reads the
-statements that define objects: `CREATE`, `ALTER` and `DROP` of tables,
-indexes, views, materialized views, types, domains, property graphs and
-the other objects of the manual, with the columns, the constraints and the
-partitions of a table. The physical options of an object, such as
-`STORAGE`, are a list of words. It reads PL/SQL in the same grammar,
-because Oracle does not put PL/SQL in a quoted string: anonymous blocks,
-`CREATE PROCEDURE`, `CREATE FUNCTION`, `CREATE PACKAGE`, `CREATE PACKAGE
-BODY`, `CREATE TRIGGER`, `CREATE TYPE BODY`, the functions of `WITH`, each
-declaration and statement of PL/SQL, and the conditional compilation with
-`$IF`. A `/` alone on its line ends a statement, as in a script of
-SQL*Plus. The option `BeginEndBlocks` of `usql.Options` keeps a stored
-program, a package spec, a package body and a type body each in one
-statement (D112, D144), and the option `AnonymousBlocks` keeps an
-anonymous block, which starts with `BEGIN` or `DECLARE`, in one statement
-(D128). Both are off by default. The package adds about 3.3 MB to a binary
-(D125). The
-grammar of `andreasmaierde/tree-sitter-plsql` stays in the golden set, but
-it has no Go package.
 
 The package `github.com/xo/transit/grammars/sqlserver` holds the grammar
 `sqlserver`, which xo writes from the Transact-SQL reference of SQL Server
@@ -830,6 +783,32 @@ the injection query of `plpgsql` gives its text to the grammar `postgres`.
 The body of a function or of a `DO` block in dollar quotes is the node
 `function_body` of `postgres`, and the injection query of `postgres` gives
 it to `plpgsql` or to `postgres`, as the `LANGUAGE` of the statement says.
+
+xo writes five small grammars for the languages of usql that have no large
+grammar in this repository (D155). Each is written from the documentation
+of its language. A small grammar reads no statement word by word. It reads
+the tokens of the language, its keywords, names, literals, operators,
+comments and strings, and it finds function calls and groups in
+parentheses, brackets and braces. A statement ends at a `;`. So a text
+that is not valid in the language still gets its colors, and the package
+adds about 70 KB to a binary, beside the runtime. A module that holds the
+language of one dialect has the name of the dialect, so the package name
+can differ from the grammar name (D107):
+
+| Package | Grammar | Language | Replaces |
+| --- | --- | --- | --- |
+| `github.com/xo/transit/grammars/cql` | `cql` | the CQL of Apache Cassandra | [shotover/tree-sitter-cql](https://github.com/shotover/tree-sitter-cql) |
+| `github.com/xo/transit/grammars/neo4j` | `cypher` | Cypher of Neo4j | [taekwombo/tree-sitter-cypher](https://github.com/taekwombo/tree-sitter-cypher) |
+| `github.com/xo/transit/grammars/oracle` | `oracle` | the SQL and the PL/SQL of Oracle Database 23ai | the large grammar `oracle` of D124 |
+| `github.com/xo/transit/grammars/surrealdb` | `surrealql` | SurrealQL | [surrealdb/surrealql-tree-sitter](https://github.com/surrealdb/surrealql-tree-sitter) |
+| `github.com/xo/transit/grammars/ydb` | `yql` | the YQL of YDB | [udovin/tree-sitter-yql](https://github.com/udovin/tree-sitter-yql) |
+
+The grammar `oracle` reads SQL and PL/SQL in one grammar, because Oracle
+does not put PL/SQL in a quoted string. Its injection query gives the
+string after `EXECUTE IMMEDIATE` to the grammar `oracle` (D153). The
+grammars of the four other repositories, and the grammar of
+`andreasmaierde/tree-sitter-plsql`, stay in the golden set, but they have
+no Go package.
 
 Some grammars ship queries written for Neovim, which transit does not support
 now. [docs/NEOVIM.md](docs/NEOVIM.md) lists them.

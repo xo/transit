@@ -22,7 +22,7 @@ var treeSitterJSON = map[string][2]string{
 	"c":          {"c", "c"},
 	"clickhouse": {"clickhouse", "clickhouse"},
 	"cpp":        {"cpp", "cpp"},
-	"cql":        {"cql", ""},
+	"cql":        {"cql", "cql"},
 	"cypher":     {"neo4j", "cypher"},
 	"duckdb":     {"duckdb", "duckdb"},
 	"ejs":        {"embeddedtemplate", "embedded-template"},
@@ -47,12 +47,12 @@ var treeSitterJSON = map[string][2]string{
 	"sql":        {"sql", "sql"},
 	"sqlite3":    {"sqlite3", "sqlite3"},
 	"sqlserver":  {"sqlserver", "sqlserver"},
-	"surrealql":  {"surrealdb", ""},
+	"surrealql":  {"surrealdb", "surrealql"},
 	"trino":      {"trino", "trino"},
 	"tsx":        {"typescript", "tsx"},
 	"typescript": {"typescript", "typescript"},
 	"usql":       {"usql", "usql"},
-	"yql":        {"ydb", ""},
+	"yql":        {"ydb", "yql"},
 }
 
 // stringList is a list of strings in tree-sitter.json, which is one string
