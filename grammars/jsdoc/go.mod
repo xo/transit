@@ -2,6 +2,6 @@ module github.com/xo/transit/grammars/jsdoc
 
 go 1.27.1
 
-require github.com/xo/transit v0.8.2
+require github.com/xo/transit v0.9.0
 
 replace github.com/xo/transit => ../..

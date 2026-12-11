@@ -3,8 +3,8 @@ module github.com/xo/transit/grammars/go
 go 1.27.1
 
 require (
-	github.com/xo/transit v0.8.2
-	github.com/xo/transit/styles v0.8.2
+	github.com/xo/transit v0.9.0
+	github.com/xo/transit/styles v0.9.0
 )
 
 replace github.com/xo/transit => ../..
