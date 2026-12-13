@@ -85,6 +85,11 @@ type Nfa struct {
 type NfaCursor struct {
 	stateIDs []uint32
 	nfa      *Nfa
+	// reached holds the states that Reset reached, splits too, in the order
+	// that it reached them.
+	reached []uint32
+	// isReached tells, for each state of the NFA, whether it is in reached.
+	isReached []bool
 }
 
 // NfaTransition is a move of an NFA cursor on a set of characters.
@@ -576,8 +581,8 @@ func (n *Nfa) LastStateID() uint32 {
 //
 // NewNfaCursor is NfaCursor::new.
 func NewNfaCursor(nfa *Nfa, states []uint32) *NfaCursor {
-	c := &NfaCursor{nfa: nfa}
-	c.AddStates(states)
+	c := &NfaCursor{nfa: nfa, isReached: make([]bool, len(nfa.States))}
+	c.Reset(states)
 	return c
 }
 
@@ -586,8 +591,44 @@ func NewNfaCursor(nfa *Nfa, states []uint32) *NfaCursor {
 //
 // Reset is NfaCursor::reset.
 func (c *NfaCursor) Reset(states []uint32) {
+	// Without a split, the states are their own closure.
+	if !slices.ContainsFunc(states, func(id uint32) bool { return c.nfa.States[id].Kind == NfaSplit }) {
+		slices.Sort(states)
+		c.stateIDs = slices.Compact(states)
+		return
+	}
 	c.stateIDs = c.stateIDs[:0]
-	c.AddStates(states)
+	c.reached = c.reached[:0]
+	for _, stateID := range states {
+		c.reach(stateID)
+	}
+	// reach appends to reached, so the loop checks its length each time.
+	for i := 0; ; i++ {
+		if i == len(c.reached) {
+			break
+		}
+		stateID := c.reached[i]
+		if state := &c.nfa.States[stateID]; state.Kind == NfaSplit {
+			c.reach(state.Left)
+			c.reach(state.Right)
+		} else {
+			c.stateIDs = append(c.stateIDs, stateID)
+		}
+	}
+	for _, stateID := range c.reached {
+		c.isReached[stateID] = false
+	}
+	slices.Sort(c.stateIDs)
+}
+
+// reach adds a state to reached, unless it is there already.
+//
+// reach is NfaCursor::reach.
+func (c *NfaCursor) reach(stateID uint32) {
+	if !c.isReached[stateID] {
+		c.isReached[stateID] = true
+		c.reached = append(c.reached, stateID)
+	}
 }
 
 // ForceReset moves the cursor to exactly a set of states. It takes states,
@@ -753,38 +794,6 @@ func (c *NfaCursor) Completions() iter.Seq2[int, int32] {
 			if !yield(state.VariableIndex, state.Precedence) {
 				return
 			}
-		}
-	}
-}
-
-// AddStates adds states to the cursor. A split state is not added, but the
-// two states that it splits to are. It takes newStateIDs, and the caller must
-// not use it after.
-//
-// AddStates is NfaCursor::add_states.
-func (c *NfaCursor) AddStates(newStateIDs []uint32) {
-	for i := 0; i < len(newStateIDs); i++ {
-		stateID := newStateIDs[i]
-		state := &c.nfa.States[stateID]
-		if state.Kind == NfaSplit {
-			left, right := state.Left, state.Right
-			hasLeft, hasRight := false, false
-			for _, id := range newStateIDs {
-				if id == left {
-					hasLeft = true
-				}
-				if id == right {
-					hasRight = true
-				}
-			}
-			if !hasLeft {
-				newStateIDs = append(newStateIDs, left)
-			}
-			if !hasRight {
-				newStateIDs = append(newStateIDs, right)
-			}
-		} else if j, found := slices.BinarySearch(c.stateIDs, stateID); !found {
-			c.stateIDs = slices.Insert(c.stateIDs, j, stateID)
 		}
 	}
 }
