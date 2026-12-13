@@ -1680,7 +1680,8 @@ func TestParsingWithScannerLogging(t *testing.T) {
 
 	found := false
 	parser.SetLogger(func(logType transit.LogType, message string) {
-		if logType == transit.LogLex && message == "Found a percent string" {
+		if logType == transit.LogLex &&
+			message == "Found a percent string delimited by '(' and ')'" {
 			found = true
 		}
 	})
