@@ -44,8 +44,8 @@ func TestRenderOnEveryTestGrammar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 83 {
-		t.Fatalf("expected the grammar.json of the 83 test grammars in testdata, found %d", len(files))
+	if len(files) != 84 {
+		t.Fatalf("expected the grammar.json of the 84 test grammars in testdata, found %d", len(files))
 	}
 	for _, f := range files {
 		name := filepath.Base(filepath.Dir(f))

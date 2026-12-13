@@ -559,6 +559,23 @@ func TestParsingAfterFailedExternalScanThatDependsOnColumn(t *testing.T) {
 	urEqual(t, "to_sexp", incremental.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterFailedExternalScanWithoutInternalTokens is
+// test_parsing_after_failed_external_scan_without_internal_tokens of
+// parser_test.rs.
+func TestParsingAfterFailedExternalScanWithoutInternalTokens(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "no_internal_tokens"))
+
+	// The grammar has no internal tokens, so the internal lexer only runs where the external
+	// scanner finds nothing.
+	tree := urParse(t, parser, "ab", nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (a) (b))")
+
+	code := "axb"
+	tree = urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (a) (ERROR (UNEXPECTED 'x')) (b))")
+	urEqual(t, "end_byte", tree.RootNode().EndByte(), len(code))
+}
+
 // TestParsingAfterEditingTextAfterANonTerminalExtra is
 // test_parsing_after_editing_text_after_a_non_terminal_extra of
 // parser_test.rs.

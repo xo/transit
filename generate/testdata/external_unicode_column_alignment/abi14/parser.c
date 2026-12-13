@@ -111,7 +111,6 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
   eof = lexer->eof(lexer);
   switch (state) {
     case 0:
-      ACCEPT_TOKEN(ts_builtin_sym_end);
       if (eof) ADVANCE(1);
       END_STATE();
     case 1:

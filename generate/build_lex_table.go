@@ -172,6 +172,8 @@ type lexTableBuilder struct {
 	table                 LexTable
 	stateQueue            []lexQueueEntry
 	stateIDsByNfaStateSet map[string]LexStateID
+	eofStateID            LexStateID
+	hasEOFStateID         bool
 }
 
 // newLexTableBuilder returns a builder with an empty table.
@@ -192,6 +194,7 @@ func (b *lexTableBuilder) reset() {
 	b.table = LexTable{}
 	b.stateQueue = b.stateQueue[:0]
 	clear(b.stateIDsByNfaStateSet)
+	b.eofStateID, b.hasEOFStateID = 0, false
 }
 
 // addStateForTokens adds the entry state for a set of tokens, and every state
@@ -262,7 +265,6 @@ func lexStateSetKey(states []uint32, eofValid bool) string {
 func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32, eofValid bool) {
 	b.cursor.ForceReset(nfaStates)
 
-	// The EOF state is represented as an empty list of NFA states.
 	completionID, completionPrecedence, hasCompletion := 0, int32(0), false
 	for id, prec := range b.cursor.Completions() {
 		if hasCompletion && PreferToken(b.lexicalGrammar, completionPrecedence, completionID, prec, id) {
@@ -273,12 +275,18 @@ func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32, 
 
 	transitions, hasSep := b.cursor.TransitionsAndAnySep()
 
-	// If EOF is a valid lookahead token, add a transition predicated on the
-	// null character that leads to the empty set of NFA states.
+	// If EOF is a valid lookahead token, add a transition to the EOF state,
+	// taken when `eof` is true.
 	if eofValid {
-		nextStateID := b.addState(nil, false)
+		if !b.hasEOFStateID {
+			b.eofStateID, b.hasEOFStateID = LexStateID(len(b.table.States)), true
+			b.table.States = append(b.table.States, LexState{
+				AcceptAction:    SymbolEndValue,
+				HasAcceptAction: true,
+			})
+		}
 		state := &b.table.States[stateID]
-		state.EOFAction = AdvanceAction{State: nextStateID, InMainToken: true}
+		state.EOFAction = AdvanceAction{State: b.eofStateID, InMainToken: true}
 		state.HasEOFAction = true
 	}
 
@@ -302,9 +310,6 @@ func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32, 
 	state := &b.table.States[stateID]
 	if hasCompletion {
 		state.AcceptAction = TerminalSymbol(completionID)
-		state.HasAcceptAction = true
-	} else if len(b.cursor.stateIDs) == 0 {
-		state.AcceptAction = SymbolEndValue
 		state.HasAcceptAction = true
 	}
 }
