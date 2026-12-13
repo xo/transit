@@ -292,7 +292,51 @@ const (
 	DiagnosticUnarySeq
 	DiagnosticUnsupportedRegexFlag
 	DiagnosticSupertypeInlined
+	// DiagnosticNullCharacter is a warning that upstream will remove during the
+	// 0.29 release cycle, when the null character stops matching the end of
+	// input.
+	DiagnosticNullCharacter
 )
+
+// NullCharacterSourceKind is the kind of a NullCharacterSource.
+type NullCharacterSourceKind uint8
+
+// The kinds of source, in the order of upstream.
+const (
+	NullCharacterString NullCharacterSourceKind = iota
+	NullCharacterPattern
+)
+
+// NullCharacterSource is the string or the pattern of a
+// DiagnosticNullCharacter, as the grammar writes it.
+//
+// NullCharacterSource is NullCharacterSource, an enum with data upstream.
+type NullCharacterSource struct {
+	Kind NullCharacterSourceKind
+	Text string
+}
+
+// NullCharacterLocationKind is the kind of a NullCharacterLocation.
+type NullCharacterLocationKind uint8
+
+// The kinds of location. NullCharacterNoLocation stands for the None of the
+// Option of upstream, and the rest are in the order of upstream.
+const (
+	NullCharacterNoLocation NullCharacterLocationKind = iota
+	NullCharacterRule
+	NullCharacterExtras
+)
+
+// NullCharacterLocation is where the string or the pattern of a
+// DiagnosticNullCharacter is, when it is not a token on its own. Name is the
+// name of the rule, for NullCharacterRule.
+//
+// NullCharacterLocation is Option<NullCharacterLocation>, an enum with data
+// upstream.
+type NullCharacterLocation struct {
+	Kind NullCharacterLocationKind
+	Name string
+}
 
 // Diagnostic is a warning that the generator reports and that does not stop
 // it.
@@ -305,12 +349,15 @@ const (
 //     a rule with no name.
 //   - DiagnosticSupertypeInlined: Name.
 //   - DiagnosticUnsupportedRegexFlag: Flag and Pattern.
+//   - DiagnosticNullCharacter: NullSource and NullLocation.
 type Diagnostic struct {
-	Kind      DiagnosticKind
-	Conflicts [][]string
-	Name      string
-	Flag      rune
-	Pattern   string
+	Kind         DiagnosticKind
+	Conflicts    [][]string
+	Name         string
+	Flag         rune
+	Pattern      string
+	NullSource   NullCharacterSource
+	NullLocation NullCharacterLocation
 }
 
 // String returns the text of the diagnostic, as upstream writes it.
@@ -341,6 +388,25 @@ func (d Diagnostic) String() string {
 		fmt.Fprintf(&b, "unsupported regex flag `%c` in pattern `%s`", d.Flag, d.Pattern)
 	case DiagnosticSupertypeInlined:
 		fmt.Fprintf(&b, "rule `%s` is both a supertype and inlined. the supertype is ignored.", d.Name)
+	case DiagnosticNullCharacter:
+		var verb string
+		switch d.NullSource.Kind {
+		case NullCharacterString:
+			fmt.Fprintf(&b, "the string `'%s'`", d.NullSource.Text)
+			verb = "contains"
+		case NullCharacterPattern:
+			fmt.Fprintf(&b, "the pattern `/%s/`", d.NullSource.Text)
+			verb = "matches"
+		}
+		switch d.NullLocation.Kind {
+		case NullCharacterRule:
+			fmt.Fprintf(&b, " in rule `%s`", d.NullLocation.Name)
+		case NullCharacterExtras:
+			b.WriteString(" in `extras`")
+		case NullCharacterNoLocation:
+		}
+		fmt.Fprintf(&b, " %s the null character `\\0`, which can also match the end of input. In 0.29 "+
+			"it will only match a null byte.\nTo match end of input, use the `eof()` builtin.", verb)
 	}
 	return b.String()
 }

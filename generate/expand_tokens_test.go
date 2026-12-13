@@ -97,7 +97,7 @@ func check(t *testing.T, build func(p *RulePool) (roots, separators []RuleID), e
 			Root: root,
 		})
 	}
-	grammar, err := expandTokens(pool, vars, separators)
+	grammar, err := expandTokens(pool, vars, separators, new([]Diagnostic))
 	if err != nil {
 		t.Fatalf("expandTokens: %v", err)
 	}
@@ -587,7 +587,7 @@ func TestNonASCIIByteClassIsRejected(t *testing.T) {
 		Kind: VariableAnonymous,
 		Root: root,
 	}}
-	_, err := expandTokens(pool, vars, nil)
+	_, err := expandTokens(pool, vars, nil, new([]Diagnostic))
 	tokensErr, ok := errors.AsType[*ExpandTokensError](err)
 	if !ok {
 		t.Fatalf("expected an *ExpandTokensError, actual %v", err)
@@ -621,4 +621,43 @@ func TestRepeatOfEmptyChoiceDoesNotLeaveAnAcceptState(t *testing.T) {
 	}, []nfaExample{
 		{"b", matched(1, "b")},
 	})
+}
+
+// TestNullCharacterWarnings expands tokens with explicit null characters,
+// and makes sure of the text of each warning. Upstream adds no test for the
+// warning.
+func TestNullCharacterWarnings(t *testing.T) {
+	t.Parallel()
+	pool := NewRulePool()
+	vars := []LexicalToken{
+		{Name: pool.Intern("nul"), Kind: VariableAnonymous, Root: str(pool, "a\x00\t")},
+		{Name: pool.Intern("end"), Kind: VariableNamed, Root: pat(pool, "x\x00")},
+		{Name: pool.Intern("only"), Kind: VariableNamed, Root: pat(pool, "[\x00]")},
+		{Name: pool.Intern("string"), Kind: VariableNamed, Root: pat(pool, `"[^"]*"`)},
+	}
+	separators := []RuleID{pat(pool, "\x00")}
+	var diagnostics []Diagnostic
+	if _, err := expandTokens(pool, vars, separators, &diagnostics); err != nil {
+		t.Fatal(err)
+	}
+	const tail = " the null character `\\0`, which can also match the end of input. In 0.29 " +
+		"it will only match a null byte.\nTo match end of input, use the `eof()` builtin."
+	expected := []string{
+		"the string `'a\\0\\t'` contains" + tail,
+		"the pattern `/x\\0/` in rule `end` matches" + tail,
+		"the pattern `/[\\0]/` in rule `only` matches" + tail,
+		"the pattern `/\\0/` in `extras` matches" + tail,
+	}
+	actual := make([]string, 0, len(diagnostics))
+	for _, d := range diagnostics {
+		actual = append(actual, d.String())
+	}
+	if len(actual) != len(expected) {
+		t.Fatalf("expected %q, actual %q", expected, actual)
+	}
+	for i := range expected {
+		if actual[i] != expected[i] {
+			t.Errorf("warning %d: expected %q, actual %q", i, expected[i], actual[i])
+		}
+	}
 }

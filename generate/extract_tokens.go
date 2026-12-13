@@ -285,9 +285,9 @@ type pendingTokenExtraction struct {
 // the syntax grammar that are left.
 //
 // expandAndCommit is PendingTokenExtraction::expand_and_commit.
-func (p *pendingTokenExtraction) expandAndCommit() (*extractedGrammarMeta, *LexicalGrammar, error) {
+func (p *pendingTokenExtraction) expandAndCommit(diagnostics *[]Diagnostic) (*extractedGrammarMeta, *LexicalGrammar, error) {
 	g := p.grammar
-	lexicalGrammar, err := expandTokens(g.Pool, p.lexicalVariables, p.separatorRoots)
+	lexicalGrammar, err := expandTokens(g.Pool, p.lexicalVariables, p.separatorRoots, diagnostics)
 	if err != nil {
 		return nil, nil, err
 	}

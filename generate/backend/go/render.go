@@ -944,6 +944,10 @@ func (g *generator) addLexState(state *generate.LexState) []transition {
 		}
 	}
 
+	// A null character in the map also matches the end of input, which grammars that use `'\0'`
+	// for it rely on (see `Diagnostic::NullCharacter`).
+	// TODO: During the 0.29 release cycle, keep it out of the map, so it goes through an `!eof`
+	// check like everywhere else.
 	if leadingSimpleTransitionRangeCount >= 8 {
 		// ADVANCE_MAP holds the first and the last character of each range
 		for _, advance := range state.AdvanceActions[:leadingSimpleTransitionCount] {

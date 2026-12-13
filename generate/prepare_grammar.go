@@ -111,7 +111,7 @@ func PrepareGrammar(g *InputGrammar, diagnostics *[]Diagnostic) (*PreparedGramma
 	if err != nil {
 		return nil, err
 	}
-	extMeta, lexicalGrammar, err := pendingTokens.expandAndCommit()
+	extMeta, lexicalGrammar, err := pendingTokens.expandAndCommit(diagnostics)
 	if err != nil {
 		return nil, err
 	}

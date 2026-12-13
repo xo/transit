@@ -1006,6 +1006,10 @@ func (g *generator) addLexState(_ int, state *generate.LexState) {
 		}
 	}
 
+	// A null character in the map also matches the end of input, which grammars that use `'\0'`
+	// for it rely on (see `Diagnostic::NullCharacter`).
+	// TODO: During the 0.29 release cycle, keep it out of the map, so it goes through an `!eof`
+	// check like everywhere else.
 	if leadingSimpleTransitionRangeCount >= 8 {
 		g.addLinef("ADVANCE_MAP(")
 		g.indent()

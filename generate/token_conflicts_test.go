@@ -22,7 +22,7 @@ func TestStartingCharacters(t *testing.T) {
 		{Name: pool.Intern("token_0"), Kind: VariableNamed, Root: t0},
 		{Name: pool.Intern("token_1"), Kind: VariableNamed, Root: t1},
 	}
-	grammar, err := expandTokens(pool, vars, nil)
+	grammar, err := expandTokens(pool, vars, nil, new([]Diagnostic))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestTokenConflicts(t *testing.T) {
 		{Name: pool.Intern("identifier"), Kind: VariableNamed, Root: ident},
 		{Name: pool.Intern("instanceof"), Kind: VariableNamed, Root: instanceof},
 	}
-	grammar, err := expandTokens(pool, vars, nil)
+	grammar, err := expandTokens(pool, vars, nil, new([]Diagnostic))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestTokenConflictsWithSeparators(t *testing.T) {
 		{Name: pool.Intern("x"), Kind: VariableNamed, Root: x},
 		{Name: pool.Intern("newline"), Kind: VariableNamed, Root: newline},
 	}
-	grammar, err := expandTokens(pool, vars, []RuleID{sep})
+	grammar, err := expandTokens(pool, vars, []RuleID{sep}, new([]Diagnostic))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestTokenConflictsWithOpenEndedTokens(t *testing.T) {
 		{Name: pool.Intern("x"), Kind: VariableNamed, Root: x},
 		{Name: pool.Intern("anything"), Kind: VariableNamed, Root: anything},
 	}
-	grammar, err := expandTokens(pool, vars, []RuleID{sep})
+	grammar, err := expandTokens(pool, vars, []RuleID{sep}, new([]Diagnostic))
 	if err != nil {
 		t.Fatal(err)
 	}

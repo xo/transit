@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/xo/transit/generate/internal/regexsyntax/hir"
 )
@@ -20,8 +21,18 @@ import (
 //
 // nfaBuilder is NfaBuilder.
 type nfaBuilder struct {
-	nfa             Nfa
-	isSep           bool
+	nfa   Nfa
+	isSep bool
+	// patternMatchesNull is set while expanding a pattern when it has an explicit null
+	// character: a literal, or a class with nothing else.
+	//
+	// TODO: Remove during the 0.29 release cycle, when the null character stops matching the end
+	// of input: remove these, everything that sets them, and the warning in `expand_tokens`.
+	patternMatchesNull bool
+	// nullRule is the first string or pattern expanded since this was last cleared that has an
+	// explicit null character, when hasNullRule is true.
+	nullRule        RuleID
+	hasNullRule     bool
 	precedenceStack []int32
 }
 
@@ -102,9 +113,13 @@ func getCompletionPrecedence(pool *RulePool, id RuleID) int32 {
 // expandTokens builds the lexical grammar: the NFA of each token, with the
 // separators before each token that is not immediate.
 //
-// expandTokens is expand_tokens.
-func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoots []RuleID) (*LexicalGrammar, error) {
+// expandTokens is expand_tokens. It adds a DiagnosticNullCharacter to
+// diagnostics for each token, and for the separators, that has an explicit
+// null character.
+func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoots []RuleID, diagnostics *[]Diagnostic) (*LexicalGrammar, error) {
 	builder := &nfaBuilder{isSep: true, precedenceStack: []int32{0}}
+	var separatorsNullRule RuleID
+	hasSeparatorsNullRule := false
 	separatorRoot := buildSeparator(pool, separatorRoots)
 
 	variables := make([]LexicalVariable, 0, len(lexicalVariables))
@@ -126,11 +141,24 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 		if _, err := builder.expandRule(pool, variable.Root, builder.nfa.LastStateID()); err != nil {
 			return nil, &ExpandTokensError{Kind: ExpandTokensProcessing, Rule: pool.Resolve(variable.Name), Err: err}
 		}
+		// TODO: Remove during the 0.29 release cycle, when the null character stops matching the
+		// end of input, along with the `diagnostics` parameter.
+		if rule, ok := builder.takeNullRule(); ok {
+			var location NullCharacterLocation
+			if variable.Kind != VariableAnonymous {
+				location = NullCharacterLocation{Kind: NullCharacterRule, Name: pool.Resolve(variable.Name)}
+			}
+			*diagnostics = append(*diagnostics, nullCharacter(pool, rule, location))
+		}
 
 		if !isImmediateToken {
 			builder.isSep = true
 			if _, err := builder.expandRule(pool, separatorRoot, builder.nfa.LastStateID()); err != nil {
 				return nil, err
+			}
+			// The separators are expanded again for every token, so this keeps the first.
+			if rule, ok := builder.takeNullRule(); ok && !hasSeparatorsNullRule {
+				separatorsNullRule, hasSeparatorsNullRule = rule, true
 			}
 		}
 
@@ -142,7 +170,72 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 		})
 	}
 
+	// TODO: Remove during the 0.29 release cycle, when the null character stops matching the end
+	// of input.
+	if hasSeparatorsNullRule {
+		*diagnostics = append(*diagnostics, nullCharacter(pool, separatorsNullRule, NullCharacterLocation{Kind: NullCharacterExtras}))
+	}
+
 	return &LexicalGrammar{Nfa: builder.nfa, Variables: variables}, nil
+}
+
+// takeNullRule returns the first string or pattern with an explicit null
+// character that the builder expanded since the last call, and clears it.
+//
+// takeNullRule is Option::take on NfaBuilder::null_rule.
+func (b *nfaBuilder) takeNullRule() (RuleID, bool) {
+	rule, ok := b.nullRule, b.hasNullRule
+	b.nullRule, b.hasNullRule = 0, false
+	return rule, ok
+}
+
+// nullCharacter names a string or pattern with an explicit null character,
+// as written in the grammar.
+//
+// nullCharacter is null_character.
+func nullCharacter(pool *RulePool, rule RuleID, location NullCharacterLocation) Diagnostic {
+	var source NullCharacterSource
+	switch n := pool.Node(rule); n.Kind {
+	case RuleString:
+		source = NullCharacterSource{Kind: NullCharacterString, Text: rustEscapeDebug(pool.Resolve(n.Str))}
+	case RulePattern:
+		source = NullCharacterSource{Kind: NullCharacterPattern, Text: strings.ReplaceAll(pool.Resolve(n.Str), "\x00", `\0`)}
+	default:
+		panic("internal error: entered unreachable code")
+	}
+	return Diagnostic{Kind: DiagnosticNullCharacter, NullSource: source, NullLocation: location}
+}
+
+// rustEscapeDebug escapes a string as str::escape_debug of Rust does: the
+// escapes \0, \t, \r, \n, \\, \' and \", and \u{...} for a character that
+// is not printable, or for a first character that extends a grapheme. Go
+// has no table of the printable characters of Rust, so the port takes
+// unicode.IsPrint, which leaves out the same categories.
+func rustEscapeDebug(s string) string {
+	var b strings.Builder
+	first := true
+	for _, c := range s {
+		switch {
+		case c == 0:
+			b.WriteString(`\0`)
+		case c == '\t':
+			b.WriteString(`\t`)
+		case c == '\r':
+			b.WriteString(`\r`)
+		case c == '\n':
+			b.WriteString(`\n`)
+		case c == '\\', c == '\'', c == '"':
+			b.WriteByte('\\')
+			b.WriteRune(c)
+		case first && unicode.In(c, unicode.Mn, unicode.Me, unicode.Other_Grapheme_Extend),
+			!unicode.IsPrint(c):
+			b.WriteString(`\u{` + strconv.FormatInt(int64(c), 16) + "}")
+		default:
+			b.WriteRune(c)
+		}
+		first = false
+	}
+	return b.String()
 }
 
 // buildSeparator returns the rule of the separators: a repeat of a choice of
@@ -304,9 +397,20 @@ func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID uint32) (
 		if err != nil {
 			return false, err
 		}
-		return b.expandRegex(h, nextStateID)
+		expanded, err := b.expandRegex(h, nextStateID)
+		if b.patternMatchesNull {
+			b.patternMatchesNull = false
+			if !b.hasNullRule {
+				b.nullRule, b.hasNullRule = id, true
+			}
+		}
+		return expanded, err
 	case RuleString:
-		s := []rune(pool.Resolve(n.Str))
+		str := pool.Resolve(n.Str)
+		if strings.ContainsRune(str, 0) && !b.hasNullRule {
+			b.nullRule, b.hasNullRule = id, true
+		}
+		s := []rune(str)
 		for _, c := range slices.Backward(s) {
 			b.pushAdvance(CharacterSetFromChar(c), nextStateID)
 			nextStateID = b.nfa.LastStateID()
@@ -401,6 +505,9 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
 			return false, err
 		}
 		for _, c := range slices.Backward([]rune(s)) {
+			if c == 0 {
+				b.patternMatchesNull = true
+			}
 			b.pushAdvance(CharacterSetFromChar(c), nextStateID)
 			nextStateID = b.nfa.LastStateID()
 		}
@@ -410,6 +517,7 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
 		for _, c := range k.Ranges() {
 			chars = chars.AddRange(c.Start(), c.End())
 		}
+		b.noteNullOnlyClass(chars)
 		b.pushAdvance(chars, nextStateID)
 		return true, nil
 	case *hir.ClassBytes:
@@ -424,6 +532,7 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
 			}
 			chars = chars.AddRange(rune(c.Start()), rune(c.End()))
 		}
+		b.noteNullOnlyClass(chars)
 		b.pushAdvance(chars, nextStateID)
 		return true, nil
 	case *hir.Look:
@@ -634,6 +743,21 @@ func (b *nfaBuilder) expandCount(h *hir.Hir, count, nextStateID uint32) (bool, e
 		}
 	}
 	return result, nil
+}
+
+// noteNullOnlyClass notes a class with nothing but the null character, which
+// is an explicit null character, like a literal.
+//
+// noteNullOnlyClass is NfaBuilder::note_null_only_class.
+func (b *nfaBuilder) noteNullOnlyClass(chars CharacterSet) {
+	if chars.RangeCount() != 1 {
+		return
+	}
+	for start, end := range chars.Ranges() {
+		if start == 0 && end == 0 {
+			b.patternMatchesNull = true
+		}
+	}
 }
 
 // pushAdvance adds a state that moves on chars to the state stateID.

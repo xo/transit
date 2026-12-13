@@ -303,7 +303,7 @@ func extractPending(t *testing.T, g *InputGrammar) *pendingTokenExtraction {
 // on an error.
 func commitForTest(t *testing.T, pending *pendingTokenExtraction) (*extractedGrammarMeta, *LexicalGrammar) {
 	t.Helper()
-	ext, lexicalGrammar, err := pending.expandAndCommit()
+	ext, lexicalGrammar, err := pending.expandAndCommit(new([]Diagnostic))
 	if err != nil {
 		t.Fatalf("expected no error, got: %v", err)
 	}

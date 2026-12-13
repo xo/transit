@@ -221,6 +221,9 @@ func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
 				minimizeSetBit(row, indexer.index(TerminalSymbol(newToken)))
 			}
 		}
+		// TODO: During the 0.29 release cycle, once no token can match the end of input (see
+		// `ADVANCE_MAP` in `render.rs`), `End` conflicts with nothing: remove this check and
+		// its mention in `TakeableTokens`'s doc comment.
 		if m.tokenConflictMap.DoesConflict(0, existing) {
 			minimizeSetBit(row, indexer.index(SymbolEndValue))
 		}
