@@ -119,13 +119,13 @@ type TerminalIndex uint32
 type NonTerminalIndex uint32
 
 // Symbol returns the symbol of the index.
-func (i ExternalTokenIndex) Symbol() Symbol { return newSymbol(SymbolExternal, uint32(i)) }
+func (i ExternalTokenIndex) Symbol() Symbol { return newSymbol(SymbolExternal, int(i)) }
 
 // Symbol returns the symbol of the index.
-func (i TerminalIndex) Symbol() Symbol { return newSymbol(SymbolTerminal, uint32(i)) }
+func (i TerminalIndex) Symbol() Symbol { return newSymbol(SymbolTerminal, int(i)) }
 
 // Symbol returns the symbol of the index.
-func (i NonTerminalIndex) Symbol() Symbol { return newSymbol(SymbolNonTerminal, uint32(i)) }
+func (i NonTerminalIndex) Symbol() Symbol { return newSymbol(SymbolNonTerminal, int(i)) }
 
 // Symbol is a symbol of a grammar: a kind, and the index in the table of that
 // kind.
@@ -163,12 +163,11 @@ var (
 // newSymbol returns the symbol of a kind and an index.
 //
 // newSymbol is Symbol::new.
-func newSymbol(kind SymbolType, index uint32) Symbol {
-	// The augmented start item uses math.MaxUint32 as its variable index. It
-	// saturates to the largest index, which no real symbol reaches and which
-	// still sorts last.
-	index = min(index, symbolIndexMask)
-	return Symbol{packed: uint32(kind)<<symbolKindShift | index}
+func newSymbol(kind SymbolType, index int) Symbol {
+	if index < 0 || index > int(symbolIndexMask) {
+		panic("assertion failed: index <= SYMBOL_INDEX_MASK as usize")
+	}
+	return Symbol{packed: uint32(kind)<<symbolKindShift | uint32(index)}
 }
 
 // rawIndex returns the index of the symbol, whatever its kind.
@@ -182,21 +181,21 @@ func (s Symbol) rawIndex() uint32 {
 //
 // NonTerminalSymbol is Symbol::non_terminal.
 func NonTerminalSymbol(index int) Symbol {
-	return newSymbol(SymbolNonTerminal, uint32(index))
+	return newSymbol(SymbolNonTerminal, index)
 }
 
 // TerminalSymbol returns the terminal with an index.
 //
 // TerminalSymbol is Symbol::terminal.
 func TerminalSymbol(index int) Symbol {
-	return newSymbol(SymbolTerminal, uint32(index))
+	return newSymbol(SymbolTerminal, index)
 }
 
 // ExternalSymbol returns the external token with an index.
 //
 // ExternalSymbol is Symbol::external.
 func ExternalSymbol(index int) Symbol {
-	return newSymbol(SymbolExternal, uint32(index))
+	return newSymbol(SymbolExternal, index)
 }
 
 // Kind returns the kind of the symbol.

@@ -977,9 +977,14 @@ func (b *parseTableBuilder) addActions(
 
 		// If the item is finished, then add a Reduce action to this state based
 		// on this item.
-		symbol := NonTerminalSymbol(int(item.VariableIndex))
+		// The augmented start item has no symbol of its own, it only accepts
+		var symbol Symbol
+		hasSymbol := !item.IsAugmented()
+		if hasSymbol {
+			symbol = NonTerminalSymbol(int(item.VariableIndex))
+		}
 		var action ParseAction
-		if item.IsAugmented() {
+		if !hasSymbol {
 			action = ParseAction{Kind: ParseActionAccept}
 		} else {
 			// These values are narrowed to u16 to reduce the size of
@@ -1017,7 +1022,7 @@ func (b *parseTableBuilder) addActions(
 				info.clear()
 				tableEntry.Actions.Push(action)
 			} else {
-				switch buildParseComparePrecedence(b.syntaxGrammar, precedence, []Symbol{symbol}, info.precedence, info.symbols) {
+				switch buildParseComparePrecedence(b.syntaxGrammar, precedence, symbol, hasSymbol, info.precedence, info.symbols) {
 				case 1:
 					tableEntry.Actions.Clear()
 					tableEntry.Actions.Push(action)
@@ -1038,8 +1043,10 @@ func (b *parseTableBuilder) addActions(
 			}
 
 			info.precedence = precedence
-			if i, found := slices.BinarySearchFunc(info.symbols, symbol, CompareSymbol); !found {
-				info.symbols = slices.Insert(info.symbols, i, symbol)
+			if hasSymbol {
+				if i, found := slices.BinarySearchFunc(info.symbols, symbol, CompareSymbol); !found {
+					info.symbols = slices.Insert(info.symbols, i, symbol)
+				}
 			}
 			switch associativity {
 			case AssociativityLeft:
@@ -1327,7 +1334,7 @@ func (b *parseTableBuilder) handleConflict(
 		shiftIsEqual := false
 		shiftIsMore := false
 		for _, p := range shiftPrecedence {
-			switch buildParseComparePrecedence(b.syntaxGrammar, p.precedence, []Symbol{p.symbol}, reductionInfo.precedence, reductionInfo.symbols) {
+			switch buildParseComparePrecedence(b.syntaxGrammar, p.precedence, p.symbol, true, reductionInfo.precedence, reductionInfo.symbols) {
 			case 1:
 				shiftIsMore = true
 			case -1:
@@ -1525,8 +1532,9 @@ func (b *parseTableBuilder) handleConflict(
 	return &ParseTableBuilderError{Kind: ParseTableBuilderConflict, Conflict: conflictError}
 }
 
-// buildParseComparePrecedence orders two precedences, each with the symbols
-// of its items. Two numbers compare as numbers, where none is zero. Two
+// buildParseComparePrecedence orders two precedences: the left one with the
+// symbol of its item, when hasLeftSymbol is true, and the right one with the
+// symbols of its items. Two numbers compare as numbers, where none is zero. Two
 // names, or a name and the name of a symbol, compare by the first list of
 // the precedence orderings of the grammar that holds both. Precedences that
 // no rule orders are equal.
@@ -1535,10 +1543,15 @@ func (b *parseTableBuilder) handleConflict(
 func buildParseComparePrecedence(
 	grammar *SyntaxGrammar,
 	left Precedence,
-	leftSymbols []Symbol,
+	leftSymbol Symbol,
+	hasLeftSymbol bool,
 	right Precedence,
 	rightSymbols []Symbol,
 ) int {
+	var leftSymbols []Symbol
+	if hasLeftSymbol {
+		leftSymbols = []Symbol{leftSymbol}
+	}
 	precedenceEntryMatches := func(entry PrecedenceEntry, precedence Precedence, symbols []Symbol) bool {
 		switch entry.Kind {
 		case PrecedenceEntryName:
