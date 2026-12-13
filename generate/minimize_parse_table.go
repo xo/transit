@@ -173,23 +173,21 @@ func minimizeIsSubset(set, superset []uint64) bool {
 //     keyword does not conflict with the word token, nor the word token with
 //     a keyword. SymbolEnd is checked with the conflicts of terminal 0.
 //
-// None of these apply to a token that the state already has, and only the
-// first applies to a token that the state reserves.
+// None of these apply to a token that the state already has, and the last
+// does not apply to a token that the state reserves.
 //
 // minimizeTakeableTokens is TakeableTokens.
 type minimizeTakeableTokens struct {
 	// words is how many uint64s each set has.
 	words int
 	// unconditional holds the tokens that are blocked in every state,
-	// whatever its terminals: never, and the tokens that are both internal
-	// and external.
+	// whatever its terminals, even where it reserves them: the external
+	// tokens, SymbolEndOfNonTerminalExtra, and the tokens that are both
+	// internal and external.
 	unconditional []uint64
 	// blockedByTerminal holds, by terminal index, the tokens that cannot be
 	// added to a state with that terminal.
 	blockedByTerminal []uint64
-	// never holds the tokens that reserving cannot make addable: the
-	// external tokens and SymbolEndOfNonTerminalExtra.
-	never []uint64
 }
 
 // newMinimizeTakeableTokens returns the takeable tokens of a minimizer.
@@ -232,15 +230,14 @@ func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
 	// The external tokens take the first positions (see `SymbolIndexer`), so their bits are
 	// the low `external_count` bits.
 	externalCount := len(m.syntaxGrammar.ExternalTokens)
-	never := make([]uint64, words)
+	unconditional := make([]uint64, words)
 	for i := range externalCount / 64 {
-		never[i] = math.MaxUint64
+		unconditional[i] = math.MaxUint64
 	}
 	if externalCount%64 != 0 {
-		never[externalCount/64] |= 1<<(externalCount%64) - 1
+		unconditional[externalCount/64] |= 1<<(externalCount%64) - 1
 	}
-	minimizeSetBit(never, indexer.index(SymbolEndOfNonTerminalExtraValue))
-	unconditional := slices.Clone(never)
+	minimizeSetBit(unconditional, indexer.index(SymbolEndOfNonTerminalExtraValue))
 	for i := range m.syntaxGrammar.ExternalTokens {
 		external := &m.syntaxGrammar.ExternalTokens[i]
 		if !external.HasCorrespondingInternalToken {
@@ -255,7 +252,6 @@ func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
 		words:             words,
 		unconditional:     unconditional,
 		blockedByTerminal: blockedByTerminal,
-		never:             never,
 	}
 }
 
@@ -280,7 +276,7 @@ func (t *minimizeTakeableTokens) compute(m *minimizer, state *ParseState, set []
 	}
 	for symbol := range state.ReservedWords.All() {
 		position := indexer.index(symbol)
-		if !minimizeHasBit(t.never, position) {
+		if !minimizeHasBit(t.unconditional, position) {
 			set[position/64] &^= 1 << (position % 64)
 		}
 	}
