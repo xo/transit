@@ -369,7 +369,7 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 	// underscore and can match the same string as the word token.
 	var keywordCandidates TokenSet
 	for i, variable := range lexicalGrammar.Variables {
-		cursor.Reset([]uint32{variable.StartState})
+		cursor.Reset([]NfaStateID{variable.StartState})
 		if allCharsAreAlphabetical(cursor) &&
 			tokenConflictMap.DoesMatchSameString(i, wordTokenIndex) &&
 			!tokenConflictMap.DoesMatchDifferentString(i, wordTokenIndex) {

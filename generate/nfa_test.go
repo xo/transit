@@ -118,9 +118,9 @@ func TestGroupTransitions(t *testing.T) {
 				{CharacterSet{}.AddRange('d', 'i'), false, 1, 2},
 			},
 			[]NfaTransition{
-				{Characters: CharacterSet{}.AddRange('a', 'c'), Precedence: 0, States: []uint32{1}},
-				{Characters: CharacterSet{}.AddRange('d', 'f'), Precedence: 1, States: []uint32{1, 2}},
-				{Characters: CharacterSet{}.AddRange('g', 'i'), Precedence: 1, States: []uint32{2}},
+				{Characters: CharacterSet{}.AddRange('a', 'c'), Precedence: 0, States: []NfaStateID{1}},
+				{Characters: CharacterSet{}.AddRange('d', 'f'), Precedence: 1, States: []NfaStateID{1, 2}},
+				{Characters: CharacterSet{}.AddRange('g', 'i'), Precedence: 1, States: []NfaStateID{2}},
 			},
 		},
 		{
@@ -132,12 +132,12 @@ func TestGroupTransitions(t *testing.T) {
 				{CharacterSet{}.AddChar('f'), false, 0, 4},
 			},
 			[]NfaTransition{
-				{Characters: CharacterSet{}.AddChar('d'), States: []uint32{1, 2}},
-				{Characters: CharacterSet{}.AddChar('f'), States: []uint32{1, 4}},
-				{Characters: CharacterSet{}.AddChar('i'), States: []uint32{1, 3}},
+				{Characters: CharacterSet{}.AddChar('d'), States: []NfaStateID{1, 2}},
+				{Characters: CharacterSet{}.AddChar('f'), States: []NfaStateID{1, 4}},
+				{Characters: CharacterSet{}.AddChar('i'), States: []NfaStateID{1, 3}},
 				{
 					Characters: CharacterSet{}.AddRange('a', 'c').AddChar('e').AddRange('g', 'h').AddRange('j', 'z'),
-					States:     []uint32{1},
+					States:     []NfaStateID{1},
 				},
 			},
 		},
@@ -150,10 +150,10 @@ func TestGroupTransitions(t *testing.T) {
 				{CharacterSet{}.AddChar('c'), false, 0, 4},
 			},
 			[]NfaTransition{
-				{Characters: CharacterSet{}.AddChar('0'), States: []uint32{1, 3}},
-				{Characters: CharacterSet{}.AddChar('b'), States: []uint32{2}},
-				{Characters: CharacterSet{}.AddChar('c'), States: []uint32{4}},
-				{Characters: CharacterSet{}.AddRange('a', 'f').AddChar('0').Negate(), States: []uint32{3}},
+				{Characters: CharacterSet{}.AddChar('0'), States: []NfaStateID{1, 3}},
+				{Characters: CharacterSet{}.AddChar('b'), States: []NfaStateID{2}},
+				{Characters: CharacterSet{}.AddChar('c'), States: []NfaStateID{4}},
+				{Characters: CharacterSet{}.AddRange('a', 'f').AddChar('0').Negate(), States: []NfaStateID{3}},
 			},
 		},
 		{
@@ -167,12 +167,12 @@ func TestGroupTransitions(t *testing.T) {
 				{CharacterSetFromChar('g'), false, 0, 5},
 			},
 			[]NfaTransition{
-				{Characters: CharacterSetFromChar('a'), States: []uint32{1, 3, 4}},
-				{Characters: CharacterSetFromChar('g'), States: []uint32{2, 3, 5, 6}},
-				{Characters: characterSetFromRange('b', 'c'), States: []uint32{3, 4}},
-				{Characters: characterSetFromRange('h', 'i'), States: []uint32{2, 3}},
-				{Characters: characterSetFromRange('d', 'f'), States: []uint32{2, 4}},
-				{Characters: characterSetFromRange('a', 'i').Negate(), States: []uint32{2, 3, 4}},
+				{Characters: CharacterSetFromChar('a'), States: []NfaStateID{1, 3, 4}},
+				{Characters: CharacterSetFromChar('g'), States: []NfaStateID{2, 3, 5, 6}},
+				{Characters: characterSetFromRange('b', 'c'), States: []NfaStateID{3, 4}},
+				{Characters: characterSetFromRange('h', 'i'), States: []NfaStateID{2, 3}},
+				{Characters: characterSetFromRange('d', 'f'), States: []NfaStateID{2, 4}},
+				{Characters: characterSetFromRange('a', 'i').Negate(), States: []NfaStateID{2, 3, 4}},
 			},
 		},
 		{
@@ -185,8 +185,8 @@ func TestGroupTransitions(t *testing.T) {
 				{CharacterSetFromChar('e'), false, 0, 2},
 			},
 			[]NfaTransition{
-				{Characters: CharacterSet{}.AddChar('b').AddChar('e'), States: []uint32{2}},
-				{Characters: CharacterSet{}.AddChar('a').AddRange('c', 'd'), States: []uint32{1}},
+				{Characters: CharacterSet{}.AddChar('b').AddChar('e'), States: []NfaStateID{2}},
+				{Characters: CharacterSet{}.AddChar('a').AddRange('c', 'd'), States: []NfaStateID{1}},
 			},
 		},
 	}
@@ -451,12 +451,12 @@ func TestNfaCursor(t *testing.T) {
 	if id := nfa.LastStateID(); id != 5 {
 		t.Errorf("expected last state 5, got: %d", id)
 	}
-	cursor := NewNfaCursor(nfa, []uint32{4})
-	if !slices.Equal(cursor.stateIDs, []uint32{2, 5}) {
+	cursor := NewNfaCursor(nfa, []NfaStateID{4})
+	if !slices.Equal(cursor.stateIDs, []NfaStateID{2, 5}) {
 		t.Fatalf("expected states [2 5], got: %v", cursor.stateIDs)
 	}
 	transitions, anySep := cursor.TransitionsAndAnySep()
-	expected := []NfaTransition{{Characters: CharacterSetFromChar('a'), States: []uint32{1, 3}}}
+	expected := []NfaTransition{{Characters: CharacterSetFromChar('a'), States: []NfaStateID{1, 3}}}
 	if !slices.EqualFunc(transitions, expected, equalTransitions) || !anySep {
 		t.Errorf("expected %v and a separator, got: %v, %t", expected, transitions, anySep)
 	}
@@ -475,7 +475,7 @@ func TestNfaCursor(t *testing.T) {
 func TestLexicalGrammarVariableIndices(t *testing.T) {
 	t.Parallel()
 	g := &LexicalGrammar{Variables: []LexicalVariable{{StartState: 2}, {StartState: 5}, {StartState: 6}}}
-	actual := slices.Collect(g.VariableIndicesForNfaStates([]uint32{0, 1, 2, 3, 5, 6, 6}))
+	actual := slices.Collect(g.VariableIndicesForNfaStates([]NfaStateID{0, 1, 2, 3, 5, 6, 6}))
 	if !slices.Equal(actual, []int{0, 1, 2}) {
 		t.Errorf("expected [0 1 2], got: %v", actual)
 	}

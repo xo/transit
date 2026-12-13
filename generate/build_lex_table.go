@@ -156,7 +156,7 @@ func BuildLexTable(
 // lexQueueEntry is QueueEntry.
 type lexQueueEntry struct {
 	stateID   LexStateID
-	nfaStates []uint32
+	nfaStates []NfaStateID
 }
 
 // lexTableBuilder builds a lex table from the NFA of a lexical grammar.
@@ -201,7 +201,7 @@ func (b *lexTableBuilder) reset() {
 //
 // addStateForTokens is LexTableBuilder::add_state_for_tokens.
 func (b *lexTableBuilder) addStateForTokens(tokens *TokenSet) LexStateID {
-	var nfaStates []uint32
+	var nfaStates []NfaStateID
 	for token := range tokens.All() {
 		switch token.Kind() {
 		case SymbolTerminal:
@@ -228,7 +228,7 @@ func (b *lexTableBuilder) addStateForTokens(tokens *TokenSet) LexStateID {
 //
 // addState is LexTableBuilder::add_state. Upstream also returns whether the
 // state is new, only for its debug log, so the port does not.
-func (b *lexTableBuilder) addState(nfaStates []uint32) LexStateID {
+func (b *lexTableBuilder) addState(nfaStates []NfaStateID) LexStateID {
 	b.cursor.Reset(nfaStates)
 	key := lexStateSetKey(b.cursor.stateIDs)
 	if id, ok := b.stateIDsByNfaStateSet[key]; ok {
@@ -246,10 +246,10 @@ func (b *lexTableBuilder) addState(nfaStates []uint32) LexStateID {
 
 // lexStateSetKey returns a string that is the same for two sets of NFA
 // states exactly when they are equal, for a map key.
-func lexStateSetKey(states []uint32) string {
+func lexStateSetKey(states []NfaStateID) string {
 	buf := make([]byte, 0, 4*len(states))
 	for _, s := range states {
-		buf = binary.LittleEndian.AppendUint32(buf, s)
+		buf = binary.LittleEndian.AppendUint32(buf, uint32(s))
 	}
 	return string(buf)
 }
@@ -258,7 +258,7 @@ func lexStateSetKey(states []uint32) string {
 // nfaStates, and the caller must not use it after.
 //
 // populateState is LexTableBuilder::populate_state.
-func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32) {
+func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []NfaStateID) {
 	b.cursor.ForceReset(nfaStates)
 	eofValid := slices.ContainsFunc(b.cursor.stateIDs, b.lexicalGrammar.IsEOFNfaState)
 

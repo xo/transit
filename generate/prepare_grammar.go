@@ -269,7 +269,7 @@ type emptyMatches struct {
 	lexicalGrammar *LexicalGrammar
 	productions    *ProductionStore
 	// The NFA states reached so far while checking a token
-	reached []uint32
+	reached []NfaStateID
 	// Rules that have been checked, or are being checked
 	checkedRules BitVec
 	// The checked rules that can match the empty string
@@ -318,7 +318,7 @@ func (e *emptyMatches) token(index int) bool {
 		case NfaAccept:
 			return true
 		case NfaSplit:
-			for _, next := range [2]uint32{state.Left, state.Right} {
+			for _, next := range [2]NfaStateID{state.Left, state.Right} {
 				if !slices.Contains(e.reached, next) {
 					e.reached = append(e.reached, next)
 				}

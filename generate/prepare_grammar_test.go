@@ -671,7 +671,7 @@ func expectLexicalStates(t *testing.T, prepared *PreparedGrammar, expected []lex
 	t.Helper()
 	var actual []lexicalState
 	for _, v := range prepared.LexicalGrammar.Variables {
-		actual = append(actual, lexicalState{prepared.StrPool.Resolve(v.Name), v.Kind, v.ImplicitPrecedence, v.StartState})
+		actual = append(actual, lexicalState{prepared.StrPool.Resolve(v.Name), v.Kind, v.ImplicitPrecedence, uint32(v.StartState)})
 	}
 	if !slices.Equal(actual, expected) {
 		t.Errorf("expected the tokens %v, got: %v", expected, actual)

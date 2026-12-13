@@ -389,7 +389,7 @@ var perlClassReplacements = []struct{ old, new string }{
 // state nextStateID, and reports whether it added a state.
 //
 // expandRule is NfaBuilder::expand_rule.
-func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID NfaStateID) (bool, error) {
 	n := pool.Node(id)
 	switch n.Kind {
 	case RulePattern:
@@ -430,7 +430,7 @@ func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID uint32) (
 		return len(s) > 0, nil
 	case RuleChoice:
 		elements := pool.ChildSlice(n.Children)
-		alternativeStateIDs := make([]uint32, 0, len(elements))
+		alternativeStateIDs := make([]NfaStateID, 0, len(elements))
 		didExpand := false
 		for _, element := range elements {
 			expanded, err := b.expandRule(pool, element, nextStateID)
@@ -447,7 +447,7 @@ func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID uint32) (
 		slices.Sort(alternativeStateIDs)
 		alternativeStateIDs = slices.Compact(alternativeStateIDs)
 		last := b.nfa.LastStateID()
-		alternativeStateIDs = slices.DeleteFunc(alternativeStateIDs, func(i uint32) bool { return i == last })
+		alternativeStateIDs = slices.DeleteFunc(alternativeStateIDs, func(i NfaStateID) bool { return i == last })
 		for _, alternativeStateID := range alternativeStateIDs {
 			b.pushSplit(alternativeStateID)
 		}
@@ -507,7 +507,7 @@ func (b *nfaBuilder) expandRule(pool *RulePool, id RuleID, nextStateID uint32) (
 // nextStateID, and reports whether it added a state.
 //
 // expandRegex is NfaBuilder::expand_regex.
-func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID NfaStateID) (bool, error) {
 	switch k := h.Kind().(type) {
 	case *hir.Empty:
 		return false, nil
@@ -599,7 +599,7 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
 		}
 		return result, nil
 	case *hir.Alternation:
-		alternativeStateIDs := make([]uint32, 0, len(*k))
+		alternativeStateIDs := make([]NfaStateID, 0, len(*k))
 		for _, sub := range *k {
 			expanded, err := b.expandRegex(sub, nextStateID)
 			if err != nil {
@@ -614,7 +614,7 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID uint32) (bool, error) {
 		slices.Sort(alternativeStateIDs)
 		alternativeStateIDs = slices.Compact(alternativeStateIDs)
 		last := b.nfa.LastStateID()
-		alternativeStateIDs = slices.DeleteFunc(alternativeStateIDs, func(i uint32) bool { return i == last })
+		alternativeStateIDs = slices.DeleteFunc(alternativeStateIDs, func(i NfaStateID) bool { return i == last })
 		for _, alternativeStateID := range alternativeStateIDs {
 			b.pushSplit(alternativeStateID)
 		}
@@ -699,7 +699,7 @@ func rustUTF8String(b []byte) (string, error) {
 // expandOneOrMore adds the states of a repetition of one or more.
 //
 // expandOneOrMore is NfaBuilder::expand_one_or_more.
-func (b *nfaBuilder) expandOneOrMore(h *hir.Hir, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandOneOrMore(h *hir.Hir, nextStateID NfaStateID) (bool, error) {
 	// a placeholder for the split
 	b.nfa.States = append(b.nfa.States, NfaState{Kind: NfaAccept})
 	splitStateID := b.nfa.LastStateID()
@@ -718,7 +718,7 @@ func (b *nfaBuilder) expandOneOrMore(h *hir.Hir, nextStateID uint32) (bool, erro
 // expandZeroOrOne adds the states of an optional expression.
 //
 // expandZeroOrOne is NfaBuilder::expand_zero_or_one.
-func (b *nfaBuilder) expandZeroOrOne(h *hir.Hir, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandZeroOrOne(h *hir.Hir, nextStateID NfaStateID) (bool, error) {
 	expanded, err := b.expandRegex(h, nextStateID)
 	if err != nil || !expanded {
 		return false, err
@@ -730,7 +730,7 @@ func (b *nfaBuilder) expandZeroOrOne(h *hir.Hir, nextStateID uint32) (bool, erro
 // expandZeroOrMore adds the states of a repetition of zero or more.
 //
 // expandZeroOrMore is NfaBuilder::expand_zero_or_more.
-func (b *nfaBuilder) expandZeroOrMore(h *hir.Hir, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandZeroOrMore(h *hir.Hir, nextStateID NfaStateID) (bool, error) {
 	expanded, err := b.expandOneOrMore(h, nextStateID)
 	if err != nil || !expanded {
 		return false, err
@@ -742,7 +742,7 @@ func (b *nfaBuilder) expandZeroOrMore(h *hir.Hir, nextStateID uint32) (bool, err
 // expandCount adds the states of an expression count times.
 //
 // expandCount is NfaBuilder::expand_count.
-func (b *nfaBuilder) expandCount(h *hir.Hir, count, nextStateID uint32) (bool, error) {
+func (b *nfaBuilder) expandCount(h *hir.Hir, count uint32, nextStateID NfaStateID) (bool, error) {
 	result := false
 	for range count {
 		expanded, err := b.expandRegex(h, nextStateID)
@@ -775,7 +775,7 @@ func (b *nfaBuilder) noteNullOnlyClass(chars CharacterSet) {
 // pushAdvance adds a state that moves on chars to the state stateID.
 //
 // pushAdvance is NfaBuilder::push_advance.
-func (b *nfaBuilder) pushAdvance(chars CharacterSet, stateID uint32) {
+func (b *nfaBuilder) pushAdvance(chars CharacterSet, stateID NfaStateID) {
 	b.nfa.States = append(b.nfa.States, NfaState{
 		Kind:       NfaAdvance,
 		Chars:      chars,
@@ -789,7 +789,7 @@ func (b *nfaBuilder) pushAdvance(chars CharacterSet, stateID uint32) {
 // state.
 //
 // pushSplit is NfaBuilder::push_split.
-func (b *nfaBuilder) pushSplit(stateID uint32) {
+func (b *nfaBuilder) pushSplit(stateID NfaStateID) {
 	last := b.nfa.LastStateID()
 	b.nfa.States = append(b.nfa.States, NfaState{Kind: NfaSplit, Left: stateID, Right: last})
 }

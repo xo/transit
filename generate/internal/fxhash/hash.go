@@ -31,12 +31,12 @@ func hashOneU32(x uint32) uint64 {
 // Hasher::write_length_prefix, which is Hasher::write_usize by default, and
 // then Hash::hash_slice. The hash_slice of the macro impl_write gives the
 // memory of the slice, in the byte order of the target, to Hasher::write.
-func HashU32Slice(states []uint32) uint64 {
+func HashU32Slice[T ~uint32](states []T) uint64 {
 	var h Hasher
 	h.WriteUsize(uint64(len(states)))
 	buf := make([]byte, 0, 4*len(states))
 	for _, s := range states {
-		buf = binary.LittleEndian.AppendUint32(buf, s)
+		buf = binary.LittleEndian.AppendUint32(buf, uint32(s))
 	}
 	h.Write(buf)
 	return h.Finish()

@@ -37,7 +37,7 @@ type nfaExample struct {
 
 // simulateNfa is simulate_nfa in expand_tokens.rs.
 func simulateNfa(grammar *LexicalGrammar, s string) *tokenMatch {
-	startStates := make([]uint32, 0, len(grammar.Variables))
+	startStates := make([]NfaStateID, 0, len(grammar.Variables))
 	for _, v := range grammar.Variables {
 		startStates = append(startStates, v.StartState)
 	}

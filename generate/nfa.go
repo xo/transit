@@ -37,6 +37,14 @@ type CharacterSet struct {
 	ranges []charRange
 }
 
+// NfaStateID is the id of a state of an Nfa: its index in Nfa.States.
+//
+// NfaStateID is NfaStateId. Upstream gives it a Hash and a slices_eq that
+// work on a slice of ids in one block. Go compares a slice of ids with
+// slices.Equal, and hashes it with fxhash.HashU32Slice, so the port needs
+// neither.
+type NfaStateID uint32
+
 // NfaStateKind is the kind of a state of an NFA.
 type NfaStateKind uint8
 
@@ -62,11 +70,11 @@ const (
 type NfaState struct {
 	Kind          NfaStateKind
 	Chars         CharacterSet
-	StateID       uint32
+	StateID       NfaStateID
 	IsSep         bool
 	Precedence    int32
-	Left          uint32
-	Right         uint32
+	Left          NfaStateID
+	Right         NfaStateID
 	VariableIndex int
 }
 
@@ -83,11 +91,11 @@ type Nfa struct {
 //
 // NfaCursor is NfaCursor.
 type NfaCursor struct {
-	stateIDs []uint32
+	stateIDs []NfaStateID
 	nfa      *Nfa
 	// reached holds the states that Reset reached, splits too, in the order
 	// that it reached them.
-	reached []uint32
+	reached []NfaStateID
 	// isReached tells, for each state of the NFA, whether it is in reached.
 	isReached []bool
 }
@@ -99,7 +107,7 @@ type NfaTransition struct {
 	Characters  CharacterSet
 	IsSeparator bool
 	Precedence  int32
-	States      []uint32
+	States      []NfaStateID
 }
 
 // charEnd is the code point after the last one, the end of a set that holds
@@ -569,18 +577,31 @@ func (s CharacterSet) Compare(other CharacterSet) int {
 // no states.
 //
 // LastStateID is Nfa::last_state_id.
-func (n *Nfa) LastStateID() uint32 {
+func (n *Nfa) LastStateID() NfaStateID {
 	if len(n.States) == 0 {
 		panic("generate: the NFA has no states")
 	}
-	return uint32(len(n.States) - 1)
+	return NfaStateID(len(n.States) - 1)
+}
+
+// StateIDs returns the id of each state, in order.
+//
+// StateIDs is Nfa::state_ids.
+func (n *Nfa) StateIDs() iter.Seq[NfaStateID] {
+	return func(yield func(NfaStateID) bool) {
+		for i := range n.States {
+			if !yield(NfaStateID(i)) {
+				return
+			}
+		}
+	}
 }
 
 // NewNfaCursor returns a cursor on an NFA at a set of states. It takes
 // states, and the caller must not use it after.
 //
 // NewNfaCursor is NfaCursor::new.
-func NewNfaCursor(nfa *Nfa, states []uint32) *NfaCursor {
+func NewNfaCursor(nfa *Nfa, states []NfaStateID) *NfaCursor {
 	c := &NfaCursor{nfa: nfa, isReached: make([]bool, len(nfa.States))}
 	c.Reset(states)
 	return c
@@ -590,9 +611,9 @@ func NewNfaCursor(nfa *Nfa, states []uint32) *NfaCursor {
 // split to. It takes states, and the caller must not use it after.
 //
 // Reset is NfaCursor::reset.
-func (c *NfaCursor) Reset(states []uint32) {
+func (c *NfaCursor) Reset(states []NfaStateID) {
 	// Without a split, the states are their own closure.
-	if !slices.ContainsFunc(states, func(id uint32) bool { return c.nfa.States[id].Kind == NfaSplit }) {
+	if !slices.ContainsFunc(states, func(id NfaStateID) bool { return c.nfa.States[id].Kind == NfaSplit }) {
 		slices.Sort(states)
 		c.stateIDs = slices.Compact(states)
 		return
@@ -624,7 +645,7 @@ func (c *NfaCursor) Reset(states []uint32) {
 // reach adds a state to reached, unless it is there already.
 //
 // reach is NfaCursor::reach.
-func (c *NfaCursor) reach(stateID uint32) {
+func (c *NfaCursor) reach(stateID NfaStateID) {
 	if !c.isReached[stateID] {
 		c.isReached[stateID] = true
 		c.reached = append(c.reached, stateID)
@@ -635,7 +656,7 @@ func (c *NfaCursor) reach(stateID uint32) {
 // and the caller must not use it after.
 //
 // ForceReset is NfaCursor::force_reset.
-func (c *NfaCursor) ForceReset(states []uint32) {
+func (c *NfaCursor) ForceReset(states []NfaStateID) {
 	c.stateIDs = states
 }
 
@@ -684,7 +705,7 @@ type rawTransition struct {
 	chars CharacterSet
 	isSep bool
 	prec  int32
-	state uint32
+	state NfaStateID
 }
 
 // rawTransitions returns the move of each state of the cursor that advances.
@@ -721,7 +742,7 @@ func groupTransitions(transitions iter.Seq[rawTransition]) []NfaTransition {
 				continue
 			}
 			charsIsEmpty := result[i].Characters.IsEmpty()
-			var intersectionStates []uint32
+			var intersectionStates []NfaStateID
 			if charsIsEmpty {
 				intersectionStates = result[i].States
 			} else {
@@ -750,7 +771,7 @@ func groupTransitions(transitions iter.Seq[rawTransition]) []NfaTransition {
 			result = append(result, NfaTransition{
 				Characters:  chars,
 				Precedence:  t.prec,
-				States:      []uint32{t.state},
+				States:      []NfaStateID{t.state},
 				IsSeparator: t.isSep,
 			})
 			chars = CharacterSet{}

@@ -386,7 +386,7 @@ func TestTokenConflictsGiveTheKeywordCandidates(t *testing.T) {
 	cursor := NewNfaCursor(&lexicalGrammar.Nfa, nil)
 	var candidates []int
 	for i, variable := range lexicalGrammar.Variables {
-		cursor.Reset([]uint32{variable.StartState})
+		cursor.Reset([]NfaStateID{variable.StartState})
 		if allCharsAreAlphabetical(cursor) &&
 			tokenConflictMap.DoesMatchSameString(i, wordTokenIndex) &&
 			!tokenConflictMap.DoesMatchDifferentString(i, wordTokenIndex) {

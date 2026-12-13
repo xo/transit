@@ -92,7 +92,7 @@ type LexicalVariable struct {
 	Name               StrID
 	Kind               VariableType
 	ImplicitPrecedence int32
-	StartState         uint32
+	StartState         NfaStateID
 }
 
 // LexicalGrammar is the grammar of the lexer: one NFA for every token, and
@@ -104,7 +104,7 @@ type LexicalGrammar struct {
 	Variables []LexicalVariable
 	// EOFStartState is the start state of the end of input in the NFA: the
 	// separators that can come before it, and then an NfaEndOfInput state.
-	EOFStartState uint32
+	EOFStartState NfaStateID
 }
 
 // VariableIndicesForNfaStates returns the index of the variable of each
@@ -112,7 +112,7 @@ type LexicalGrammar struct {
 //
 // VariableIndicesForNfaStates is
 // LexicalGrammar::variable_indices_for_nfa_states.
-func (g *LexicalGrammar) VariableIndicesForNfaStates(stateIDs []uint32) iter.Seq[int] {
+func (g *LexicalGrammar) VariableIndicesForNfaStates(stateIDs []NfaStateID) iter.Seq[int] {
 	return func(yield func(int) bool) {
 		prev, hasPrev := 0, false
 		for _, stateID := range stateIDs {
@@ -133,8 +133,8 @@ func (g *LexicalGrammar) VariableIndicesForNfaStates(stateIDs []uint32) iter.Seq
 // states of every token, up to its start state.
 //
 // IsEOFNfaState is LexicalGrammar::is_eof_nfa_state.
-func (g *LexicalGrammar) IsEOFNfaState(stateID uint32) bool {
-	firstEOFState := uint32(0)
+func (g *LexicalGrammar) IsEOFNfaState(stateID NfaStateID) bool {
+	firstEOFState := NfaStateID(0)
 	if len(g.Variables) > 0 {
 		firstEOFState = g.Variables[len(g.Variables)-1].StartState + 1
 	}
@@ -145,12 +145,12 @@ func (g *LexicalGrammar) IsEOFNfaState(stateID uint32) bool {
 // the NFA belongs to.
 //
 // VariableIndexForNfaState is LexicalGrammar::variable_index_for_nfa_state.
-func (g *LexicalGrammar) VariableIndexForNfaState(stateID uint32) int {
+func (g *LexicalGrammar) VariableIndexForNfaState(stateID NfaStateID) int {
 	// The NFA is built in reverse, with the accepting state first and the
 	// entry state last, so the start state of each variable is the highest
 	// state of that variable. The start states increase, so a binary search
 	// finds the first variable whose start state is not before stateID.
-	i, _ := slices.BinarySearchFunc(g.Variables, stateID, func(v LexicalVariable, id uint32) int {
+	i, _ := slices.BinarySearchFunc(g.Variables, stateID, func(v LexicalVariable, id NfaStateID) int {
 		return cmp.Compare(v.StartState, id)
 	})
 	return i

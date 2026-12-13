@@ -77,9 +77,9 @@ func NewTokenConflictMap(grammar *LexicalGrammar, followingTokens []TokenSet) *T
 
 	// Pre-compute O(1) lookup: NFA state ID->owning variable index.
 	// Replaces repeated O(log n) binary searches in computeConflictStatus.
-	nfaStateToVar := make([]int, len(grammar.Nfa.States))
-	for id := range nfaStateToVar {
-		nfaStateToVar[id] = grammar.VariableIndexForNfaState(uint32(id))
+	nfaStateToVar := make([]int, 0, len(grammar.Nfa.States))
+	for id := range grammar.Nfa.StateIDs() {
+		nfaStateToVar = append(nfaStateToVar, grammar.VariableIndexForNfaState(id))
 	}
 
 	n := len(grammar.Variables)
@@ -263,7 +263,7 @@ func conflictMatrixIndex(variableCount, i, j int) int {
 func getStartingChars(cursor *NfaCursor, grammar *LexicalGrammar) []CharacterSet {
 	result := make([]CharacterSet, 0, len(grammar.Variables))
 	for _, variable := range grammar.Variables {
-		cursor.Reset([]uint32{variable.StartState})
+		cursor.Reset([]NfaStateID{variable.StartState})
 		var allChars CharacterSet
 		for chars := range cursor.TransitionChars() {
 			allChars = allChars.Add(chars)
@@ -302,7 +302,7 @@ func getFollowingChars(startingChars []CharacterSet, followingTokens []TokenSet)
 // upstream, so that a collision has the same effect.
 //
 // hashStateSet is hash_state_set.
-func hashStateSet(states []uint32) uint64 {
+func hashStateSet(states []NfaStateID) uint64 {
 	return fxhash.HashU32Slice(states)
 }
 
@@ -320,8 +320,8 @@ func computeConflictStatus(
 	i, j int,
 ) (tokenConflictStatus, tokenConflictStatus) {
 	visitedStateSets := make(map[uint64]bool)
-	stateSetQueue := make([][]uint32, 0, 4)
-	stateSetQueue = append(stateSetQueue, []uint32{
+	stateSetQueue := make([][]NfaStateID, 0, 4)
+	stateSetQueue = append(stateSetQueue, []NfaStateID{
 		grammar.Variables[i].StartState,
 		grammar.Variables[j].StartState,
 	})
