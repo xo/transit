@@ -1,12 +1,11 @@
 package generate
 
 import (
-	"cmp"
-	"iter"
+	"encoding/binary"
+	"math"
 	"math/bits"
 	"slices"
-
-	"github.com/xo/transit/generate/internal/fxhash"
+	"strconv"
 )
 
 // This file ports crates/generate/src/build_tables/minimize_parse_table.rs:
@@ -14,94 +13,16 @@ import (
 // the states that are compatible, skip the states that only reduce a unit
 // rule, remove the states that nothing uses, and order the states by size.
 //
-// Upstream writes log lines with debug! when it splits two states, and
-// Minimizer::log_conflict, Minimizer::symbol_name and the enum Conflict exist
-// only for those lines. The generator has no logger yet, so the port leaves
-// out the log lines, the two functions and the enum, as build_tables.go
-// does. entriesConflict, actionListsConflict and tokenConflicts return the
+// Upstream writes log lines with debug! when two groups of states cannot
+// merge. The methods log_token_conflict, log_conflict, their cold forms,
+// TakeableTokens::conflict, Minimizer::symbol_name and the enum Conflict
+// exist only for those lines. The generator has no logger yet, so the port
+// leaves them out, as build_tables.go does. actionListsConflict returns the
 // Option<Conflict> of upstream as a bool, which is true for Some.
 //
 // The last part of the file ports the unstable sort of the Rust standard
 // library, for the one sort of this file where two elements that compare
 // equal can reach the output.
-
-// minimizeSymbolKey is the position of a Symbol from symbolIndexer.index.
-// Positions follow the order of CompareSymbol, so keys sort like their
-// symbols.
-//
-// minimizeSymbolKey is SymbolKey.
-type minimizeSymbolKey uint32
-
-// newMinimizeSymbolKey returns the key of a symbol.
-//
-// newMinimizeSymbolKey is SymbolKey::new.
-func newMinimizeSymbolKey(indexer symbolIndexer, symbol Symbol) minimizeSymbolKey {
-	return minimizeSymbolKey(indexer.index(symbol))
-}
-
-// index returns the position of the key, to index a table by
-// symbolIndexer.index.
-//
-// index is SymbolKey::index.
-func (k minimizeSymbolKey) index() int {
-	return int(k)
-}
-
-// symbol returns the symbol of the key.
-//
-// symbol is SymbolKey::symbol.
-func (k minimizeSymbolKey) symbol(indexer symbolIndexer) Symbol {
-	return indexer.symbol(k.index())
-}
-
-// minimizeStateLists holds a sorted list for each parse state, all in one
-// buffer.
-//
-// minimizeStateLists is StateLists.
-type minimizeStateLists[T any] struct {
-	items []T
-	// starts holds where the list of each state starts in items, by state
-	// id, then where the last list ends. The list of state i is
-	// items[starts[i]:starts[i+1]].
-	starts []uint32
-}
-
-// collectMinimizeStateLists collects the list that list returns for each
-// state, in the order of the states, and sorts each list by compare.
-//
-// collectMinimizeStateLists is StateLists::collect. Upstream takes an
-// iterator of the lists, and each caller maps the states to their lists, so
-// the Go form takes the states and the map. Upstream sorts with
-// sort_unstable_by_key. The keys of the items of a list are different, so
-// the order is the same in Go.
-func collectMinimizeStateLists[T any](
-	states []ParseState,
-	list func(state *ParseState) iter.Seq[T],
-	compare func(a, b T) int,
-) minimizeStateLists[T] {
-	starts := make([]uint32, 1, len(states)+1)
-	var items []T
-	for s := range states {
-		start := len(items)
-		items = slices.AppendSeq(items, list(&states[s]))
-		slices.SortFunc(items[start:], compare)
-		starts = append(starts, uint32(len(items)))
-	}
-	shrunk := make([]T, len(items))
-	copy(shrunk, items)
-	return minimizeStateLists[T]{items: shrunk, starts: starts}
-}
-
-// get returns the list of state.
-//
-// get is StateLists::get.
-func (l *minimizeStateLists[T]) get(state *ParseState) []T {
-	id := int(state.ID)
-	// INVARIANT: collectMinimizeStateLists pushes one offset per state after the leading
-	// 0, so a state of the table has its start at starts[id] and its end at
-	// starts[id+1].
-	return l.items[l.starts[id]:l.starts[id+1]]
-}
 
 // MinimizeParseTable makes the parse table smaller. When optimizations holds
 // OptLevelMergeStates, it merges the states that are compatible. Then it
@@ -144,593 +65,918 @@ func MinimizeParseTable(
 	m.reorderStatesByDescendingSize()
 }
 
-// minimizeConflictBits holds bit sets, one bit for each terminal, that
-// tokenConflicts reads. stateTerminals and conflictRows are flat tables:
-// row i spans [i*rowWords, (i+1)*rowWords).
+// minimizeTokenSetID is the id of a set in minimizeTokenSets.
 //
-// minimizeConflictBits is ConflictBits. hasWordToken is false for the None
-// of the word token.
-type minimizeConflictBits struct {
-	rowWords int
-	// stateTerminals holds, for each state, the terminals that have entries.
-	stateTerminals []uint64
-	// conflictRows holds, for each token, the terminals that it lexically
-	// conflicts with.
-	conflictRows []uint64
-	// keywords is the keyword set.
-	keywords []uint64
-	// internalExternal holds the tokens that are also external tokens.
-	internalExternal []uint64
-	// wordToken and wordTokenIndex are the grammar's word token, as a key and
-	// as its bit in a row, if it is a terminal. An external word token has no
-	// keywords (see identifyKeywords).
-	wordToken      minimizeSymbolKey
-	wordTokenIndex int
-	hasWordToken   bool
+// minimizeTokenSetID is TokenSetId.
+type minimizeTokenSetID uint32
+
+// minimizeTokenSets holds sets of tokens, as bit sets by symbolIndexer.index.
+// Each distinct set is stored once, under an id.
+//
+// minimizeTokenSets is TokenSets. Upstream finds the id of a set in a
+// HashTable. The Go form finds it in a map from the bytes of the set, which
+// it only looks up.
+type minimizeTokenSets struct {
+	// words is how many uint64s each set has.
+	words int
+	// sets holds the distinct sets, words each, by id.
+	sets []uint64
+	// setIDs holds the id of each set in sets.
+	setIDs map[string]minimizeTokenSetID
+	// key is scratch for the key of a set in setIDs.
+	key []byte
 }
 
-// newMinimizeConflictBits returns the bit sets of the states, the tokens
-// and the keywords of the minimizer.
+// newMinimizeTokenSets returns an empty store of sets of words uint64s.
 //
-// newMinimizeConflictBits is ConflictBits::new.
-func newMinimizeConflictBits(m *minimizer) *minimizeConflictBits {
-	// Precompute word-aligned bitsets so `token_conflicts` can test a candidate
-	// token against a whole state's terminals.
-	//   - per state: which terminal indices have entries
-	//   - per token: which terminal indices it lexically conflicts with
-	//   - the keyword set as bits
+// newMinimizeTokenSets is TokenSets::new.
+func newMinimizeTokenSets(words int) minimizeTokenSets {
+	return minimizeTokenSets{
+		words:  words,
+		setIDs: make(map[string]minimizeTokenSetID),
+	}
+}
+
+// get returns the set with an id.
+//
+// get is TokenSets::get, and TokenSets::slice.
+func (s *minimizeTokenSets) get(id minimizeTokenSetID) []uint64 {
+	start := int(id) * s.words
+	return s.sets[start : start+s.words : start+s.words]
+}
+
+// intern returns the id of a set, and adds the set if it is new.
+//
+// intern is TokenSets::intern.
+func (s *minimizeTokenSets) intern(set []uint64) minimizeTokenSetID {
+	s.key = s.key[:0]
+	for _, word := range set {
+		s.key = binary.LittleEndian.AppendUint64(s.key, word)
+	}
+	if id, ok := s.setIDs[string(s.key)]; ok {
+		return id
+	}
+	id := minimizeTokenSetID(len(s.sets) / s.words)
+	s.sets = append(s.sets, set...)
+	s.setIDs[string(s.key)] = id
+	return id
+}
+
+// reintern returns the id of a set that started out as the set with an id:
+// that id when the set did not change.
+//
+// reintern is TokenSets::reintern.
+func (s *minimizeTokenSets) reintern(id minimizeTokenSetID, set []uint64) minimizeTokenSetID {
+	if slices.Equal(s.get(id), set) {
+		return id
+	}
+	return s.intern(set)
+}
+
+// minimizeSetBit adds index to a bit set.
+//
+// minimizeSetBit is TokenSets::set_bit.
+func minimizeSetBit(set []uint64, index int) {
+	set[index/64] |= 1 << (index % 64)
+}
+
+// minimizeHasBit reports whether a bit set holds index.
+//
+// minimizeHasBit is TokenSets::has_bit.
+func minimizeHasBit(set []uint64, index int) bool {
+	return set[index/64]&(1<<(index%64)) != 0
+}
+
+// minimizeIsSubset reports whether set is a subset of superset.
+//
+// minimizeIsSubset is TokenSets::is_subset.
+func minimizeIsSubset(set, superset []uint64) bool {
+	for i, word := range set {
+		if word&^superset[i] != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// minimizeTakeableTokens holds what decides the tokens that can be added to
+// each state, as bit sets by symbolIndexer.index.
+//
+// A token can be added to a state unless:
+//
+//   - it is an external token, which changes what the external scanner is
+//     told is valid, or SymbolEndOfNonTerminalExtra, which stops the state
+//     from lexing.
+//   - it is both internal and external: having it tells the external scanner
+//     that its external twin is valid.
+//   - it conflicts lexically with one of the terminals of the state. A
+//     keyword does not conflict with the word token, nor the word token with
+//     a keyword. SymbolEnd is checked with the conflicts of terminal 0.
+//
+// None of these apply to a token that the state already has, and only the
+// first applies to a token that the state reserves.
+//
+// minimizeTakeableTokens is TakeableTokens.
+type minimizeTakeableTokens struct {
+	// words is how many uint64s each set has.
+	words int
+	// unconditional holds the tokens that are blocked in every state,
+	// whatever its terminals: never, and the tokens that are both internal
+	// and external.
+	unconditional []uint64
+	// blockedByTerminal holds, by terminal index, the tokens that cannot be
+	// added to a state with that terminal.
+	blockedByTerminal []uint64
+	// never holds the tokens that reserving cannot make addable: the
+	// external tokens and SymbolEndOfNonTerminalExtra.
+	never []uint64
+}
+
+// newMinimizeTakeableTokens returns the takeable tokens of a minimizer.
+//
+// newMinimizeTakeableTokens is TakeableTokens::new.
+func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
+	indexer := m.indexer
+	words := (int(indexer.tokenCount()) + 63) / 64
 	nTerminals := len(m.lexicalGrammar.Variables)
-	rowWords := (nTerminals + 63) / 64
-	set := func(bits []uint64, index int) { bits[index/64] |= 1 << (index % 64) }
+	wordToken, hasWordToken := 0, false
+	if m.syntaxGrammar.HasWordToken {
+		if index, ok := m.syntaxGrammar.WordToken.TerminalIndex(); ok {
+			wordToken, hasWordToken = int(index), true
+		}
+	}
+	isKeyword := func(index int) bool { return m.keywords.Contains(TerminalSymbol(index)) }
+	// Whether a keyword is checked against the word token, or the word token against a
+	// keyword. Their conflicts are expected and handled by keyword extraction.
+	isKeywordPair := func(newToken, existing int) bool {
+		return hasWordToken &&
+			((existing == wordToken && isKeyword(newToken)) || (newToken == wordToken && isKeyword(existing)))
+	}
 
-	stateTerminals := make([]uint64, len(m.parseTable.States)*rowWords)
-	for s := range m.parseTable.States {
-		base := s * rowWords
-		row := stateTerminals[base : base+rowWords]
-		for symbol := range m.parseTable.States[s].TerminalEntries.Keys() {
-			if index, ok := symbol.TerminalIndex(); ok {
-				set(row, int(index))
+	blockedByTerminal := make([]uint64, nTerminals*words)
+	for existing := range nTerminals {
+		row := blockedByTerminal[existing*words : (existing+1)*words]
+		for newToken := range nTerminals {
+			if m.tokenConflictMap.DoesConflict(newToken, existing) && !isKeywordPair(newToken, existing) {
+				minimizeSetBit(row, indexer.index(TerminalSymbol(newToken)))
 			}
 		}
-	}
-
-	conflictRows := make([]uint64, nTerminals*rowWords)
-	for i := range nTerminals {
-		base := i * rowWords
-		row := conflictRows[base : base+rowWords]
-		for j := range nTerminals {
-			if m.tokenConflictMap.DoesConflict(i, j) {
-				set(row, j)
-			}
+		if m.tokenConflictMap.DoesConflict(0, existing) {
+			minimizeSetBit(row, indexer.index(SymbolEndValue))
 		}
 	}
 
-	keywords := make([]uint64, rowWords)
-	for symbol := range m.keywords.All() {
-		if index, ok := symbol.TerminalIndex(); ok {
-			set(keywords, int(index))
-		}
+	// The external tokens take the first positions (see `SymbolIndexer`), so their bits are
+	// the low `external_count` bits.
+	externalCount := len(m.syntaxGrammar.ExternalTokens)
+	never := make([]uint64, words)
+	for i := range externalCount / 64 {
+		never[i] = math.MaxUint64
 	}
-
-	internalExternal := make([]uint64, rowWords)
-	for _, external := range m.syntaxGrammar.ExternalTokens {
+	if externalCount%64 != 0 {
+		never[externalCount/64] |= 1<<(externalCount%64) - 1
+	}
+	minimizeSetBit(never, indexer.index(SymbolEndOfNonTerminalExtraValue))
+	unconditional := slices.Clone(never)
+	for i := range m.syntaxGrammar.ExternalTokens {
+		external := &m.syntaxGrammar.ExternalTokens[i]
 		if !external.HasCorrespondingInternalToken {
 			continue
 		}
-		if index, ok := external.CorrespondingInternalToken.TerminalIndex(); ok {
-			set(internalExternal, int(index))
+		if _, ok := external.CorrespondingInternalToken.TerminalIndex(); ok {
+			minimizeSetBit(unconditional, indexer.index(external.CorrespondingInternalToken))
 		}
 	}
 
-	conflictBits := &minimizeConflictBits{
-		rowWords:         rowWords,
-		stateTerminals:   stateTerminals,
-		conflictRows:     conflictRows,
-		keywords:         keywords,
-		internalExternal: internalExternal,
-	}
-	if m.syntaxGrammar.HasWordToken {
-		word := m.syntaxGrammar.WordToken
-		if index, ok := word.TerminalIndex(); ok {
-			conflictBits.wordToken = newMinimizeSymbolKey(m.indexer, word)
-			conflictBits.wordTokenIndex = int(index)
-			conflictBits.hasWordToken = true
-		}
-	}
-	return conflictBits
-}
-
-// getConflictRow returns the terminals that a token conflicts with.
-//
-// getConflictRow is ConflictBits::get_conflict_row.
-func (c *minimizeConflictBits) getConflictRow(token int) []uint64 {
-	base := token * c.rowWords
-	return c.conflictRows[base : base+c.rowWords]
-}
-
-// getStateRow returns the terminals that have entries in a state.
-//
-// getStateRow is ConflictBits::get_state_row.
-func (c *minimizeConflictBits) getStateRow(state int) []uint64 {
-	base := state * c.rowWords
-	return c.stateTerminals[base : base+c.rowWords]
-}
-
-// minimizeConflictPass is the first pass of mergeCompatibleStates: it splits
-// states whose terminal entries can't be merged.
-//
-// minimizeConflictPass is ConflictPass.
-type minimizeConflictPass struct {
-	minimizer *minimizer
-	// entryMaps holds each state's terminal entries, sorted by symbol.
-	entryMaps minimizeStateLists[minimizeEntry]
-	bits      *minimizeConflictBits
-	// staticSignatures holds a hash of each state's reserved words and
-	// terminal entries, apart from its shift targets, whose groups change as
-	// groups split.
-	staticSignatures []uint64
-	// shiftMaps holds each state's shift targets, sorted by symbol.
-	shiftMaps *minimizeStateLists[minimizeShift]
-	// kept is scratch for CompatibleWithAll.
-	kept minimizeKeptStates
-}
-
-// newMinimizeConflictPass returns the conflict pass of a minimizer.
-// shiftMaps holds each state's shift targets, sorted by symbol.
-//
-// newMinimizeConflictPass is ConflictPass::new.
-func newMinimizeConflictPass(m *minimizer, shiftMaps *minimizeStateLists[minimizeShift]) *minimizeConflictPass {
-	// Precompute sorted terminal entry references for merge-join in states_conflict.
-	// entry_maps.get(state)[i] = (symbol_key, action_list_id). Keys are symbol positions
-	// for easy comparison.
-	entryMaps := collectMinimizeStateLists(
-		m.parseTable.States,
-		func(state *ParseState) iter.Seq[minimizeEntry] {
-			return func(yield func(minimizeEntry) bool) {
-				for sym, id := range state.TerminalEntries.All() {
-					if !yield(minimizeEntry{key: newMinimizeSymbolKey(m.indexer, sym), id: id}) {
-						return
-					}
-				}
-			}
-		},
-		func(a, b minimizeEntry) int { return cmp.Compare(a.key, b.key) },
-	)
-
-	// Hash each state's terminal entries once, apart from its shift targets, whose groups
-	// change as groups split.
-	staticSignatures := make([]uint64, len(m.parseTable.States))
-	for s := range m.parseTable.States {
-		state := &m.parseTable.States[s]
-		var hasher fxhash.Hasher
-		hasher.Write([]byte(state.ReservedWords.Key()))
-		for _, entry := range entryMaps.get(state) {
-			hasher.WriteU32(uint32(entry.key))
-			for _, action := range m.parseTable.ActionLists.Get(entry.id) {
-				if action.Kind == ParseActionShift {
-					hasher.WriteU8(uint8(boolWord(action.IsRepetition)))
-				} else {
-					minimizeHashAction(&hasher, action)
-				}
-			}
-		}
-		staticSignatures[s] = hasher.Finish()
-	}
-
-	return &minimizeConflictPass{
-		minimizer:        m,
-		entryMaps:        entryMaps,
-		bits:             newMinimizeConflictBits(m),
-		staticSignatures: staticSignatures,
-		shiftMaps:        shiftMaps,
-		kept:             newMinimizeKeptStates(m.indexer),
+	return minimizeTakeableTokens{
+		words:             words,
+		unconditional:     unconditional,
+		blockedByTerminal: blockedByTerminal,
+		never:             never,
 	}
 }
 
-// hasToken reports whether the state has an entry for key.
+// compute writes to set the tokens that can be added to a state, or that it
+// has.
 //
-// hasToken is ConflictPass::has_token.
-func (p *minimizeConflictPass) hasToken(state *ParseState, key minimizeSymbolKey) bool {
-	if index, ok := key.symbol(p.minimizer.indexer).TerminalIndex(); ok {
-		row := p.bits.getStateRow(int(state.ID))
-		index := int(index)
-		return row[index/64]&(1<<(index%64)) != 0
-	}
-	_, found := slices.BinarySearchFunc(p.entryMaps.get(state), key, func(e minimizeEntry, key minimizeSymbolKey) int {
-		return cmp.Compare(e.key, key)
-	})
-	return found
-}
-
-// canTake reports whether key can be added to target, or target already
-// has it.
-//
-// canTake is ConflictPass::can_take.
-func (p *minimizeConflictPass) canTake(target *ParseState, key minimizeSymbolKey) bool {
-	return p.hasToken(target, key) ||
-		!p.minimizer.tokenConflicts(target, p.bits, key)
-}
-
-// compatibleWithMerged is CompatibleWithAll, with the kept states merged
-// into keptStates.
-//
-// compatibleWithMerged is ConflictPass::compatible_with_merged.
-func (p *minimizeConflictPass) compatibleWithMerged(
-	keptStates *minimizeKeptStates,
-	state *ParseState,
-	kept []uint32,
-	groupIDsByStateID []ParseStateID,
-) bool {
-	states := p.minimizer.parseTable.States
-	for _, entry := range p.entryMaps.get(state) {
-		key, actionList := entry.key, entry.id
-		token := keptStates.tokens[key.index()]
-		if token.hasActionList &&
-			p.minimizer.entriesConflict(token.actionList, actionList, groupIDsByStateID) {
-			return false
-		}
-		if int(token.count) < len(kept) &&
-			!keptStates.addableToAll(key, kept, func(keptID uint32) bool {
-				return p.canTake(&states[keptID], key)
-			}) {
-			return false
-		}
-	}
-	for _, key := range keptStates.mergedTokens {
-		if !p.canTake(state, key) {
-			return false
-		}
-	}
-	return true
-}
-
-// minimizeKeptStates holds what the states kept so far in a group of the
-// conflict pass have in common, to check a state against all of them at
-// once. Kept states never need to be split from each other, so any two agree
-// on every token they share, and one entry per token stands for all of them.
-//
-// minimizeKeptStates is KeptStates. The zero value is KeptStates::default.
-type minimizeKeptStates struct {
-	// tokens holds what the merged states have for each token, by
-	// symbolIndexer.index.
-	tokens []minimizeKeptToken
-	// mergedCount is how many of the kept states are merged into tokens.
-	mergedCount int
-	// mergedTokens holds the tokens that some merged state has.
-	mergedTokens []minimizeSymbolKey
-	// checkedTokens holds the tokens that have been checked against kept
-	// states lacking them.
-	checkedTokens []minimizeSymbolKey
-}
-
-// minimizeKeptToken is what the kept states have for a token. See
-// minimizeKeptStates.
-//
-// minimizeKeptToken is KeptToken. The zero value is KeptToken::default.
-// hasActionList is false for the None of action_list.
-type minimizeKeptToken struct {
-	// actionList is the action list of the first merged state with this
-	// token.
-	actionList    ActionListID
-	hasActionList bool
-	// count is how many merged states have this token.
-	count uint32
-	// addable is whether this token can be added to the kept states that
-	// lack it.
-	addable minimizeAddable
-}
-
-// minimizeAddable is whether a token can be added to the kept states that
-// lack it, as far as they've been checked, in order.
-//
-// minimizeAddable is the enum Addable. blocked is true for Blocked: not to
-// one of them. Otherwise it is UpTo(upTo): to each of the first upTo kept
-// states. The zero value is Addable::default, UpTo(0).
-type minimizeAddable struct {
-	upTo    uint32
-	blocked bool
-}
-
-// newMinimizeKeptStates returns the kept states of an empty group.
-//
-// newMinimizeKeptStates is KeptStates::new.
-func newMinimizeKeptStates(indexer symbolIndexer) minimizeKeptStates {
-	return minimizeKeptStates{
-		tokens:        make([]minimizeKeptToken, indexer.tokenCount()),
-		mergedCount:   0,
-		mergedTokens:  nil,
-		checkedTokens: nil,
-	}
-}
-
-// clear forgets the kept states, for the next group.
-//
-// clear is KeptStates::clear.
-func (k *minimizeKeptStates) clear() {
-	for _, key := range k.mergedTokens {
-		k.tokens[key.index()] = minimizeKeptToken{}
-	}
-	for _, key := range k.checkedTokens {
-		k.tokens[key.index()] = minimizeKeptToken{}
-	}
-	k.mergedTokens = k.mergedTokens[:0]
-	k.checkedTokens = k.checkedTokens[:0]
-	k.mergedCount = 0
-}
-
-// merge merges the entries of the kept states that aren't merged yet.
-//
-// merge is KeptStates::merge.
-func (k *minimizeKeptStates) merge(
-	kept []uint32,
-	states []ParseState,
-	entryMaps *minimizeStateLists[minimizeEntry],
-) {
-	for _, stateID := range kept[k.mergedCount:] {
-		for _, entry := range entryMaps.get(&states[stateID]) {
-			token := &k.tokens[entry.key.index()]
-			if !token.hasActionList {
-				token.actionList, token.hasActionList = entry.id, true
-				k.mergedTokens = append(k.mergedTokens, entry.key)
-			}
-			token.count++
-		}
-	}
-	k.mergedCount = len(kept)
-}
-
-// addableToAll reports whether key can be added to every kept state that
-// lacks it, asking canTake about each kept state at most once per group: the
-// answer doesn't depend on the state being checked.
-//
-// addableToAll is KeptStates::addable_to_all.
-func (k *minimizeKeptStates) addableToAll(key minimizeSymbolKey, kept []uint32, canTake func(uint32) bool) bool {
-	token := &k.tokens[key.index()]
-	if token.addable.blocked {
-		return false
-	}
-	checked := token.addable.upTo
-	if checked == 0 {
-		k.checkedTokens = append(k.checkedTokens, key)
-	}
-	for _, keptID := range kept[checked:] {
-		if !canTake(keptID) {
-			token.addable = minimizeAddable{blocked: true}
-			return false
-		}
-	}
-	token.addable = minimizeAddable{upTo: uint32(len(kept))}
-	return true
-}
-
-// ShouldSplit reports whether two states conflict.
-//
-// ShouldSplit is the should_split of ConflictPass.
-func (p *minimizeConflictPass) ShouldSplit(left, right *ParseState, groupIDsByStateID []ParseStateID) bool {
-	return p.minimizer.statesConflict(
-		left,
-		right,
-		groupIDsByStateID,
-		&p.entryMaps,
-		p.bits,
-	)
-}
-
-// Signature returns a hash of the static signature of a state and of the
-// groups of its shift targets.
-//
-// Signature is the signature of ConflictPass. The hash only narrows which
-// states Equivalent compares, so its value cannot reach the output.
-func (p *minimizeConflictPass) Signature(state *ParseState, groupIDsByStateID []ParseStateID) (uint64, bool) {
-	var hasher fxhash.Hasher
-	hasher.WriteU64(p.staticSignatures[state.ID])
-	for _, shift := range p.shiftMaps.get(state) {
-		hasher.WriteU32(groupIDsByStateID[shift.state])
-	}
-	return hasher.Finish(), true
-}
-
-// Equivalent reports whether two states have the same reserved words and
-// terminal entries, with shift targets compared by group. Then
-// statesConflict never separates them, and separates either from exactly
-// the same states.
-//
-// Equivalent is the equivalent of ConflictPass.
-func (p *minimizeConflictPass) Equivalent(left, right *ParseState, groupIDsByStateID []ParseStateID) bool {
-	entries1 := p.entryMaps.get(left)
-	entries2 := p.entryMaps.get(right)
-	actionLists := &p.minimizer.parseTable.ActionLists
-	if !left.ReservedWords.Equal(&right.ReservedWords) || len(entries1) != len(entries2) {
-		return false
-	}
-	for i := range entries1 {
-		key1, id1 := entries1[i].key, entries1[i].id
-		key2, id2 := entries2[i].key, entries2[i].id
-		if key1 != key2 {
-			return false
-		}
-		if id1.Index() == id2.Index() {
+// compute is TakeableTokens::compute.
+func (t *minimizeTakeableTokens) compute(m *minimizer, state *ParseState, set []uint64) {
+	indexer := m.indexer
+	words := t.words
+	// Collect the tokens that can't be added, then flip.
+	copy(set, t.unconditional)
+	for symbol := range state.TerminalEntries.Keys() {
+		index, ok := symbol.TerminalIndex()
+		if !ok {
 			continue
 		}
-		actions1 := actionLists.Get(id1)
-		actions2 := actionLists.Get(id2)
-		if len(actions1) != len(actions2) {
-			return false
-		}
-		for j := range actions1 {
-			action1, action2 := actions1[j], actions2[j]
-			if action1.Kind == ParseActionShift && action2.Kind == ParseActionShift {
-				if groupIDsByStateID[action1.State] != groupIDsByStateID[action2.State] ||
-					action1.IsRepetition != action2.IsRepetition {
-					return false
-				}
-			} else if action1 != action2 {
-				return false
-			}
+		start := int(index) * words
+		for i, blocked := range t.blockedByTerminal[start : start+words] {
+			set[i] |= blocked
 		}
 	}
-	return true
-}
-
-// StartGroup forgets the kept states of the last group.
-//
-// StartGroup is the start_group of ConflictPass.
-func (p *minimizeConflictPass) StartGroup() {
-	p.kept.clear()
-}
-
-// CompatibleWithAll checks state against what the kept states have in
-// common, which covers everything statesConflict compares:
-//   - the tokens state shares with kept states, whose entries all agree.
-//   - state's tokens that some kept state lacks, which must be addable to it.
-//   - the kept states' tokens that state lacks, which must be addable to state.
-//
-// CompatibleWithAll is the compatible_with_all of ConflictPass. Upstream
-// takes the scratch out of the pass while the check reads the rest of it,
-// which Go does not need.
-func (p *minimizeConflictPass) CompatibleWithAll(state *ParseState, kept []uint32, groupIDsByStateID []ParseStateID) bool {
-	if p.minimizer.hasReservedWords && p.minimizer.syntaxGrammar.HasWordToken {
-		for _, id := range kept {
-			if p.minimizer.reservedWordsConflict(state, &p.minimizer.parseTable.States[id]) {
-				return false
-			}
+	for symbol := range state.ReservedWords.All() {
+		position := indexer.index(symbol)
+		if !minimizeHasBit(t.never, position) {
+			set[position/64] &^= 1 << (position % 64)
 		}
 	}
-	p.kept.merge(kept, p.minimizer.parseTable.States, &p.entryMaps)
-	return p.compatibleWithMerged(&p.kept, state, kept, groupIDsByStateID)
+	for i := range set {
+		set[i] = ^set[i]
+	}
+	for symbol := range state.TerminalEntries.Keys() {
+		minimizeSetBit(set, indexer.index(symbol))
+	}
+	// Clear the bits past the last token.
+	if tokenCount := int(indexer.tokenCount()); tokenCount%64 != 0 {
+		set[words-1] &= 1<<(tokenCount%64) - 1
+	}
 }
 
-// minimizeSuccessorPass is the second pass of mergeCompatibleStates,
-// repeated until nothing splits: it splits states whose successors are in
-// different groups.
+// minimizeWordSetIDs holds the reserved and the allowed words of a group, as
+// sets in minimizeTokenSets. See minimizeStateMerger.reservedIDs.
 //
-// minimizeSuccessorPass is SuccessorPass.
-type minimizeSuccessorPass struct {
+// minimizeWordSetIDs is WordSetIds.
+type minimizeWordSetIDs struct {
+	// reserved holds the words that some state of the group reserves without
+	// having an entry for them.
+	reserved minimizeTokenSetID
+	// allowed holds the words that each state that accepts the word token
+	// reserves or has an entry for. A state that does not accept it allows
+	// every word.
+	allowed minimizeTokenSetID
+}
+
+// minimizeStatePair is a pair of states.
+//
+// minimizeStatePair is (ParseStateId, ParseStateId).
+type minimizeStatePair [2]ParseStateID
+
+// minimizeStateMerger merges compatible states, bottom-up.
+//
+// Each state starts in a group of its own. For each core in turn, each of
+// its groups is merged into the first earlier group of that core that it is
+// compatible with. Merging two groups also merges the groups that they shift
+// or go to on each symbol they share, recursively, so a merge only happens
+// if all of those pairs are compatible too.
+//
+// Two groups are compatible if they:
+//
+//   - agree on each token they share (apart from shift targets)
+//   - can each take the tokens that only the other has
+//   - don't reserve a word that the other accepts as an identifier (see
+//     reservedIDs).
+//
+// minimizeStateMerger is StateMerger. Upstream holds the sets of the pairs in
+// an FxHashSet and the ids of the sets of each state in a HashTable, which it
+// only looks up, so the Go form uses maps.
+type minimizeStateMerger struct {
 	minimizer *minimizer
-	// shiftMaps holds each state's shift targets, sorted by symbol.
-	shiftMaps *minimizeStateLists[minimizeShift]
-	// nonterminalMaps holds each state's nonterminal entries, sorted by
-	// symbol.
-	nonterminalMaps minimizeStateLists[minimizeGoto]
+	// states holds the states of the parse table. A root's entries are its
+	// group's: the entries of all of its states, sorted by symbol. A state
+	// whose group has merged into another has no entries left.
+	//
+	// Where several of a group's states have an entry for a symbol, the group keeps the one
+	// that was already in the root's list. The others can only differ in the states they shift
+	// or go to, which have been merged into the same groups, so they all become the same entry
+	// once mergeCompatibleStates replaces states with groups. Their `reusable` flags can't
+	// differ either, as `mark_fragile_tokens` only clears them after minimization.
+	states []ParseState
+	// parents holds the parent of each state in its group, by state id. A
+	// group's root is its own parent, and is the group's lowest state.
+	parents []ParseStateID
+
+	// takeableIDs holds, for each root, the id in sets of the tokens that
+	// every state in its group has or can take.
+	takeableIDs []minimizeTokenSetID
+	// tokenIDs holds, for each root, the id in sets of the tokens that some
+	// state in its group has.
+	tokenIDs []minimizeTokenSetID
+	sets     minimizeTokenSets
+	takeable minimizeTakeableTokens
+
+	// reservedIDs holds, for each root, if the grammar has reserved words and
+	// a word token: the reserved and the allowed words of its group.
+	//
+	// Two states can't merge if one accepts the word token and the other reserves a word that
+	// neither has an entry for and the first doesn't reserve (`reserved_words_conflict`). Over
+	// groups, that's when one group's reserved words aren't all allowed by the other.
+	reservedIDs []minimizeWordSetIDs
+
+	// incompatible holds the pairs of roots, lowest first, whose groups were
+	// found not to merge by comparing their actions. Groups that can't merge still can't
+	// once either has grown, so these are skipped from then on. Failures that bitsets show
+	// cheaply aren't remembered.
+	incompatible map[minimizeStatePair]struct{}
+
+	// pending is scratch for tryMerge: the pairs of states whose groups must
+	// still be merged.
+	pending []minimizeStatePair
+	// tentativeParents is scratch for tryMerge, by state id: the root that
+	// each root has been merged into so far, or itself.
+	tentativeParents []ParseStateID
+	// tentativeNext is scratch for tryMerge, by state id: the next root in
+	// the tentative group of each root, which is a circular list.
+	tentativeNext []ParseStateID
+	// touched is scratch for tryMerge: the roots whose tentative entries have
+	// been set.
+	touched []ParseStateID
+	// terminalScratch and nonterminalScratch are scratch for
+	// commitTentativeMerges: the entries that a group gains from another.
+	terminalScratch    []parseStateEntry[ActionListID]
+	nonterminalScratch []parseStateEntry[GotoAction]
+	// setScratch is scratch for commitTentativeMerges: the sets it builds
+	// for a merged group before it interns them, words each, one after
+	// another: the tokens that every state in the group can take, the tokens
+	// that some state has, and its reserved and allowed words.
+	setScratch []uint64
 }
 
-// newMinimizeSuccessorPass returns the successor pass of a minimizer.
-// shiftMaps holds each state's shift targets, sorted by symbol.
+// minimizeStateTokenIDs holds the ids of the sets of a state: the tokens
+// that it can take, the tokens that it has, and its reserved and allowed
+// words, when hasWordIDs is true.
 //
-// newMinimizeSuccessorPass is SuccessorPass::new.
-func newMinimizeSuccessorPass(m *minimizer, shiftMaps *minimizeStateLists[minimizeShift]) *minimizeSuccessorPass {
-	// Store only the symbol index: all nonterminal entries share the same kind,
-	// so index alone is sufficient for sorting and comparison.
-	nonterminalMaps := collectMinimizeStateLists(
-		m.parseTable.States,
-		func(state *ParseState) iter.Seq[minimizeGoto] {
-			return func(yield func(minimizeGoto) bool) {
-				for sym, action := range state.NonterminalEntries.All() {
-					index, ok := sym.NonTerminalIndex()
-					if !ok {
-						panic("generate: a non-terminal entry has a symbol that is not a non-terminal")
-					}
-					if !yield(minimizeGoto{index: uint32(index), action: action}) {
-						return
-					}
-				}
+// minimizeStateTokenIDs is (TokenSetId, TokenSetId, Option<WordSetIds>).
+type minimizeStateTokenIDs struct {
+	takeable   minimizeTokenSetID
+	tokens     minimizeTokenSetID
+	wordIDs    minimizeWordSetIDs
+	hasWordIDs bool
+}
+
+// newMinimizeStateMerger returns the merger of the states of a minimizer.
+//
+// newMinimizeStateMerger is StateMerger::new.
+func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMerger {
+	takeable := newMinimizeTakeableTokens(m)
+	sets := newMinimizeTokenSets(takeable.words)
+	// States with the same tokens and reserved words can take the same tokens.
+	idsByTokens := make(map[string]minimizeStateTokenIDs)
+	wordToken := m.syntaxGrammar.WordToken
+	hasWordToken := m.syntaxGrammar.HasWordToken && m.hasReservedWords
+	// Every word, for a state that doesn't accept the word token. Its bits past the last token
+	// are set too, which is harmless: it's only ever intersected or tested as a superset.
+	allWords := make([]uint64, sets.words)
+	for i := range allWords {
+		allWords[i] = math.MaxUint64
+	}
+	allWordsID := sets.intern(allWords)
+	// tokensKey stands in for the hash_tokens and the same_tokens of
+	// upstream: the symbols of the terminal entries of a state, and its
+	// reserved words.
+	var key []byte
+	tokensKey := func(state *ParseState) string {
+		key = binary.LittleEndian.AppendUint32(key[:0], uint32(state.TerminalEntries.Len()))
+		for symbol := range state.TerminalEntries.Keys() {
+			key = binary.LittleEndian.AppendUint64(key, symbol.packedKey())
+		}
+		return string(key) + state.ReservedWords.Key()
+	}
+	stateCount := len(states)
+	set := make([]uint64, sets.words)
+	tokens := make([]uint64, sets.words)
+	takeableIDs := make([]minimizeTokenSetID, 0, stateCount)
+	tokenIDs := make([]minimizeTokenSetID, 0, stateCount)
+	var reservedIDs []minimizeWordSetIDs
+	for i := range states {
+		state := &states[i]
+		stateKey := tokensKey(state)
+		ids, ok := idsByTokens[stateKey]
+		if !ok {
+			takeable.compute(m, state, set)
+			ids.takeable = sets.intern(set)
+			clear(tokens)
+			for symbol := range state.TerminalEntries.Keys() {
+				minimizeSetBit(tokens, m.indexer.index(symbol))
 			}
-		},
-		func(a, b minimizeGoto) int { return cmp.Compare(a.index, b.index) },
-	)
-
-	return &minimizeSuccessorPass{
-		minimizer:       m,
-		shiftMaps:       shiftMaps,
-		nonterminalMaps: nonterminalMaps,
-	}
-}
-
-// ShouldSplit reports whether the successors of two states differ.
-//
-// ShouldSplit is the should_split of SuccessorPass.
-func (p *minimizeSuccessorPass) ShouldSplit(left, right *ParseState, groupIDsByStateID []ParseStateID) bool {
-	return p.minimizer.stateSuccessorsDiffer(
-		left,
-		right,
-		groupIDsByStateID,
-		p.shiftMaps,
-		&p.nonterminalMaps,
-	)
-}
-
-// Signature returns a hash of the symbols of the shifts and the gotos of a
-// state, with the groups of their successors.
-//
-// Signature is the signature of SuccessorPass. The hash only narrows which
-// states Equivalent compares, so its value cannot reach the output.
-func (p *minimizeSuccessorPass) Signature(state *ParseState, groupIDsByStateID []ParseStateID) (uint64, bool) {
-	var hasher fxhash.Hasher
-	for _, shift := range p.shiftMaps.get(state) {
-		hasher.WriteU32(uint32(shift.key))
-		hasher.WriteU32(groupIDsByStateID[shift.state])
-	}
-	for _, g := range p.nonterminalMaps.get(state) {
-		hasher.WriteU32(g.index)
-		switch g.action.Kind {
-		case GotoActionGoto:
-			hasher.WriteUsize(1)
-			hasher.WriteU32(groupIDsByStateID[g.action.State])
-		case GotoActionShiftExtra:
-			hasher.WriteUsize(0)
+			ids.tokens = sets.intern(tokens)
+			if hasWordToken {
+				clear(set)
+				for word := range state.ReservedWords.All() {
+					minimizeSetBit(set, m.indexer.index(word))
+				}
+				allowed := allWordsID
+				if state.TerminalEntries.ContainsKey(wordToken) {
+					allowedSet := make([]uint64, len(set))
+					for i, word := range set {
+						allowedSet[i] = word | tokens[i]
+					}
+					allowed = sets.intern(allowedSet)
+				}
+				for i, token := range tokens {
+					set[i] &^= token
+				}
+				ids.wordIDs = minimizeWordSetIDs{
+					reserved: sets.intern(set),
+					allowed:  allowed,
+				}
+				ids.hasWordIDs = true
+			}
+			idsByTokens[stateKey] = ids
+		}
+		takeableIDs = append(takeableIDs, ids.takeable)
+		tokenIDs = append(tokenIDs, ids.tokens)
+		if ids.hasWordIDs {
+			reservedIDs = append(reservedIDs, ids.wordIDs)
 		}
 	}
-	return hasher.Finish(), true
+
+	identity := func() []ParseStateID {
+		ids := make([]ParseStateID, stateCount)
+		for i := range ids {
+			ids[i] = ParseStateID(i)
+		}
+		return ids
+	}
+	return &minimizeStateMerger{
+		minimizer:        m,
+		states:           states,
+		parents:          identity(),
+		takeableIDs:      takeableIDs,
+		tokenIDs:         tokenIDs,
+		sets:             sets,
+		takeable:         takeable,
+		reservedIDs:      reservedIDs,
+		incompatible:     make(map[minimizeStatePair]struct{}),
+		tentativeParents: identity(),
+		tentativeNext:    identity(),
+	}
 }
 
-// Equivalent reports whether two states shift and go to on the same
-// symbols, with successors in the same groups. Then stateSuccessorsDiffer
-// never separates them, and separates either from exactly the same states.
+// merge merges the states, and returns the states of each group in the
+// order of their lowest state, and the group of each state.
 //
-// Equivalent is the equivalent of SuccessorPass.
-func (p *minimizeSuccessorPass) Equivalent(left, right *ParseState, groupIDsByStateID []ParseStateID) bool {
-	shifts1 := p.shiftMaps.get(left)
-	shifts2 := p.shiftMaps.get(right)
-	gotos1 := p.nonterminalMaps.get(left)
-	gotos2 := p.nonterminalMaps.get(right)
-	if len(shifts1) != len(shifts2) || len(gotos1) != len(gotos2) {
+// merge is StateMerger::merge.
+func (p *minimizeStateMerger) merge() ([][]ParseStateID, []ParseStateID) {
+	stateCount := len(p.states)
+	if stateCount == 0 {
+		// Upstream unwraps the maximum of the core ids here.
+		panic("generate: the parse table has no states")
+	}
+	var maxCoreID uint32
+	for i := range p.states {
+		maxCoreID = max(maxCoreID, p.states[i].CoreID)
+	}
+	stateIDsByCore := make([][]ParseStateID, 1+int(maxCoreID))
+	for i := range p.states {
+		state := &p.states[i]
+		stateIDsByCore[state.CoreID] = append(stateIDsByCore[state.CoreID], state.ID)
+	}
+
+	// The roots of the current core's groups so far, lowest first.
+	var kept []ParseStateID
+	for _, stateIDs := range stateIDsByCore {
+		kept = kept[:0]
+		for _, stateID := range stateIDs {
+			// A merge can join two of the core's groups, leaving the higher root behind.
+			kept = slices.DeleteFunc(kept, func(keptRoot ParseStateID) bool {
+				return p.parents[keptRoot] != keptRoot
+			})
+			// The state may already be in one of the core's groups, merged as the successor
+			// of an earlier state.
+			root := p.findRoot(stateID)
+			if slices.Contains(kept, root) {
+				continue
+			}
+			merged := false
+			for _, keptRoot := range kept {
+				if p.tryMerge(keptRoot, root) {
+					merged = true
+					break
+				}
+			}
+			if !merged {
+				kept = append(kept, root)
+			}
+		}
+	}
+
+	var stateIDsByGroupID [][]ParseStateID
+	groupIDsByStateID := make([]ParseStateID, 0, stateCount)
+	for stateID := range ParseStateID(stateCount) {
+		root := p.findRoot(stateID)
+		var groupID ParseStateID
+		if root == stateID {
+			stateIDsByGroupID = append(stateIDsByGroupID, nil)
+			groupID = ParseStateID(len(stateIDsByGroupID) - 1)
+		} else {
+			// INVARIANT: a root is its group's lowest state, so it already has a group id.
+			groupID = groupIDsByStateID[root]
+		}
+		stateIDsByGroupID[groupID] = append(stateIDsByGroupID[groupID], stateID)
+		groupIDsByStateID = append(groupIDsByStateID, groupID)
+	}
+	return stateIDsByGroupID, groupIDsByStateID
+}
+
+// findRoot returns the root of the group of a state.
+//
+// findRoot is StateMerger::find_root.
+func (p *minimizeStateMerger) findRoot(stateID ParseStateID) ParseStateID {
+	for {
+		parent := p.parents[stateID]
+		if parent == stateID {
+			return stateID
+		}
+		// Point the state at its grandparent, to shorten later searches.
+		grandparent := p.parents[parent]
+		p.parents[stateID] = grandparent
+		stateID = grandparent
+	}
+}
+
+// root returns the root of the group of a state, without shortening the
+// path.
+//
+// root is StateMerger::root.
+func (p *minimizeStateMerger) root(stateID ParseStateID) ParseStateID {
+	for p.parents[stateID] != stateID {
+		stateID = p.parents[stateID]
+	}
+	return stateID
+}
+
+// canTakeTokens reports whether the groups of root1 and root2 can each take
+// the tokens that only the other has.
+//
+// canTakeTokens is StateMerger::can_take_tokens.
+func (p *minimizeStateMerger) canTakeTokens(root1, root2 ParseStateID) bool {
+	takes := func(root, other ParseStateID) bool {
+		return minimizeIsSubset(p.sets.get(p.tokenIDs[root]), p.sets.get(p.takeableIDs[other]))
+	}
+	return takes(root1, root2) && takes(root2, root1)
+}
+
+// reservedWordsConflict reports whether merging the groups of root1 and
+// root2 would reserve a word that one of their states accepts as an
+// identifier. See reservedIDs.
+//
+// reservedWordsConflict is StateMerger::reserved_words_conflict.
+func (p *minimizeStateMerger) reservedWordsConflict(root1, root2 ParseStateID) bool {
+	forbids := func(root, other ParseStateID) bool {
+		reserved := p.reservedIDs[root].reserved
+		allowed := p.reservedIDs[other].allowed
+		return !minimizeIsSubset(p.sets.get(reserved), p.sets.get(allowed))
+	}
+	return forbids(root1, root2) || forbids(root2, root1)
+}
+
+// pushPending queues the groups of state1 and state2 to be merged, unless
+// they can be seen not to merge already: a check is cheaper here than after
+// the rest of the merge. It returns false when they cannot merge.
+//
+// pushPending is StateMerger::push_pending.
+func (p *minimizeStateMerger) pushPending(state1, state2 ParseStateID, pending *[]minimizeStatePair) bool {
+	root1, root2 := p.root(state1), p.root(state2)
+	if root1 == root2 {
+		return true
+	}
+	if _, ok := p.incompatible[minimizeOrdered(root1, root2)]; ok || !p.canTakeTokens(root1, root2) {
 		return false
 	}
-	for i := range shifts1 {
-		if shifts1[i].key != shifts2[i].key ||
-			groupIDsByStateID[shifts1[i].state] != groupIDsByStateID[shifts2[i].state] {
-			return false
-		}
-	}
-	for i := range gotos1 {
-		action1, action2 := gotos1[i].action, gotos2[i].action
-		if gotos1[i].index != gotos2[i].index {
-			return false
-		}
-		switch {
-		case action1.Kind == GotoActionGoto && action2.Kind == GotoActionGoto:
-			if groupIDsByStateID[action1.State] != groupIDsByStateID[action2.State] {
-				return false
-			}
-		case action1.Kind == GotoActionShiftExtra && action2.Kind == GotoActionShiftExtra:
-		default:
-			return false
-		}
-	}
+	*pending = append(*pending, minimizeStatePair{state1, state2})
 	return true
 }
 
-// StartGroup does nothing.
+// findTentativeRoot returns the root of the group of a state, with the
+// merges that tryMerge has made so far.
 //
-// StartGroup is the default start_group of SplitCriterion.
-func (p *minimizeSuccessorPass) StartGroup() {}
+// findTentativeRoot is StateMerger::find_tentative_root.
+func (p *minimizeStateMerger) findTentativeRoot(stateID ParseStateID) ParseStateID {
+	root := p.findRoot(stateID)
+	for p.tentativeParents[root] != root {
+		root = p.tentativeParents[root]
+	}
+	return root
+}
 
-// CompatibleWithAll returns false, so the states are compared one at a
-// time.
+// terminalEntries returns the terminal entries of the group of a root.
 //
-// CompatibleWithAll is the default compatible_with_all of SplitCriterion.
-func (p *minimizeSuccessorPass) CompatibleWithAll(*ParseState, []uint32, []ParseStateID) bool {
+// terminalEntries is StateMerger::terminal_entries.
+func (p *minimizeStateMerger) terminalEntries(root ParseStateID) []parseStateEntry[ActionListID] {
+	return p.states[root].TerminalEntries.asSlice()
+}
+
+// nonterminalEntries returns the non-terminal entries of the group of a
+// root.
+//
+// nonterminalEntries is StateMerger::nonterminal_entries.
+func (p *minimizeStateMerger) nonterminalEntries(root ParseStateID) []parseStateEntry[GotoAction] {
+	return p.states[root].NonterminalEntries.asSlice()
+}
+
+// tryMerge merges the groups of the roots root1 and root2, and the groups
+// that their shared symbols lead to, recursively, if they are all
+// compatible. It reports whether they were.
+//
+// tryMerge is StateMerger::try_merge.
+func (p *minimizeStateMerger) tryMerge(root1, root2 ParseStateID) bool {
+	// Most attempts fail on the groups' own tokens; check those before setting anything up.
+	if _, ok := p.incompatible[minimizeOrdered(root1, root2)]; ok || !p.canTakeTokens(root1, root2) {
+		return false
+	}
+	pending := p.pending
+	p.pending = nil
+	pending = append(pending, minimizeStatePair{root1, root2})
+	compatible := true
+
+pending:
+	for len(pending) > 0 {
+		pair := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		tentativeRoot1 := p.findTentativeRoot(pair[0])
+		tentativeRoot2 := p.findTentativeRoot(pair[1])
+		if tentativeRoot1 == tentativeRoot2 {
+			continue
+		}
+		// The first pair was checked for tokens before this loop, and each later one before
+		// `push_pending` pushed it. Where both sides are single groups, that's the pair
+		// `compatible` compares.
+		tokensChecked := p.tentativeNext[tentativeRoot1] == tentativeRoot1 &&
+			p.tentativeNext[tentativeRoot2] == tentativeRoot2
+		// Compatibility isn't transitive, so each group must be compatible with each group
+		// it joins.
+		root1 := tentativeRoot1
+		for {
+			root2 := tentativeRoot2
+			for {
+				pair := minimizeOrdered(root1, root2)
+				if _, ok := p.incompatible[pair]; ok {
+					compatible = false
+					break pending
+				}
+				switch p.compatible(root1, root2, tokensChecked, &pending) {
+				case minimizeCompatible:
+				case minimizeIncompatibleCheaply:
+					compatible = false
+					break pending
+				case minimizeIncompatibleCostly:
+					p.incompatible[pair] = struct{}{}
+					compatible = false
+					break pending
+				}
+				root2 = p.tentativeNext[root2]
+				if root2 == tentativeRoot2 {
+					break
+				}
+			}
+			root1 = p.tentativeNext[root1]
+			if root1 == tentativeRoot1 {
+				break
+			}
+		}
+		ordered := minimizeOrdered(tentativeRoot1, tentativeRoot2)
+		root, other := ordered[0], ordered[1]
+		p.tentativeParents[other] = root
+		// Join the two circular lists.
+		p.tentativeNext[root], p.tentativeNext[other] = p.tentativeNext[other], p.tentativeNext[root]
+		p.touched = append(p.touched, root, other)
+	}
+	if compatible {
+		p.commitTentativeMerges()
+	}
+	for _, root := range p.touched {
+		p.tentativeParents[root] = root
+		p.tentativeNext[root] = root
+	}
+	p.touched = p.touched[:0]
+	p.pending = pending[:0]
+	return compatible
+}
+
+// commitTentativeMerges makes the merges that tryMerge found.
+//
+// commitTentativeMerges is StateMerger::commit_tentative_merges.
+func (p *minimizeStateMerger) commitTentativeMerges() {
+	words := p.sets.words
+	if cap(p.setScratch) < 4*words {
+		p.setScratch = make([]uint64, 4*words)
+	}
+	setScratch := p.setScratch[:4*words]
+	takeable := setScratch[:words]
+	tokens := setScratch[words : 2*words]
+	reserved := setScratch[2*words : 3*words]
+	allowed := setScratch[3*words:]
+	indexer := p.minimizer.indexer
+	for i := range len(p.touched) {
+		root := p.touched[i]
+		// skip roots that a later union placed under a lower one
+		if p.tentativeParents[root] != root ||
+			// and roots that were already committed
+			p.tentativeNext[root] == root {
+			continue
+		}
+		terminalEntries := p.states[root].TerminalEntries
+		p.states[root].TerminalEntries = TerminalEntries{}
+		nonterminalEntries := p.states[root].NonterminalEntries
+		p.states[root].NonterminalEntries = NonterminalEntries{}
+		copy(takeable, p.sets.get(p.takeableIDs[root]))
+		copy(tokens, p.sets.get(p.tokenIDs[root]))
+		if int(root) < len(p.reservedIDs) {
+			copy(reserved, p.sets.get(p.reservedIDs[root].reserved))
+			copy(allowed, p.sets.get(p.reservedIDs[root].allowed))
+		}
+		other := p.tentativeNext[root]
+		for other != root {
+			otherTokens := p.sets.get(p.tokenIDs[other])
+			// The group's terminal entries are its tokens, so the entries the other group adds
+			// are those of the tokens only it has.
+			p.terminalScratch = p.terminalScratch[:0]
+			otherEntries := p.terminalEntries(other)
+			for index, word := range tokens {
+				wordBits := otherTokens[index] &^ word
+				for wordBits != 0 {
+					position := index*64 + bits.TrailingZeros64(wordBits)
+					wordBits &= wordBits - 1
+					symbol := indexer.symbol(position)
+					entry, found := slices.BinarySearchFunc(otherEntries, symbol, func(e parseStateEntry[ActionListID], symbol Symbol) int {
+						return CompareSymbol(e.symbol, symbol)
+					})
+					if !found {
+						// INVARIANT: the other group has an entry for each of its tokens.
+						panic("generate: a group has no entry for one of its tokens")
+					}
+					p.terminalScratch = append(p.terminalScratch, otherEntries[entry])
+				}
+			}
+			terminalEntries.insertSorted(p.terminalScratch)
+			nonterminalEntries.mergeSorted(p.nonterminalEntries(other), &p.nonterminalScratch)
+			for i, word := range p.sets.get(p.takeableIDs[other]) {
+				takeable[i] &= word
+			}
+			for i, word := range otherTokens {
+				tokens[i] |= word
+			}
+			if int(other) < len(p.reservedIDs) {
+				for i, word := range p.sets.get(p.reservedIDs[other].reserved) {
+					reserved[i] |= word
+				}
+				for i, word := range p.sets.get(p.reservedIDs[other].allowed) {
+					allowed[i] &= word
+				}
+			}
+			// Nothing reads the entries of a state whose group has merged into another.
+			p.states[other].TerminalEntries = TerminalEntries{}
+			p.states[other].NonterminalEntries = NonterminalEntries{}
+			p.parents[other] = root
+
+			other = p.tentativeNext[other]
+		}
+		// Each tentative group is committed once, at its root.
+		p.tentativeNext[root] = root
+		p.states[root].TerminalEntries = terminalEntries
+		p.states[root].NonterminalEntries = nonterminalEntries
+		p.takeableIDs[root] = p.sets.reintern(p.takeableIDs[root], takeable)
+		p.tokenIDs[root] = p.sets.reintern(p.tokenIDs[root], tokens)
+		if int(root) < len(p.reservedIDs) {
+			wordIDs := p.reservedIDs[root]
+			p.reservedIDs[root] = minimizeWordSetIDs{
+				reserved: p.sets.reintern(wordIDs.reserved, reserved),
+				allowed:  p.sets.reintern(wordIDs.allowed, allowed),
+			}
+		}
+	}
+}
+
+// compatible reports whether the groups of root1 and root2 are compatible,
+// apart from what their shared symbols lead to: the pairs of states that
+// those lead to go onto pending, to be merged too. When tokensChecked is
+// true, the caller has made sure that they can take the tokens of each
+// other.
+//
+// compatible is StateMerger::compatible. Upstream logs why the groups
+// cannot merge, and the port leaves out the log lines.
+func (p *minimizeStateMerger) compatible(
+	root1, root2 ParseStateID,
+	tokensChecked bool,
+	pending *[]minimizeStatePair,
+) minimizeCompatibility {
+	// A shift into a non-terminal extra can pair a state with one of another core.
+	states := p.states
+	if states[root1].CoreID != states[root2].CoreID {
+		return minimizeIncompatibleCheaply
+	}
+	if len(p.reservedIDs) > 0 && p.reservedWordsConflict(root1, root2) {
+		return minimizeIncompatibleCheaply
+	}
+
+	// Each group must be able to take the tokens that only the other has.
+	if !tokensChecked && !p.canTakeTokens(root1, root2) {
+		return minimizeIncompatibleCheaply
+	}
+
+	// The tokens they share must have the same actions.
+	terminals1 := p.terminalEntries(root1)
+	terminals2 := p.terminalEntries(root2)
+	i, j := 0, 0
+	for i < len(terminals1) && j < len(terminals2) {
+		switch CompareSymbol(terminals1[i].symbol, terminals2[j].symbol) {
+		case -1:
+			i++
+		case 1:
+			j++
+		default:
+			if p.actionListsConflict(terminals1[i].value, terminals2[j].value, pending) {
+				return minimizeIncompatibleCostly
+			}
+			i++
+			j++
+		}
+	}
+
+	nonterminals1 := p.nonterminalEntries(root1)
+	nonterminals2 := p.nonterminalEntries(root2)
+	i, j = 0, 0
+	for i < len(nonterminals1) && j < len(nonterminals2) {
+		switch CompareSymbol(nonterminals1[i].symbol, nonterminals2[j].symbol) {
+		case -1:
+			i++
+		case 1:
+			j++
+		default:
+			action1, action2 := nonterminals1[i].value, nonterminals2[j].value
+			switch {
+			case action1.Kind == GotoActionGoto && action2.Kind == GotoActionGoto:
+				if !p.pushPending(action1.State, action2.State, pending) {
+					return minimizeIncompatibleCostly
+				}
+			case action1.Kind == GotoActionShiftExtra && action2.Kind == GotoActionShiftExtra:
+			default:
+				return minimizeIncompatibleCostly
+			}
+			i++
+			j++
+		}
+	}
+	return minimizeCompatible
+}
+
+// actionListsConflict reports whether two entries for the same token cannot
+// be merged. The pairs of states that they shift to go onto pending.
+//
+// actionListsConflict is StateMerger::action_lists_conflict.
+func (p *minimizeStateMerger) actionListsConflict(id1, id2 ActionListID, pending *[]minimizeStatePair) bool {
+	if id1.Index() == id2.Index() {
+		return false
+	}
+	actionLists := &p.minimizer.parseTable.ActionLists
+	actions1 := actionLists.Get(id1)
+	actions2 := actionLists.Get(id2)
+	if len(actions1) != len(actions2) {
+		return true
+	}
+	for i := range actions1 {
+		action1, action2 := actions1[i], actions2[i]
+		if action1.Kind == ParseActionShift && action2.Kind == ParseActionShift &&
+			action1.IsRepetition == action2.IsRepetition {
+			if !p.pushPending(action1.State, action2.State, pending) {
+				return true
+			}
+		} else if action1 != action2 {
+			return true
+		}
+	}
 	return false
+}
+
+// minimizeOrdered returns a pair of states, the lowest first.
+//
+// minimizeOrdered is ordered.
+func minimizeOrdered(a, b ParseStateID) minimizeStatePair {
+	if a < b {
+		return minimizeStatePair{a, b}
+	}
+	return minimizeStatePair{b, a}
+}
+
+// minimizeCompatibility tells whether two groups of states can be merged,
+// apart from their successors.
+//
+// minimizeCompatibility is Compatibility.
+type minimizeCompatibility uint8
+
+// The kinds of compatibility.
+const (
+	// minimizeCompatible is yes: they can be merged.
+	minimizeCompatible minimizeCompatibility = iota
+	// minimizeIncompatibleCheaply is no: their cores, reserved words, or
+	// tokens differ (which bitsets show cheaply).
+	minimizeIncompatibleCheaply
+	// minimizeIncompatibleCostly is no: comparing their actions shows it.
+	minimizeIncompatibleCostly
+)
+
+// String returns the name of the variant of upstream.
+func (c minimizeCompatibility) String() string {
+	switch c {
+	case minimizeCompatible:
+		return "Compatible"
+	case minimizeIncompatibleCheaply:
+		return "Cheaply"
+	case minimizeIncompatibleCostly:
+		return "Costly"
+	}
+	return "minimizeCompatibility(" + strconv.Itoa(int(c)) + ")"
 }
 
 // minimizer holds the parse table and what the steps of MinimizeParseTable
@@ -742,7 +988,7 @@ type minimizer struct {
 	parseTable     *ParseTable
 	syntaxGrammar  *SyntaxGrammar
 	lexicalGrammar *LexicalGrammar
-	// indexer gives each symbol its minimizeSymbolKey.
+	// indexer gives each token its bit in minimizeTokenSets.
 	indexer          symbolIndexer
 	tokenConflictMap *TokenConflictMap
 	keywords         *TokenSet
@@ -751,34 +997,6 @@ type minimizer struct {
 	hasReservedWords bool
 	simpleAliases    AliasMap
 	strPool          *StrPool
-}
-
-// minimizeEntry is the key of the symbol of a terminal entry, and its action
-// list.
-//
-// minimizeEntry is (SymbolKey, ActionListId).
-type minimizeEntry struct {
-	key minimizeSymbolKey
-	id  ActionListID
-}
-
-// minimizeShift is the key of the symbol of a shift, and its target state.
-//
-// minimizeShift is (SymbolKey, ParseStateId).
-type minimizeShift struct {
-	key   minimizeSymbolKey
-	state ParseStateID
-}
-
-// minimizeGoto is the index of the non-terminal of a non-terminal entry,
-// and its action.
-//
-// minimizeGoto is (NonterminalIndex, GotoAction). The index is an index
-// into SyntaxGrammar.Variables. All non-terminal symbols have the same kind,
-// so the index alone orders them.
-type minimizeGoto struct {
-	index  uint32
-	action GotoAction
 }
 
 // removeUnitReductions finds each state whose only actions reduce the same
@@ -905,121 +1123,43 @@ func (m *minimizer) removeUnitReductions() {
 	}
 }
 
-// mergeCompatibleStates groups the states by their core, splits each group
-// until the states of a group are compatible, and makes one state of each
-// group.
+// mergeCompatibleStates merges the states that are compatible, with
+// minimizeStateMerger, and makes one state of each group.
 //
 // mergeCompatibleStates is Minimizer::merge_compatible_states.
 func (m *minimizer) mergeCompatibleStates() {
+	// The merger compares states' entries in symbol order.
+	for i := range m.parseTable.States {
+		m.parseTable.States[i].TerminalEntries.sortBySymbol()
+		m.parseTable.States[i].NonterminalEntries.sortBySymbol()
+	}
+
 	states := m.parseTable.States
-	if len(states) == 0 {
-		// Upstream unwraps the maximum of the core ids here.
-		panic("generate: the parse table has no states")
-	}
-	var maxCoreID uint32
-	for i := range states {
-		maxCoreID = max(maxCoreID, states[i].CoreID)
-	}
-	coreCount := 1 + maxCoreID
+	stateIDsByGroupID, groupIDsByStateID := newMinimizeStateMerger(m, states).merge()
 
-	// Initially group the states by their parse item set core.
-	groupIDsByStateID := make([]ParseStateID, 0, len(states))
-	// Pre-allocate for the maximum possible number of groups (one per state) to
-	// avoid reallocs as split_state_id_groups pushes new groups.
-	stateIDsByGroupID := make([][]ParseStateID, coreCount, max(len(states), int(coreCount)))
-	for i := range states {
-		coreID := states[i].CoreID
-		stateIDsByGroupID[coreID] = append(stateIDsByGroupID[coreID], ParseStateID(i))
-		groupIDsByStateID = append(groupIDsByStateID, coreID)
+	// The runtime needs the error and start states to hold ids 0 and 1. `merge`
+	// numbers groups by their lowest state, and neither of the two shares its core.
+	if len(groupIDsByStateID) < 2 || groupIDsByStateID[0] != 0 || groupIDsByStateID[1] != 1 {
+		panic("generate: the error state and the start state are not groups 0 and 1")
 	}
 
-	// Precompute per-state sorted shift actions, for both passes.
-	// State actions are stable across loop iterations; only group assignments change.
-	// Keys are symbol positions, for single-instruction comparison.
-	shiftMaps := collectMinimizeStateLists(
-		states,
-		func(state *ParseState) iter.Seq[minimizeShift] {
-			return func(yield func(minimizeShift) bool) {
-				for sym, id := range state.TerminalEntries.All() {
-					actions := m.parseTable.ActionLists.Get(id)
-					if len(actions) == 0 {
-						continue
-					}
-					if action := actions[len(actions)-1]; action.Kind == ParseActionShift {
-						if !yield(minimizeShift{key: newMinimizeSymbolKey(m.indexer, sym), state: action.State}) {
-							return
-						}
-					}
-				}
-			}
-		},
-		func(a, b minimizeShift) int { return cmp.Compare(a.key, b.key) },
-	)
-
-	conflictPass := newMinimizeConflictPass(m, &shiftMaps)
-	SplitStateIDGroups(
-		states,
-		&stateIDsByGroupID,
-		groupIDsByStateID,
-		0,
-		conflictPass,
-	)
-	// The rest only looks at successors.
-
-	successorPass := newMinimizeSuccessorPass(m, &shiftMaps)
-
-	for SplitStateIDGroups(
-		states,
-		&stateIDsByGroupID,
-		groupIDsByStateID,
-		0,
-		successorPass,
-	) {
-	}
-
-	errorGroupIndex := slices.IndexFunc(stateIDsByGroupID, func(g []ParseStateID) bool { return slices.Contains(g, 0) })
-	startGroupIndex := slices.IndexFunc(stateIDsByGroupID, func(g []ParseStateID) bool { return slices.Contains(g, 1) })
-	if errorGroupIndex < 0 || startGroupIndex < 0 {
-		panic("generate: no group holds the error state or the start state")
-	}
-	stateIDsByGroupID[errorGroupIndex], stateIDsByGroupID[0] = stateIDsByGroupID[0], stateIDsByGroupID[errorGroupIndex]
-	stateIDsByGroupID[startGroupIndex], stateIDsByGroupID[1] = stateIDsByGroupID[1], stateIDsByGroupID[startGroupIndex]
-
-	// Create a list of new parse states: one state for each group of old states.
+	// Create a list of new parse states: one state for each group of old states. A group's
+	// lowest state, its root, already has the group's entries.
 	newStates := make([]ParseState, 0, len(stateIDsByGroupID))
-	// Scratch for merging: the position of each symbol's entry in the new state, by
-	// `SymbolIndexer::index`. -1 is None.
-	positions := make([]int, m.indexer.symbolCount())
-	for i := range positions {
-		positions[i] = -1
-	}
 	for _, stateIDs := range stateIDsByGroupID {
-		// Initialize the new state based on the first old state in the group.
 		parseState := states[stateIDs[0]]
 		states[stateIDs[0]] = ParseState{}
-		minimizeSetPositions(&parseState.TerminalEntries, positions, m.indexer)
-		minimizeSetPositions(&parseState.NonterminalEntries, positions, m.indexer)
-
-		// Extend the new state with all of the actions from the other old states
-		// in the group.
 		for _, stateID := range stateIDs[1:] {
 			otherParseState := states[stateID]
 			states[stateID] = ParseState{}
 
 			parseState.HasEOFGatedReduce = parseState.HasEOFGatedReduce || otherParseState.HasEOFGatedReduce
-			minimizeMergeEntries(&parseState.TerminalEntries, &otherParseState.TerminalEntries, positions, m.indexer)
-			minimizeMergeEntries(&parseState.NonterminalEntries, &otherParseState.NonterminalEntries, positions, m.indexer)
 			parseState.ReservedWords.InsertAll(&otherParseState.ReservedWords)
+		}
+		if len(stateIDs) > 1 {
 			for symbol := range parseState.TerminalEntries.Keys() {
 				parseState.ReservedWords.Remove(symbol)
 			}
-		}
-
-		for symbol := range parseState.TerminalEntries.Keys() {
-			positions[m.indexer.index(symbol)] = -1
-		}
-		for symbol := range parseState.NonterminalEntries.Keys() {
-			positions[m.indexer.index(symbol)] = -1
 		}
 
 		// Update the new state's outgoing references using the new grouping.
@@ -1033,283 +1173,6 @@ func (m *minimizer) mergeCompatibleStates() {
 	m.parseTable.RemapTerminalReferences(func(stateID ParseStateID) ParseStateID {
 		return groupIDsByStateID[stateID]
 	})
-}
-
-// minimizeHashAction adds an action to a hash.
-//
-// minimizeHashAction is the derived Hash of ParseAction, which only the
-// signatures of mergeCompatibleStates read. Their values cannot reach the
-// output, so the Go form only has to give equal actions equal hashes.
-func minimizeHashAction(hasher *fxhash.Hasher, action ParseAction) {
-	hasher.WriteU8(uint8(action.Kind))
-	hasher.WriteU32(action.State)
-	hasher.WriteU8(uint8(boolWord(action.IsRepetition)))
-	hasher.WriteU64(action.Symbol.packedKey())
-	hasher.WriteU16(action.ChildCount)
-	hasher.WriteU32(uint32(action.DynamicPrecedence))
-	hasher.WriteU16(action.ProductionID)
-}
-
-// reservedWordsConflict reports whether merging would newly reserve a word
-// that one state accepts as an identifier.
-//
-// reservedWordsConflict is Minimizer::reserved_words_conflict.
-func (m *minimizer) reservedWordsConflict(state1, state2 *ParseState) bool {
-	if !m.syntaxGrammar.HasWordToken {
-		return false
-	}
-	wordToken := m.syntaxGrammar.WordToken
-	if state1.ReservedWords.Equal(&state2.ReservedWords) {
-		return false
-	}
-
-	introducesReservedWord := func(state, other *ParseState) bool {
-		for token := range other.ReservedWords.All() {
-			if !state.ReservedWords.Contains(token) &&
-				!state.TerminalEntries.ContainsKey(token) &&
-				!other.TerminalEntries.ContainsKey(token) {
-				return true
-			}
-		}
-		return false
-	}
-
-	acceptsWord1 := state1.TerminalEntries.ContainsKey(wordToken)
-	if acceptsWord1 && introducesReservedWord(state1, state2) {
-		return true
-	}
-
-	acceptsWord2 := state2.TerminalEntries.ContainsKey(wordToken)
-	return acceptsWord2 && introducesReservedWord(state2, state1)
-}
-
-// statesConflict reports whether two states cannot be merged: an entry that
-// both have differs, or a token that only one has conflicts with the tokens
-// of the other.
-//
-// statesConflict is Minimizer::states_conflict.
-func (m *minimizer) statesConflict(
-	state1, state2 *ParseState,
-	groupIDsByStateID []ParseStateID,
-	entryMaps *minimizeStateLists[minimizeEntry],
-	conflictBits *minimizeConflictBits,
-) bool {
-	if m.hasReservedWords && m.reservedWordsConflict(state1, state2) {
-		return true
-	}
-
-	entries1 := entryMaps.get(state1)
-	entries2 := entryMaps.get(state2)
-	len1 := len(entries1)
-	len2 := len(entries2)
-	i := 0
-	j := 0
-	for i < len1 || j < len2 {
-		var ord int
-		switch {
-		case i < len1 && j < len2:
-			ord = cmp.Compare(entries1[i].key, entries2[j].key)
-		case i < len1:
-			ord = -1
-		default:
-			ord = 1
-		}
-		switch ord {
-		case 0:
-			if m.entriesConflict(entries1[i].id, entries2[j].id, groupIDsByStateID) {
-				return true
-			}
-			i++
-			j++
-		case -1:
-			if m.tokenConflicts(state2, conflictBits, entries1[i].key) {
-				return true
-			}
-			i++
-		case 1:
-			if m.tokenConflicts(state1, conflictBits, entries2[j].key) {
-				return true
-			}
-			j++
-		}
-	}
-	return false
-}
-
-// stateSuccessorsDiffer reports whether two states shift or go to states of
-// different groups for the same symbol.
-//
-// stateSuccessorsDiffer is Minimizer::state_successors_differ.
-func (m *minimizer) stateSuccessorsDiffer(
-	state1, state2 *ParseState,
-	groupIDsByStateID []ParseStateID,
-	shiftMaps *minimizeStateLists[minimizeShift],
-	nonterminalMaps *minimizeStateLists[minimizeGoto],
-) bool {
-	shifts1 := shiftMaps.get(state1)
-	shifts2 := shiftMaps.get(state2)
-	i := 0
-	j := 0
-	for i < len(shifts1) && j < len(shifts2) {
-		k1, s1 := shifts1[i].key, shifts1[i].state
-		k2, s2 := shifts2[j].key, shifts2[j].state
-		switch cmp.Compare(k1, k2) {
-		case -1:
-			i++
-		case 1:
-			j++
-		case 0:
-			if groupIDsByStateID[s1] != groupIDsByStateID[s2] {
-				return true
-			}
-			i++
-			j++
-		}
-	}
-
-	nonterms1 := nonterminalMaps.get(state1)
-	nonterms2 := nonterminalMaps.get(state2)
-	i = 0
-	j = 0
-	for i < len(nonterms1) && j < len(nonterms2) {
-		idx1, s1 := nonterms1[i].index, nonterms1[i].action
-		idx2, s2 := nonterms2[j].index, nonterms2[j].action
-		switch cmp.Compare(idx1, idx2) {
-		case -1:
-			i++
-		case 1:
-			j++
-		case 0:
-			switch {
-			case s1.Kind == GotoActionShiftExtra && s2.Kind == GotoActionShiftExtra:
-			case s1.Kind == GotoActionGoto && s2.Kind == GotoActionGoto:
-				if groupIDsByStateID[s1.State] != groupIDsByStateID[s2.State] {
-					return true
-				}
-			default:
-				return true
-			}
-			i++
-			j++
-		}
-	}
-
-	return false
-}
-
-// entriesConflict reports whether two action lists of the same token cannot
-// be merged. Two shifts are compatible when their targets are in the same
-// group, and other actions must be equal.
-//
-// entriesConflict is Minimizer::entries_conflict.
-func (m *minimizer) entriesConflict(id1, id2 ActionListID, groupIDsByStateID []ParseStateID) bool {
-	// To be compatible, entries need to have the same actions.
-	if id1.Index() == id2.Index() {
-		return false
-	}
-	return m.actionListsConflict(id1, id2, groupIDsByStateID)
-}
-
-// actionListsConflict is entriesConflict for entries with different action
-// lists.
-//
-// actionListsConflict is Minimizer::action_lists_conflict.
-func (m *minimizer) actionListsConflict(id1, id2 ActionListID, groupIDsByStateID []ParseStateID) bool {
-	actions1 := m.parseTable.ActionLists.Get(id1)
-	actions2 := m.parseTable.ActionLists.Get(id2)
-	if len(actions1) != len(actions2) {
-		return true
-	}
-
-	for i := range actions1 {
-		action1, action2 := actions1[i], actions2[i]
-		// Two shift actions are equivalent if their destinations are in the same group.
-		if action1.Kind == ParseActionShift && action2.Kind == ParseActionShift {
-			group1 := groupIDsByStateID[action1.State]
-			group2 := groupIDsByStateID[action2.State]
-			if group1 == group2 && action1.IsRepetition == action2.IsRepetition {
-				continue
-			}
-			return true
-		} else if action1 != action2 {
-			return true
-		}
-	}
-
-	return false
-}
-
-// tokenConflicts reports whether a state cannot take a new token: the token
-// ends a non-terminal extra, is external, is both internal and external, or
-// conflicts with a token of the state.
-//
-// tokenConflicts is Minimizer::token_conflicts.
-func (m *minimizer) tokenConflicts(rightState *ParseState, conflictBits *minimizeConflictBits, newToken minimizeSymbolKey) bool {
-	var newTokenIndex int
-	var newTokenIsTerminal bool
-	symbol := newToken.symbol(m.indexer)
-	switch symbol.Kind() {
-	case SymbolEndOfNonTerminalExtra:
-		return true
-	// Do not add external tokens, as they could conflict lexically with
-	// any of the state's existing lookahead tokens.
-	case SymbolExternal:
-		return true
-	case SymbolEnd:
-		newTokenIndex, newTokenIsTerminal = 0, false
-	case SymbolTerminal:
-		newTokenIndex, newTokenIsTerminal = int(symbol.rawIndex()), true
-	case SymbolNonTerminal:
-		panic("generate: a terminal entry has a non-terminal symbol")
-	}
-
-	var isReserved bool
-	if newTokenIsTerminal {
-		isReserved = rightState.ReservedWords.ContainsTerminal(newTokenIndex)
-	} else {
-		isReserved = rightState.ReservedWords.Contains(SymbolEndValue)
-	}
-	if isReserved {
-		return false
-	}
-
-	// Do not add tokens which are both internal and external. Their validity could
-	// influence the behavior of the external scanner. `bits.internal_external` is
-	// indexed by terminal index only.
-	if newTokenIsTerminal && conflictBits.internalExternal[newTokenIndex/64]&(1<<(newTokenIndex%64)) != 0 {
-		return true
-	}
-
-	newTokenIsWord := conflictBits.hasWordToken && conflictBits.wordToken == newToken
-	newTokenIsKeyword := false
-	if conflictBits.hasWordToken {
-		if newTokenIsTerminal {
-			newTokenIsKeyword = conflictBits.keywords[newTokenIndex/64]&(1<<(newTokenIndex%64)) != 0
-		} else {
-			newTokenIsKeyword = m.keywords.Contains(SymbolEndValue)
-		}
-	}
-	// Do not add a token if it conflicts with an existing token. Test the candidate's
-	// conflict row against the state's terminal bits, masking out the word/keyword
-	// exemptions.
-	row := conflictBits.getConflictRow(newTokenIndex)
-	rightTerminalBits := conflictBits.getStateRow(int(rightState.ID))
-	for w, rowWord := range row {
-		candidates := rightTerminalBits[w] & rowWord
-		if newTokenIsKeyword && conflictBits.hasWordToken {
-			if word := conflictBits.wordTokenIndex; word/64 == w {
-				candidates &^= 1 << (word % 64)
-			}
-		}
-		if newTokenIsWord {
-			candidates &^= conflictBits.keywords[w]
-		}
-		if candidates != 0 {
-			return true
-		}
-	}
-
-	return false
 }
 
 // removeUnusedStates removes each state that no state refers to, except the
@@ -1900,37 +1763,5 @@ func minimizeBidirectionalMerge(v, dst []int, isLess func(a, b int) bool) {
 	// user-provided comparison function fails to implement a strict weak ordering.
 	if left != leftEnd || right != rightEnd {
 		panic("user-provided comparison function does not correctly implement a total order")
-	}
-}
-
-// minimizeSetPositions records the position of the symbol of each entry in
-// positions, by symbolIndexer.index.
-//
-// minimizeSetPositions is set_positions.
-func minimizeSetPositions[V any](entries *ParseStateEntries[V], positions []int, indexer symbolIndexer) {
-	position := 0
-	for symbol := range entries.Keys() {
-		positions[indexer.index(symbol)] = position
-		position++
-	}
-}
-
-// minimizeMergeEntries merges other into entries like IndexMap.Extend: a
-// symbol that entries has keeps its place and takes the value of other, and
-// the rest are added in order. positions holds the position of the symbol of
-// each entry of entries, by symbolIndexer.index, and -1 for no entry.
-//
-// minimizeMergeEntries is merge_entries.
-func minimizeMergeEntries[V any](entries, other *ParseStateEntries[V], positions []int, indexer symbolIndexer) {
-	for symbol, value := range other.All() {
-		position := &positions[indexer.index(symbol)]
-		if *position >= 0 {
-			// INVARIANT: `positions` only holds positions of `entries`' entries.
-			_, entry, _ := entries.GetIndexMut(*position)
-			*entry = value
-		} else {
-			*position = entries.Len()
-			entries.Push(symbol, value)
-		}
 	}
 }

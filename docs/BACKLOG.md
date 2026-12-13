@@ -32,7 +32,9 @@ logger yet, so the port leaves them out. The generator logs with `log/slog`
 Since 4c6466d7 of upstream, the checks of `minimize_parse_table.rs` return
 an `Option<Conflict>`, and only `log_conflict` reads it. The Go checks
 return a bool, because nothing reads the conflict yet. Port `Conflict` and
-`log_conflict` with the logger.
+`log_conflict` with the logger. Since cb89ce9f of upstream, the merger of
+states also has `log_token_conflict` and `TakeableTokens::conflict`, which
+exist only for the log.
 
 ## The runtime
 

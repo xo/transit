@@ -535,6 +535,73 @@ func (e *ParseStateEntries[V]) ShrinkToFit() {
 	e.entries = entries
 }
 
+// asSlice returns the entries.
+//
+// asSlice is ParseStateEntries::as_slice.
+func (e *ParseStateEntries[V]) asSlice() []parseStateEntry[V] {
+	return e.entries
+}
+
+// sortBySymbol sorts the entries by symbol.
+//
+// sortBySymbol is ParseStateEntries::sort_by_symbol. Upstream sorts with
+// sort_unstable_by_key. The symbols of the entries are different, so the
+// order is the same in Go.
+func (e *ParseStateEntries[V]) sortBySymbol() {
+	slices.SortFunc(e.entries, func(a, b parseStateEntry[V]) int {
+		return CompareSymbol(a.symbol, b.symbol)
+	})
+}
+
+// mergeSorted merges other into the entries, both sorted by symbol, and
+// keeps the entry of e for a symbol that both have. newEntries is a buffer
+// for the entries of other that e lacks.
+//
+// mergeSorted is ParseStateEntries::merge_sorted.
+func (e *ParseStateEntries[V]) mergeSorted(other []parseStateEntry[V], newEntries *[]parseStateEntry[V]) {
+	// Most merges are between lists with the same symbols.
+	if len(e.entries) == len(other) && slices.EqualFunc(e.entries, other, func(a, b parseStateEntry[V]) bool {
+		return a.symbol == b.symbol
+	}) {
+		return
+	}
+
+	// The rest rarely add more than a few entries, so find those first.
+	*newEntries = (*newEntries)[:0]
+	i := 0
+	for _, entry := range other {
+		for i < len(e.entries) && CompareSymbol(e.entries[i].symbol, entry.symbol) < 0 {
+			i++
+		}
+		if i >= len(e.entries) || e.entries[i].symbol != entry.symbol {
+			*newEntries = append(*newEntries, entry)
+		}
+	}
+	e.insertSorted(*newEntries)
+}
+
+// insertSorted inserts newEntries, sorted by symbol, into the entries, also
+// sorted by symbol, which have none of their symbols.
+//
+// insertSorted is ParseStateEntries::insert_sorted.
+func (e *ParseStateEntries[V]) insertSorted(newEntries []parseStateEntry[V]) {
+	if len(newEntries) == 0 {
+		return
+	}
+	// Insert them from the back, moving the entries between them a block at a time.
+	end := len(e.entries)
+	e.ReserveExact(len(newEntries))
+	e.entries = e.entries[:end+len(newEntries)]
+	for j, entry := range slices.Backward(newEntries) {
+		at, _ := slices.BinarySearchFunc(e.entries[:end], entry.symbol, func(a parseStateEntry[V], symbol Symbol) int {
+			return CompareSymbol(a.symbol, symbol)
+		})
+		copy(e.entries[at+j+1:], e.entries[at:end])
+		e.entries[at+j] = entry
+		end = at
+	}
+}
+
 // ParseState is a state of the parse table.
 //
 // ParseState is ParseState. The zero ParseState is ParseState::default. A
