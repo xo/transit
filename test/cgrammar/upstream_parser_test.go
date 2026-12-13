@@ -1678,18 +1678,22 @@ if foo && bar || baz {}
 func TestParsingWithScannerLogging(t *testing.T) {
 	parser := urParser(t, urTestFixtureLanguage(t, "external_tokens"))
 
-	found := false
+	var messages []string
 	parser.SetLogger(func(logType transit.LogType, message string) {
 		if logType == transit.LogLex &&
-			message == "Found a percent string delimited by '(' and ')'" {
-			found = true
+			(strings.HasPrefix(message, "Found a percent string") ||
+				strings.HasPrefix(message, "Lengths:")) {
+			messages = append(messages, message)
 		}
 	})
 
 	sourceCode := "x + %(sup (external) scanner?)"
 
 	urParse(t, parser, sourceCode, nil)
-	urEqual(t, "found", found, true)
+	urSlice(t, "messages", messages, []string{
+		"Found a percent string delimited by '(' and ')'",
+		"Lengths: -1 2 -3 -17179869184 5, widths: [7   ] [ab]",
+	})
 }
 
 func TestParsingGetColumnAtEOF(t *testing.T) {
