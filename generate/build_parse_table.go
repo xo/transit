@@ -1296,9 +1296,7 @@ func (b *parseTableBuilder) handleConflict(
 		item := &e.Item
 		if step, ok := item.Step(b.syntaxGrammar); ok {
 			if item.StepIndex > 0 && b.itemSetBuilder.FirstSet(step.Symbol()).Contains(conflictingLookahead) {
-				if item.VariableIndex != math.MaxUint32 {
-					insertConflictingItem(item)
-				}
+				insertConflictingItem(item)
 
 				p := buildParsePrecedenceSymbol{
 					precedence: item.Precedence(b.syntaxGrammar),
@@ -1308,8 +1306,7 @@ func (b *parseTableBuilder) handleConflict(
 					shiftPrecedence = slices.Insert(shiftPrecedence, i, p)
 				}
 			}
-		} else if b.itemSetBuilder.Lookaheads.Get(e.Lookaheads).Contains(conflictingLookahead) &&
-			item.VariableIndex != math.MaxUint32 {
+		} else if b.itemSetBuilder.Lookaheads.Get(e.Lookaheads).Contains(conflictingLookahead) {
 			insertConflictingItem(item)
 		}
 	}

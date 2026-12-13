@@ -89,9 +89,9 @@ func TestValidatePrecedencesKeepsTheSwappedEntry(t *testing.T) {
 	}
 }
 
-// TestValidateIndirectRecursion is test_validate_indirect_recursion in
+// TestValidateSingleSymbolCycles is test_validate_single_symbol_cycles in
 // prepare_grammar.rs.
-func TestValidateIndirectRecursion(t *testing.T) {
+func TestValidateSingleSymbolCycles(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name     string
@@ -111,12 +111,12 @@ func TestValidateIndirectRecursion(t *testing.T) {
 			[]string{"a", "b", "a"},
 		},
 		{
-			"a direct reference to itself is allowed",
+			"a -> a",
 			func(p *RulePool) []Variable {
 				a := named(p, "a")
 				return []Variable{{Name: p.Intern("a"), Root: a}}
 			},
-			nil,
+			[]string{"a", "a"},
 		},
 		{
 			"b -> c -> d -> b, from a start rule outside the cycle",
@@ -157,13 +157,7 @@ func TestValidateIndirectRecursion(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			_, err := PrepareGrammar(buildGrammar(test.build), new([]Diagnostic))
-			if test.expected == nil {
-				if err != nil {
-					t.Errorf("expected no error, got: %v", err)
-				}
-				return
-			}
-			ie, ok := errors.AsType[*IndirectRecursionError](err)
+			ie, ok := errors.AsType[*SingleSymbolCycleError](err)
 			if !ok || !slices.Equal(ie.Symbols, test.expected) {
 				t.Errorf("expected the cycle %v, got: %v", test.expected, err)
 			}
@@ -561,6 +555,7 @@ func TestPrepareGrammarOnEveryTestGrammar(t *testing.T) {
 		}
 	}
 	expected := []string{
+		"direct_recursion_in_transitions",
 		"eof_misplaced",
 		"eof_repeat_via_nullable_rule",
 		"epsilon_rules",

@@ -116,6 +116,7 @@ func TestBuildParseTableOnEveryTestGrammar(t *testing.T) {
 		t.Errorf("expected BuildParseTable to reject %v, it rejected %v", expected, rejected)
 	}
 	expectedPrepare := []string{
+		"direct_recursion_in_transitions",
 		"eof_misplaced",
 		"eof_repeat_via_nullable_rule",
 		"epsilon_rules",

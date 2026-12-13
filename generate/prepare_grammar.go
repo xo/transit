@@ -11,18 +11,19 @@ import (
 // which only pass the error through, so the Go functions return the error of
 // the pass.
 
-// IndirectRecursionError is the error of a grammar with a rule that derives
-// itself through a chain of rules of one symbol, such as A -> B -> A.
+// SingleSymbolCycleError is the error of a grammar with a rule that derives
+// itself through a chain of one or more rules of one symbol, such as A -> A,
+// or A -> B -> A.
 //
-// IndirectRecursionError is IndirectRecursionError.
-type IndirectRecursionError struct {
+// SingleSymbolCycleError is SingleSymbolCycleError.
+type SingleSymbolCycleError struct {
 	// Symbols is the cycle, with its first symbol again at the end.
 	Symbols []string
 }
 
 // Error returns the text of the error.
-func (e *IndirectRecursionError) Error() string {
-	return "Grammar contains an indirectly recursive rule: " + strings.Join(e.Symbols, " -> ")
+func (e *SingleSymbolCycleError) Error() string {
+	return "Grammar contains a cycle of single-symbol alternatives: " + strings.Join(e.Symbols, " -> ")
 }
 
 // EmptyStringExtraError is the error of an extra that can match the empty
@@ -124,7 +125,7 @@ func PrepareGrammar(g *InputGrammar, diagnostics *[]Diagnostic) (*PreparedGramma
 	if err := flattenGrammar(g, extMeta, &state, &out); err != nil {
 		return nil, err
 	}
-	if err := validateIndirectRecursion(g, &out); err != nil {
+	if err := validateSingleSymbolCycles(g, &out); err != nil {
 		return nil, err
 	}
 	if err := validateExtras(g, extMeta.extraSymbols, lexicalGrammar, &out); err != nil {
@@ -147,13 +148,13 @@ func PrepareGrammar(g *InputGrammar, diagnostics *[]Diagnostic) (*PreparedGramma
 	}, nil
 }
 
-// validateIndirectRecursion returns an error when a rule derives itself
-// through a chain of rules of one symbol, such as A -> B and B -> A. Such a
-// cycle makes the parser loop.
+// validateSingleSymbolCycles returns an error when a rule derives itself
+// through a chain of one or more rules of one symbol, such as A -> A, or
+// A -> B and B -> A. Such a cycle makes the parser loop.
 //
-// validateIndirectRecursion is validate_indirect_recursion. It runs on the
-// flattened productions of g.
-func validateIndirectRecursion(g *InputGrammar, productions *ProductionStore) error {
+// validateSingleSymbolCycles is validate_single_symbol_cycles. It runs on
+// the flattened productions of g.
+func validateSingleSymbolCycles(g *InputGrammar, productions *ProductionStore) error {
 	// Upstream keeps the transitions in an IndexMap of BTreeSets, so the
 	// names keep the order of the variables, and the symbols of each name
 	// are sorted by id. Upstream zips the variables with VarProds, so it
@@ -177,10 +178,6 @@ func validateIndirectRecursion(g *InputGrammar, productions *ProductionStore) er
 				continue
 			}
 			name := g.Variables[index].Name
-			// Rules that *directly* reference themselves don't cause a parsing loop.
-			if name == v.Name {
-				continue
-			}
 			if j, found := slices.BinarySearch(symbols, name); !found {
 				symbols = slices.Insert(symbols, j, name)
 			}
@@ -199,7 +196,7 @@ func validateIndirectRecursion(g *InputGrammar, productions *ProductionStore) er
 			for _, s := range path[first : last+1] {
 				symbols = append(symbols, g.Pool.Resolve(s))
 			}
-			return &IndirectRecursionError{Symbols: symbols}
+			return &SingleSymbolCycleError{Symbols: symbols}
 		}
 	}
 	return nil

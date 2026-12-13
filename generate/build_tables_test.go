@@ -80,6 +80,7 @@ func TestBuildTablesOnEveryTestGrammar(t *testing.T) {
 		"conflict_in_repeat_rule",
 		"conflict_in_repeat_rule_after_external_token",
 		"conflicting_precedence",
+		"direct_recursion_in_transitions",
 		"eof_misplaced",
 		"eof_repeat_via_nullable_rule",
 		"epsilon_rules",
