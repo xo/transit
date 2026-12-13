@@ -1,0 +1,43 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "no_internal_tokens_with_extras",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "a"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "b"
+          }
+        ]
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "a"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "b"
+    }
+  ],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

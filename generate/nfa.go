@@ -45,6 +45,9 @@ const (
 	NfaAdvance NfaStateKind = iota
 	NfaSplit
 	NfaAccept
+	// NfaEndOfInput is the end of input. It has no transitions, because the
+	// lexer checks for the end of input on its own.
+	NfaEndOfInput
 )
 
 // NfaState is a state of an NFA.
@@ -55,6 +58,7 @@ const (
 //   - NfaAdvance: Chars, StateID, IsSep and Precedence.
 //   - NfaSplit: Left and Right.
 //   - NfaAccept: VariableIndex and Precedence.
+//   - NfaEndOfInput: none.
 type NfaState struct {
 	Kind          NfaStateKind
 	Chars         CharacterSet

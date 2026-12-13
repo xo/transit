@@ -323,7 +323,7 @@ func (e *emptyMatches) token(index int) bool {
 					e.reached = append(e.reached, next)
 				}
 			}
-		case NfaAdvance:
+		case NfaAdvance, NfaEndOfInput:
 		}
 	}
 	return false

@@ -102,6 +102,9 @@ type LexicalVariable struct {
 type LexicalGrammar struct {
 	Nfa       Nfa
 	Variables []LexicalVariable
+	// EOFStartState is the start state of the end of input in the NFA: the
+	// separators that can come before it, and then an NfaEndOfInput state.
+	EOFStartState uint32
 }
 
 // VariableIndicesForNfaStates returns the index of the variable of each
@@ -123,6 +126,19 @@ func (g *LexicalGrammar) VariableIndicesForNfaStates(stateIDs []uint32) iter.Seq
 			}
 		}
 	}
+}
+
+// IsEOFNfaState reports whether a state of the NFA belongs to the end of
+// input and not to a token. The states of the end of input come after the
+// states of every token, up to its start state.
+//
+// IsEOFNfaState is LexicalGrammar::is_eof_nfa_state.
+func (g *LexicalGrammar) IsEOFNfaState(stateID uint32) bool {
+	firstEOFState := uint32(0)
+	if len(g.Variables) > 0 {
+		firstEOFState = g.Variables[len(g.Variables)-1].StartState + 1
+	}
+	return firstEOFState <= stateID && stateID <= g.EOFStartState
 }
 
 // VariableIndexForNfaState returns the index of the variable that a state of

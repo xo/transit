@@ -576,6 +576,33 @@ func TestParsingAfterFailedExternalScanWithoutInternalTokens(t *testing.T) {
 	urEqual(t, "end_byte", tree.RootNode().EndByte(), len(code))
 }
 
+// TestParsingExtrasBeforeEOFWithoutInternalTokens is
+// test_parsing_extras_before_eof_without_internal_tokens of parser_test.rs.
+func TestParsingExtrasBeforeEOFWithoutInternalTokens(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "no_internal_tokens_with_extras"))
+
+	// The scanner skips the trailing newline, finds nothing after it, and returns false, so the
+	// internal lexer has to skip the newline itself before the end of input.
+	code := "a b\n"
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (a) (b))")
+	urEqual(t, "end_byte", tree.RootNode().EndByte(), len(code))
+}
+
+// TestParsingExtrasBeforeEOFWithOnlyImmediateTokens is
+// test_parsing_extras_before_eof_with_only_immediate_tokens of
+// parser_test.rs.
+func TestParsingExtrasBeforeEOFWithOnlyImmediateTokens(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "immediate_tokens_only"))
+
+	// Extras cannot precede an immediate token, so the end of input is the only thing that
+	// brings them into the lexer.
+	code := "xx\n"
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (x) (x))")
+	urEqual(t, "end_byte", tree.RootNode().EndByte(), len(code))
+}
+
 // TestParsingAfterEditingTextAfterANonTerminalExtra is
 // test_parsing_after_editing_text_after_a_non_terminal_extra of
 // parser_test.rs.

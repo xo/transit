@@ -157,14 +157,13 @@ func BuildLexTable(
 type lexQueueEntry struct {
 	stateID   LexStateID
 	nfaStates []uint32
-	eofValid  bool
 }
 
 // lexTableBuilder builds a lex table from the NFA of a lexical grammar.
 //
 // lexTableBuilder is LexTableBuilder. The queue of upstream is a VecDeque,
 // and the port uses a slice with the head at index 0. The map of upstream is
-// an FxHashMap<(Vec<u32>, bool), LexStateId>, which it only looks up, so a Go
+// an FxHashMap<Vec<u32>, LexStateId>, which it only looks up, so a Go
 // map holds it, with the key from lexStateSetKey.
 type lexTableBuilder struct {
 	lexicalGrammar        *LexicalGrammar
@@ -202,24 +201,23 @@ func (b *lexTableBuilder) reset() {
 //
 // addStateForTokens is LexTableBuilder::add_state_for_tokens.
 func (b *lexTableBuilder) addStateForTokens(tokens *TokenSet) LexStateID {
-	eofValid := false
 	var nfaStates []uint32
 	for token := range tokens.All() {
 		switch token.Kind() {
 		case SymbolTerminal:
 			nfaStates = append(nfaStates, b.lexicalGrammar.Variables[token.rawIndex()].StartState)
 		case SymbolEnd:
-			eofValid = true
+			nfaStates = append(nfaStates, b.lexicalGrammar.EOFStartState)
 		case SymbolExternal, SymbolEndOfNonTerminalExtra, SymbolNonTerminal:
 			panic("generate: a lex table cannot hold an external or a non-terminal token")
 		}
 	}
-	stateID := b.addState(nfaStates, eofValid)
+	stateID := b.addState(nfaStates)
 
 	for len(b.stateQueue) > 0 {
 		entry := b.stateQueue[0]
 		b.stateQueue = b.stateQueue[1:]
-		b.populateState(entry.stateID, entry.nfaStates, entry.eofValid)
+		b.populateState(entry.stateID, entry.nfaStates)
 	}
 	return stateID
 }
@@ -230,9 +228,9 @@ func (b *lexTableBuilder) addStateForTokens(tokens *TokenSet) LexStateID {
 //
 // addState is LexTableBuilder::add_state. Upstream also returns whether the
 // state is new, only for its debug log, so the port does not.
-func (b *lexTableBuilder) addState(nfaStates []uint32, eofValid bool) LexStateID {
+func (b *lexTableBuilder) addState(nfaStates []uint32) LexStateID {
 	b.cursor.Reset(nfaStates)
-	key := lexStateSetKey(b.cursor.stateIDs, eofValid)
+	key := lexStateSetKey(b.cursor.stateIDs)
 	if id, ok := b.stateIDsByNfaStateSet[key]; ok {
 		return id
 	}
@@ -241,20 +239,18 @@ func (b *lexTableBuilder) addState(nfaStates []uint32, eofValid bool) LexStateID
 	b.stateQueue = append(b.stateQueue, lexQueueEntry{
 		stateID:   stateID,
 		nfaStates: slices.Clone(b.cursor.stateIDs),
-		eofValid:  eofValid,
 	})
 	b.stateIDsByNfaStateSet[key] = stateID
 	return stateID
 }
 
-// lexStateSetKey returns a string that is the same for two keys (states,
-// eofValid) exactly when they are equal, for a map key.
-func lexStateSetKey(states []uint32, eofValid bool) string {
-	buf := make([]byte, 0, 4*len(states)+1)
+// lexStateSetKey returns a string that is the same for two sets of NFA
+// states exactly when they are equal, for a map key.
+func lexStateSetKey(states []uint32) string {
+	buf := make([]byte, 0, 4*len(states))
 	for _, s := range states {
 		buf = binary.LittleEndian.AppendUint32(buf, s)
 	}
-	buf = append(buf, byte(boolWord(eofValid)))
 	return string(buf)
 }
 
@@ -262,8 +258,9 @@ func lexStateSetKey(states []uint32, eofValid bool) string {
 // nfaStates, and the caller must not use it after.
 //
 // populateState is LexTableBuilder::populate_state.
-func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32, eofValid bool) {
+func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32) {
 	b.cursor.ForceReset(nfaStates)
+	eofValid := slices.ContainsFunc(b.cursor.stateIDs, b.lexicalGrammar.IsEOFNfaState)
 
 	completionID, completionPrecedence, hasCompletion := 0, int32(0), false
 	for id, prec := range b.cursor.Completions() {
@@ -296,7 +293,13 @@ func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []uint32, 
 			continue
 		}
 
-		nextStateID := b.addState(transition.States, eofValid && transition.IsSeparator)
+		// The end of input has no characters, so a character that is not a
+		// separator rules it out.
+		nextNfaStates := transition.States
+		if !transition.IsSeparator {
+			nextNfaStates = slices.DeleteFunc(nextNfaStates, b.lexicalGrammar.IsEOFNfaState)
+		}
+		nextStateID := b.addState(nextNfaStates)
 		state := &b.table.States[stateID]
 		state.AdvanceActions = append(state.AdvanceActions, LexAdvance{
 			Chars: transition.Characters,

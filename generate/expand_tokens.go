@@ -170,13 +170,25 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 		})
 	}
 
+	// The end of input gets its own start state too, so that the lexer can always skip
+	// separators before it.
+	builder.nfa.States = append(builder.nfa.States, NfaState{Kind: NfaEndOfInput})
+	builder.isSep = true
+	if _, err := builder.expandRule(pool, separatorRoot, builder.nfa.LastStateID()); err != nil {
+		return nil, err
+	}
+	if rule, ok := builder.takeNullRule(); ok && !hasSeparatorsNullRule {
+		separatorsNullRule, hasSeparatorsNullRule = rule, true
+	}
+	eofStartState := builder.nfa.LastStateID()
+
 	// TODO: Remove during the 0.29 release cycle, when the null character stops matching the end
 	// of input.
 	if hasSeparatorsNullRule {
 		*diagnostics = append(*diagnostics, nullCharacter(pool, separatorsNullRule, NullCharacterLocation{Kind: NullCharacterExtras}))
 	}
 
-	return &LexicalGrammar{Nfa: builder.nfa, Variables: variables}, nil
+	return &LexicalGrammar{Nfa: builder.nfa, Variables: variables, EOFStartState: eofStartState}, nil
 }
 
 // takeNullRule returns the first string or pattern with an explicit null
