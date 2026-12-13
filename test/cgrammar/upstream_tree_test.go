@@ -720,32 +720,39 @@ func TestGetChangedRanges(t *testing.T) {
 // TestGetChangedRangesInsideRebuiltSubtreeWithError is
 // test_get_changed_ranges_inside_rebuilt_subtree_with_error of
 // tree_test.rs.
+// NOTE: Because it involves error recovery, this test is sensitive to parse table layout and error
+// recovery mechanics. Debug carefully.
 func TestGetChangedRangesInsideRebuiltSubtreeWithError(t *testing.T) {
-	// Inserting `if g` at the start changes how error recovery reaches the `for` on the last line:
-	// it's lexed as the keyword in the old tree and falls back to an identifier in the new one,
-	// inside a rebuilt `binary_expression` whose summary matches.
-	sourceCode := []byte("=p+h(g{h(m{h(\"srp\"k && !mpty(_p_) {\n\tlock(&slock)\n\tvar m j\nfor;m&&f.")
+	// Inserting `r h` before the function changes how error recovery resolves its body: `if` is
+	// skipped as an identifier in the old tree and ends up as the keyword in the new one, inside a
+	// rebuilt `function_declaration` whose summary matches.
+	sourceCode := []byte("\nfunc n(){a.r if\n}")
 
 	parser := urParser(t, fixtureGrammar(t, "go").Language)
 	tree := urParse(t, parser, sourceCode, nil)
-	forStart := urIndexOf(sourceCode, "for")
-	forNode, ok := tree.RootNode().DescendantForByteRange(forStart, forStart+3)
+	ifStart := urIndexOf(sourceCode, "if")
+	ifNode, ok := tree.RootNode().DescendantForByteRange(ifStart, ifStart+2)
 	urEqual(t, "found", ok, true)
-	urEqual(t, "kind", forNode.Kind(), "for")
+	urEqual(t, "kind", ifNode.Kind(), "identifier")
 
-	edit := urEdit{position: 0, insertedText: []byte("if g")}
+	edit := urEdit{position: 0, insertedText: []byte("r h")}
 	ranges := urGetChangedRanges(t, parser, &tree, &sourceCode, edit)
-	forStart = urIndexOf(sourceCode, "for")
-	forNode, ok = tree.RootNode().DescendantForByteRange(forStart, forStart+3)
+	ifStart = urIndexOf(sourceCode, "if")
+	ifNode, ok = tree.RootNode().DescendantForByteRange(ifStart, ifStart+2)
 	urEqual(t, "found", ok, true)
-	urEqual(t, "kind", forNode.Kind(), "identifier")
+	urEqual(t, "kind", ifNode.Kind(), "if")
 	urSlice(t, "ranges", ranges, []transit.Range{
-		urRangeOf(sourceCode, "if g="),
 		{
-			StartByte:  forStart,
-			EndByte:    forStart + 3,
-			StartPoint: urPoint(3, 0),
-			EndPoint:   urPoint(3, 3),
+			StartByte:  0,
+			EndByte:    4,
+			StartPoint: urPoint(0, 0),
+			EndPoint:   urPoint(1, 0),
+		},
+		{
+			StartByte:  ifStart,
+			EndByte:    ifStart + 2,
+			StartPoint: urPoint(1, 13),
+			EndPoint:   urPoint(1, 15),
 		},
 	})
 }
