@@ -225,7 +225,7 @@ func symbolDebug(s Symbol) string {
 		SymbolTerminal:              "Terminal",
 		SymbolNonTerminal:           "NonTerminal",
 	}
-	return "Symbol { kind: " + kinds[s.kind] + ", index: " + strconv.FormatUint(uint64(s.index), 10) + " }"
+	return "Symbol { kind: " + kinds[s.Kind()] + ", index: " + strconv.FormatUint(uint64(s.rawIndex()), 10) + " }"
 }
 
 // ExpandRegexErrorKind is the kind of an error of the HIR of a pattern.

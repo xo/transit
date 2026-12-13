@@ -204,7 +204,7 @@ func (b *lexTableBuilder) addStateForTokens(tokens *TokenSet) LexStateID {
 	for token := range tokens.All() {
 		switch token.Kind() {
 		case SymbolTerminal:
-			nfaStates = append(nfaStates, b.lexicalGrammar.Variables[token.index].StartState)
+			nfaStates = append(nfaStates, b.lexicalGrammar.Variables[token.rawIndex()].StartState)
 		case SymbolEnd:
 			eofValid = true
 		case SymbolExternal, SymbolEndOfNonTerminalExtra, SymbolNonTerminal:

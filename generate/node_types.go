@@ -510,7 +510,7 @@ func computeVariableInfoFixedPoint(syntaxGrammar *SyntaxGrammar, lexicalGrammar 
 						var childIndex uint32
 						switch childSymbol.Kind() {
 						case SymbolExternal, SymbolTerminal, SymbolNonTerminal:
-							childIndex = childSymbol.index
+							childIndex = childSymbol.rawIndex()
 						default:
 							panic("unreachable")
 						}
@@ -956,13 +956,13 @@ func childTypeToNodeType(childType ChildType, syntaxGrammar *SyntaxGrammar, lexi
 	}
 	switch symbol.Kind() {
 	case SymbolNonTerminal:
-		variable := syntaxGrammar.Variables[symbol.index]
+		variable := syntaxGrammar.Variables[symbol.rawIndex()]
 		return nodeTypeRef{kind: variable.Name, named: variable.Kind != VariableAnonymous}
 	case SymbolTerminal:
-		variable := lexicalGrammar.Variables[symbol.index]
+		variable := lexicalGrammar.Variables[symbol.rawIndex()]
 		return nodeTypeRef{kind: variable.Name, named: variable.Kind != VariableAnonymous}
 	case SymbolExternal:
-		variable := syntaxGrammar.ExternalTokens[symbol.index]
+		variable := syntaxGrammar.ExternalTokens[symbol.rawIndex()]
 		return nodeTypeRef{kind: variable.Name, named: variable.Kind != VariableAnonymous}
 	}
 	panic("Unexpected symbol type")
@@ -1002,13 +1002,13 @@ func collectExtraNodeTypes(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexical
 			} else {
 				switch symbol.Kind() {
 				case SymbolNonTerminal:
-					variable := syntaxGrammar.Variables[symbol.index]
+					variable := syntaxGrammar.Variables[symbol.rawIndex()]
 					kind, variableType = variable.Name, variable.Kind
 				case SymbolTerminal:
-					variable := lexicalGrammar.Variables[symbol.index]
+					variable := lexicalGrammar.Variables[symbol.rawIndex()]
 					kind, variableType = variable.Name, variable.Kind
 				case SymbolExternal:
-					variable := syntaxGrammar.ExternalTokens[symbol.index]
+					variable := syntaxGrammar.ExternalTokens[symbol.rawIndex()]
 					kind, variableType = variable.Name, variable.Kind
 				default:
 					// The expansion of the lexical separators rejects eof()
@@ -1346,11 +1346,11 @@ func variableTypeForChildType(childType ChildType, syntaxGrammar *SyntaxGrammar,
 	}
 	switch symbol.Kind() {
 	case SymbolNonTerminal:
-		return syntaxGrammar.Variables[symbol.index].Kind
+		return syntaxGrammar.Variables[symbol.rawIndex()].Kind
 	case SymbolTerminal:
-		return lexicalGrammar.Variables[symbol.index].Kind
+		return lexicalGrammar.Variables[symbol.rawIndex()].Kind
 	case SymbolExternal:
-		return syntaxGrammar.ExternalTokens[symbol.index].Kind
+		return syntaxGrammar.ExternalTokens[symbol.rawIndex()].Kind
 	}
 	return VariableHidden
 }

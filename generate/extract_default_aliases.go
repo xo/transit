@@ -36,11 +36,11 @@ func extractDefaultAliases(g *InputGrammar, meta *extractedGrammarMeta, lexicalV
 	statusOf := func(symbol Symbol) *symbolStatus {
 		switch symbol.Kind() {
 		case SymbolExternal:
-			return &externalStatusList[symbol.index]
+			return &externalStatusList[symbol.rawIndex()]
 		case SymbolNonTerminal:
-			return &nonTerminalStatusList[symbol.index]
+			return &nonTerminalStatusList[symbol.rawIndex()]
 		case SymbolTerminal:
-			return &terminalStatusList[symbol.index]
+			return &terminalStatusList[symbol.rawIndex()]
 		}
 		panic("Unexpected end token")
 	}

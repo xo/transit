@@ -1258,7 +1258,7 @@ func (m *minimizer) tokenConflicts(rightState *ParseState, conflictBits *minimiz
 	case SymbolEnd:
 		newTokenIndex, newTokenIsTerminal = 0, false
 	case SymbolTerminal:
-		newTokenIndex, newTokenIsTerminal = int(symbol.index), true
+		newTokenIndex, newTokenIsTerminal = int(symbol.rawIndex()), true
 	case SymbolNonTerminal:
 		panic("generate: a terminal entry has a non-terminal symbol")
 	}

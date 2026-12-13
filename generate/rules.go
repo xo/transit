@@ -119,79 +119,112 @@ type TerminalIndex uint32
 type NonTerminalIndex uint32
 
 // Symbol returns the symbol of the index.
-func (i ExternalTokenIndex) Symbol() Symbol { return Symbol{kind: SymbolExternal, index: uint32(i)} }
+func (i ExternalTokenIndex) Symbol() Symbol { return newSymbol(SymbolExternal, uint32(i)) }
 
 // Symbol returns the symbol of the index.
-func (i TerminalIndex) Symbol() Symbol { return Symbol{kind: SymbolTerminal, index: uint32(i)} }
+func (i TerminalIndex) Symbol() Symbol { return newSymbol(SymbolTerminal, uint32(i)) }
 
 // Symbol returns the symbol of the index.
-func (i NonTerminalIndex) Symbol() Symbol { return Symbol{kind: SymbolNonTerminal, index: uint32(i)} }
+func (i NonTerminalIndex) Symbol() Symbol { return newSymbol(SymbolNonTerminal, uint32(i)) }
 
 // Symbol is a symbol of a grammar: a kind, and the index in the table of that
 // kind.
 //
 // Symbol is Symbol. Two symbols compare with ==, and CompareSymbol orders them
 // by kind and then by index.
+//
+// The kind is packed into the top bits of a uint32, and the index into the
+// rest, so that the order of the numbers is the order of the symbols.
+// Upstream packs the kind plus one into a NonZeroU32, so that no symbol is
+// 0. Go has no use for that, so the Go form packs the kind as it is, and the
+// zero Symbol is the external token 0, as it was before.
 type Symbol struct {
-	kind  SymbolType
-	index uint32
+	packed uint32
 }
+
+// symbolKindShift is how far the kind of a Symbol is shifted up.
+//
+// symbolKindShift is SYMBOL_KIND_SHIFT.
+const symbolKindShift = 29
+
+// symbolIndexMask is the bits of a Symbol that hold the index.
+//
+// symbolIndexMask is SYMBOL_INDEX_MASK.
+const symbolIndexMask uint32 = 1<<symbolKindShift - 1
 
 // The symbols with no index.
 var (
 	// SymbolEndValue is the symbol at the end of the input.
-	SymbolEndValue = Symbol{kind: SymbolEnd}
+	SymbolEndValue = newSymbol(SymbolEnd, 0)
 	// SymbolEndOfNonTerminalExtraValue ends a non-terminal extra.
-	SymbolEndOfNonTerminalExtraValue = Symbol{kind: SymbolEndOfNonTerminalExtra}
+	SymbolEndOfNonTerminalExtraValue = newSymbol(SymbolEndOfNonTerminalExtra, 0)
 )
+
+// newSymbol returns the symbol of a kind and an index.
+//
+// newSymbol is Symbol::new.
+func newSymbol(kind SymbolType, index uint32) Symbol {
+	// The augmented start item uses math.MaxUint32 as its variable index. It
+	// saturates to the largest index, which no real symbol reaches and which
+	// still sorts last.
+	index = min(index, symbolIndexMask)
+	return Symbol{packed: uint32(kind)<<symbolKindShift | index}
+}
+
+// rawIndex returns the index of the symbol, whatever its kind.
+//
+// rawIndex is Symbol::raw_index.
+func (s Symbol) rawIndex() uint32 {
+	return s.packed & symbolIndexMask
+}
 
 // NonTerminalSymbol returns the non-terminal with an index.
 //
 // NonTerminalSymbol is Symbol::non_terminal.
 func NonTerminalSymbol(index int) Symbol {
-	return Symbol{kind: SymbolNonTerminal, index: uint32(index)}
+	return newSymbol(SymbolNonTerminal, uint32(index))
 }
 
 // TerminalSymbol returns the terminal with an index.
 //
 // TerminalSymbol is Symbol::terminal.
 func TerminalSymbol(index int) Symbol {
-	return Symbol{kind: SymbolTerminal, index: uint32(index)}
+	return newSymbol(SymbolTerminal, uint32(index))
 }
 
 // ExternalSymbol returns the external token with an index.
 //
 // ExternalSymbol is Symbol::external.
 func ExternalSymbol(index int) Symbol {
-	return Symbol{kind: SymbolExternal, index: uint32(index)}
+	return newSymbol(SymbolExternal, uint32(index))
 }
 
 // Kind returns the kind of the symbol.
 //
 // Kind is Symbol::kind.
 func (s Symbol) Kind() SymbolType {
-	return s.kind
+	return SymbolType(s.packed >> symbolKindShift)
 }
 
 // ExternalIndex returns the index of an external token.
 //
 // ExternalIndex is Symbol::external_index.
 func (s Symbol) ExternalIndex() (ExternalTokenIndex, bool) {
-	return ExternalTokenIndex(s.index), s.kind == SymbolExternal
+	return ExternalTokenIndex(s.rawIndex()), s.Kind() == SymbolExternal
 }
 
 // TerminalIndex returns the index of a terminal.
 //
 // TerminalIndex is Symbol::terminal_index.
 func (s Symbol) TerminalIndex() (TerminalIndex, bool) {
-	return TerminalIndex(s.index), s.kind == SymbolTerminal
+	return TerminalIndex(s.rawIndex()), s.Kind() == SymbolTerminal
 }
 
 // NonTerminalIndex returns the index of a non-terminal.
 //
 // NonTerminalIndex is Symbol::non_terminal_index.
 func (s Symbol) NonTerminalIndex() (NonTerminalIndex, bool) {
-	return NonTerminalIndex(s.index), s.kind == SymbolNonTerminal
+	return NonTerminalIndex(s.rawIndex()), s.Kind() == SymbolNonTerminal
 }
 
 // packedKey returns the kind and the index in one number, which orders as
@@ -201,7 +234,7 @@ func (s Symbol) NonTerminalIndex() (NonTerminalIndex, bool) {
 // minimizer stopped using it. The Go form keeps it for CompareSymbol and for
 // the keys of Go maps.
 func (s Symbol) packedKey() uint64 {
-	return uint64(s.kind)<<32 | uint64(s.index)
+	return uint64(s.packed)
 }
 
 // CompareSymbol orders symbols by kind, then by index, as the Ord of Symbol
@@ -855,14 +888,14 @@ func (s *TokenSet) Externals() iter.Seq[ExternalTokenIndex] {
 //
 // Contains is TokenSet::contains.
 func (s *TokenSet) Contains(sym Symbol) bool {
-	switch sym.kind {
+	switch sym.Kind() {
 	case SymbolNonTerminal:
 		panic("generate: a TokenSet cannot hold a non-terminal")
 	case SymbolTerminal:
-		v, _ := s.terminalBits.Get(int(sym.index))
+		v, _ := s.terminalBits.Get(int(sym.rawIndex()))
 		return v
 	case SymbolExternal:
-		v, _ := s.externalBits.Get(int(sym.index))
+		v, _ := s.externalBits.Get(int(sym.rawIndex()))
 		return v
 	case SymbolEnd:
 		return s.eof
@@ -890,7 +923,7 @@ func (s *TokenSet) TerminalWords() []uint64 {
 // Insert is TokenSet::insert.
 func (s *TokenSet) Insert(sym Symbol) {
 	var v *BitVec
-	switch sym.kind {
+	switch sym.Kind() {
 	case SymbolNonTerminal:
 		panic("generate: a TokenSet cannot hold a non-terminal")
 	case SymbolTerminal:
@@ -904,7 +937,7 @@ func (s *TokenSet) Insert(sym Symbol) {
 		s.endOfNonTerminalExtra = true
 		return
 	}
-	i := int(sym.index)
+	i := int(sym.rawIndex())
 	if i >= v.Len() {
 		v.Resize(i+1, false)
 	}
@@ -917,7 +950,7 @@ func (s *TokenSet) Insert(sym Symbol) {
 // Remove is TokenSet::remove.
 func (s *TokenSet) Remove(sym Symbol) bool {
 	var v *BitVec
-	switch sym.kind {
+	switch sym.Kind() {
 	case SymbolNonTerminal:
 		panic("generate: a TokenSet cannot hold a non-terminal")
 	case SymbolTerminal:
@@ -933,7 +966,7 @@ func (s *TokenSet) Remove(sym Symbol) bool {
 		s.endOfNonTerminalExtra = false
 		return held
 	}
-	i := int(sym.index)
+	i := int(sym.rawIndex())
 	if held, ok := v.Get(i); !ok || !held {
 		return false
 	}

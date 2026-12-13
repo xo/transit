@@ -1655,11 +1655,11 @@ func (b *parseTableBuilder) symbolName(symbol Symbol) string {
 	case SymbolEnd, SymbolEndOfNonTerminalExtra:
 		return "EOF"
 	case SymbolExternal:
-		return b.strPool.Resolve(b.syntaxGrammar.ExternalTokens[symbol.index].Name)
+		return b.strPool.Resolve(b.syntaxGrammar.ExternalTokens[symbol.rawIndex()].Name)
 	case SymbolNonTerminal:
-		return b.strPool.Resolve(b.syntaxGrammar.Variables[symbol.index].Name)
+		return b.strPool.Resolve(b.syntaxGrammar.Variables[symbol.rawIndex()].Name)
 	case SymbolTerminal:
-		variable := &b.lexicalGrammar.Variables[symbol.index]
+		variable := &b.lexicalGrammar.Variables[symbol.rawIndex()]
 		if variable.Kind == VariableNamed {
 			return b.strPool.Resolve(variable.Name)
 		}

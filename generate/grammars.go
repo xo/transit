@@ -183,8 +183,8 @@ const NoReservedWords uint16 = 1<<16 - 1
 //
 // PackProductionStep is ProductionStep::pack.
 func PackProductionStep(sym Symbol, prec Precedence, assoc Associativity, alias Alias, hasAlias bool, field StrID, reserved uint16) ProductionStep {
-	s := ProductionStep{SymIndex: sym.index, Reserved: reserved, Flags: uint8(sym.kind)}
-	if sym.kind == SymbolEnd || sym.kind == SymbolEndOfNonTerminalExtra {
+	s := ProductionStep{SymIndex: sym.rawIndex(), Reserved: reserved, Flags: uint8(sym.Kind())}
+	if sym.Kind() == SymbolEnd || sym.Kind() == SymbolEndOfNonTerminalExtra {
 		s.SymIndex = 0
 	}
 	s.SetPrecedence(prec)

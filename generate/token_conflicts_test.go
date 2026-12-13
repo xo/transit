@@ -248,7 +248,7 @@ func largeCharacterSetsForTest(sets []LargeCharacterSet, lexicalGrammar *Lexical
 		}
 		name := fmt.Sprintf("extras_character_set_%d", count)
 		if set.HasSymbol {
-			name = fmt.Sprintf("sym_%s_character_set_%d", strPool.Resolve(lexicalGrammar.Variables[set.Symbol.index].Name), count)
+			name = fmt.Sprintf("sym_%s_character_set_%d", strPool.Resolve(lexicalGrammar.Variables[set.Symbol.rawIndex()].Name), count)
 		}
 		var b strings.Builder
 		ix := 0
@@ -381,7 +381,7 @@ func TestTokenConflictsGiveTheKeywordCandidates(t *testing.T) {
 	if !prepared.SyntaxGrammar.HasWordToken {
 		t.Fatal("expected the grammar to have a word token")
 	}
-	wordTokenIndex := int(prepared.SyntaxGrammar.WordToken.index)
+	wordTokenIndex := int(prepared.SyntaxGrammar.WordToken.rawIndex())
 
 	cursor := NewNfaCursor(&lexicalGrammar.Nfa, nil)
 	var candidates []int

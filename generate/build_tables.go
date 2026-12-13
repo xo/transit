@@ -56,17 +56,17 @@ func newSymbolIndexer(syntaxGrammar *SyntaxGrammar, lexicalGrammar *LexicalGramm
 // index is SymbolIndexer::index.
 func (s symbolIndexer) index(symbol Symbol) int {
 	var position uint32
-	switch symbol.kind {
+	switch symbol.Kind() {
 	case SymbolExternal:
-		position = symbol.index
+		position = symbol.rawIndex()
 	case SymbolEnd:
 		position = s.externalCount
 	case SymbolEndOfNonTerminalExtra:
 		position = s.externalCount + 1
 	case SymbolTerminal:
-		position = s.externalCount + 2 + symbol.index
+		position = s.externalCount + 2 + symbol.rawIndex()
 	case SymbolNonTerminal:
-		position = s.tokenCount() + symbol.index
+		position = s.tokenCount() + symbol.rawIndex()
 	}
 	return int(position)
 }
@@ -355,7 +355,7 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 	var wordTokenIndex int
 	switch {
 	case hasWordToken && wordToken.Kind() == SymbolTerminal:
-		wordTokenIndex = int(wordToken.index)
+		wordTokenIndex = int(wordToken.rawIndex())
 	// An external token has no lexical rule to compare with keywords.
 	case !hasWordToken || wordToken.Kind() == SymbolExternal:
 		return TokenSet{}

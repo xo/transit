@@ -292,11 +292,11 @@ func processInlines(g *InputGrammar, meta *extractedGrammarMeta, lexicalVariable
 	for _, symbol := range meta.inline {
 		switch symbol.Kind() {
 		case SymbolExternal:
-			return InlinedProductionMap{}, &ProcessInlinesError{Kind: ProcessInlinesExternalToken, Name: g.Pool.Resolve(meta.externalTokens[symbol.index].Name)}
+			return InlinedProductionMap{}, &ProcessInlinesError{Kind: ProcessInlinesExternalToken, Name: g.Pool.Resolve(meta.externalTokens[symbol.rawIndex()].Name)}
 		case SymbolTerminal:
-			return InlinedProductionMap{}, &ProcessInlinesError{Kind: ProcessInlinesToken, Name: g.Pool.Resolve(lexicalVariables[symbol.index].Name)}
+			return InlinedProductionMap{}, &ProcessInlinesError{Kind: ProcessInlinesToken, Name: g.Pool.Resolve(lexicalVariables[symbol.rawIndex()].Name)}
 		case SymbolNonTerminal:
-			if symbol.index == 0 {
+			if symbol.rawIndex() == 0 {
 				return InlinedProductionMap{}, &ProcessInlinesError{Kind: ProcessInlinesFirstRule, Name: g.Pool.Resolve(g.Variables[0].Name)}
 			}
 		default:

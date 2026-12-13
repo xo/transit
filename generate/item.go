@@ -756,16 +756,16 @@ func (d ParseItemDisplay) String() string {
 		b.WriteString(" ")
 		switch symbol.Kind() {
 		case SymbolTerminal:
-			index := int(symbol.index)
+			index := int(symbol.rawIndex())
 			if index < len(d.Lexical.Variables) {
 				b.WriteString(d.Pool.Resolve(d.Lexical.Variables[index].Name))
 			} else {
 				b.WriteString("terminal-" + strconv.Itoa(index))
 			}
 		case SymbolExternal:
-			b.WriteString(d.Pool.Resolve(d.Syntax.ExternalTokens[symbol.index].Name))
+			b.WriteString(d.Pool.Resolve(d.Syntax.ExternalTokens[symbol.rawIndex()].Name))
 		case SymbolNonTerminal:
-			b.WriteString(d.Pool.Resolve(d.Syntax.Variables[symbol.index].Name))
+			b.WriteString(d.Pool.Resolve(d.Syntax.Variables[symbol.rawIndex()].Name))
 		case SymbolEnd:
 			b.WriteString("<EOF>")
 		case SymbolEndOfNonTerminalExtra:
@@ -854,16 +854,16 @@ func (d TokenSetDisplay) String() string {
 
 		switch symbol.Kind() {
 		case SymbolTerminal:
-			index := int(symbol.index)
+			index := int(symbol.rawIndex())
 			if index < len(d.Lexical.Variables) {
 				b.WriteString(displayVariableName(d.Pool.Resolve(d.Lexical.Variables[index].Name)))
 			} else {
 				b.WriteString("terminal-" + strconv.Itoa(index))
 			}
 		case SymbolExternal:
-			b.WriteString(d.Pool.Resolve(d.Syntax.ExternalTokens[symbol.index].Name))
+			b.WriteString(d.Pool.Resolve(d.Syntax.ExternalTokens[symbol.rawIndex()].Name))
 		case SymbolNonTerminal:
-			b.WriteString(d.Pool.Resolve(d.Syntax.Variables[symbol.index].Name))
+			b.WriteString(d.Pool.Resolve(d.Syntax.Variables[symbol.rawIndex()].Name))
 		case SymbolEnd:
 			b.WriteString("<EOF>")
 		case SymbolEndOfNonTerminalExtra:
