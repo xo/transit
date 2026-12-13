@@ -1043,19 +1043,26 @@ func (g *generator) addLexState(state *generate.LexState) []transition {
 			// corresponds to a negated character class in a regex, so it will be more
 			// concise and readable to express it in terms of negated ranges.
 			isIncluded := !assertedChars.Contains(unicode.MaxRune)
-			if !isIncluded {
-				assertedChars = assertedChars.Negate().AddChar(0)
-			}
-
-			terms := addCharacterRangeConditions(assertedChars, isIncluded)
 			if isIncluded {
 				// each test is a clause of the OR
-				for _, t := range terms {
+				for _, t := range addCharacterRangeConditions(assertedChars, true) {
 					c.pos = append(c.pos, []term{t})
 				}
 			} else {
+				// A null character in the set matches a null byte, but not the end of input,
+				// where the lookahead is also 0. Without one, the negation excludes both.
+				checkEOF := assertedChars.Contains(0)
+				excluded := assertedChars.Negate()
 				// the negated tests are one clause of the OR, which ANDs them
-				c.pos = append(c.pos, terms)
+				var clause []term
+				if excluded.IsEmpty() || checkEOF {
+					// !eof, as a test that every lookahead passes
+					clause = append(clause, term{kind: termIn, lo: math.MinInt32, hi: math.MaxInt32, eofGuard: true})
+				}
+				if !excluded.IsEmpty() {
+					clause = append(clause, addCharacterRangeConditions(excluded, false)...)
+				}
+				c.pos = append(c.pos, clause)
 			}
 		}
 

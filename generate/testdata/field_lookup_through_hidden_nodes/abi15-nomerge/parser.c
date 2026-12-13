@@ -942,8 +942,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 74:
       ACCEPT_TOKEN(sym_comment);
-      if (lookahead != 0 &&
-          lookahead != '\n') ADVANCE(74);
+      if ((!eof && lookahead != '\n')) ADVANCE(74);
       END_STATE();
     case 75:
       ACCEPT_TOKEN(anon_sym_AT);

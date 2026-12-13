@@ -154,8 +154,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 9:
       ACCEPT_TOKEN(sym_line_comment);
-      if (lookahead != 0 &&
-          lookahead != '\n') ADVANCE(9);
+      if ((!eof && lookahead != '\n')) ADVANCE(9);
       END_STATE();
     default:
       return false;

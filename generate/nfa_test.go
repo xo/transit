@@ -7,6 +7,15 @@ import (
 	"unicode"
 )
 
+// AddChar returns s with a character added.
+//
+// AddChar is CharacterSet::add_char, which upstream builds only for its
+// tests.
+func (s CharacterSet) AddChar(c rune) CharacterSet {
+	s.addIntRange(0, uint32(c), uint32(c)+1)
+	return s
+}
+
 // characterSetFromRange returns the set of the characters from first to last,
 // with last in the set. It swaps them when first is after last.
 //

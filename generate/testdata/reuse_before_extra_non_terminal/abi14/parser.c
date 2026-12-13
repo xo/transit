@@ -244,8 +244,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '/') ADVANCE(11);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') ADVANCE(12);
-      if (lookahead != 0 &&
-          lookahead != '*') ADVANCE(13);
+      if ((!eof && lookahead != '*')) ADVANCE(13);
       END_STATE();
     case 4:
       ACCEPT_TOKEN(ts_builtin_sym_end);
@@ -272,20 +271,18 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
     case 11:
       ACCEPT_TOKEN(aux_sym_comment_token1);
       if (lookahead == '*') ADVANCE(10);
-      if (lookahead != 0) ADVANCE(13);
+      if (!eof) ADVANCE(13);
       END_STATE();
     case 12:
       ACCEPT_TOKEN(aux_sym_comment_token1);
       if (lookahead == '/') ADVANCE(11);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') ADVANCE(12);
-      if (lookahead != 0 &&
-          lookahead != '*') ADVANCE(13);
+      if ((!eof && lookahead != '*')) ADVANCE(13);
       END_STATE();
     case 13:
       ACCEPT_TOKEN(aux_sym_comment_token1);
-      if (lookahead != 0 &&
-          lookahead != '*') ADVANCE(13);
+      if ((!eof && lookahead != '*')) ADVANCE(13);
       END_STATE();
     case 14:
       ACCEPT_TOKEN(anon_sym_STAR_SLASH);

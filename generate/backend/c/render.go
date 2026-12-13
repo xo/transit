@@ -1130,11 +1130,26 @@ func (g *generator) addLexState(_ int, state *generate.LexState) {
 			// corresponds to a negated character class in a regex, so it will be more
 			// concise and readable to express it in terms of negated ranges.
 			isIncluded := !assertedChars.Contains(unicode.MaxRune)
-			if !isIncluded {
-				assertedChars = assertedChars.Negate().AddChar(0)
+			if isIncluded {
+				g.addCharacterRangeConditions(assertedChars, true, lineBreak)
+			} else {
+				// A null character in the set matches a null byte, but not the end of input,
+				// where the lookahead is also 0. Without one, the negation excludes both.
+				checkEOF := assertedChars.Contains(0)
+				excluded := assertedChars.Negate()
+				if excluded.IsEmpty() {
+					// Every character, so only the end of input is ruled out.
+					g.addf("!eof")
+				} else {
+					if checkEOF {
+						g.addf("(!eof && ")
+					}
+					g.addCharacterRangeConditions(excluded, false, lineBreak)
+					if checkEOF {
+						g.addf(")")
+					}
+				}
 			}
-
-			g.addCharacterRangeConditions(assertedChars, isIncluded, lineBreak)
 		}
 
 		if hasNegativeCondition {

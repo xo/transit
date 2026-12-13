@@ -191,14 +191,6 @@ func (s CharacterSet) Negate() CharacterSet {
 	return s
 }
 
-// AddChar returns s with a character added.
-//
-// AddChar is CharacterSet::add_char.
-func (s CharacterSet) AddChar(c rune) CharacterSet {
-	s.addIntRange(0, uint32(c), uint32(c)+1)
-	return s
-}
-
 // AddRange returns s with the characters from start to end added. The range
 // holds end.
 //

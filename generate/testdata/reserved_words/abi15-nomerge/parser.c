@@ -422,8 +422,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '\n') SKIP(1);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') ADVANCE(12);
-      if (lookahead != 0 &&
-          lookahead != '/') ADVANCE(13);
+      if ((!eof && lookahead != '/')) ADVANCE(13);
       END_STATE();
     case 2:
       ACCEPT_TOKEN(ts_builtin_sym_end);
@@ -460,14 +459,12 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '\n') SKIP(1);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') ADVANCE(12);
-      if (lookahead != 0 &&
-          lookahead != '/') ADVANCE(13);
+      if ((!eof && lookahead != '/')) ADVANCE(13);
       END_STATE();
     case 13:
       ACCEPT_TOKEN(sym_regex_pattern);
-      if (lookahead != 0 &&
-          lookahead != '\n' &&
-          lookahead != '/') ADVANCE(13);
+      if ((!eof && lookahead != '\n' &&
+          lookahead != '/')) ADVANCE(13);
       END_STATE();
     case 14:
       ACCEPT_TOKEN(anon_sym_COLON);

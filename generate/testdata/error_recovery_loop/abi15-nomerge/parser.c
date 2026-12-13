@@ -345,10 +345,9 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == 't') ADVANCE(9);
       END_STATE();
     case 2:
-      if (lookahead != 0 &&
-          lookahead != '\n' &&
+      if ((!eof && lookahead != '\n' &&
           lookahead != '\\' &&
-          lookahead != ']') ADVANCE(11);
+          lookahead != ']')) ADVANCE(11);
       END_STATE();
     case 3:
       ACCEPT_TOKEN(ts_builtin_sym_end);
@@ -376,10 +375,9 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 11:
       ACCEPT_TOKEN(aux_sym_primary_token1);
-      if (lookahead != 0 &&
-          lookahead != '\n' &&
+      if ((!eof && lookahead != '\n' &&
           lookahead != '\\' &&
-          lookahead != ']') ADVANCE(11);
+          lookahead != ']')) ADVANCE(11);
       END_STATE();
     case 12:
       ACCEPT_TOKEN(anon_sym_LBRACK);

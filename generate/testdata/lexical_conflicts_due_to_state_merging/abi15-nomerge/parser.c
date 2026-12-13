@@ -166,16 +166,14 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 2:
       if (lookahead == '/') ADVANCE(8);
-      if (lookahead != 0 &&
-          lookahead != '\n') ADVANCE(2);
+      if ((!eof && lookahead != '\n')) ADVANCE(2);
       END_STATE();
     case 3:
       if (lookahead == 'f') ADVANCE(6);
       END_STATE();
     case 4:
-      if (lookahead != 0 &&
-          lookahead != '\n' &&
-          lookahead != '/') ADVANCE(2);
+      if ((!eof && lookahead != '\n' &&
+          lookahead != '/')) ADVANCE(2);
       END_STATE();
     case 5:
       ACCEPT_TOKEN(ts_builtin_sym_end);
