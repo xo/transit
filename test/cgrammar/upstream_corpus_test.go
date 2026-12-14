@@ -195,7 +195,18 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		case head == ":cst":
 			seenMarker, cst = true, true
 		case !seenMarker:
+			// A line that is itself a single `:` prefixed token and didn't
+			// match any known marker is most likely a typo'd attribute.
+			if strings.HasPrefix(trimmed, ":") && !strings.ContainsFunc(trimmed, unicode.IsSpace) {
+				attributeError = fmt.Errorf("Line %d: `%s` is not a test attribute", lineNum+1, trimmed)
+			}
 			testName += lines[lineNum]
+		default:
+			// In the marker region, lines that start with `:` but don't
+			// match any known marker are most likely a typo.
+			if strings.HasPrefix(trimmed, ":") {
+				attributeError = fmt.Errorf("Line %d: `%s` is not a test attribute", lineNum+1, trimmed)
+			}
 		}
 	}
 

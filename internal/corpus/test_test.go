@@ -362,29 +362,16 @@ func TestAttributeParameter(t *testing.T) {
 // TestParseTestWithMalformedMarkers is test_parse_test_with_malformed_markers.
 func TestParseTestWithMalformedMarkers(t *testing.T) {
 	for _, c := range []struct {
-		content string
-		want    HeaderError
+		attributes string
+		want       HeaderError
 	}{
-		{`
-==========
-Skip with a parameter
-:skip(windows)
-==========
-a
----
-(b)
-`, HeaderError{Line: 3, Attribute: ":skip"}},
-		{`
-==========
-Language without a parameter
-:language()
-==========
-a
----
-(b)
-`, HeaderError{Line: 3, Attribute: ":language", Missing: true}},
+		{":skip(windows)", HeaderError{Line: 3, Attribute: ":skip", Kind: UnexpectedParameter}},
+		{":language()", HeaderError{Line: 3, Attribute: ":language", Kind: MissingParameter}},
+		{":skp", HeaderError{Line: 3, Attribute: ":skp", Kind: UnknownAttribute}},
+		{":error\n:skp", HeaderError{Line: 4, Attribute: ":skp", Kind: UnknownAttribute}},
 	} {
-		_, err := parseTestContent("the-filename", strings.TrimSpace(c.content), "")
+		content := "==========\nTest\n" + c.attributes + "\n==========\na\n---\n(b)\n"
+		_, err := parseTestContent("the-filename", content, "")
 		var got *HeaderError
 		if !errors.As(err, &got) || *got != c.want {
 			t.Errorf("parseTestContent returns the error %v, want %v", err, &c.want)

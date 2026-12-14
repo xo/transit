@@ -258,18 +258,36 @@ type HeaderError struct {
 	Line int
 	// Attribute is the attribute, such as ":skip".
 	Attribute string
-	// Missing is true when the attribute takes a parameter and has none
-	// (MissingParameter), and false when it takes none and has one
-	// (UnexpectedParameter).
-	Missing bool
+	// Kind is what is wrong with the attribute.
+	Kind HeaderErrorKind
 }
+
+// HeaderErrorKind is what is wrong with an attribute, a variant of
+// TestHeaderError.
+type HeaderErrorKind uint8
+
+// The kinds of a HeaderError.
+const (
+	// MissingParameter is an attribute that takes a parameter and has none.
+	MissingParameter HeaderErrorKind = iota
+	// UnexpectedParameter is an attribute that takes no parameter and has
+	// one.
+	UnexpectedParameter
+	// UnknownAttribute is a line that looks like an attribute and is not
+	// one.
+	UnknownAttribute
+)
 
 // Error returns the text of the error.
 func (e *HeaderError) Error() string {
-	if e.Missing {
+	switch e.Kind {
+	case MissingParameter:
 		return fmt.Sprintf("Line %d: `%s` takes a non-empty parameter in parentheses", e.Line, e.Attribute)
+	case UnexpectedParameter:
+		return fmt.Sprintf("Line %d: `%s` does not take a parameter", e.Line, e.Attribute)
+	default:
+		return fmt.Sprintf("Line %d: `%s` is not a test attribute", e.Line, e.Attribute)
 	}
-	return fmt.Sprintf("Line %d: `%s` does not take a parameter", e.Line, e.Attribute)
 }
 
 // parseHeader tries to parse a header block (the opening `===`, the name and
@@ -309,7 +327,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
 		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
-			attributeError = &HeaderError{Line: lineNum + 1, Attribute: head}
+			attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: UnexpectedParameter}
 		case head == ":skip":
 			seenMarker, seenSkip = true, true
 		case head == ":platform":
@@ -318,7 +336,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 				p := (platform != nil && *platform) || platforms == currentOS()
 				platform = &p
 			} else {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Missing: true}
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":fail-fast":
 			seenMarker, failFast = true, true
@@ -329,14 +347,27 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 				seenMarker = true
 				languages = append(languages, lang)
 			} else {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Missing: true}
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":cst":
 			seenMarker, cst = true, true
 		case !seenMarker:
 			// This line is part of the test name. Upstream warns when it holds
 			// a token that looks like an attribute marker.
+			// A line that is itself a single `:` prefixed token and didn't
+			// match any known marker is most likely a typo'd attribute. Such a
+			// token is never a known marker, which would have matched above, so
+			// the warning of upstream never comes before this error.
+			if strings.HasPrefix(trimmed, ":") && !strings.ContainsFunc(trimmed, unicode.IsSpace) {
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
+			}
 			testName.WriteString(lines[lineNum])
+		default:
+			// In the marker region, lines that start with `:` but don't
+			// match any known marker are most likely a typo.
+			if strings.HasPrefix(trimmed, ":") {
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
+			}
 		}
 		lineNum++
 	}
