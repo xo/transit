@@ -41,11 +41,11 @@ func (e *EmptyStringExtraError) Error() string {
 		"Tree-sitter does not support extras that match the empty string.\n"
 }
 
-// EofEndingExtraError is the error of a non-terminal extra that can end with
+// EOFEndingExtraError is the error of a non-terminal extra that can end with
 // eof().
 //
-// EofEndingExtraError is EofEndingExtraError.
-type EofEndingExtraError struct {
+// EOFEndingExtraError is EofEndingExtraError.
+type EOFEndingExtraError struct {
 	// Extra is the extra rule.
 	Extra string
 	// Rule is the rule that ends with eof(): the extra itself, or a rule that
@@ -54,7 +54,7 @@ type EofEndingExtraError struct {
 }
 
 // Error returns the text of the error.
-func (e *EofEndingExtraError) Error() string {
+func (e *EOFEndingExtraError) Error() string {
 	if e.Rule == e.Extra {
 		return "The extra rule `" + e.Extra + "` can end with `eof()`."
 	}
@@ -306,7 +306,7 @@ func validateExtras(g *InputGrammar, extraSymbols []Symbol, lexicalGrammar *Lexi
 			for id := start; id < end; id++ {
 				production := productions.Production(id)
 				if production.RequiresEOFLookahead {
-					return &EofEndingExtraError{
+					return &EOFEndingExtraError{
 						Extra: g.Pool.Resolve(g.Variables[extra].Name),
 						Rule:  g.Pool.Resolve(g.Variables[index].Name),
 					}

@@ -176,17 +176,19 @@ func (g *LexicalGrammar) CanSkipSeparators(start NfaStateID, reached *[]NfaState
 //
 // reachesWithoutConsuming is LexicalGrammar::reaches_without_consuming.
 func (g *LexicalGrammar) reachesWithoutConsuming(start NfaStateID, reached *[]NfaStateID, found func(*NfaState) bool) bool {
-	*reached = append((*reached)[:0], start)
-	for i := 0; i < len(*reached); i++ {
-		state := &g.Nfa.States[(*reached)[i]]
+	r := (*reached)[:0]
+	r = append(r, start)
+	defer func() { *reached = r }()
+	for i := 0; i < len(r); i++ {
+		state := &g.Nfa.States[r[i]]
 		if found(state) {
 			return true
 		}
 		switch state.Kind {
 		case NfaSplit:
 			for _, next := range [2]NfaStateID{state.Left, state.Right} {
-				if !slices.Contains(*reached, next) {
-					*reached = append(*reached, next)
+				if !slices.Contains(r, next) {
+					r = append(r, next)
 				}
 			}
 		case NfaAdvance, NfaAccept, NfaEndOfInput:

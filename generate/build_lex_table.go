@@ -478,8 +478,9 @@ func forEachToken(grammar *LexicalGrammar, states []NfaStateID, f func(token int
 	}
 }
 
-// insertToken sets the bit of token in bits, which holds a bit for each token
-// in words words once any is set. It reports whether the bit was unset.
+// insertToken sets the bit of token in bits. Once any bit is set, bits holds
+// a bit for each token, in as many words as words gives. It reports whether
+// the bit was unset.
 //
 // insertToken is insert_token.
 func insertToken(bits *[]uint64, words, token int) bool {
