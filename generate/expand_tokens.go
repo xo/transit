@@ -120,6 +120,7 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 	builder := &nfaBuilder{isSep: true, precedenceStack: []int32{0}}
 	var separatorsNullRule RuleID
 	hasSeparatorsNullRule := false
+	hasNullCharacter := false
 	separatorRoot := buildSeparator(pool, separatorRoots)
 
 	variables := make([]LexicalVariable, 0, len(lexicalVariables))
@@ -144,6 +145,7 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 		// TODO: Remove during the 0.29 release cycle, when the null character stops matching the
 		// end of input, along with the `diagnostics` parameter.
 		if rule, ok := builder.takeNullRule(); ok {
+			hasNullCharacter = true
 			var location NullCharacterLocation
 			if variable.Kind != VariableAnonymous {
 				location = NullCharacterLocation{Kind: NullCharacterRule, Name: pool.Resolve(variable.Name)}
@@ -185,10 +187,16 @@ func expandTokens(pool *RulePool, lexicalVariables []LexicalToken, separatorRoot
 	// TODO: Remove during the 0.29 release cycle, when the null character stops matching the end
 	// of input.
 	if hasSeparatorsNullRule {
+		hasNullCharacter = true
 		*diagnostics = append(*diagnostics, nullCharacter(pool, separatorsNullRule, NullCharacterLocation{Kind: NullCharacterExtras}))
 	}
 
-	return &LexicalGrammar{Nfa: builder.nfa, Variables: variables, EOFStartState: eofStartState}, nil
+	return &LexicalGrammar{
+		Nfa:              builder.nfa,
+		Variables:        variables,
+		EOFStartState:    eofStartState,
+		HasNullCharacter: hasNullCharacter,
+	}, nil
 }
 
 // takeNullRule returns the first string or pattern with an explicit null

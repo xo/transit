@@ -105,6 +105,13 @@ type LexicalGrammar struct {
 	// EOFStartState is the start state of the end of input in the NFA: the
 	// separators that can come before it, and then an NfaEndOfInput state.
 	EOFStartState NfaStateID
+	// HasNullCharacter tells whether a token or a separator has an explicit
+	// null character, which until 0.29 can also match the end of input (see
+	// DiagnosticNullCharacter).
+	//
+	// TODO: Remove during the 0.29 release cycle, along with its use in
+	// newMinimizeTakeableTokens.
+	HasNullCharacter bool
 }
 
 // VariableIndicesForNfaStates returns the index of the variable of each

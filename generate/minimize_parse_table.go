@@ -171,7 +171,9 @@ func minimizeIsSubset(set, superset []uint64) bool {
 //     that its external twin is valid.
 //   - it conflicts lexically with one of the terminals of the state. A
 //     keyword does not conflict with the word token, nor the word token with
-//     a keyword. SymbolEnd is checked with the conflicts of terminal 0.
+//     a keyword. SymbolEnd is checked with the conflicts of terminal 0, but
+//     only in a grammar with a null character (see
+//     LexicalGrammar.HasNullCharacter).
 //
 // None of these apply to a token that the state already has, and the last
 // does not apply to a token that the state reserves.
@@ -222,7 +224,7 @@ func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
 		// TODO: During the 0.29 release cycle, once no token can match the end of input (see
 		// `ADVANCE_MAP` in `render.rs`), `End` conflicts with nothing: remove this check and
 		// its mention in `TakeableTokens`'s doc comment.
-		if m.tokenConflictMap.DoesConflict(0, existing) {
+		if m.lexicalGrammar.HasNullCharacter && m.tokenConflictMap.DoesConflict(0, existing) {
 			minimizeSetBit(row, indexer.index(SymbolEndValue))
 		}
 	}
