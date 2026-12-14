@@ -100,7 +100,7 @@ const failingHelperEnv = "TRANSIT_TEST_FAILING_HELPER"
 
 // TestFailingHelper runs Corpus on tinyGrammar in the folder that
 // failingHelperEnv names, as grammar_test.go runs it, in a process of its
-// own for TestCorpusReadsFailing and the tests of run_tests. So a failure of
+// own for TestCorpusReadsFailing and the tests of TestRunner. So a failure of
 // the corpus test does not fail this test binary. It does nothing without
 // failingHelperEnv.
 func TestFailingHelper(t *testing.T) {

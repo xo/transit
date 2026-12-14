@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// This file ports the tests of run_tests in crates/cli/src/test.rs. They
+// This file ports the tests of TestRunner in crates/cli/src/test.rs. They
 // run the corpus test in a process of its own, with TestFailingHelper, and
 // read its output in place of the summary of upstream.
 

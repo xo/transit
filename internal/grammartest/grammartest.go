@@ -116,8 +116,8 @@ type corpusRun struct {
 // the run goes on. A failed test with the attribute :fail-fast stops it.
 // prefix is the path of the group, which is empty for the root.
 //
-// runTests is run_tests, without the report and the update of a corpus
-// file.
+// runTests is run_group and run_entry of TestRunner, without the report and
+// the update of a corpus file.
 func (r *corpusRun) runTests(t *testing.T, entry corpus.Entry, prefix string) bool {
 	t.Helper()
 	goOn := true
@@ -149,6 +149,9 @@ func (r *corpusRun) runTests(t *testing.T, entry corpus.Entry, prefix string) bo
 // run goes on. A failure of a case in the list of the cases that fail
 // upstream goes to the log, and any other failure fails the test. The log
 // names testdata/failing.txt, the file that the list comes from (D93).
+//
+// runCase is run_test of TestRunner, without the report and the update of a
+// corpus file.
 func (r *corpusRun) runCase(t *testing.T, e corpus.Entry, name string) bool {
 	t.Helper()
 	a := e.Attributes
