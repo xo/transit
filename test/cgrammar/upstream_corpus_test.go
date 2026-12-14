@@ -124,6 +124,19 @@ type urPendingTest struct {
 	bodyStartLine int
 }
 
+// urAttributeParameter is attribute_parameter.
+func urAttributeParameter(line, name string) (string, bool) {
+	s, ok := strings.CutPrefix(line, name+"(")
+	if !ok {
+		return "", false
+	}
+	s, ok = strings.CutSuffix(s, ")")
+	if s = strings.TrimSpace(s); !ok || s == "" {
+		return "", false
+	}
+	return s, true
+}
+
 // urParseHeader is parse_header, without the warnings. The corpus tests
 // do not read the expectation, the platform or fail-fast of a test, so it
 // does not keep them.
@@ -156,7 +169,7 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		case head == ":skip":
 			seenMarker = true
 		case head == ":platform":
-			if strings.HasPrefix(trimmed, ":platform(") && strings.HasSuffix(trimmed, ")") {
+			if _, ok := urAttributeParameter(trimmed, ":platform"); ok {
 				seenMarker = true
 			}
 		case head == ":fail-fast":
@@ -164,9 +177,9 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		case head == ":error":
 			seenMarker = true
 		case head == ":language":
-			if lang, ok := strings.CutPrefix(trimmed, ":language("); ok && strings.HasSuffix(lang, ")") {
+			if lang, ok := urAttributeParameter(trimmed, ":language"); ok {
 				seenMarker = true
-				languages = append(languages, strings.TrimSuffix(lang, ")"))
+				languages = append(languages, lang)
 			}
 		case head == ":cst":
 			seenMarker, cst = true, true

@@ -331,3 +331,23 @@ func TestParseTestsReadsAFolder(t *testing.T) {
 		t.Errorf("the tests are %s, want a/A b/B", got)
 	}
 }
+
+// TestAttributeParameter makes sure that the parameter of an attribute is
+// trimmed, and that an empty parameter is not an attribute.
+func TestAttributeParameter(t *testing.T) {
+	for _, c := range []struct {
+		line, want string
+		ok         bool
+	}{
+		{":language(json)", "json", true},
+		{":language( json )", "json", true},
+		{":language()", "", false},
+		{":language( )", "", false},
+		{":language(json", "", false},
+		{":languages(json)", "", false},
+	} {
+		if got, ok := attributeParameter(c.line, ":language"); got != c.want || ok != c.ok {
+			t.Errorf("attributeParameter(%q) = %q, %t, want %q, %t", c.line, got, ok, c.want, c.ok)
+		}
+	}
+}

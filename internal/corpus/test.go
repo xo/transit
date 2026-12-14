@@ -282,9 +282,9 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		case head == ":skip":
 			seenMarker, seenSkip = true, true
 		case head == ":platform":
-			if platforms, ok := markerArgument(trimmed, "platform"); ok {
+			if platforms, ok := attributeParameter(trimmed, ":platform"); ok {
 				seenMarker = true
-				p := (platform != nil && *platform) || strings.TrimSpace(platforms) == currentOS()
+				p := (platform != nil && *platform) || platforms == currentOS()
 				platform = &p
 			}
 		case head == ":fail-fast":
@@ -292,7 +292,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		case head == ":error":
 			seenMarker, seenError = true, true
 		case head == ":language":
-			if lang, ok := markerArgument(trimmed, "language"); ok {
+			if lang, ok := attributeParameter(trimmed, ":language"); ok {
 				seenMarker = true
 				languages = append(languages, lang)
 			}
@@ -353,14 +353,21 @@ func nextLineIsMarker(lines []string) bool {
 	return false
 }
 
-// markerArgument returns the argument of a marker line such as
-// ":language(json)", for the marker name "language".
-func markerArgument(trimmed, marker string) (string, bool) {
-	s, ok := strings.CutPrefix(trimmed, ":"+marker+"(")
+// attributeParameter returns the parameter of an attribute line like
+// `:language(json)`, or false if the line is not name followed by a
+// non-empty parameter in parentheses.
+//
+// attributeParameter is attribute_parameter.
+func attributeParameter(line, name string) (string, bool) {
+	s, ok := strings.CutPrefix(line, name+"(")
 	if !ok {
 		return "", false
 	}
-	return strings.CutSuffix(s, ")")
+	s, ok = strings.CutSuffix(s, ")")
+	if s = strings.TrimSpace(s); !ok || s == "" {
+		return "", false
+	}
+	return s, true
 }
 
 // parseTestContent splits the content of a corpus file into its tests.
