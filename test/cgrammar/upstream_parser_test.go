@@ -1985,20 +1985,22 @@ func urGenerate(grammarJSON string) error {
 }
 
 func TestGrammarsThatShouldNotCompile(t *testing.T) {
-	for _, grammar := range []string{
-		`
+	err := urGenerate(`
         {
             "name": "issue_1111",
             "rules": {
                 "source_file": { "type": "STRING", "value": "" }
-            },
+            }
         }
-        `,
-	} {
-		if urGenerate(grammar) == nil {
-			t.Errorf("the grammar compiled: %s", grammar)
-		}
+        `)
+	if err == nil {
+		t.Fatal("generated a parser")
 	}
+	ee, ok := errors.AsType[*generate.ExtractTokensError](err)
+	if !ok {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	urEqual(t, "error", *ee, generate.ExtractTokensError{Kind: generate.ExtractTokensEmptyString, Name: "source_file"})
 }
 
 // urChunkedInput is chunked_input of parser_test.rs.

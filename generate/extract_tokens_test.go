@@ -239,7 +239,7 @@ func TestExtractionOnHiddenTerminal(t *testing.T) {
 // extract_tokens.rs.
 func TestExtractionWithEmptyString(t *testing.T) {
 	t.Parallel()
-	// an empty string outside the start rule is an error
+	// an empty string in any rule is an error
 	pool := NewRulePool()
 	r0 := nSym(pool, "_rule_1")
 	r1 := str(pool, "")
@@ -251,6 +251,16 @@ func TestExtractionWithEmptyString(t *testing.T) {
 	ee, ok := errors.AsType[*ExtractTokensError](err)
 	if !ok || *ee != (ExtractTokensError{Kind: ExtractTokensEmptyString, Name: "_rule_1"}) {
 		t.Errorf("expected the error of the empty string in _rule_1, got: %v", err)
+	}
+
+	// in the start rule
+	pool = NewRulePool()
+	r0 = str(pool, "")
+	g = poolGrammar(pool, []Variable{{Name: pool.Intern("rule_0"), Root: r0}})
+	_, err = extractTokens(g, internForTest(t, g))
+	ee, ok = errors.AsType[*ExtractTokensError](err)
+	if !ok || *ee != (ExtractTokensError{Kind: ExtractTokensEmptyString, Name: "rule_0"}) {
+		t.Errorf("expected the error of the empty string in rule_0, got: %v", err)
 	}
 }
 

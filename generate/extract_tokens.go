@@ -40,8 +40,7 @@ func (e *ExtractTokensError) Error() string {
 	switch e.Kind {
 	case ExtractTokensEmptyString:
 		return "The rule `" + e.Name + "` contains an empty string.\n\n" +
-			"Tree-sitter does not support syntactic rules that contain an empty string\n" +
-			"unless they are used only as the grammar's start rule.\n"
+			"Tree-sitter does not support syntactic rules that contain an empty string."
 	case ExtractTokensSupertypeTerminal:
 		return "Terminal rule '" + e.Name + "' cannot be used as a supertype"
 	case ExtractTokensExternalTokenNonTerminal:
@@ -124,7 +123,7 @@ type tokenExtractor struct {
 // a string token, or zero for any other token.
 //
 // extractToken is TokenExtractor::extract_token.
-func (e *tokenExtractor) extractToken(pool *RulePool, tokenRoot RuleID, stringName, varName StrID, auxTokenCount *uint32, isFirst bool) (uint32, error) {
+func (e *tokenExtractor) extractToken(pool *RulePool, tokenRoot RuleID, stringName, varName StrID, auxTokenCount *uint32) (uint32, error) {
 	hash := pool.SubtreeHash(tokenRoot)
 	for _, i := range e.memo[hash] {
 		if pool.SubtreeEqual(e.lexical[i].Root, tokenRoot) {
@@ -135,7 +134,7 @@ func (e *tokenExtractor) extractToken(pool *RulePool, tokenRoot RuleID, stringNa
 	var name StrID
 	var kind VariableType
 	if stringName != 0 {
-		if pool.Resolve(stringName) == "" && !isFirst {
+		if pool.Resolve(stringName) == "" {
 			var rule string
 			if varName != 0 {
 				rule = pool.Resolve(varName)
@@ -173,7 +172,7 @@ func (e *tokenExtractor) extractToken(pool *RulePool, tokenRoot RuleID, stringNa
 // metadata, the whole metadata node is.
 //
 // extractInRoot is TokenExtractor::extract_in_root.
-func (e *tokenExtractor) extractInRoot(pool *RulePool, root RuleID, varName StrID, isFirst bool, stack *[]RuleID) error {
+func (e *tokenExtractor) extractInRoot(pool *RulePool, root RuleID, varName StrID, stack *[]RuleID) error {
 	var auxTokenCount uint32
 	*stack = append((*stack)[:0], root)
 	for len(*stack) > 0 {
@@ -182,13 +181,13 @@ func (e *tokenExtractor) extractInRoot(pool *RulePool, root RuleID, varName StrI
 		n := pool.Node(id)
 		switch n.Kind {
 		case RuleString:
-			i, err := e.extractToken(pool, id, n.Str, varName, &auxTokenCount, isFirst)
+			i, err := e.extractToken(pool, id, n.Str, varName, &auxTokenCount)
 			if err != nil {
 				return err
 			}
 			e.rewrites = append(e.rewrites, tokenRewrite{id: id, token: i})
 		case RulePattern:
-			i, err := e.extractToken(pool, id, 0, varName, &auxTokenCount, isFirst)
+			i, err := e.extractToken(pool, id, 0, varName, &auxTokenCount)
 			if err != nil {
 				return err
 			}
@@ -210,7 +209,7 @@ func (e *tokenExtractor) extractInRoot(pool *RulePool, root RuleID, varName StrI
 				// only a token, so drop the wrapper
 				tokenRoot = n.Child
 			}
-			i, err := e.extractToken(pool, tokenRoot, stringName, varName, &auxTokenCount, isFirst)
+			i, err := e.extractToken(pool, tokenRoot, stringName, varName, &auxTokenCount)
 			if err != nil {
 				return err
 			}
@@ -329,13 +328,13 @@ func extractTokens(g *InputGrammar, interned *internedGrammarMeta) (*pendingToke
 	var extractor tokenExtractor
 	var stack []RuleID
 
-	for i, v := range g.Variables {
-		if err := extractor.extractInRoot(g.Pool, v.Root, v.Name, i == 0, &stack); err != nil {
+	for _, v := range g.Variables {
+		if err := extractor.extractInRoot(g.Pool, v.Root, v.Name, &stack); err != nil {
 			return nil, err
 		}
 	}
 	for i, root := range g.ExternalRoots {
-		if err := extractor.extractInRoot(g.Pool, root, interned.externalTokens[i].name, false, &stack); err != nil {
+		if err := extractor.extractInRoot(g.Pool, root, interned.externalTokens[i].name, &stack); err != nil {
 			return nil, err
 		}
 	}
