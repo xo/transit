@@ -1349,6 +1349,9 @@ func (p *Parser) processCandidateRecoveryActions(
 					productionID:      action.Reduce.ProductionID,
 				})
 			}
+		case abi.ParseActionTypeAccept:
+			// Only the end of input has this action, and accepting consumes it.
+			hasShiftAction = true
 		}
 	}
 	return hasShiftAction
@@ -1358,6 +1361,7 @@ func (p *Parser) processCandidateRecoveryActions(
 func (p *Parser) doAllPotentialReductions(
 	startingVersion stackVersion,
 	lookaheadSymbol Symbol,
+	anyLookahead bool,
 ) bool {
 	initialVersionCount := p.stack.versionCount()
 
@@ -1384,7 +1388,7 @@ func (p *Parser) doAllPotentialReductions(
 		hasShiftAction := false
 		p.reduceActions = p.reduceActions[:0]
 
-		if lookaheadSymbol != 0 {
+		if !anyLookahead {
 			entry := p.language.tableEntry(state, lookaheadSymbol)
 			hasShiftAction = p.processCandidateRecoveryActions(entry.actions)
 		} else {
@@ -1431,7 +1435,7 @@ func (p *Parser) doAllPotentialReductions(
 		case reductionVersion != stackVersionNone && i < maxVersionCount:
 			p.stack.renumberVersion(reductionVersion, version)
 			continue
-		case lookaheadSymbol != 0:
+		case !anyLookahead:
 			p.stack.removeVersion(version)
 			// Removing this version shifts the next reduction version into its slot.
 			// Check that version before advancing.
@@ -1697,6 +1701,89 @@ func (p *Parser) recover(
 	p.hasError = hasError
 }
 
+// pushMissingToken is ts_parser__push_missing_token. It finds a missing
+// token after which the lookahead can be consumed, or, with anyLookahead, after
+// which some token can be shifted, and pushes it onto a copy of version. It
+// returns false if there is no such token.
+func (p *Parser) pushMissingToken(
+	version stackVersion,
+	lookahead subtree,
+	position length,
+	anyLookahead bool,
+) bool {
+	state := p.stack.state(version)
+	// Try the tokens that shift to another state, in symbol order. A small state lists them
+	// grouped by action, so insert each one in order.
+	candidates := p.missingTokenCandidates[:0]
+	iterator := p.language.lookaheads(state)
+	for iterator.next() {
+		if iterator.symbol == 0 || uint32(iterator.symbol) >= p.language.tables.TokenCount ||
+			len(iterator.actions) == 0 {
+			continue
+		}
+		action := iterator.actions[len(iterator.actions)-1].Action
+		if action.Type != abi.ParseActionTypeShift || action.Shift.Extra ||
+			action.Shift.State == 0 || StateID(action.Shift.State) == state {
+			continue
+		}
+		candidate := missingTokenCandidate{iterator.symbol, StateID(action.Shift.State)}
+		j := len(candidates)
+		candidates = append(candidates, candidate)
+		for j > 0 && candidates[j-1].symbol > candidate.symbol {
+			candidates[j] = candidates[j-1]
+			j--
+		}
+		candidates[j] = candidate
+	}
+	p.missingTokenCandidates = candidates
+
+	for _, candidate := range candidates {
+		missingSymbol := candidate.symbol
+		stateAfterMissingSymbol := candidate.state
+
+		if p.language.hasReduceAction(
+			stateAfterMissingSymbol,
+			lookahead.leafSymbol(),
+		) {
+			// In case the parser is currently outside of any included range, the lexer will
+			// snap to the beginning of the next included range. The missing token's padding
+			// must be assigned to position it within the next included range.
+			p.lexer.reset(position)
+			p.lexer.markEnd()
+			padding := p.lexer.tokenEndPosition.sub(position)
+			lookaheadBytes := lookahead.totalBytes() + lookahead.lookaheadBytes()
+
+			versionWithMissingTree := p.stack.copyVersion(version)
+			missingTree := newMissingLeaf(
+				&p.treePool, missingSymbol, state,
+				padding, lookaheadBytes,
+				p.language,
+			)
+			p.stack.push(
+				versionWithMissingTree,
+				missingTree, false,
+				stateAfterMissingSymbol,
+			)
+
+			if p.doAllPotentialReductions(
+				versionWithMissingTree,
+				lookahead.leafSymbol(),
+				anyLookahead,
+			) {
+				if p.logging {
+					p.logf(
+						"recover_with_missing symbol:%s, state:%d",
+						p.symName(missingSymbol),
+						p.stack.state(versionWithMissingTree),
+					)
+				}
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // handleError is ts_parser__handle_error.
 func (p *Parser) handleError(
 	version stackVersion,
@@ -1707,85 +1794,34 @@ func (p *Parser) handleError(
 	// Perform any reductions that can happen in this state, regardless of the lookahead. After
 	// skipping one or more invalid tokens, the parser might find a token that would have allowed
 	// a reduction to take place.
-	p.doAllPotentialReductions(version, 0)
+	p.doAllPotentialReductions(version, 0, true)
 	versionCount := p.stack.versionCount()
 	position := p.stack.position(version)
+	// At the end of input, first look on every version for a missing token after which the input
+	// can be accepted.
+	atEnd := lookahead.isEOF()
+	completesInput := false
+	if atEnd {
+		for v := version; !completesInput && uint32(v) < versionCount; {
+			completesInput = p.pushMissingToken(v, lookahead, position, false)
+			if v == version {
+				v = stackVersion(previousVersionCount)
+			} else {
+				v++
+			}
+		}
+	}
 
 	// Push a discontinuity onto the stack. Merge all of the stack versions that
 	// were created in the previous step.
-	didInsertMissingToken := false
+	didInsertMissingToken := completesInput
 	for v := version; uint32(v) < versionCount; {
 		if !didInsertMissingToken {
-			state := p.stack.state(v)
-			// Try the tokens that shift to another state, in symbol order. A small state lists them
-			// grouped by action, so insert each one in order.
-			candidates := p.missingTokenCandidates[:0]
-			iterator := p.language.lookaheads(state)
-			for iterator.next() {
-				if iterator.symbol == 0 || uint32(iterator.symbol) >= p.language.tables.TokenCount ||
-					len(iterator.actions) == 0 {
-					continue
-				}
-				action := iterator.actions[len(iterator.actions)-1].Action
-				if action.Type != abi.ParseActionTypeShift || action.Shift.Extra ||
-					action.Shift.State == 0 || StateID(action.Shift.State) == state {
-					continue
-				}
-				candidate := missingTokenCandidate{iterator.symbol, StateID(action.Shift.State)}
-				j := len(candidates)
-				candidates = append(candidates, candidate)
-				for j > 0 && candidates[j-1].symbol > candidate.symbol {
-					candidates[j] = candidates[j-1]
-					j--
-				}
-				candidates[j] = candidate
-			}
-			p.missingTokenCandidates = candidates
-
-			for _, candidate := range candidates {
-				missingSymbol := candidate.symbol
-				stateAfterMissingSymbol := candidate.state
-
-				if p.language.hasReduceAction(
-					stateAfterMissingSymbol,
-					lookahead.leafSymbol(),
-				) {
-					// In case the parser is currently outside of any included range, the lexer will
-					// snap to the beginning of the next included range. The missing token's padding
-					// must be assigned to position it within the next included range.
-					p.lexer.reset(position)
-					p.lexer.markEnd()
-					padding := p.lexer.tokenEndPosition.sub(position)
-					lookaheadBytes := lookahead.totalBytes() + lookahead.lookaheadBytes()
-
-					versionWithMissingTree := p.stack.copyVersion(v)
-					missingTree := newMissingLeaf(
-						&p.treePool, missingSymbol, state,
-						padding, lookaheadBytes,
-						p.language,
-					)
-					p.stack.push(
-						versionWithMissingTree,
-						missingTree, false,
-						stateAfterMissingSymbol,
-					)
-
-					if p.doAllPotentialReductions(
-						versionWithMissingTree,
-						lookahead.leafSymbol(),
-					) {
-						if p.logging {
-							p.logf(
-								"recover_with_missing symbol:%s, state:%d",
-								p.symName(missingSymbol),
-								p.stack.state(versionWithMissingTree),
-							)
-						}
-						didInsertMissingToken = true
-						break
-					}
-				}
-			}
+			// At the end of input, a missing token only needs some token to be able to follow it, so
+			// that nested constructs are closed one missing token at a time.
+			didInsertMissingToken = p.pushMissingToken(
+				v, lookahead, position, atEnd,
+			)
 		}
 
 		p.stack.push(v, subtree{}, false, errorState)
@@ -1799,6 +1835,13 @@ func (p *Parser) handleError(
 	for i := previousVersionCount; i < versionCount; i++ {
 		didMerge := p.stack.merge(version, stackVersion(previousVersionCount))
 		assert(didMerge)
+	}
+
+	// A missing token completes the input, so drop the error version instead of recovering from it.
+	if completesInput {
+		p.stack.halt(version)
+		lookahead.release(&p.treePool)
+		return
 	}
 
 	p.stack.recordSummary(version, maxSummaryDepth)
