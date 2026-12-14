@@ -556,6 +556,8 @@ func TestPrepareGrammarOnEveryTestGrammar(t *testing.T) {
 	}
 	expected := []string{
 		"direct_recursion_in_transitions",
+		"eof_ending_extra",
+		"eof_ending_extra_via_rule",
 		"eof_misplaced",
 		"eof_repeat_via_nullable_rule",
 		"epsilon_rules",

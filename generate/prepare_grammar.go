@@ -41,6 +41,26 @@ func (e *EmptyStringExtraError) Error() string {
 		"Tree-sitter does not support extras that match the empty string.\n"
 }
 
+// EofEndingExtraError is the error of a non-terminal extra that can end with
+// eof().
+//
+// EofEndingExtraError is EofEndingExtraError.
+type EofEndingExtraError struct {
+	// Extra is the extra rule.
+	Extra string
+	// Rule is the rule that ends with eof(): the extra itself, or a rule that
+	// can end it.
+	Rule string
+}
+
+// Error returns the text of the error.
+func (e *EofEndingExtraError) Error() string {
+	if e.Rule == e.Extra {
+		return "The extra rule `" + e.Extra + "` can end with `eof()`."
+	}
+	return "The extra rule `" + e.Extra + "` can end with the rule `" + e.Rule + "`, which can end with `eof()`."
+}
+
 // UndeclaredPrecedenceError is the error of a named precedence that no list
 // in precedences declares.
 //
@@ -226,13 +246,18 @@ func getCycle(current StrID, transitions map[StrID][]StrID, visited map[StrID]bo
 }
 
 // validateExtras returns an error when an extra can match the empty string
-// through internal tokens and rules.
+// through internal tokens and rules, or when a non-terminal extra can end
+// with eof(). Upstream returns ValidateExtrasError, an enum of the two
+// errors, which only passes the error through, so the port returns the error.
 //
 // validateExtras is validate_extras.
 //
-// Reject extras that can match the empty string through internal tokens and rules.
-// Parsing an extra doesn't change the parse state, so the parser could keep parsing
-// an empty one at the same position.
+// Reject extras that the parser cannot handle. Parsing an extra does not change the parse state,
+// so an extra cannot:
+//   - match the empty string through internal tokens and rules, or the parser could keep parsing one
+//     at the same position.
+//   - end with `eof()`, if it is a non-terminal. Nothing after an extra checks where it ended, so
+//     the parser ends one without looking at the next token.
 func validateExtras(g *InputGrammar, extraSymbols []Symbol, lexicalGrammar *LexicalGrammar, productions *ProductionStore) error {
 	empty := newEmptyMatches(lexicalGrammar, productions)
 	for _, symbol := range extraSymbols {
@@ -256,6 +281,47 @@ func validateExtras(g *InputGrammar, extraSymbols []Symbol, lexicalGrammar *Lexi
 		}
 		if matchesEmpty {
 			return &EmptyStringExtraError{Name: g.Pool.Resolve(name)}
+		}
+	}
+
+	// The rules that can end a non-terminal extra, by index. A rule without `eof()` is fine
+	// wherever it ends an extra, so the walks from different extras share these.
+	reached := make([]bool, len(productions.VarProds))
+	var stack []int
+	for _, symbol := range extraSymbols {
+		extraIndex, ok := symbol.NonTerminalIndex()
+		if !ok {
+			continue
+		}
+		extra := int(extraIndex)
+		if reached[extra] {
+			continue
+		}
+		reached[extra] = true
+		stack = append(stack, extra)
+		for len(stack) > 0 {
+			index := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			start, end := productions.VarProds[index][0], productions.VarProds[index][1]
+			for id := start; id < end; id++ {
+				production := productions.Production(id)
+				if production.RequiresEOFLookahead {
+					return &EofEndingExtraError{
+						Extra: g.Pool.Resolve(g.Variables[extra].Name),
+						Rule:  g.Pool.Resolve(g.Variables[index].Name),
+					}
+				}
+				// A rule in the last step ends the extra wherever this production does. A rule in
+				// an earlier step ends it only where the steps after it match nothing, which takes
+				// an `eof()` that this walk reaches through the last step.
+				if len(production.Steps) == 0 {
+					continue
+				}
+				if next, ok := production.Steps[len(production.Steps)-1].NonTerminalIndex(); ok && !reached[next] {
+					reached[next] = true
+					stack = append(stack, int(next))
+				}
+			}
 		}
 	}
 	return nil
