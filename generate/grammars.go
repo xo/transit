@@ -154,18 +154,42 @@ func (g *LexicalGrammar) IsEOFNfaState(stateID NfaStateID) bool {
 //
 // TokenMatchesEmpty is LexicalGrammar::token_matches_empty.
 func (g *LexicalGrammar) TokenMatchesEmpty(index int, reached *[]NfaStateID) bool {
-	*reached = append((*reached)[:0], g.Variables[index].StartState)
+	return g.reachesWithoutConsuming(g.Variables[index].StartState, reached, func(state *NfaState) bool {
+		return state.Kind == NfaAccept
+	})
+}
+
+// CanSkipSeparators reports whether the lexer can skip a separator from
+// start, which is the same as the NFA reaching the advance state of a
+// separator without consuming a character. reached is scratch space.
+//
+// CanSkipSeparators is LexicalGrammar::can_skip_separators.
+func (g *LexicalGrammar) CanSkipSeparators(start NfaStateID, reached *[]NfaStateID) bool {
+	return g.reachesWithoutConsuming(start, reached, func(state *NfaState) bool {
+		return state.Kind == NfaAdvance && state.IsSep
+	})
+}
+
+// reachesWithoutConsuming reports whether the NFA reaches a state for which
+// found returns true from start without consuming a character. reached is
+// scratch space.
+//
+// reachesWithoutConsuming is LexicalGrammar::reaches_without_consuming.
+func (g *LexicalGrammar) reachesWithoutConsuming(start NfaStateID, reached *[]NfaStateID, found func(*NfaState) bool) bool {
+	*reached = append((*reached)[:0], start)
 	for i := 0; i < len(*reached); i++ {
-		switch state := &g.Nfa.States[(*reached)[i]]; state.Kind {
-		case NfaAccept:
+		state := &g.Nfa.States[(*reached)[i]]
+		if found(state) {
 			return true
+		}
+		switch state.Kind {
 		case NfaSplit:
 			for _, next := range [2]NfaStateID{state.Left, state.Right} {
 				if !slices.Contains(*reached, next) {
 					*reached = append(*reached, next)
 				}
 			}
-		case NfaAdvance, NfaEndOfInput:
+		case NfaAdvance, NfaAccept, NfaEndOfInput:
 		}
 	}
 	return false

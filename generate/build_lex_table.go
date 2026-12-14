@@ -61,19 +61,7 @@ func BuildLexTable(
 		keywordLexTable = builder.table
 	}
 
-	var emptyTokens, tokensAfterSeparators TokenSet
-	var reached []NfaStateID
-	for i, variable := range lexicalGrammar.Variables {
-		if lexicalGrammar.TokenMatchesEmpty(i, &reached) {
-			emptyTokens.Insert(TerminalSymbol(i))
-		}
-		if canSkipSeparators(lexicalGrammar, variable.StartState, &reached) {
-			tokensAfterSeparators.Insert(TerminalSymbol(i))
-		}
-	}
-	if canSkipSeparators(lexicalGrammar, lexicalGrammar.EOFStartState, &reached) {
-		tokensAfterSeparators.Insert(SymbolEndValue)
-	}
+	emptyTokens := newEmptyTokens(lexicalGrammar)
 
 	type tokenSetStates struct {
 		tokens        TokenSet
@@ -108,7 +96,7 @@ func BuildLexTable(
 		didMerge := false
 		for e := range parseStateIDsByTokenSet {
 			entry := &parseStateIDsByTokenSet[e]
-			if mergeTokenSet(&entry.tokens, &tokens, &emptyTokens, &tokensAfterSeparators, tokenConflictMap, coincidentTokenIndex) {
+			if mergeTokenSet(&entry.tokens, &tokens, emptyTokens, tokenConflictMap, coincidentTokenIndex) {
 				didMerge = true
 				entry.parseStateIDs = append(entry.parseStateIDs, uint32(i))
 				break
@@ -546,79 +534,88 @@ func checkTokenConflicts(
 	return false
 }
 
-// emptyTokensPreventMerge reports whether merging other into set would
-// change what the lexer returns for the parse states of set, because of a
-// token that can match the empty string:
-//   - set would gain such a token. The lexer accepts it before reading a
-//     character, which can keep it from skipping separators or lexing the
-//     other tokens of set.
-//   - set has such a token and would gain End, which the lexer returns
-//     instead of it at the end of input.
-//   - set has such a token and would gain separators. With separators, the
-//     lexer prefers that token over the other tokens of set of the same
+// emptyTokens holds the tokens that can match the empty string, and what
+// decides whether they let two token sets share a lex state.
+//
+// emptyTokens is EmptyTokens.
+type emptyTokens struct {
+	// tokens holds the tokens that can match the empty string.
+	tokens TokenSet
+	// afterSeparators holds the tokens, and End, that the lexer can skip
+	// separators before.
+	afterSeparators TokenSet
+}
+
+// newEmptyTokens returns the empty tokens of a lexical grammar.
+//
+// newEmptyTokens is EmptyTokens::new.
+func newEmptyTokens(grammar *LexicalGrammar) *emptyTokens {
+	var tokens, afterSeparators TokenSet
+	var reached []NfaStateID
+	for i, variable := range grammar.Variables {
+		if grammar.TokenMatchesEmpty(i, &reached) {
+			tokens.Insert(TerminalSymbol(i))
+		}
+		if grammar.CanSkipSeparators(variable.StartState, &reached) {
+			afterSeparators.Insert(TerminalSymbol(i))
+		}
+	}
+	if grammar.CanSkipSeparators(grammar.EOFStartState, &reached) {
+		afterSeparators.Insert(SymbolEndValue)
+	}
+	return &emptyTokens{
+		tokens:          tokens,
+		afterSeparators: afterSeparators,
+	}
+}
+
+// preventMerge reports whether a and b sharing a lex state would change what
+// the lexer returns for one of them, because of a token that can match the
+// empty string:
+//   - One has such a token that the other lacks. The lexer accepts it before
+//     reading a character, which can keep it from skipping separators or
+//     lexing the tokens of the other set.
+//   - Both have such tokens, and only one has End, which the lexer returns
+//     instead of them at the end of input.
+//   - Both have such tokens, and only one has separators. With separators,
+//     the lexer prefers such a token over the other tokens of the same
 //     precedence.
 //
-// emptyTokensPreventMerge is empty_tokens_prevent_merge.
-func emptyTokensPreventMerge(set, other, emptyTokens, tokensAfterSeparators *TokenSet) bool {
-	setWords := set.TerminalWords()
-	otherWords := other.TerminalWords()
-	gainsEmpty, hasEmpty := false, false
-	for i, empty := range emptyTokens.TerminalWords() {
-		gainsEmpty = gainsEmpty || wordAt(otherWords, i)&empty&^wordAt(setWords, i) != 0
-		hasEmpty = hasEmpty || wordAt(setWords, i)&empty != 0
+// preventMerge is EmptyTokens::prevent_merge.
+func (e *emptyTokens) preventMerge(a, b *TokenSet) bool {
+	aWords := a.TerminalWords()
+	bWords := b.TerminalWords()
+	differ, hasEmpty := false, false
+	for i, empty := range e.tokens.TerminalWords() {
+		aEmpty := wordAt(aWords, i) & empty
+		differ = differ || aEmpty != wordAt(bWords, i)&empty
+		hasEmpty = hasEmpty || aEmpty != 0
 	}
-	if gainsEmpty {
+	if differ {
 		return true
 	}
 	if !hasEmpty {
 		return false
 	}
-	gainsEnd := other.Contains(SymbolEndValue) && !set.Contains(SymbolEndValue)
-	gainsSeparators := hasSeparators(other, tokensAfterSeparators) &&
-		!hasSeparators(set, tokensAfterSeparators)
-	return gainsEnd || gainsSeparators
+	return a.Contains(SymbolEndValue) != b.Contains(SymbolEndValue) ||
+		e.hasSeparators(a) != e.hasSeparators(b)
 }
 
 // hasSeparators reports whether the lexer can skip separators before a token
 // in set.
 //
-// hasSeparators is has_separators.
-func hasSeparators(set, tokensAfterSeparators *TokenSet) bool {
-	if set.Contains(SymbolEndValue) && tokensAfterSeparators.Contains(SymbolEndValue) {
+// hasSeparators is EmptyTokens::has_separators.
+func (e *emptyTokens) hasSeparators(set *TokenSet) bool {
+	if set.Contains(SymbolEndValue) && e.afterSeparators.Contains(SymbolEndValue) {
 		return true
 	}
-	afterWords := tokensAfterSeparators.TerminalWords()
+	afterWords := e.afterSeparators.TerminalWords()
 	for i, setWord := range set.TerminalWords() {
 		if i >= len(afterWords) {
 			break
 		}
 		if setWord&afterWords[i] != 0 {
 			return true
-		}
-	}
-	return false
-}
-
-// canSkipSeparators reports whether the lexer can skip a separator from
-// start, which is the same as the NFA reaching the advance state of a
-// separator without consuming a character. reached is scratch space.
-//
-// canSkipSeparators is can_skip_separators.
-func canSkipSeparators(grammar *LexicalGrammar, start NfaStateID, reached *[]NfaStateID) bool {
-	*reached = append((*reached)[:0], start)
-	for i := 0; i < len(*reached); i++ {
-		switch state := &grammar.Nfa.States[(*reached)[i]]; state.Kind {
-		case NfaAdvance:
-			if state.IsSep {
-				return true
-			}
-		case NfaSplit:
-			for _, next := range [2]NfaStateID{state.Left, state.Right} {
-				if !slices.Contains(*reached, next) {
-					*reached = append(*reached, next)
-				}
-			}
-		case NfaAccept, NfaEndOfInput:
 		}
 	}
 	return false
@@ -633,13 +630,11 @@ func canSkipSeparators(grammar *LexicalGrammar, start NfaStateID, reached *[]Nfa
 func mergeTokenSet(
 	tokens *TokenSet,
 	other *TokenSet,
-	emptyTokens *TokenSet,
-	tokensAfterSeparators *TokenSet,
+	emptyTokens *emptyTokens,
 	tokenConflictMap *TokenConflictMap,
 	coincidentTokenIndex *CoincidentTokenIndex,
 ) bool {
-	if emptyTokensPreventMerge(tokens, other, emptyTokens, tokensAfterSeparators) ||
-		emptyTokensPreventMerge(other, tokens, emptyTokens, tokensAfterSeparators) {
+	if emptyTokens.preventMerge(tokens, other) {
 		return false
 	}
 
