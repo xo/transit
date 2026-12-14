@@ -148,6 +148,29 @@ func (g *LexicalGrammar) IsEOFNfaState(stateID NfaStateID) bool {
 	return firstEOFState <= stateID && stateID <= g.EOFStartState
 }
 
+// TokenMatchesEmpty reports whether a token can match the empty string, which
+// is the same as its NFA reaching an accept state without consuming a
+// character. reached is scratch space.
+//
+// TokenMatchesEmpty is LexicalGrammar::token_matches_empty.
+func (g *LexicalGrammar) TokenMatchesEmpty(index int, reached *[]NfaStateID) bool {
+	*reached = append((*reached)[:0], g.Variables[index].StartState)
+	for i := 0; i < len(*reached); i++ {
+		switch state := &g.Nfa.States[(*reached)[i]]; state.Kind {
+		case NfaAccept:
+			return true
+		case NfaSplit:
+			for _, next := range [2]NfaStateID{state.Left, state.Right} {
+				if !slices.Contains(*reached, next) {
+					*reached = append(*reached, next)
+				}
+			}
+		case NfaAdvance, NfaEndOfInput:
+		}
+	}
+	return false
+}
+
 // VariableIndexForNfaState returns the index of the variable that a state of
 // the NFA belongs to.
 //

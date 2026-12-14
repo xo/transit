@@ -124,6 +124,7 @@ func TestBuildParseTableOnEveryTestGrammar(t *testing.T) {
 		"epsilon_rules",
 		"indirect_recursion_in_transitions",
 		"invisible_start_rule",
+		"nullable_token_in_repeat",
 		"terminal_supertype",
 	}
 	if !slices.Equal(prepareRejected, expectedPrepare) {

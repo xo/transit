@@ -3,6 +3,7 @@ package generate
 import (
 	"errors"
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -140,9 +141,9 @@ func TestRejectsRepeatOfEOFHelperRule(t *testing.T) {
 		{Name: pool.Intern("rule1"), Root: r1},
 	}}
 	meta := &extractedGrammarMeta{kinds: []VariableType{VariableNamed, VariableNamed}}
-	err := expandRepeats(g, meta)
+	err := expandRepeats(g, meta, &LexicalGrammar{})
 	ee, ok := errors.AsType[*ExpandRepeatsError](err)
-	if !ok || ee.Rule != "rule0" {
+	if !ok || *ee != (ExpandRepeatsError{Rule: "rule0", AtEOF: true}) {
 		t.Errorf("expected the error of the repeat in rule0, got: %v", err)
 	}
 }
@@ -167,12 +168,33 @@ func nonTerm(p *RulePool, i int) RuleID {
 // expand is expand in expand_repeats.rs.
 func expand(t *testing.T, pool *RulePool, variables []Variable, kinds []VariableType) (*InputGrammar, *extractedGrammarMeta) {
 	t.Helper()
+	lexicalGrammar := testLexicalGrammar(t, pool)
 	g := &InputGrammar{Pool: pool, Variables: variables}
 	meta := &extractedGrammarMeta{kinds: kinds}
-	if err := expandRepeats(g, meta); err != nil {
+	if err := expandRepeats(g, meta, lexicalGrammar); err != nil {
 		t.Fatalf("expected no error, got: %v", err)
 	}
 	return g, meta
+}
+
+// testLexicalGrammar returns a lexical grammar with a token for each terminal
+// that these tests use, 0 through 13. None of the tokens can match the empty
+// string.
+//
+// testLexicalGrammar is lexical_grammar in expand_repeats.rs.
+func testLexicalGrammar(t *testing.T, pool *RulePool) *LexicalGrammar {
+	t.Helper()
+	tokens := make([]LexicalToken, 14)
+	for i := range tokens {
+		name := pool.Intern("t" + strconv.Itoa(i))
+		tokens[i] = LexicalToken{Name: name, Kind: VariableAnonymous, Root: pool.String(name)}
+	}
+	var diagnostics []Diagnostic
+	lexicalGrammar, err := expandTokens(pool, tokens, nil, &diagnostics)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return lexicalGrammar
 }
 
 // expectKinds fails the test unless the kinds of the variables are the

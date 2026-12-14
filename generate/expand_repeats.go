@@ -41,16 +41,22 @@ type repeatTask struct {
 }
 
 // ExpandRepeatsError is the error of a repeat that can match the empty
-// string at the end of the input.
+// string. AtEOF tells whether it matches the empty string only at the end of
+// the input.
 //
-// ExpandRepeatsError is ExpandRepeatsError.
+// ExpandRepeatsError is ExpandRepeatsError, an enum upstream: EmptyString
+// when AtEOF is false, and EmptyStringAtEof when it is true.
 type ExpandRepeatsError struct {
-	Rule string
+	Rule  string
+	AtEOF bool
 }
 
 // Error returns the text of the error.
 func (e *ExpandRepeatsError) Error() string {
-	return "Rule `" + e.Rule + "` contains a repetition that can match the empty string at end of input"
+	if e.AtEOF {
+		return "Rule `" + e.Rule + "` contains a repetition that can match the empty string at end of input"
+	}
+	return "Rule `" + e.Rule + "` contains a repetition that can match the empty string"
 }
 
 // expandRoot expands the repeats of one rule, in post-order, so that the
@@ -84,9 +90,9 @@ walk:
 		}
 
 		id, content := task.id, task.content
-		width := e.zeroWidth.eval(pool, content)
-		if width.eofNullable {
-			return &ExpandRepeatsError{Rule: pool.Resolve(varName)}
+		width, err := e.zeroWidth.evalRepeat(pool, content, varName)
+		if err != nil {
+			return err
 		}
 		// A repeat becomes an auxiliary rule that holds the repeated content,
 		// or a binary tree of itself.
@@ -116,21 +122,39 @@ walk:
 	return nil
 }
 
+// nullable is how a rule can match zero characters without crossing an
+// eof(), from the weakest to the strongest.
+//
+// nullable is Nullable.
+type nullable uint8
+
+// The kinds of nullable, in the order of the enum Nullable.
+const (
+	// nullableNo is a rule that cannot.
+	nullableNo nullable = iota
+	// nullableIfExternal is a rule that can only if an external scanner
+	// returns a token of zero width.
+	nullableIfExternal
+	// nullableYes is a rule that can through blanks, empty strings, and
+	// tokens that can match the empty string.
+	nullableYes
+)
+
 // width is whether a rule can match zero characters, without an eof() and
 // through one.
 //
 // width is Width.
 type width struct {
-	nullable    bool
+	nullable    nullable
 	eofNullable bool
 }
 
-// merge joins other into w, and reports whether that made a field true.
+// merge joins other into w, and reports whether that changed anything.
 //
 // merge is Width::merge.
 func (w *width) merge(other width) bool {
 	before := *w
-	w.nullable = w.nullable || other.nullable
+	w.nullable = max(w.nullable, other.nullable)
 	w.eofNullable = w.eofNullable || other.eofNullable
 	return *w != before
 }
@@ -151,8 +175,11 @@ type zeroWidthVisit struct {
 // zeroWidth is ZeroWidth.
 type zeroWidth struct {
 	byVariable []width
-	stack      []zeroWidthVisit
-	values     []width
+	// emptyTokens holds the tokens that can match the empty string, by
+	// terminal index.
+	emptyTokens []bool
+	stack       []zeroWidthVisit
+	values      []width
 }
 
 // newZeroWidth returns the widths of every rule, as a least fixed point. The
@@ -162,8 +189,18 @@ type zeroWidth struct {
 // matches zero width sets a field.
 //
 // newZeroWidth is ZeroWidth::new.
-func newZeroWidth(pool *RulePool, variables []Variable) *zeroWidth {
-	z := &zeroWidth{byVariable: make([]width, len(variables))}
+func newZeroWidth(pool *RulePool, variables []Variable, lexicalGrammar *LexicalGrammar) *zeroWidth {
+	emptyTokens := make([]bool, len(lexicalGrammar.Variables))
+	var reached []NfaStateID
+	for i := range lexicalGrammar.Variables {
+		if lexicalGrammar.TokenMatchesEmpty(i, &reached) {
+			emptyTokens[i] = true
+		}
+	}
+	z := &zeroWidth{
+		byVariable:  make([]width, len(variables)),
+		emptyTokens: emptyTokens,
+	}
 	for {
 		changed := false
 		for i, v := range variables {
@@ -183,6 +220,24 @@ func newZeroWidth(pool *RulePool, variables []Variable) *zeroWidth {
 // pushVariable is ZeroWidth::push_variable.
 func (z *zeroWidth) pushVariable(w width) {
 	z.byVariable = append(z.byVariable, w)
+}
+
+// evalRepeat returns the width of the content of a repeat. It returns an
+// error when the parser could match the repeat again and again at the same
+// position, which is when the content can match zero characters:
+//   - by crossing an `eof()`
+//   - without relying on an external token
+//
+// evalRepeat is ZeroWidth::eval_repeat.
+func (z *zeroWidth) evalRepeat(pool *RulePool, content RuleID, varName StrID) (width, error) {
+	w := z.eval(pool, content)
+	switch {
+	case w.eofNullable:
+		return w, &ExpandRepeatsError{Rule: pool.Resolve(varName), AtEOF: true}
+	case w.nullable == nullableYes:
+		return w, &ExpandRepeatsError{Rule: pool.Resolve(varName)}
+	}
+	return w, nil
 }
 
 // eval returns the width of the rule at root. It walks the rule in
@@ -206,9 +261,13 @@ func (z *zeroWidth) eval(pool *RulePool, root RuleID) width {
 			case RuleRepeat, RuleMetadata, RuleReserved:
 				z.stack = append(z.stack, zeroWidthVisit{id: step.id, exit: true}, zeroWidthVisit{id: n.Child})
 			case RuleBlank:
-				z.values = append(z.values, width{nullable: true})
+				z.values = append(z.values, width{nullable: nullableYes})
 			case RuleString:
-				z.values = append(z.values, width{nullable: n.Str == EmptyStrID})
+				w := width{nullable: nullableNo}
+				if n.Str == EmptyStrID {
+					w.nullable = nullableYes
+				}
+				z.values = append(z.values, w)
 			case RuleEOF:
 				z.values = append(z.values, width{eofNullable: true})
 			case RuleSym:
@@ -217,9 +276,11 @@ func (z *zeroWidth) eval(pool *RulePool, root RuleID) width {
 				case SymbolEnd:
 					w = width{eofNullable: true}
 				case SymbolNonTerminal:
-					if index, _ := n.Sym.NonTerminalIndex(); int(index) < len(z.byVariable) {
-						w = z.byVariable[index]
-					}
+					// INVARIANT: nonterminals are the grammar's variables, which `new`
+					// gives `by_variable` an entry for, or repetition rules, which
+					// `push_variable` adds before any rule refers to them.
+					index, _ := n.Sym.NonTerminalIndex()
+					w = z.byVariable[index]
 				case SymbolExternal:
 					// An external scanner decides at run time how far to
 					// advance, and it can return a token of zero width, so
@@ -227,10 +288,14 @@ func (z *zeroWidth) eval(pool *RulePool, root RuleID) width {
 					// lexer->eof, but nothing here can know that, and to
 					// assume it would reject every grammar that repeats an
 					// external token.
-					w = width{nullable: true}
+					w = width{nullable: nullableIfExternal}
 				case SymbolTerminal:
-					// expand_tokens rejects a token that matches the empty
-					// string
+					// INVARIANT: terminals are tokens of the lexical grammar, and
+					// `new` gives `empty_tokens` an entry for each of them.
+					index, _ := n.Sym.TerminalIndex()
+					if z.emptyTokens[index] {
+						w.nullable = nullableYes
+					}
 				case SymbolEndOfNonTerminalExtra:
 					// build_parse_table adds this marker for a non-terminal
 					// extra after this pass
@@ -251,22 +316,21 @@ func (z *zeroWidth) eval(pool *RulePool, root RuleID) width {
 			base := len(z.values) - int(n.Children.Len)
 			var w width
 			for _, child := range z.values[base:] {
-				w.nullable = w.nullable || child.nullable
-				w.eofNullable = w.eofNullable || child.eofNullable
+				w.merge(child)
 			}
 			z.values = append(z.values[:base], w)
 		case RuleSeq:
 			base := len(z.values) - int(n.Children.Len)
-			// A seq matches the empty string when every element does, and it
+			// A seq matches the empty string as its weakest element does, and it
 			// matches through eof() when an element does and every element
 			// matches the empty string or eof().
-			nullable, anyEOF, allZeroWidth := true, false, true
+			seqNullable, anyEOF, allZeroWidth := nullableYes, false, true
 			for _, child := range z.values[base:] {
-				nullable = nullable && child.nullable
+				seqNullable = min(seqNullable, child.nullable)
 				anyEOF = anyEOF || child.eofNullable
-				allZeroWidth = allZeroWidth && (child.nullable || child.eofNullable)
+				allZeroWidth = allZeroWidth && (child.nullable != nullableNo || child.eofNullable)
 			}
-			z.values = append(z.values[:base], width{nullable: nullable, eofNullable: allZeroWidth && anyEOF})
+			z.values = append(z.values[:base], width{nullable: seqNullable, eofNullable: allZeroWidth && anyEOF})
 		case RuleRepeat, RuleMetadata, RuleReserved:
 			// Each wraps one child, whose width is on the stack and is the
 			// width of the wrapper. A repeat is one or more, and a repeat of
@@ -318,10 +382,10 @@ func wrapInBinaryTree(pool *RulePool, symbol Symbol, inner RuleID) RuleID {
 // auxiliary rule, which it adds after the variables.
 //
 // expandRepeats is expand_repeats.
-func expandRepeats(g *InputGrammar, meta *extractedGrammarMeta) error {
+func expandRepeats(g *InputGrammar, meta *extractedGrammarMeta, lexicalGrammar *LexicalGrammar) error {
 	expander := &repeatExpander{
 		preceding: len(g.Variables),
-		zeroWidth: newZeroWidth(g.Pool, g.Variables),
+		zeroWidth: newZeroWidth(g.Pool, g.Variables, lexicalGrammar),
 	}
 	for i := range g.Variables {
 		name, root := g.Variables[i].Name, g.Variables[i].Root
@@ -331,8 +395,8 @@ func expandRepeats(g *InputGrammar, meta *extractedGrammarMeta) error {
 		// tree, and gains no auxiliary rule. It can no longer be inlined.
 		if n := g.Pool.Node(root); meta.kinds[i] == VariableHidden && n.Kind == RuleRepeat {
 			content := n.Child
-			if expander.zeroWidth.eval(g.Pool, content).eofNullable {
-				return &ExpandRepeatsError{Rule: g.Pool.Resolve(name)}
+			if _, err := expander.zeroWidth.evalRepeat(g.Pool, content, name); err != nil {
+				return err
 			}
 			if err := expander.expandRoot(g.Pool, content, name, &auxRepeatCount); err != nil {
 				return err

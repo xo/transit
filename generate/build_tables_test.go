@@ -88,6 +88,7 @@ func TestBuildTablesOnEveryTestGrammar(t *testing.T) {
 		"epsilon_rules",
 		"indirect_recursion_in_transitions",
 		"invisible_start_rule",
+		"nullable_token_in_repeat",
 		"partially_resolved_conflict",
 		"precedence_on_single_child_missing",
 		"terminal_supertype",

@@ -354,6 +354,97 @@ func TestNullableSyntacticTokensAndAnonymousExtras(t *testing.T) {
 	}
 }
 
+// TestRepeatsThatMatchTheEmptyString is
+// test_repeats_that_match_the_empty_string in prepare_grammar.rs.
+func TestRepeatsThatMatchTheEmptyString(t *testing.T) {
+	t.Parallel()
+	// grammar builds the rules, with `ext` as an external token.
+	grammar := func(rules func(p *RulePool) []Variable) *InputGrammar {
+		g := buildGrammar(rules)
+		g.ExternalRoots = append(g.ExternalRoots, named(g.Pool, "ext"))
+		return g
+	}
+
+	for i, tc := range []struct {
+		grammar      *InputGrammar
+		rejectedRule string
+	}{
+		// A token that can match the empty string
+		{
+			grammar(func(p *RulePool) []Variable {
+				repeat := p.Repeat(pattern(p, "a?"))
+				end := leaf(p, "end")
+				return []Variable{{Name: p.Intern("source"), Root: p.Seq([]RuleID{repeat, end})}}
+			}),
+			"source",
+		},
+		// Blanks alone
+		{
+			grammar(func(p *RulePool) []Variable {
+				optionalB := p.Choice([]RuleID{leaf(p, "b"), p.Blank()})
+				repeat := p.Repeat(optionalB)
+				end := leaf(p, "end")
+				return []Variable{{Name: p.Intern("source"), Root: p.Seq([]RuleID{repeat, end})}}
+			}),
+			"source",
+		},
+		// A rule whose other steps can match nothing
+		{
+			grammar(func(p *RulePool) []Variable {
+				repeat := p.Repeat(named(p, "h"))
+				source := p.Seq([]RuleID{repeat, leaf(p, "end")})
+				optionalB := p.Choice([]RuleID{leaf(p, "b"), p.Blank()})
+				h := p.Seq([]RuleID{optionalB, pattern(p, "a*")})
+				return []Variable{
+					{Name: p.Intern("source"), Root: source},
+					{Name: p.Intern("h"), Root: h},
+				}
+			}),
+			"source",
+		},
+		// A hidden rule that is a repetition, which becomes its own repetition rule
+		{
+			grammar(func(p *RulePool) []Variable {
+				source := p.Seq([]RuleID{named(p, "_h"), leaf(p, "end")})
+				token := pattern(p, "a?")
+				return []Variable{
+					{Name: p.Intern("source"), Root: source},
+					{Name: p.Intern("_h"), Root: p.Repeat(token)},
+				}
+			}),
+			"_h",
+		},
+		// A later step consumes input
+		{
+			grammar(func(p *RulePool) []Variable {
+				content := p.Seq([]RuleID{pattern(p, "a*"), leaf(p, "b")})
+				return []Variable{{Name: p.Intern("source"), Root: p.Repeat(content)}}
+			}),
+			"",
+		},
+		// Whether the external token consumes input is up to its scanner
+		{
+			grammar(func(p *RulePool) []Variable {
+				content := p.Seq([]RuleID{named(p, "ext"), pattern(p, "a*")})
+				return []Variable{{Name: p.Intern("source"), Root: p.Repeat(content)}}
+			}),
+			"",
+		},
+	} {
+		_, err := PrepareGrammar(tc.grammar, new([]Diagnostic))
+		if tc.rejectedRule == "" {
+			if err != nil {
+				t.Errorf("%d: expected no error, got: %v", i, err)
+			}
+			continue
+		}
+		ee, ok := errors.AsType[*ExpandRepeatsError](err)
+		if !ok || *ee != (ExpandRepeatsError{Rule: tc.rejectedRule}) {
+			t.Errorf("%d: expected the error of the repeat in %s, got: %v", i, tc.rejectedRule, err)
+		}
+	}
+}
+
 // TestTokenBodySharedWithSyntax is test_token_body_shared_with_syntax in
 // prepare_grammar.rs.
 func TestTokenBodySharedWithSyntax(t *testing.T) {
@@ -563,6 +654,7 @@ func TestPrepareGrammarOnEveryTestGrammar(t *testing.T) {
 		"epsilon_rules",
 		"indirect_recursion_in_transitions",
 		"invisible_start_rule",
+		"nullable_token_in_repeat",
 		"terminal_supertype",
 	}
 	if !slices.Equal(rejected, expected) {

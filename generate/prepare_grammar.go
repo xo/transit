@@ -136,7 +136,7 @@ func PrepareGrammar(g *InputGrammar, diagnostics *[]Diagnostic) (*PreparedGramma
 	if err != nil {
 		return nil, err
 	}
-	if err := expandRepeats(g, extMeta); err != nil {
+	if err := expandRepeats(g, extMeta, lexicalGrammar); err != nil {
 		return nil, err
 	}
 
@@ -375,24 +375,9 @@ func (e *emptyMatches) symbol(symbol Symbol) bool {
 
 // token is EmptyMatches::token.
 //
-// Whether the token's NFA can reach an accept state without consuming a character.
+// Whether the token can match the empty string.
 func (e *emptyMatches) token(index int) bool {
-	e.reached = e.reached[:0]
-	e.reached = append(e.reached, e.lexicalGrammar.Variables[index].StartState)
-	for i := 0; i < len(e.reached); i++ {
-		switch state := &e.lexicalGrammar.Nfa.States[e.reached[i]]; state.Kind {
-		case NfaAccept:
-			return true
-		case NfaSplit:
-			for _, next := range [2]NfaStateID{state.Left, state.Right} {
-				if !slices.Contains(e.reached, next) {
-					e.reached = append(e.reached, next)
-				}
-			}
-		case NfaAdvance, NfaEndOfInput:
-		}
-	}
-	return false
+	return e.lexicalGrammar.TokenMatchesEmpty(index, &e.reached)
 }
 
 // rule is EmptyMatches::rule.
