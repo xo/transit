@@ -93,7 +93,11 @@ func urParseTests(path string) (urTestEntry, error) {
 	if err != nil {
 		return urTestEntry{}, fmt.Errorf("reading the tests in %s: %w", path, err)
 	}
-	return urParseTestContent(name, string(b)), nil
+	entry, err := urParseTestContent(name, string(b))
+	if err != nil {
+		return urTestEntry{}, fmt.Errorf("Error in test file %s: %w", path, err)
+	}
+	return entry, nil
 }
 
 // urParseDelimiterLine is parse_delimiter_line.
@@ -140,16 +144,17 @@ func urAttributeParameter(line, name string) (string, bool) {
 // urParseHeader is parse_header, without the warnings. The corpus tests
 // do not read the expectation, the platform or fail-fast of a test, so it
 // does not keep them.
-func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendingTest, int, bool) {
+func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendingTest, int, bool, error) {
 	_, suffix, ok := urParseDelimiterLine(lines[startLine], '=')
 	if !ok || !urSuffixMatches(firstSuffix, suffix) {
-		return urPendingTest{}, 0, false
+		return urPendingTest{}, 0, false, nil
 	}
 
 	// Collect name and attribute lines until the closing `===` line.
 	testName := ""
 	seenMarker, cst := false, false
 	var languages []string
+	var attributeError error
 
 	lineNum := startLine + 1 // start past opening === line
 	for ; lineNum < len(lines); lineNum++ {
@@ -162,15 +167,19 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		// are allowed as visual separators before a line that starts with `:`
 		// and between markers.
 		if trimmed == "" && !seenMarker && !urNextLineIsMarker(lines[lineNum+1:]) {
-			return urPendingTest{}, 0, false
+			return urPendingTest{}, 0, false, nil
 		}
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
+		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
+			attributeError = fmt.Errorf("Line %d: `%s` does not take a parameter", lineNum+1, head)
 		case head == ":skip":
 			seenMarker = true
 		case head == ":platform":
 			if _, ok := urAttributeParameter(trimmed, ":platform"); ok {
 				seenMarker = true
+			} else {
+				attributeError = fmt.Errorf("Line %d: `%s` takes a non-empty parameter in parentheses", lineNum+1, head)
 			}
 		case head == ":fail-fast":
 			seenMarker = true
@@ -180,6 +189,8 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 			if lang, ok := urAttributeParameter(trimmed, ":language"); ok {
 				seenMarker = true
 				languages = append(languages, lang)
+			} else {
+				attributeError = fmt.Errorf("Line %d: `%s` takes a non-empty parameter in parentheses", lineNum+1, head)
 			}
 		case head == ":cst":
 			seenMarker, cst = true, true
@@ -189,7 +200,13 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 	}
 
 	if lineNum >= len(lines) {
-		return urPendingTest{}, 0, false // No closing `===` line found.
+		return urPendingTest{}, 0, false, nil // No closing `===` line found.
+	}
+
+	// The closing `===` line shows that this block is a header, so its malformed attribute is an
+	// error. A block without a closing line is part of a test body.
+	if attributeError != nil {
+		return urPendingTest{}, 0, false, attributeError
 	}
 
 	if len(languages) == 0 {
@@ -205,7 +222,7 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		},
 		bodyStartLine: lineNum + 1,
 	}
-	return pending, lineNum + 1, true // +1 to consume the closing `===` line
+	return pending, lineNum + 1, true, nil // +1 to consume the closing `===` line
 }
 
 // urNextLineIsMarker reports whether the first line that is not blank
@@ -220,7 +237,7 @@ func urNextLineIsMarker(lines []string) bool {
 }
 
 // urParseTestContent is parse_test_content.
-func urParseTestContent(name, content string) urTestEntry {
+func urParseTestContent(name, content string) (urTestEntry, error) {
 	var children []urTestEntry
 	lines := strings.SplitAfter(content, "\n")
 	if lines[len(lines)-1] == "" {
@@ -240,18 +257,25 @@ func urParseTestContent(name, content string) urTestEntry {
 		if suffix != "" {
 			s = &suffix
 		}
-		if pending, bodyStartLine, ok := urParseHeader(lines, s, i); ok {
+		pending, bodyStartLine, ok, err := urParseHeader(lines, s, i)
+		if err != nil {
+			return urTestEntry{}, err
+		}
+		if ok {
 			firstSuffix, prevTest, lineNum = s, pending, bodyStartLine
 			break
 		}
 	}
 	if lineNum < 0 {
-		return urTestEntry{name: name, children: children}
+		return urTestEntry{name: name, children: children}, nil
 	}
 
 	// Scan for header blocks and build test entries from the bodies between them.
 	for lineNum < len(lines) {
-		pending, bodyStartLine, ok := urParseHeader(lines, firstSuffix, lineNum)
+		pending, bodyStartLine, ok, err := urParseHeader(lines, firstSuffix, lineNum)
+		if err != nil {
+			return urTestEntry{}, err
+		}
 		if !ok {
 			lineNum++
 			continue
@@ -273,7 +297,7 @@ func urParseTestContent(name, content string) urTestEntry {
 		children = append(children, entry)
 	}
 
-	return urTestEntry{name: name, children: children}
+	return urTestEntry{name: name, children: children}, nil
 }
 
 // urBuildTestEntry is build_test_entry.

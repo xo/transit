@@ -1,6 +1,7 @@
 package corpus
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -173,7 +174,11 @@ func Parse(path string) (Entry, error) {
 	if err != nil {
 		return Entry{}, err
 	}
-	return parseTestContent(name, string(content), path), nil
+	entry, err := parseTestContent(name, string(content), path)
+	if err != nil {
+		return Entry{}, fmt.Errorf("Error in test file %s: %w", path, err)
+	}
+	return entry, nil
 }
 
 // StripSexpFields replaces ` word: (` with ` (` throughout the string. It is
@@ -245,16 +250,39 @@ func currentOS() string {
 	return runtime.GOOS
 }
 
+// HeaderError is a malformed attribute in the header of a corpus test.
+//
+// HeaderError is TestHeaderError.
+type HeaderError struct {
+	// Line is the number of the line of the attribute, from 1.
+	Line int
+	// Attribute is the attribute, such as ":skip".
+	Attribute string
+	// Missing is true when the attribute takes a parameter and has none
+	// (MissingParameter), and false when it takes none and has one
+	// (UnexpectedParameter).
+	Missing bool
+}
+
+// Error returns the text of the error.
+func (e *HeaderError) Error() string {
+	if e.Missing {
+		return fmt.Sprintf("Line %d: `%s` takes a non-empty parameter in parentheses", e.Line, e.Attribute)
+	}
+	return fmt.Sprintf("Line %d: `%s` does not take a parameter", e.Line, e.Attribute)
+}
+
 // parseHeader tries to parse a header block (the opening `===`, the name and
 // the markers, and the closing `===`) that starts at lines[startLine]. It
 // returns the header and the index of the line after the closing `===`, and
-// false when lines[startLine] is not a matching `===` delimiter.
+// false when lines[startLine] is not a matching `===` delimiter. It returns
+// an error if the header has a malformed attribute.
 //
 // parseHeader is parse_header.
-func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTest, int, bool) {
+func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTest, int, bool, error) {
 	_, suffix, ok := parseDelimiterLine(lines[startLine], '=')
 	if !ok || !suffixMatches(firstSuffix, suffix) {
-		return pendingTest{}, 0, false
+		return pendingTest{}, 0, false, nil
 	}
 
 	// Collect name and attribute lines until the closing `===` line.
@@ -263,6 +291,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 	var platform *bool
 	failFast, cst := false, false
 	var languages []string
+	var attributeError error
 
 	lineNum := startLine + 1
 	for lineNum < len(lines) {
@@ -275,10 +304,12 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		// are allowed as visual separators before a line that starts with `:`
 		// and between markers.
 		if trimmed == "" && !seenMarker && !nextLineIsMarker(lines[lineNum+1:]) {
-			return pendingTest{}, 0, false
+			return pendingTest{}, 0, false, nil
 		}
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
+		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
+			attributeError = &HeaderError{Line: lineNum + 1, Attribute: head}
 		case head == ":skip":
 			seenMarker, seenSkip = true, true
 		case head == ":platform":
@@ -286,6 +317,8 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 				seenMarker = true
 				p := (platform != nil && *platform) || platforms == currentOS()
 				platform = &p
+			} else {
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Missing: true}
 			}
 		case head == ":fail-fast":
 			seenMarker, failFast = true, true
@@ -295,6 +328,8 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 			if lang, ok := attributeParameter(trimmed, ":language"); ok {
 				seenMarker = true
 				languages = append(languages, lang)
+			} else {
+				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Missing: true}
 			}
 		case head == ":cst":
 			seenMarker, cst = true, true
@@ -308,7 +343,13 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 
 	if lineNum >= len(lines) {
 		// No closing `===` line found.
-		return pendingTest{}, 0, false
+		return pendingTest{}, 0, false, nil
+	}
+
+	// The closing `===` line shows that this block is a header, so its malformed attribute is an
+	// error. A block without a closing line is part of a test body.
+	if attributeError != nil {
+		return pendingTest{}, 0, false, attributeError
 	}
 
 	var expectation Expectation
@@ -339,7 +380,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 	}
 
 	// +1 to consume the closing `===` line
-	return pending, lineNum + 1, true
+	return pending, lineNum + 1, true, nil
 }
 
 // nextLineIsMarker reports whether the first line that is not blank starts
@@ -370,10 +411,11 @@ func attributeParameter(line, name string) (string, bool) {
 	return s, true
 }
 
-// parseTestContent splits the content of a corpus file into its tests.
+// parseTestContent splits the content of a corpus file into its tests. It
+// returns an error if a header has a malformed attribute.
 //
 // parseTestContent is parse_test_content.
-func parseTestContent(name, content, filePath string) Entry {
+func parseTestContent(name, content, filePath string) (Entry, error) {
 	var children []Entry
 	lines := strings.SplitAfter(content, "\n")
 	if lines[len(lines)-1] == "" {
@@ -393,18 +435,25 @@ func parseTestContent(name, content, filePath string) Entry {
 		if suffix != "" {
 			s = &suffix
 		}
-		if pending, bodyStartLine, ok := parseHeader(lines, s, i); ok {
+		pending, bodyStartLine, ok, err := parseHeader(lines, s, i)
+		if err != nil {
+			return Entry{}, err
+		}
+		if ok {
 			firstSuffix, prevTest, lineNum = s, pending, bodyStartLine
 			break
 		}
 	}
 	if lineNum < 0 {
-		return Entry{Name: name, Children: children, IsGroup: true, FilePath: filePath}
+		return Entry{Name: name, Children: children, IsGroup: true, FilePath: filePath}, nil
 	}
 
 	// Scan for header blocks and build test entries from the bodies between them.
 	for lineNum < len(lines) {
-		pending, bodyStartLine, ok := parseHeader(lines, firstSuffix, lineNum)
+		pending, bodyStartLine, ok, err := parseHeader(lines, firstSuffix, lineNum)
+		if err != nil {
+			return Entry{}, err
+		}
 		if !ok {
 			lineNum++
 			continue
@@ -426,7 +475,7 @@ func parseTestContent(name, content, filePath string) Entry {
 		children = append(children, entry)
 	}
 
-	return Entry{Name: name, Children: children, IsGroup: true, FilePath: filePath}
+	return Entry{Name: name, Children: children, IsGroup: true, FilePath: filePath}, nil
 }
 
 // buildTestEntry builds a single test entry from the body lines between a

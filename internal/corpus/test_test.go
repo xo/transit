@@ -1,6 +1,7 @@
 package corpus
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -32,7 +33,10 @@ func defaultAttributes() Attributes {
 // checkContent parses content and compares its tests with want.
 func checkContent(t *testing.T, content string, want []example) {
 	t.Helper()
-	entry := parseTestContent("the-filename", strings.TrimSpace(content), "")
+	entry, err := parseTestContent("the-filename", strings.TrimSpace(content), "")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if entry.Name != "the-filename" || !entry.IsGroup {
 		t.Fatalf("the group is %q, group %t", entry.Name, entry.IsGroup)
 	}
@@ -256,7 +260,7 @@ code with ----
 
 // TestParseTestAttributes checks the markers after the name of a test.
 func TestParseTestAttributes(t *testing.T) {
-	entry := parseTestContent("f", `==========
+	entry, err := parseTestContent("f", `==========
 Skipped
 :skip
 :error
@@ -276,6 +280,9 @@ b
 ---
 (b)
 `, "")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(entry.Children) != 2 {
 		t.Fatalf("found %d tests, want 2", len(entry.Children))
 	}
@@ -348,6 +355,39 @@ func TestAttributeParameter(t *testing.T) {
 	} {
 		if got, ok := attributeParameter(c.line, ":language"); got != c.want || ok != c.ok {
 			t.Errorf("attributeParameter(%q) = %q, %t, want %q, %t", c.line, got, ok, c.want, c.ok)
+		}
+	}
+}
+
+// TestParseTestWithMalformedMarkers is test_parse_test_with_malformed_markers.
+func TestParseTestWithMalformedMarkers(t *testing.T) {
+	for _, c := range []struct {
+		content string
+		want    HeaderError
+	}{
+		{`
+==========
+Skip with a parameter
+:skip(windows)
+==========
+a
+---
+(b)
+`, HeaderError{Line: 3, Attribute: ":skip"}},
+		{`
+==========
+Language without a parameter
+:language()
+==========
+a
+---
+(b)
+`, HeaderError{Line: 3, Attribute: ":language", Missing: true}},
+	} {
+		_, err := parseTestContent("the-filename", strings.TrimSpace(c.content), "")
+		var got *HeaderError
+		if !errors.As(err, &got) || *got != c.want {
+			t.Errorf("parseTestContent returns the error %v, want %v", err, &c.want)
 		}
 	}
 }
