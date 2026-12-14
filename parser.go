@@ -1054,12 +1054,12 @@ func (p *Parser) selectTree(left, right subtree) bool {
 	switch comparison {
 	case -1:
 		if p.logging {
-			p.logf("select_earlier symbol:%s, over_symbol:%s", p.treeName(left), p.treeName(right))
+			p.logf("select_existing_earlier symbol:%s, over_symbol:%s", p.treeName(left), p.treeName(right))
 		}
 		return false
 	case 1:
 		if p.logging {
-			p.logf("select_earlier symbol:%s, over_symbol:%s", p.treeName(right), p.treeName(left))
+			p.logf("select_new_earlier symbol:%s, over_symbol:%s", p.treeName(right), p.treeName(left))
 		}
 		return true
 	default:
