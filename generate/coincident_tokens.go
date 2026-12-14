@@ -12,10 +12,6 @@ import "encoding/binary"
 //
 // CoincidentTokenIndex is CoincidentTokenIndex.
 type CoincidentTokenIndex struct {
-	// containsBits is a flat bitset for fast Contains checks. Bit a*n+b is
-	// the pair (a, b). Both (a, b) and (b, a) are set, so no min/max
-	// normalization is needed.
-	containsBits []uint64
 	// withoutWordBits is a flat bitset for fast
 	// AllCoincidentStatesHaveWord checks. Bit (a, b) is set if tokens a and
 	// b are coincident in some parse state where the word token of the
@@ -25,8 +21,9 @@ type CoincidentTokenIndex struct {
 	// rowBits holds a bitset for each token, aligned to words, for the
 	// intersection checks. Row a spans rowBits[a*rowWords : (a+1)*rowWords].
 	// Bit b is set if tokens a and b are coincident in some parse state.
-	rowBits []uint64
-	n       int
+	rowBits  []uint64
+	rowWords int
+	n        int
 }
 
 // NewCoincidentTokenIndex returns the index of the tokens that are coincident
@@ -41,7 +38,7 @@ func NewCoincidentTokenIndex(table *ParseTable, lexicalGrammar *LexicalGrammar, 
 	rowWords := (n + 63) / 64
 	result := &CoincidentTokenIndex{
 		n:               n,
-		containsBits:    make([]uint64, (n*n+63)/64),
+		rowWords:        rowWords,
 		withoutWordBits: make([]uint64, (n*n+63)/64),
 		rowBits:         make([]uint64, n*rowWords),
 	}
@@ -88,17 +85,12 @@ func NewCoincidentTokenIndex(table *ParseTable, lexicalGrammar *LexicalGrammar, 
 		for i, a := range terminalIndices {
 			for _, b := range terminalIndices[i:] {
 				a, b := int(a), int(b)
-				// Set both (a,b) and (b,a) bits so Contains needs no
-				// min/max normalization.
-				ab := a*n + b
-				ba := b*n + a
-				result.containsBits[ab/64] |= 1 << (ab % 64)
-				result.containsBits[ba/64] |= 1 << (ba % 64)
 				if !hasWord {
+					ab := a*n + b
+					ba := b*n + a
 					result.withoutWordBits[ab/64] |= 1 << (ab % 64)
 					result.withoutWordBits[ba/64] |= 1 << (ba % 64)
 				}
-				// Also populate the word-aligned row bitsets.
 				result.rowBits[a*rowWords+b/64] |= 1 << (b % 64)
 				result.rowBits[b*rowWords+a/64] |= 1 << (a % 64)
 			}
@@ -122,6 +114,6 @@ func (idx *CoincidentTokenIndex) AllCoincidentStatesHaveWord(a, b TerminalIndex)
 //
 // Contains is CoincidentTokenIndex::contains.
 func (idx *CoincidentTokenIndex) Contains(a, b TerminalIndex) bool {
-	bitIndex := int(a)*idx.n + int(b)
-	return idx.containsBits[bitIndex/64]&(1<<(bitIndex%64)) != 0
+	word := int(a)*idx.rowWords + int(b)/64
+	return idx.rowBits[word]&(1<<(int(b)%64)) != 0
 }
