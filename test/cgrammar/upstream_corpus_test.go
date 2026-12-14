@@ -106,15 +106,7 @@ func urParseDelimiterLine(line string, c byte) (int, string, bool) {
 	if n < 3 {
 		return 0, "", false
 	}
-	return n, strings.TrimRight(line[n:], "\r\n"), true
-}
-
-// urSuffixMatches is suffix_matches.
-func urSuffixMatches(firstSuffix *string, suffix string) bool {
-	if firstSuffix == nil {
-		return suffix == ""
-	}
-	return suffix != "" && *firstSuffix == suffix
+	return n, strings.TrimRightFunc(line[n:], unicode.IsSpace), true
 }
 
 // urTrimEnd is str::trim_end.
@@ -144,9 +136,9 @@ func urAttributeParameter(line, name string) (string, bool) {
 // urParseHeader is parse_header, without the warnings. The corpus tests
 // do not read the expectation, the platform or fail-fast of a test, so it
 // does not keep them.
-func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendingTest, int, bool, error) {
+func urParseHeader(lines []string, firstSuffix string, startLine int) (urPendingTest, int, bool, error) {
 	_, suffix, ok := urParseDelimiterLine(lines[startLine], '=')
-	if !ok || !urSuffixMatches(firstSuffix, suffix) {
+	if !ok || suffix != firstSuffix {
 		return urPendingTest{}, 0, false, nil
 	}
 
@@ -158,7 +150,7 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 
 	lineNum := startLine + 1 // start past opening === line
 	for ; lineNum < len(lines); lineNum++ {
-		if _, closingSuffix, ok := urParseDelimiterLine(lines[lineNum], '='); ok && urSuffixMatches(firstSuffix, closingSuffix) {
+		if _, closingSuffix, ok := urParseDelimiterLine(lines[lineNum], '='); ok && closingSuffix == firstSuffix {
 			break
 		}
 		trimmed := strings.TrimRightFunc(lines[lineNum], unicode.IsSpace)
@@ -254,7 +246,7 @@ func urParseTestContent(name, content string) (urTestEntry, error) {
 	}
 
 	// The first header in the file sets the suffix that every header and divider must carry.
-	var firstSuffix *string
+	var firstSuffix string
 	var prevTest urPendingTest
 	lineNum := -1
 	for i, line := range lines {
@@ -262,16 +254,12 @@ func urParseTestContent(name, content string) (urTestEntry, error) {
 		if !ok {
 			continue
 		}
-		var s *string
-		if suffix != "" {
-			s = &suffix
-		}
-		pending, bodyStartLine, ok, err := urParseHeader(lines, s, i)
+		pending, bodyStartLine, ok, err := urParseHeader(lines, suffix, i)
 		if err != nil {
 			return urTestEntry{}, err
 		}
 		if ok {
-			firstSuffix, prevTest, lineNum = s, pending, bodyStartLine
+			firstSuffix, prevTest, lineNum = suffix, pending, bodyStartLine
 			break
 		}
 	}
@@ -314,12 +302,12 @@ func urParseTestContent(name, content string) (urTestEntry, error) {
 }
 
 // urBuildTestEntry is build_test_entry.
-func urBuildTestEntry(bodyLines []string, firstSuffix *string, pending urPendingTest) (urTestEntry, error) {
+func urBuildTestEntry(bodyLines []string, firstSuffix string, pending urPendingTest) (urTestEntry, error) {
 	// Find the longest `---` divider line in the body whose suffix matches.
 	dividerLine := -1
 	bestTotalLen := 0
 	for j, line := range bodyLines {
-		if n, suffix, ok := urParseDelimiterLine(line, '-'); ok && urSuffixMatches(firstSuffix, suffix) {
+		if n, suffix, ok := urParseDelimiterLine(line, '-'); ok && suffix == firstSuffix {
 			totalLen := n + len(suffix)
 			// For ties prefer the later candidate, as an earlier same-length
 			// `---` is a literal in the input.

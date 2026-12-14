@@ -20,7 +20,8 @@ import (
 
 // parseDelimiterLine reports whether a line is 3 or more repetitions of c
 // followed by an optional suffix. It returns the number of repetitions and
-// the suffix, which is empty when there is none.
+// the part after the repeated characters without trailing whitespace, which
+// is empty when there is none. An empty suffix is None upstream.
 //
 // parseDelimiterLine is parse_delimiter_line.
 func parseDelimiterLine(line string, c byte) (int, string, bool) {
@@ -28,7 +29,7 @@ func parseDelimiterLine(line string, c byte) (int, string, bool) {
 	if delimLen < 3 {
 		return 0, "", false
 	}
-	suffix := strings.TrimRight(line[delimLen:], "\r\n")
+	suffix := strings.TrimRightFunc(line[delimLen:], unicode.IsSpace)
 	return delimLen, suffix, true
 }
 
@@ -220,17 +221,6 @@ func isWordByte(r rune) bool {
 	return r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
 }
 
-// suffixMatches reports whether the suffix of a delimiter line matches the
-// first suffix of the file.
-//
-// suffixMatches is suffix_matches.
-func suffixMatches(firstSuffix *string, suffix string) bool {
-	if firstSuffix == nil {
-		return suffix == ""
-	}
-	return suffix != "" && *firstSuffix == suffix
-}
-
 // pendingTest is the header of a test, kept while the scan looks for the end
 // of its body.
 //
@@ -319,9 +309,9 @@ func (e *FileError) Error() string {
 // after its attributes that is not one.
 //
 // parseHeader is parse_header.
-func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTest, int, bool, error) {
+func parseHeader(lines []string, firstSuffix string, startLine int) (pendingTest, int, bool, error) {
 	_, suffix, ok := parseDelimiterLine(lines[startLine], '=')
-	if !ok || !suffixMatches(firstSuffix, suffix) {
+	if !ok || suffix != firstSuffix {
 		return pendingTest{}, 0, false, nil
 	}
 
@@ -335,7 +325,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 
 	lineNum := startLine + 1
 	for lineNum < len(lines) {
-		if _, closingSuffix, ok := parseDelimiterLine(lines[lineNum], '='); ok && suffixMatches(firstSuffix, closingSuffix) {
+		if _, closingSuffix, ok := parseDelimiterLine(lines[lineNum], '='); ok && closingSuffix == firstSuffix {
 			break
 		}
 		trimmed := strings.TrimRightFunc(lines[lineNum], unicode.IsSpace)
@@ -469,7 +459,7 @@ func parseTestContent(name, content, filePath string) (Entry, error) {
 	}
 
 	// The first header in the file sets the suffix that every header and divider must carry.
-	var firstSuffix *string
+	var firstSuffix string
 	var prevTest pendingTest
 	lineNum := -1
 	for i, line := range lines {
@@ -477,16 +467,12 @@ func parseTestContent(name, content, filePath string) (Entry, error) {
 		if !ok {
 			continue
 		}
-		var s *string
-		if suffix != "" {
-			s = &suffix
-		}
-		pending, bodyStartLine, ok, err := parseHeader(lines, s, i)
+		pending, bodyStartLine, ok, err := parseHeader(lines, suffix, i)
 		if err != nil {
 			return Entry{}, err
 		}
 		if ok {
-			firstSuffix, prevTest, lineNum = s, pending, bodyStartLine
+			firstSuffix, prevTest, lineNum = suffix, pending, bodyStartLine
 			break
 		}
 	}
@@ -534,12 +520,12 @@ func parseTestContent(name, content, filePath string) (Entry, error) {
 // body has no `---` divider.
 //
 // buildTestEntry is build_test_entry.
-func buildTestEntry(bodyLines []string, firstSuffix *string, pending pendingTest) (Entry, error) {
+func buildTestEntry(bodyLines []string, firstSuffix string, pending pendingTest) (Entry, error) {
 	// Find the longest `---` divider line in the body whose suffix matches.
 	dividerLine := -1
 	bestTotalLen := 0
 	for j, line := range bodyLines {
-		if delimLen, suffix, ok := parseDelimiterLine(line, '-'); ok && suffixMatches(firstSuffix, suffix) {
+		if delimLen, suffix, ok := parseDelimiterLine(line, '-'); ok && suffix == firstSuffix {
 			totalLen := delimLen + len(suffix)
 			// For ties prefer the later candidate, as an earlier same-length
 			// `---` is a literal in the input.

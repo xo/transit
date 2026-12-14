@@ -216,6 +216,15 @@ func TestParseTestContentHeaderLines(t *testing.T) {
 	}
 }
 
+// TestParseTestContentWithTrailingWhitespaceInSuffixes makes sure that the
+// trailing whitespace of a suffix does not count. Upstream adds no test.
+func TestParseTestContentWithTrailingWhitespaceInSuffixes(t *testing.T) {
+	checkContent(t, "===|||  \nFirst\n===|||\na\n---|||\t\n(a)\n\n===|||\nSecond\n===||| \r\nb\n---|||\n(b)", []example{
+		{"First", "a", "(a)", nil},
+		{"Second", "b", "(b)", nil},
+	})
+}
+
 func TestParseTestContentWithTiedDividerLength(t *testing.T) {
 	checkContent(t, `
 ==========
