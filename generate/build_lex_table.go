@@ -61,12 +61,18 @@ func BuildLexTable(
 		keywordLexTable = builder.table
 	}
 
-	var emptyTokens TokenSet
+	var emptyTokens, tokensAfterSeparators TokenSet
 	var reached []NfaStateID
-	for i := range lexicalGrammar.Variables {
+	for i, variable := range lexicalGrammar.Variables {
 		if lexicalGrammar.TokenMatchesEmpty(i, &reached) {
 			emptyTokens.Insert(TerminalSymbol(i))
 		}
+		if canSkipSeparators(lexicalGrammar, variable.StartState, &reached) {
+			tokensAfterSeparators.Insert(TerminalSymbol(i))
+		}
+	}
+	if canSkipSeparators(lexicalGrammar, lexicalGrammar.EOFStartState, &reached) {
+		tokensAfterSeparators.Insert(SymbolEndValue)
 	}
 
 	type tokenSetStates struct {
@@ -102,7 +108,7 @@ func BuildLexTable(
 		didMerge := false
 		for e := range parseStateIDsByTokenSet {
 			entry := &parseStateIDsByTokenSet[e]
-			if mergeTokenSet(&entry.tokens, &tokens, &emptyTokens, tokenConflictMap, coincidentTokenIndex) {
+			if mergeTokenSet(&entry.tokens, &tokens, &emptyTokens, &tokensAfterSeparators, tokenConflictMap, coincidentTokenIndex) {
 				didMerge = true
 				entry.parseStateIDs = append(entry.parseStateIDs, uint32(i))
 				break
@@ -548,9 +554,12 @@ func checkTokenConflicts(
 //     other tokens of set.
 //   - set has such a token and would gain End, which the lexer returns
 //     instead of it at the end of input.
+//   - set has such a token and would gain separators. With separators, the
+//     lexer prefers that token over the other tokens of set of the same
+//     precedence.
 //
 // emptyTokensPreventMerge is empty_tokens_prevent_merge.
-func emptyTokensPreventMerge(set, other, emptyTokens *TokenSet) bool {
+func emptyTokensPreventMerge(set, other, emptyTokens, tokensAfterSeparators *TokenSet) bool {
 	setWords := set.TerminalWords()
 	otherWords := other.TerminalWords()
 	gainsEmpty, hasEmpty := false, false
@@ -558,7 +567,61 @@ func emptyTokensPreventMerge(set, other, emptyTokens *TokenSet) bool {
 		gainsEmpty = gainsEmpty || wordAt(otherWords, i)&empty&^wordAt(setWords, i) != 0
 		hasEmpty = hasEmpty || wordAt(setWords, i)&empty != 0
 	}
-	return gainsEmpty || (hasEmpty && other.Contains(SymbolEndValue) && !set.Contains(SymbolEndValue))
+	if gainsEmpty {
+		return true
+	}
+	if !hasEmpty {
+		return false
+	}
+	gainsEnd := other.Contains(SymbolEndValue) && !set.Contains(SymbolEndValue)
+	gainsSeparators := hasSeparators(other, tokensAfterSeparators) &&
+		!hasSeparators(set, tokensAfterSeparators)
+	return gainsEnd || gainsSeparators
+}
+
+// hasSeparators reports whether the lexer can skip separators before a token
+// in set.
+//
+// hasSeparators is has_separators.
+func hasSeparators(set, tokensAfterSeparators *TokenSet) bool {
+	if set.Contains(SymbolEndValue) && tokensAfterSeparators.Contains(SymbolEndValue) {
+		return true
+	}
+	afterWords := tokensAfterSeparators.TerminalWords()
+	for i, setWord := range set.TerminalWords() {
+		if i >= len(afterWords) {
+			break
+		}
+		if setWord&afterWords[i] != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// canSkipSeparators reports whether the lexer can skip a separator from
+// start, which is the same as the NFA reaching the advance state of a
+// separator without consuming a character. reached is scratch space.
+//
+// canSkipSeparators is can_skip_separators.
+func canSkipSeparators(grammar *LexicalGrammar, start NfaStateID, reached *[]NfaStateID) bool {
+	*reached = append((*reached)[:0], start)
+	for i := 0; i < len(*reached); i++ {
+		switch state := &grammar.Nfa.States[(*reached)[i]]; state.Kind {
+		case NfaAdvance:
+			if state.IsSep {
+				return true
+			}
+		case NfaSplit:
+			for _, next := range [2]NfaStateID{state.Left, state.Right} {
+				if !slices.Contains(*reached, next) {
+					*reached = append(*reached, next)
+				}
+			}
+		case NfaAccept, NfaEndOfInput:
+		}
+	}
+	return false
 }
 
 // mergeTokenSet adds the tokens of other to tokens and returns true, unless a
@@ -571,11 +634,12 @@ func mergeTokenSet(
 	tokens *TokenSet,
 	other *TokenSet,
 	emptyTokens *TokenSet,
+	tokensAfterSeparators *TokenSet,
 	tokenConflictMap *TokenConflictMap,
 	coincidentTokenIndex *CoincidentTokenIndex,
 ) bool {
-	if emptyTokensPreventMerge(tokens, other, emptyTokens) ||
-		emptyTokensPreventMerge(other, tokens, emptyTokens) {
+	if emptyTokensPreventMerge(tokens, other, emptyTokens, tokensAfterSeparators) ||
+		emptyTokensPreventMerge(other, tokens, emptyTokens, tokensAfterSeparators) {
 		return false
 	}
 
