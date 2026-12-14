@@ -246,11 +246,11 @@ d4b3ee498957c77984a18d537f7db8b4fd63615a	2026-12-05	ported		fix(cli): start late
 7461b94537ec168bb11243db6cf96129fdc9d585	2026-12-05	ported		fix(cli): warn about malformed `:language` and `:platform` attributes
 eb19d1fc2a846c66c0a77824a60af59328b7bfe0	2026-12-05	ported		fix(cli): reject malformed attributes in corpus test headers
 b78c239702f5a241b299695435681b9329c20d49	2026-12-05	ported		fix(cli): reject unknown attributes in corpus test headers
-124c965e26262bde29f7348fae0d183843bf6dd9	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
-3f80f4e9231942bd927442cb960a91f8c5ff4c9e	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
-06d524d7fbe447971cfc4d0e7c59d857af5c7a65	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
-a9dd42fbc8ee0ee9802cb1eae75e2a9a47c4e728	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
-a8ac452bd41222d6f6f71c94eeee459068c3c237	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
+124c965e26262bde29f7348fae0d183843bf6dd9	2026-12-05	not-applicable		changes only `test --update` and the suffix that it writes in crates/cli/src/test.rs, which transit does not port (D41)
+3f80f4e9231942bd927442cb960a91f8c5ff4c9e	2026-12-05	not-applicable		changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
+06d524d7fbe447971cfc4d0e7c59d857af5c7a65	2026-12-05	not-applicable		changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
+a9dd42fbc8ee0ee9802cb1eae75e2a9a47c4e728	2026-12-05	not-applicable		changes the language that run_tests sets after a :language test. The corpus test of transit runs a case in the package of its language and never sets another language on its parser (D83)
+a8ac452bd41222d6f6f71c94eeee459068c3c237	2026-12-05	not-applicable		changes only the groups of the report of run_tests in crates/cli/src/test.rs, which transit does not port (D41)
 daf7c4daf81283c66671d3c5af5eea6688bb040d	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
 ab5edc5d6ed19c08478fbc76897e67260a8254a2	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
 cc37913c1b00463b31e3a6744a8a9b45210c3704	2026-12-05	pending		port in phase 6: test/fixtures/test_grammars/named_precedences/corpus.txt
