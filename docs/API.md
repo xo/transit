@@ -636,6 +636,11 @@ func (l Layer) StatesAt(ctx context.Context, p *transit.Parser, offset int) ([]t
 func (c *Config) Layers(ctx context.Context, p *transit.Parser, src []byte,
 	lookup func(name string) (*Config, bool), opts ...Option) ([]Layer, error)
 
+// LayersInput is Layers for a text that in gives in chunks, such as the
+// chunks of a rope (D156).
+func (c *Config) LayersInput(ctx context.Context, p *transit.Parser, in transit.Input,
+	lookup func(name string) (*Config, bool), opts ...Option) ([]Layer, error)
+
 // Option changes what Layers does. It is an API that upstream does not have.
 type Option func(*options)
 
@@ -659,6 +664,12 @@ layers with the layers of `crates/highlight` (D71). The layers come sorted by
 the start of their first range, then by depth, so the root layer comes first.
 D72 holds the rest of the rules: the skips, the errors and the faults of
 upstream that the port keeps.
+
+`LayersInput` ports the `HighlightSource` of upstream, which gives the text
+in chunks (D156). It takes a `transit.Input`, as `Parser.ParseInput` does.
+The parse of each layer reads the chunks. The queries take the text as one
+slice, so `LayersInput` reads the whole text once into a new slice, and the
+`Text` of each layer is that slice.
 
 usql finds the layer at the cursor, and asks it for the node there:
 

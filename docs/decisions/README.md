@@ -90,7 +90,7 @@ An open question is not a decision. It goes at the end of
 | [D69](D069-the-neovim-dialect-waits-for-the-tier-1-grammars.md) | The Neovim dialect of queries waits for the tier 1 grammars | Decided, amends D55 |
 | [D70](D070-statesat-stops-before-the-first-token-after-the-offset.md) | StatesAt stops before the first token that ends after the offset | Decided |
 | [D71](D071-inject-takes-utf-8-and-a-rust-oracle-tests-it.md) | The package inject takes UTF-8, and a Rust oracle tests it | Decided |
-| [D72](D072-the-api-of-inject-gives-every-layer-at-once.md) | The API of inject gives every layer at once | Decided, amended by D153 |
+| [D72](D072-the-api-of-inject-gives-every-layer-at-once.md) | The API of inject gives every layer at once | Decided, amended by D153 and D156 |
 | [D73](D073-the-measurements-of-the-prototype.md) | The measurements of the prototype of phase 3 | Decided |
 | [D74](D074-the-go-backend-writes-literal-tables-and-a-lexer-as-data.md) | The Go backend writes literal tables and a lexer as data | Decided, amended by D121 |
 | [D75](D075-phase-4-starts-before-the-review-of-api-md.md) | Phase 4 starts before the review of API.md | Decided |
@@ -174,3 +174,4 @@ An open question is not a decision. It goes at the end of
 | [D153](D153-the-sql-grammars-inject-embedded-code.md) | The SQL grammars inject embedded code | Decided, amends D72 |
 | [D154](D154-the-go-backend-compresses-its-tables.md) | The Go backend compresses its tables | Decided, amends D121 |
 | [D155](D155-xo-writes-small-grammars-for-five-languages-of-usql.md) | xo writes small grammars for five languages of usql | Decided, amends D21, D23, D106, D107, D113, D124 and D125 |
+| [D156](D156-inject-ports-two-features-of-the-highlighter.md) | inject ports two features of the highlighter | Decided, amends D72 |

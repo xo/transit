@@ -44,12 +44,12 @@ func WithReplacer(r Replacer) Option {
 
 // replaced returns the text that the layer of the language name over ranges
 // parses: src, with the replacements of the replacer for the nodes of
-// parent that the ranges hold. It returns src when nothing is replaced, and
-// a copy of src when something is. A replacement whose length is not the
-// length of its node is an error.
-func (b *builder) replaced(name string, parent *transit.Tree, ranges []transit.Range) ([]byte, error) {
+// parent that the ranges hold. It returns src and false when nothing is
+// replaced, and a copy of src and true when something is. A replacement
+// whose length is not the length of its node is an error.
+func (b *builder) replaced(name string, parent *transit.Tree, ranges []transit.Range) ([]byte, bool, error) {
 	if b.replacer == nil || parent == nil {
-		return b.src, nil
+		return b.src, false, nil
 	}
 	text, copied := b.src, false
 	c := parent.Walk()
@@ -62,7 +62,7 @@ func (b *builder) replaced(name string, parent *transit.Tree, ranges []transit.R
 		}
 		if ok {
 			if len(replacement) != n.EndByte()-n.StartByte() {
-				return nil, fmt.Errorf("replacing the node %s at byte %d in the layer of %s: the text has %d bytes, and the node has %d",
+				return nil, false, fmt.Errorf("replacing the node %s at byte %d in the layer of %s: the text has %d bytes, and the node has %d",
 					n.Kind(), n.StartByte(), name, len(replacement), n.EndByte()-n.StartByte())
 			}
 			if !copied {
@@ -75,7 +75,7 @@ func (b *builder) replaced(name string, parent *transit.Tree, ranges []transit.R
 		}
 		for !c.GotoNextSibling() {
 			if !c.GotoParent() {
-				return text, nil
+				return text, copied, nil
 			}
 		}
 	}

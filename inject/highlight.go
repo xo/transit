@@ -1,6 +1,7 @@
 package inject
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"fmt"
@@ -154,23 +155,36 @@ const endOfInput = min(math.MaxInt, math.MaxUint32)
 // part of the Iterator of HighlightIter for each layer, as Highlighter::highlight
 // does when its events are read to the end.
 func (c *Config) Layers(ctx context.Context, p *transit.Parser, src []byte, lookup func(name string) (*Config, bool), opts ...Option) ([]Layer, error) {
+	return c.layers(ctx, &builder{p: p, src: src, lookup: lookup}, opts)
+}
+
+// LayersInput is Layers for a text that in gives in chunks, such as the
+// chunks of a rope, as transit.Parser.ParseInput takes it (D156). The text
+// is UTF-8. The parse of each layer reads the chunks of in, as upstream
+// does. The queries take the text as one slice, so LayersInput reads the
+// whole text once into a new slice, and the Text of each layer is that
+// slice, or a copy of it with the replacements of WithReplacer.
+//
+// LayersInput is Highlighter::highlight with a HighlightSource of upstream.
+func (c *Config) LayersInput(ctx context.Context, p *transit.Parser, in transit.Input, lookup func(name string) (*Config, bool), opts ...Option) ([]Layer, error) {
+	return c.layers(ctx, &builder{p: p, in: in, src: sourceText(in), lookup: lookup}, opts)
+}
+
+// layers holds the code of Layers and LayersInput. b holds the parser, the
+// text and the lookup.
+func (c *Config) layers(ctx context.Context, b *builder, opts []Option) ([]Layer, error) {
 	// Clearing the ranges gives the parser its default range, which it
 	// always takes.
-	defer p.SetIncludedRanges(nil)
+	defer b.p.SetIncludedRanges(nil)
 
 	var o options
 	for _, opt := range opts {
 		opt(&o)
 	}
-	b := &builder{
-		p:              p,
-		src:            src,
-		lookup:         lookup,
-		replacer:       o.replacer,
-		offset:         o.offset,
-		capturesCursor: transit.NewQueryCursor(),
-		matchesCursor:  transit.NewQueryCursor(),
-	}
+	b.replacer = o.replacer
+	b.offset = o.offset
+	b.capturesCursor = transit.NewQueryCursor()
+	b.matchesCursor = transit.NewQueryCursor()
 	layers, err := b.newLayer(ctx, "", false, c, c.languageName, 0, nil, []transit.Range{{
 		StartByte:  0,
 		StartPoint: transit.Point{Row: 0, Column: 0},
@@ -201,10 +215,37 @@ func (c *Config) Layers(ctx context.Context, p *transit.Parser, src []byte, look
 	return layers, nil
 }
 
+// sourceText returns the whole text that in gives, in a new slice. The
+// parser keeps a chunk of an Input only until it reads the next one, so the
+// chunks are always copied.
+//
+// sourceText is source_bytes over the whole text.
+func sourceText(in transit.Input) []byte {
+	var text []byte
+	var at transit.Point
+	for {
+		chunk := in.ReadAt(len(text), at)
+		if len(chunk) == 0 {
+			return text
+		}
+		text = append(text, chunk...)
+		if i := bytes.LastIndexByte(chunk, '\n'); i >= 0 {
+			at.Row += bytes.Count(chunk, []byte{'\n'})
+			at.Column = len(chunk) - i - 1
+		} else {
+			at.Column += len(chunk)
+		}
+	}
+}
+
 // builder holds what the functions of Layers share: the parser, the text,
 // the lookup and the query cursors of the Highlighter of upstream.
 type builder struct {
-	p      *transit.Parser
+	p *transit.Parser
+	// in gives the text in chunks to the parse of a layer, for LayersInput,
+	// or it is nil.
+	in transit.Input
+	// src is the whole text, which the queries match.
 	src    []byte
 	lookup func(name string) (*Config, bool)
 	// replacer is the replacer of WithReplacer, or nil.
@@ -267,11 +308,17 @@ func (b *builder) newLayer(
 			if err := b.p.SetLanguage(config.language); err != nil {
 				return nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
 			}
-			text, err := b.replaced(name, parent, ranges)
+			text, replaced, err := b.replaced(name, parent, ranges)
 			if err != nil {
 				return nil, err
 			}
-			tree, err := b.p.Parse(ctx, text, nil)
+			var tree *transit.Tree
+			if b.in != nil && !replaced {
+				// The parse reads the chunks, as the read of upstream does.
+				tree, err = b.p.ParseInput(ctx, b.in, transit.EncodingUTF8, nil)
+			} else {
+				tree, err = b.p.Parse(ctx, text, nil)
+			}
 			if err != nil {
 				return nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
 			}

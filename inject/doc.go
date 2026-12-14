@@ -9,7 +9,7 @@
 // is not ported. Upstream has no public API for this part, so D72 sets the
 // API: NewConfig compiles the injection query of a language, and
 // Config.Layers gives every layer of a text at once. The text is UTF-8
-// (D71).
+// (D71). Config.LayersInput takes the text in chunks (D156).
 //
 // WithReplacer, Layer.Text and Layer.StatesAt are APIs that upstream does
 // not have (D28, D101, D111). They let a consumer such as usql replace the

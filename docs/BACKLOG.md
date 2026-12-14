@@ -89,26 +89,6 @@ maximal subpart of the Unicode standard, which ICU follows, and they test the
 UTF-16 decoders case by case. Add the comparison with `U8_NEXT` and
 `U16_NEXT` of C when the test module can call the decoders of the runtime.
 
-### Decide on two features of the highlighter of upstream
-
-Two upstream commits add features to `Highlighter::highlight` in
-`crates/highlight/src/highlight.rs`. The package `inject` ports that code
-(D27, D72), but each feature needs a new exported API in `inject`. The ledger
-keeps the two commits `pending` until the maintainers decide:
-
-1. `01096290` takes the text as a `HighlightSource`, which gives the text in
-   chunks, such as the chunks of a rope. `Config.Layers` takes the text as
-   one `[]byte`. A port needs a way to give `Layers` the text in chunks, and
-   the root package has `ParseInput` for the parse.
-2. `f1e30415` takes a tree that is already parsed, and uses it in place of
-   the parse of the root layer. The included ranges of the tree also bound
-   the injections. A port needs an option of `Layers` that takes the tree.
-   Upstream returns the new error `LanguageMismatch` when the language of
-   the tree is not the language of the configuration.
-
-For a text in one slice and no tree, neither commit changes the layers.
-The oracle of `inject` in `test/injectoracle` builds with both commits.
-
 ## The grammars
 
 ### Finish the queries of the PostgreSQL grammar

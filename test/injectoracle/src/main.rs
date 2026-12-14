@@ -1,12 +1,12 @@
 //! The Rust oracle of D71. It reads the languages, the name of the root
-//! language and a text as JSON on stdin. It highlights the text with the
-//! highlighter of upstream, and it prints each layer that the highlighter
-//! builds as JSON on stdout, in the order of D72.
+//! language, a text and the length of its chunks as JSON on stdin. It
+//! highlights the text with the highlighter of upstream, and it prints each
+//! layer that the highlighter builds as JSON on stdout, in the order of D72.
 
 use std::{
     cell::RefCell,
     io::{self, Read, Write},
-    process,
+    ops, process,
 };
 
 use serde::{Deserialize, Serialize};
@@ -17,7 +17,7 @@ mod highlight {
     include!(concat!(env!("OUT_DIR"), "/highlight.rs"));
 }
 
-use highlight::{HighlightConfiguration, Highlighter};
+use highlight::{HighlightConfiguration, HighlightSource, Highlighter};
 
 /// A language of the input.
 #[derive(Deserialize)]
@@ -34,6 +34,10 @@ struct Input {
     languages: Vec<LanguageInput>,
     root: String,
     source: String,
+    /// The least length of a chunk of the source, or 0 to give the source
+    /// as one slice.
+    #[serde(default)]
+    chunk_len: usize,
 }
 
 /// A range of a layer.
@@ -80,6 +84,79 @@ fn record_layer(name: &str, depth: usize, ranges: &[tree_sitter::Range], tree: &
     LAYERS.with(|l| l.borrow_mut().push(layer));
 }
 
+/// Text split into chunks like a rope's, each ending at a character
+/// boundary. It is ChunkedSource of crates/cli/src/tests/highlight_test.rs.
+#[derive(Clone, Copy)]
+struct ChunkedSource<'a> {
+    bytes: &'a [u8],
+    // The start of each chunk, then the end of the text.
+    bounds: &'a [usize],
+}
+
+impl<'a> HighlightSource for ChunkedSource<'a> {
+    type Chunk = &'a [u8];
+    type Chunks = std::vec::IntoIter<&'a [u8]>;
+
+    fn len(&self) -> usize {
+        self.bytes.len()
+    }
+
+    fn chunk_at(&self, byte_offset: usize) -> &'a [u8] {
+        if byte_offset >= self.bytes.len() {
+            return &[];
+        }
+        let i = self.bounds.partition_point(|&bound| bound <= byte_offset);
+        &self.bytes[byte_offset..self.bounds[i]]
+    }
+
+    fn chunks(&self, range: ops::Range<usize>) -> Self::Chunks {
+        let mut chunks = Vec::new();
+        let mut start = range.start;
+        while start < range.end {
+            let end = (start + self.chunk_at(start).len()).min(range.end);
+            chunks.push(&self.bytes[start..end]);
+            start = end;
+        }
+        chunks.into_iter()
+    }
+}
+
+/// Chunk boundaries for `text`, at least `chunk_len` bytes apart, in UTF-8.
+/// It is chunk_bounds of crates/cli/src/tests/highlight_test.rs.
+fn chunk_bounds(text: &str, chunk_len: usize) -> Vec<usize> {
+    let mut bounds = vec![0];
+    let mut end = 0;
+    for c in text.chars() {
+        end += c.len_utf8();
+        if end - bounds.last().unwrap() >= chunk_len {
+            bounds.push(end);
+        }
+    }
+    if *bounds.last().unwrap() < end {
+        bounds.push(end);
+    }
+    bounds
+}
+
+/// Highlights source with root, reads every event, and returns the first
+/// error.
+fn highlight_all<'a, S: HighlightSource + 'a>(
+    root: &'a HighlightConfiguration,
+    configs: &'a [HighlightConfiguration],
+    source: S,
+) -> Result<(), String> {
+    let mut highlighter = Highlighter::new();
+    let events = highlighter
+        .highlight(root, source, None, None, |name| {
+            configs.iter().find(|c| c.language_name == name)
+        })
+        .map_err(|e| format!("highlighting: {e}"))?;
+    for event in events {
+        event.map_err(|e| format!("highlighting: {e}"))?;
+    }
+    Ok(())
+}
+
 /// Loads the language that the function symbol of the shared library path
 /// returns, as the loader of upstream does.
 fn load_language(path: &str, symbol: &str) -> Result<tree_sitter::Language, String> {
@@ -115,15 +192,15 @@ fn run(input: &str) -> Result<String, String> {
         .iter()
         .find(|c| c.language_name == input.root)
         .ok_or_else(|| format!("finding the root language {}", input.root))?;
-    let source = input.source.as_bytes();
-    let mut highlighter = Highlighter::new();
-    let events = highlighter
-        .highlight(root, source, None, None, |name| {
-            configs.iter().find(|c| c.language_name == name)
-        })
-        .map_err(|e| format!("highlighting: {e}"))?;
-    for event in events {
-        event.map_err(|e| format!("highlighting: {e}"))?;
+    if input.chunk_len == 0 {
+        highlight_all(root, &configs, input.source.as_bytes())?;
+    } else {
+        let bounds = chunk_bounds(&input.source, input.chunk_len);
+        let source = ChunkedSource {
+            bytes: input.source.as_bytes(),
+            bounds: &bounds,
+        };
+        highlight_all(root, &configs, source)?;
     }
     let mut layers = LAYERS.with(RefCell::take);
     // The order of D72: the start of the first range, then the depth. The

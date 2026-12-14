@@ -21,6 +21,9 @@ type OracleInput struct {
 	Root string `json:"root"`
 	// Source is the text.
 	Source string `json:"source"`
+	// ChunkLen is the least length of a chunk of the text, or 0 to give the
+	// text as one slice. A chunk ends at the end of a character.
+	ChunkLen int `json:"chunk_len,omitempty"`
 }
 
 // OracleLanguage is a language of the input of the oracle.
