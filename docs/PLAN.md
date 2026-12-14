@@ -76,9 +76,10 @@ one (D155). `README.md` lists each grammar package.
 Phase 6 ports the upstream commits after the base commit, in order (D116).
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which
 was the head of the upstream `master` on that day. transit follows upstream
-from there when the maintainers ask (D117). On 2026-12-02, it ported every
-upstream commit up to `7f893020`. `upstream.txt` names the upstream commit that
-transit matches.
+from there when the maintainers ask (D117). On 2026-12-14, it ported every
+upstream commit up to `e7d9f6d4`, except two commits of the highlighter that
+wait for the maintainers, as `docs/BACKLOG.md` says. `upstream.txt` names the
+upstream commit that transit matches.
 
 On 2026-10-31, the Go backend wrote the dense parse table as a string
 constant that the runtime reads in place (D121). On 2026-12-11, it writes the
