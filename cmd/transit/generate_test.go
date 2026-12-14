@@ -20,8 +20,8 @@ func TestGenerateOnEveryTestGrammar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 93 {
-		t.Fatalf("expected the 93 test grammars, found %d", len(files))
+	if len(files) != 94 {
+		t.Fatalf("expected the 94 test grammars, found %d", len(files))
 	}
 	variants := []struct {
 		dir  string

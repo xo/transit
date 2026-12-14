@@ -1132,6 +1132,8 @@ func (p *Parser) reduce(
 	endOfNonTerminalExtra bool,
 ) stackVersion {
 	initialVersionCount := p.stack.versionCount()
+	// A tree that a version already finished competes with the versions left until they finish.
+	hasCompetitors := initialVersionCount > 1 || p.finishedTree.ptr != nil
 
 	// Pop the given number of nodes from the given version of the parse stack.
 	// If stack versions have previously merged, then there may be more than one
@@ -1218,7 +1220,7 @@ func (p *Parser) reduce(
 		if endOfNonTerminalExtra && nextState == state {
 			parent.ptr.extra = true
 		}
-		if isFragile || len(pop) > 1 || initialVersionCount > 1 {
+		if isFragile || len(pop) > 1 || hasCompetitors {
 			parent.ptr.fragileLeft = true
 			parent.ptr.fragileRight = true
 			parent.ptr.parseState = tsTreeStateNone

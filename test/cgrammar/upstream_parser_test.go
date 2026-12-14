@@ -735,6 +735,29 @@ func TestParsingAfterEditingTextBeforeAnAmbiguousRepetition(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
 }
 
+// TestParsingAfterUndoingAnErrorBeforeAnAmbiguousNode is
+// test_parsing_after_undoing_an_error_before_an_ambiguous_node of
+// parser_test.rs.
+func TestParsingAfterUndoingAnErrorBeforeAnAmbiguousNode(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "ambiguity_after_error"))
+
+	code := []byte("RUN \"$y\"\nRUN a3\n")
+	tree := urParse(t, parser, code, nil)
+	expected := "(source_file " +
+		"(command (string (double_quoted_string (expansion (variable))))) " +
+		"(command (string (unquoted_string))))"
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+
+	// Without its variable, the `$` is an error, and the reparse keeps the tree that splits `a3`.
+	// That tree's last command was reduced after the other tree finished, so undoing the edit must
+	// not reuse it.
+	urPerformEdit(t, tree, &code, urEdit{position: 6, insertedText: []byte("\nRUN")})
+	tree = urParse(t, parser, code, tree)
+	urPerformEdit(t, tree, &code, urEdit{position: 6, deletedLength: 4})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.
