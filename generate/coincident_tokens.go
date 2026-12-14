@@ -1,9 +1,6 @@
 package generate
 
-import (
-	"encoding/binary"
-	"slices"
-)
+import "encoding/binary"
 
 // This file ports crates/generate/src/build_tables/coincident_tokens.rs: the
 // pairs of tokens that are valid in the same parse state. The Debug text of
@@ -38,9 +35,7 @@ type CoincidentTokenIndex struct {
 //
 // NewCoincidentTokenIndex is CoincidentTokenIndex::new. Upstream keeps the
 // recorded sets of terminals in two FxHashSets, and only looks them up. The
-// Go form maps the bytes of each sorted set to true. Upstream sorts with
-// sort_unstable, and two indices that compare equal are the same value, so
-// the order is the same in Go.
+// Go form maps the bytes of each sorted set to true.
 func NewCoincidentTokenIndex(table *ParseTable, lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordToken bool) *CoincidentTokenIndex {
 	n := len(lexicalGrammar.Variables)
 	rowWords := (n + 63) / 64
@@ -77,7 +72,6 @@ func NewCoincidentTokenIndex(table *ParseTable, lexicalGrammar *LexicalGrammar, 
 				terminalIndices = append(terminalIndices, uint32(index))
 			}
 		}
-		slices.Sort(terminalIndices)
 		hasWord := hasWordToken && state.TerminalEntries.ContainsKey(&table.SymbolLists, wordToken)
 		recorded := recordedWithoutWord
 		if hasWord {

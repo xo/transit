@@ -1427,12 +1427,6 @@ type terminalEntry struct {
 	id     generate.ActionListID
 }
 
-// nonterminalEntry is a non-terminal entry of a parse state.
-type nonterminalEntry struct {
-	symbol generate.Symbol
-	action generate.GotoAction
-}
-
 // valueKey is the key of a group of symbols in a small state: an action list
 // id or a state, and whether the symbols are terminals or non-terminals.
 //
@@ -1467,31 +1461,21 @@ func (g *generator) addParseTable() error {
 	g.indent()
 
 	var terminalEntries []terminalEntry
-	var nonterminalEntries []nonterminalEntry
 
 	for i := range g.parseTable.States[:g.largeStateCount] {
 		state := &g.parseTable.States[i]
 		g.addLinef("[STATE(%d)] = {", i)
 		g.indent()
 
-		// Ensure the entries are in a deterministic order, since they are
-		// internally represented as a hash map.
+		// Emit terminals in generated symbol order.
 		terminalEntries = g.sortedTerminalEntries(terminalEntries[:0], state)
-		nonterminalEntries = nonterminalEntries[:0]
-		for symbol, action := range state.NonterminalEntries.All() {
-			nonterminalEntries = append(nonterminalEntries, nonterminalEntry{symbol: symbol, action: action})
-		}
-		// the symbols of the entries of a state are unique
-		slices.SortFunc(nonterminalEntries, func(a, b nonterminalEntry) int {
-			return generate.CompareSymbol(a.symbol, b.symbol)
-		})
 
-		for _, entry := range nonterminalEntries {
+		for symbol, action := range state.NonterminalEntries.All() {
 			target := i
-			if entry.action.Kind == generate.GotoActionGoto {
-				target = int(entry.action.State)
+			if action.Kind == generate.GotoActionGoto {
+				target = int(action.State)
 			}
-			g.addLinef("[%s] = STATE(%d),", g.symbolIDs[entry.symbol], target)
+			g.addLinef("[%s] = STATE(%d),", g.symbolIDs[symbol], target)
 		}
 
 		for _, entry := range terminalEntries {
