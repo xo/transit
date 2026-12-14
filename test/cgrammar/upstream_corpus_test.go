@@ -146,8 +146,9 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		trimmed := strings.TrimSpace(lines[lineNum])
 		// Reject a blank line in the name region so a literal `===` inside a
 		// test body can't be mistaken for an opening delimiter. Blank lines
-		// between markers are allowed as visual separators.
-		if trimmed == "" && !seenMarker {
+		// are allowed as visual separators before a line that starts with `:`
+		// and between markers.
+		if trimmed == "" && !seenMarker && !urNextLineIsMarker(lines[lineNum+1:]) {
 			return urPendingTest{}, 0, false
 		}
 		head, _, _ := strings.Cut(trimmed, "(")
@@ -192,6 +193,17 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		bodyStartLine: lineNum + 1,
 	}
 	return pending, lineNum + 1, true // +1 to consume the closing `===` line
+}
+
+// urNextLineIsMarker reports whether the first line that is not blank
+// starts with `:`.
+func urNextLineIsMarker(lines []string) bool {
+	for _, line := range lines {
+		if line := strings.TrimSpace(line); line != "" {
+			return strings.HasPrefix(line, ":")
+		}
+	}
+	return false
 }
 
 // urParseTestContent is parse_test_content.

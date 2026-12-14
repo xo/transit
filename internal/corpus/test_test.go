@@ -3,6 +3,7 @@ package corpus
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -12,11 +13,20 @@ import (
 // that the port has. The other tests check the report and the update of a
 // corpus file, which the port leaves out.
 
-// example is what a test expects of a corpus test.
+// example is what a test expects of a corpus test. A nil Attributes
+// expects the default attributes.
 type example struct {
-	Name   string
-	Input  string
-	Output string
+	Name       string
+	Input      string
+	Output     string
+	Attributes *Attributes
+}
+
+// defaultAttributes returns the attributes of a test with no markers.
+//
+// defaultAttributes is TestAttributes::default.
+func defaultAttributes() Attributes {
+	return Attributes{Platform: true, Expectation: ExpectPass, Languages: []string{""}}
 }
 
 // checkContent parses content and compares its tests with want.
@@ -34,8 +44,12 @@ func checkContent(t *testing.T, content string, want []example) {
 		if got.Name != w.Name || string(got.Input) != w.Input || got.Output != w.Output {
 			t.Errorf("test %d is %q %q %q, want %q %q %q", i, got.Name, got.Input, got.Output, w.Name, w.Input, w.Output)
 		}
-		if a := got.Attributes; !a.Platform || a.FailFast || a.Expectation != ExpectPass || a.CST || len(a.Languages) != 1 || a.Languages[0] != "" {
-			t.Errorf("test %d has the attributes %+v, want the default", i, a)
+		want := defaultAttributes()
+		if w.Attributes != nil {
+			want = *w.Attributes
+		}
+		if !reflect.DeepEqual(got.Attributes, want) {
+			t.Errorf("test %d has the attributes %+v, want %+v", i, got.Attributes, want)
 		}
 	}
 }
@@ -60,8 +74,8 @@ d
 ---
 (d)
 `, []example{
-		{"The first test", "\na b c\n", "(a (b c))"},
-		{"The second test", "d", "(d)"},
+		{"The first test", "\na b c\n", "(a (b c))", nil},
+		{"The second test", "d", "(d)", nil},
 	})
 }
 
@@ -88,8 +102,8 @@ abc
 
 (c (d))
 `, []example{
-		{"Code with dashes", "abc\n---\ndefg\n----\nhijkl", "(a (b))"},
-		{"Code ending with dashes", "abc\n-----------", "(c (d))"},
+		{"Code with dashes", "abc\n---\ndefg\n----\nhijkl", "(a (b))", nil},
+		{"Code ending with dashes", "abc\n-----------", "(c (d))", nil},
 	})
 }
 
@@ -111,8 +125,8 @@ c
 ---
 (c)
 `, []example{
-		{"First", "a\n===\nb", "(a)"},
-		{"Second", "c", "(c)"},
+		{"First", "a\n===\nb", "(a)", nil},
+		{"Second", "c", "(c)", nil},
 	})
 }
 
@@ -134,8 +148,33 @@ c
 ---
 (c)
 `, []example{
-		{"First", "a\n=== b", "(a)"},
-		{"Second", "c", "(c)"},
+		{"First", "a\n=== b", "(a)", nil},
+		{"Second", "c", "(c)", nil},
+	})
+}
+
+func TestParseTestContentWithBlankLineBeforeAttributes(t *testing.T) {
+	skip := defaultAttributes()
+	skip.Expectation = ExpectSkip
+	checkContent(t, `
+==========
+First
+==========
+a
+---
+(a)
+
+==========
+Second
+
+:skip
+==========
+b
+---
+(b)
+`, []example{
+		{"First", "a", "(a)", nil},
+		{"Second", "b", "(b)", &skip},
 	})
 }
 
@@ -150,7 +189,7 @@ b
 ---
 (c)
 `, []example{
-		{"Tied dashes", "a\n---\nb", "(c)"},
+		{"Tied dashes", "a\n---\nb", "(c)", nil},
 	})
 }
 
@@ -186,9 +225,9 @@ code
 
 (MISSING ";")
 `, []example{
-		{"sexp with comment", "code", "(a (b))"},
-		{"sexp with comment between", "code", "(a (b))"},
-		{"sexp with ';'", "code", `(MISSING ";")`},
+		{"sexp with comment", "code", "(a (b))", nil},
+		{"sexp with comment between", "code", "(a (b))", nil},
+		{"sexp with ';'", "code", `(MISSING ";")`, nil},
 	})
 }
 
@@ -210,8 +249,8 @@ code with ----
 ---
 (d)
 `, []example{
-		{"name\nwith\nnewlines", "a", "(b)"},
-		{"name with === signs", "code with ----", "(d)"},
+		{"name\nwith\nnewlines", "a", "(b)", nil},
+		{"name with === signs", "code with ----", "(d)", nil},
 	})
 }
 
