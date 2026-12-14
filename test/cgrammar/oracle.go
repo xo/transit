@@ -24,6 +24,12 @@ type OracleInput struct {
 	// ChunkLen is the least length of a chunk of the text, or 0 to give the
 	// text as one slice. A chunk ends at the end of a character.
 	ChunkLen int `json:"chunk_len,omitempty"`
+	// Tree makes the oracle parse the text with the root language first,
+	// and give the tree to the highlighter.
+	Tree bool `json:"tree,omitempty"`
+	// IncludedRanges are the included ranges of the parse of Tree, or nil
+	// for the whole text.
+	IncludedRanges []OracleRange `json:"included_ranges,omitempty"`
 }
 
 // OracleLanguage is a language of the input of the oracle.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -125,6 +126,12 @@ func (c *Config) Language() *transit.Language {
 	return c.language
 }
 
+// ErrLanguageMismatch is the error of Layers when the tree of WithTree has
+// another language than the configuration.
+//
+// ErrLanguageMismatch is Error::LanguageMismatch.
+var ErrLanguageMismatch = errors.New("the language of the tree is not the language of the configuration")
+
 // endOfInput is the end of the range of the whole input, which upstream
 // writes as usize::MAX. The C runtime keeps a range in 32 bits, so upstream
 // reads it back as math.MaxUint32. An int holds that value only where it has
@@ -147,9 +154,10 @@ const endOfInput = min(math.MaxInt, math.MaxUint32)
 // As upstream does, injection.parent gives the name of the root language at
 // every depth, and there is no limit on the depth (hard rule 6).
 //
-// The options are an API that upstream does not have (D28). WithReplacer
-// replaces the text of nodes before a layer is parsed, and the Text of the
-// layer holds the text that it parsed (D111).
+// WithTree gives the tree of the root layer in place of its parse (D156).
+// The other options are an API that upstream does not have (D28).
+// WithReplacer replaces the text of nodes before a layer is parsed, and the
+// Text of the layer holds the text that it parsed (D111).
 //
 // Layers runs HighlightIterLayer::new for the root layer, and the injection
 // part of the Iterator of HighlightIter for each layer, as Highlighter::highlight
@@ -185,12 +193,20 @@ func (c *Config) layers(ctx context.Context, b *builder, opts []Option) ([]Layer
 	b.offset = o.offset
 	b.capturesCursor = transit.NewQueryCursor()
 	b.matchesCursor = transit.NewQueryCursor()
-	layers, err := b.newLayer(ctx, "", false, c, c.languageName, 0, nil, []transit.Range{{
+	ranges := []transit.Range{{
 		StartByte:  0,
 		StartPoint: transit.Point{Row: 0, Column: 0},
 		EndByte:    endOfInput,
 		EndPoint:   transit.Point{Row: endOfInput, Column: endOfInput},
-	}})
+	}}
+	var tree *transit.Tree
+	if o.tree != nil {
+		if o.tree.Language() != c.language {
+			return nil, fmt.Errorf("finding the layers of %s: %w", c.languageName, ErrLanguageMismatch)
+		}
+		ranges, tree = o.tree.IncludedRanges(), o.tree.Copy()
+	}
+	layers, err := b.newLayer(ctx, "", false, c, c.languageName, 0, nil, ranges, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -290,6 +306,8 @@ type combinedInjection struct {
 // (injections where multiple disjoint ranges are parsed as one syntax tree),
 // these will be eagerly processed and added to the returned slice.
 //
+// If tree is not nil, the new layer uses it instead of parsing the text.
+//
 // newLayer is HighlightIterLayer::new.
 func (b *builder) newLayer(
 	ctx context.Context,
@@ -300,29 +318,21 @@ func (b *builder) newLayer(
 	depth int,
 	parent *transit.Tree,
 	ranges []transit.Range,
+	tree *transit.Tree,
 ) ([]Layer, error) {
 	result := make([]Layer, 0, 1)
 	var queue []queuedLayer
 	for {
-		if b.p.SetIncludedRanges(ranges) == nil {
-			if err := b.p.SetLanguage(config.language); err != nil {
-				return nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
-			}
-			text, replaced, err := b.replaced(name, parent, ranges)
+		layerTree, text := tree, b.src
+		tree = nil
+		if layerTree == nil {
+			var err error
+			layerTree, text, err = b.parse(ctx, config, name, parent, ranges)
 			if err != nil {
 				return nil, err
 			}
-			var tree *transit.Tree
-			if b.in != nil && !replaced {
-				// The parse reads the chunks, as the read of upstream does.
-				tree, err = b.p.ParseInput(ctx, b.in, transit.EncodingUTF8, nil)
-			} else {
-				tree, err = b.p.Parse(ctx, text, nil)
-			}
-			if err != nil {
-				return nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
-			}
-
+		}
+		if tree := layerTree; tree != nil {
 			// Process combined injections.
 			if combinedInjectionsQuery := config.combinedInjectionsQuery; combinedInjectionsQuery != nil {
 				injectionsByPatternIndex := make([]combinedInjection, combinedInjectionsQuery.PatternCount())
@@ -419,7 +429,7 @@ func (b *builder) injections(ctx context.Context, parentName string, layer Layer
 		if len(ranges) == 0 {
 			continue
 		}
-		layers, err := b.newLayer(ctx, parentName, true, nextConfig, inj.languageName, layer.Depth+1, layer.Tree, ranges)
+		layers, err := b.newLayer(ctx, parentName, true, nextConfig, inj.languageName, layer.Depth+1, layer.Tree, ranges, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -429,6 +439,42 @@ func (b *builder) injections(ctx context.Context, parentName string, layer Layer
 		return nil, fmt.Errorf("finding the injections of %s: %w", config.languageName, err)
 	}
 	return added, nil
+}
+
+// parse parses the parts of the text in ranges with the language of config,
+// and returns the tree and the text that it parsed. It returns a nil tree if
+// the parser rejects the ranges. name and parent are the name and the parent
+// tree of the layer, for WithReplacer.
+//
+// parse is HighlightIterLayer::parse.
+func (b *builder) parse(
+	ctx context.Context,
+	config *Config,
+	name string,
+	parent *transit.Tree,
+	ranges []transit.Range,
+) (*transit.Tree, []byte, error) {
+	if err := b.p.SetIncludedRanges(ranges); err != nil {
+		return nil, nil, nil //nolint:nilerr // upstream skips a layer whose ranges the parser rejects
+	}
+	if err := b.p.SetLanguage(config.language); err != nil {
+		return nil, nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
+	}
+	text, replaced, err := b.replaced(name, parent, ranges)
+	if err != nil {
+		return nil, nil, err
+	}
+	var tree *transit.Tree
+	if b.in != nil && !replaced {
+		// The parse reads the chunks, as the read of upstream does.
+		tree, err = b.p.ParseInput(ctx, b.in, transit.EncodingUTF8, nil)
+	} else {
+		tree, err = b.p.Parse(ctx, text, nil)
+	}
+	if err != nil {
+		return nil, nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
+	}
+	return tree, text, nil
 }
 
 // intersectRanges computes the ranges that should be included when parsing

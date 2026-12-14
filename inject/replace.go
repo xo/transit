@@ -6,11 +6,11 @@ import (
 	"github.com/xo/transit"
 )
 
-// This file holds the options of Layers. It ports no upstream file: the
-// options are an API that upstream does not have (D28). The first one
-// replaces the text of nodes before a layer is parsed, so that a variable of
-// the input of usql reaches the SQL grammar as a placeholder of the same
-// length (D101).
+// This file holds the options of Layers. It ports no upstream file. The
+// options are an API that upstream does not have (D28), except WithTree,
+// which ports a parameter of upstream (D156). WithReplacer replaces the text
+// of nodes before a layer is parsed, so that a variable of the input of usql
+// reaches the SQL grammar as a placeholder of the same length (D101).
 
 // Option changes what Layers does.
 type Option func(*options)
@@ -21,6 +21,22 @@ type options struct {
 	// offset reads the directive #offset! of an injection pattern
 	// (WithOffset).
 	offset bool
+	// tree is the tree of WithTree, or nil.
+	tree *transit.Tree
+}
+
+// WithTree gives Layers a tree that is already parsed from the text with the
+// language of the configuration, such as the tree of the last parse of an
+// editor. The root layer uses a copy of the tree in place of a parse of the
+// text, and its ranges are the included ranges of the tree, which also bound
+// the injections. When the language of the tree is not the language of the
+// configuration, Layers returns ErrLanguageMismatch, wrapped (D156).
+//
+// WithTree is the tree parameter of Highlighter::highlight. Upstream takes
+// it as a parameter. It is an option here, so that a call of Layers with no
+// tree does not change.
+func WithTree(tree *transit.Tree) Option {
+	return func(o *options) { o.tree = tree }
 }
 
 // Replacer gives the text that takes the place of the node n of a parent

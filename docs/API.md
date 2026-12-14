@@ -657,6 +657,14 @@ func WithReplacer(r Replacer) Option
 // of an injection pattern, as Neovim does, so that a layer can parse the text
 // of a string without its quotes (D153).
 func WithOffset() Option
+
+// WithTree gives Layers a tree that is already parsed from the text. The
+// root layer uses a copy of it in place of a parse (D156).
+func WithTree(tree *transit.Tree) Option
+
+// ErrLanguageMismatch is the error of Layers when the tree of WithTree has
+// another language than the configuration.
+var ErrLanguageMismatch = errors.New("the language of the tree is not the language of the configuration")
 ```
 
 `inject` takes UTF-8 only, and a Rust oracle in the test module compares its
@@ -670,6 +678,12 @@ in chunks (D156). It takes a `transit.Input`, as `Parser.ParseInput` does.
 The parse of each layer reads the chunks. The queries take the text as one
 slice, so `LayersInput` reads the whole text once into a new slice, and the
 `Text` of each layer is that slice.
+
+`WithTree` ports the `tree` parameter of upstream (D156). The root layer
+uses a copy of the tree in place of a parse, and its ranges are the included
+ranges of the tree, which also bound the injections. When the language of
+the tree is not the language of the configuration, `Layers` returns
+`ErrLanguageMismatch`, wrapped.
 
 usql finds the layer at the cursor, and asks it for the node there:
 

@@ -36,3 +36,30 @@ The method has this shape for these reasons:
    reads the whole text once into a new slice for the queries, and the
    `Text` of each layer is that slice. A `transit.Input` can reuse its
    buffer at the next read, so the slice is always a copy.
+
+## A tree that is already parsed
+
+Upstream commit `f1e30415` takes a tree that is already parsed from the
+text, and the root layer uses it in place of a parse. The included ranges
+of the tree are the ranges of the root layer, so they also bound the
+injections. Upstream returns the new error `LanguageMismatch` when the
+language of the tree is not the language of the configuration. `inject` has
+this option and this error:
+
+```go
+func WithTree(tree *transit.Tree) Option
+
+var ErrLanguageMismatch = errors.New("the language of the tree is not the language of the configuration")
+```
+
+The option has this shape for these reasons:
+
+1. Upstream adds a parameter to `highlight`. An option of `Layers` and
+   `LayersInput` keeps every call that exists, and it works with both.
+2. The root layer holds a copy of the tree, as upstream clones it. A caller,
+   such as an editor, can then edit its tree after the call, and the layer
+   does not change.
+3. `Layers` wraps `ErrLanguageMismatch`, as it wraps its other errors (D72),
+   so a caller finds it with `errors.Is`. Two languages are the same when
+   they are the same `*transit.Language`, as the Rust binding compares the
+   pointers.

@@ -85,7 +85,10 @@ each step, and `_example/highlight` runs them.
    escapes of a terminal of 256 or 16 colors, in a style of the module
    `styles`, and the time of each edit. `inject.Layers` parses each layer
    with no old tree (D72), so the time of an edit counts the parse of every
-   layer. Run it in the folder `_example`:
+   layer. With `inject.WithTree`, rline can give `Layers` the tree of the
+   usql grammar that it parsed, and the root layer is not parsed again.
+   `inject.LayersInput` takes the text in chunks, such as the chunks of a
+   rope (D156). Run it in the folder `_example`:
 
    ```bash
    go run ./highlight -dialect postgres -style monokai -colors 256

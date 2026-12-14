@@ -1,7 +1,8 @@
 //! The Rust oracle of D71. It reads the languages, the name of the root
-//! language, a text and the length of its chunks as JSON on stdin. It
-//! highlights the text with the highlighter of upstream, and it prints each
-//! layer that the highlighter builds as JSON on stdout, in the order of D72.
+//! language, a text, the length of its chunks and whether to parse a tree
+//! first as JSON on stdin. It highlights the text with the highlighter of
+//! upstream, and it prints each layer that the highlighter builds as JSON on
+//! stdout, in the order of D72.
 
 use std::{
     cell::RefCell,
@@ -38,6 +39,23 @@ struct Input {
     /// as one slice.
     #[serde(default)]
     chunk_len: usize,
+    /// Whether to parse the source with the root language first, and give
+    /// the tree to the highlighter.
+    #[serde(default)]
+    tree: bool,
+    /// The included ranges of the parse of the tree, or none for the whole
+    /// source.
+    #[serde(default)]
+    included_ranges: Vec<RangeInput>,
+}
+
+/// An included range of the input.
+#[derive(Deserialize)]
+struct RangeInput {
+    start_byte: usize,
+    end_byte: usize,
+    start_point: [usize; 2],
+    end_point: [usize; 2],
 }
 
 /// A range of a layer.
@@ -144,10 +162,11 @@ fn highlight_all<'a, S: HighlightSource + 'a>(
     root: &'a HighlightConfiguration,
     configs: &'a [HighlightConfiguration],
     source: S,
+    tree: Option<&tree_sitter::Tree>,
 ) -> Result<(), String> {
     let mut highlighter = Highlighter::new();
     let events = highlighter
-        .highlight(root, source, None, None, |name| {
+        .highlight(root, source, tree, None, |name| {
             configs.iter().find(|c| c.language_name == name)
         })
         .map_err(|e| format!("highlighting: {e}"))?;
@@ -192,15 +211,41 @@ fn run(input: &str) -> Result<String, String> {
         .iter()
         .find(|c| c.language_name == input.root)
         .ok_or_else(|| format!("finding the root language {}", input.root))?;
+    let tree = if input.tree {
+        let ranges: Vec<tree_sitter::Range> = input
+            .included_ranges
+            .iter()
+            .map(|r| tree_sitter::Range {
+                start_byte: r.start_byte,
+                end_byte: r.end_byte,
+                start_point: tree_sitter::Point::new(r.start_point[0], r.start_point[1]),
+                end_point: tree_sitter::Point::new(r.end_point[0], r.end_point[1]),
+            })
+            .collect();
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&root.language)
+            .map_err(|e| format!("setting the language of the tree: {e}"))?;
+        parser
+            .set_included_ranges(&ranges)
+            .map_err(|e| format!("setting the included ranges of the tree: {e}"))?;
+        Some(
+            parser
+                .parse(&input.source, None)
+                .ok_or("parsing the tree")?,
+        )
+    } else {
+        None
+    };
     if input.chunk_len == 0 {
-        highlight_all(root, &configs, input.source.as_bytes())?;
+        highlight_all(root, &configs, input.source.as_bytes(), tree.as_ref())?;
     } else {
         let bounds = chunk_bounds(&input.source, input.chunk_len);
         let source = ChunkedSource {
             bytes: input.source.as_bytes(),
             bounds: &bounds,
         };
-        highlight_all(root, &configs, source)?;
+        highlight_all(root, &configs, source, tree.as_ref())?;
     }
     let mut layers = LAYERS.with(RefCell::take);
     // The order of D72: the start of the first range, then the depth. The
