@@ -261,12 +261,12 @@ func newMinimizeTakeableTokens(m *minimizer) minimizeTakeableTokens {
 // has.
 //
 // compute is TakeableTokens::compute.
-func (t *minimizeTakeableTokens) compute(m *minimizer, state *ParseState, set []uint64) {
+func (t *minimizeTakeableTokens) compute(m *minimizer, symbolLists *SymbolListPool, state *ParseState, set []uint64) {
 	indexer := m.indexer
 	words := t.words
 	// Collect the tokens that can't be added, then flip.
 	copy(set, t.unconditional)
-	for symbol := range state.TerminalEntries.Keys() {
+	for _, symbol := range state.TerminalEntries.Keys(symbolLists) {
 		index, ok := symbol.TerminalIndex()
 		if !ok {
 			continue
@@ -285,7 +285,7 @@ func (t *minimizeTakeableTokens) compute(m *minimizer, state *ParseState, set []
 	for i := range set {
 		set[i] = ^set[i]
 	}
-	for symbol := range state.TerminalEntries.Keys() {
+	for _, symbol := range state.TerminalEntries.Keys(symbolLists) {
 		minimizeSetBit(set, indexer.index(symbol))
 	}
 	// Clear the bits past the last token.
@@ -333,6 +333,9 @@ type minimizeStatePair [2]ParseStateID
 // only looks up, so the Go form uses maps.
 type minimizeStateMerger struct {
 	minimizer *minimizer
+	// symbolLists holds the symbols of the terminal entries of the parse
+	// table.
+	symbolLists *SymbolListPool
 	// states holds the states of the parse table. A root's entries are its
 	// group's: the entries of all of its states, sorted by symbol. A state
 	// whose group has merged into another has no entries left.
@@ -408,7 +411,7 @@ type minimizeStateTokenIDs struct {
 // newMinimizeStateMerger returns the merger of the states of a minimizer.
 //
 // newMinimizeStateMerger is StateMerger::new.
-func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMerger {
+func newMinimizeStateMerger(m *minimizer, states []ParseState, symbolLists *SymbolListPool) *minimizeStateMerger {
 	takeable := newMinimizeTakeableTokens(m)
 	sets := newMinimizeTokenSets(takeable.words)
 	// States with the same tokens and reserved words can take the same tokens.
@@ -423,14 +426,11 @@ func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMer
 	}
 	allWordsID := sets.intern(allWords)
 	// tokensKey stands in for the hash_tokens and the same_tokens of
-	// upstream: the symbols of the terminal entries of a state, and its
-	// reserved words.
+	// upstream: the id of the symbols of the terminal entries of a state, and
+	// its reserved words.
 	var key []byte
 	tokensKey := func(state *ParseState) string {
-		key = binary.LittleEndian.AppendUint32(key[:0], uint32(state.TerminalEntries.Len()))
-		for symbol := range state.TerminalEntries.Keys() {
-			key = binary.LittleEndian.AppendUint64(key, symbol.packedKey())
-		}
+		key = binary.LittleEndian.AppendUint32(key[:0], uint32(state.TerminalEntries.Symbols()))
 		return string(key) + state.ReservedWords.Key()
 	}
 	stateCount := len(states)
@@ -444,10 +444,10 @@ func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMer
 		stateKey := tokensKey(state)
 		ids, ok := idsByTokens[stateKey]
 		if !ok {
-			takeable.compute(m, state, set)
+			takeable.compute(m, symbolLists, state, set)
 			ids.takeable = sets.intern(set)
 			clear(tokens)
-			for symbol := range state.TerminalEntries.Keys() {
+			for _, symbol := range state.TerminalEntries.Keys(symbolLists) {
 				minimizeSetBit(tokens, m.indexer.index(symbol))
 			}
 			ids.tokens = sets.intern(tokens)
@@ -457,7 +457,7 @@ func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMer
 					minimizeSetBit(set, m.indexer.index(word))
 				}
 				allowed := allWordsID
-				if state.TerminalEntries.ContainsKey(wordToken) {
+				if state.TerminalEntries.ContainsKey(symbolLists, wordToken) {
 					allowedSet := make([]uint64, len(set))
 					for i, word := range set {
 						allowedSet[i] = word | tokens[i]
@@ -491,6 +491,7 @@ func newMinimizeStateMerger(m *minimizer, states []ParseState) *minimizeStateMer
 	}
 	return &minimizeStateMerger{
 		minimizer:        m,
+		symbolLists:      symbolLists,
 		states:           states,
 		parents:          identity(),
 		takeableIDs:      takeableIDs,
@@ -654,8 +655,8 @@ func (p *minimizeStateMerger) findTentativeRoot(stateID ParseStateID) ParseState
 // terminalEntries returns the terminal entries of the group of a root.
 //
 // terminalEntries is StateMerger::terminal_entries.
-func (p *minimizeStateMerger) terminalEntries(root ParseStateID) []parseStateEntry[ActionListID] {
-	return p.states[root].TerminalEntries.asSlice()
+func (p *minimizeStateMerger) terminalEntries(root ParseStateID) *TerminalEntries {
+	return &p.states[root].TerminalEntries
 }
 
 // nonterminalEntries returns the non-terminal entries of the group of a
@@ -777,30 +778,30 @@ func (p *minimizeStateMerger) commitTentativeMerges() {
 			copy(reserved, p.sets.get(p.reservedIDs[root].reserved))
 			copy(allowed, p.sets.get(p.reservedIDs[root].allowed))
 		}
+		// Collect the new terminal entries from every member of the group.
+		p.terminalScratch = p.terminalScratch[:0]
 		other := p.tentativeNext[root]
 		for other != root {
 			otherTokens := p.sets.get(p.tokenIDs[other])
-			// The group's terminal entries are its tokens, so the entries the other group adds
-			// are those of the tokens only it has.
-			p.terminalScratch = p.terminalScratch[:0]
 			otherEntries := p.terminalEntries(other)
+			otherSymbols := otherEntries.Keys(p.symbolLists)
 			for index, word := range tokens {
 				wordBits := otherTokens[index] &^ word
 				for wordBits != 0 {
 					position := index*64 + bits.TrailingZeros64(wordBits)
 					wordBits &= wordBits - 1
 					symbol := indexer.symbol(position)
-					entry, found := slices.BinarySearchFunc(otherEntries, symbol, func(e parseStateEntry[ActionListID], symbol Symbol) int {
-						return CompareSymbol(e.symbol, symbol)
-					})
+					entry, found := slices.BinarySearchFunc(otherSymbols, symbol, CompareSymbol)
 					if !found {
 						// INVARIANT: the other group has an entry for each of its tokens.
 						panic("generate: a group has no entry for one of its tokens")
 					}
-					p.terminalScratch = append(p.terminalScratch, otherEntries[entry])
+					p.terminalScratch = append(p.terminalScratch, parseStateEntry[ActionListID]{
+						symbol: symbol,
+						value:  otherEntries.IDs()[entry],
+					})
 				}
 			}
-			terminalEntries.insertSorted(p.terminalScratch)
 			nonterminalEntries.mergeSorted(p.nonterminalEntries(other), &p.nonterminalScratch)
 			for i, word := range p.sets.get(p.takeableIDs[other]) {
 				takeable[i] &= word
@@ -823,6 +824,11 @@ func (p *minimizeStateMerger) commitTentativeMerges() {
 
 			other = p.tentativeNext[other]
 		}
+		// The symbols are distinct, so the order is that of sort_unstable_by_key.
+		slices.SortFunc(p.terminalScratch, func(a, b parseStateEntry[ActionListID]) int {
+			return CompareSymbol(a.symbol, b.symbol)
+		})
+		terminalEntries.insertSorted(p.symbolLists, p.terminalScratch)
 		// Each tentative group is committed once, at its root.
 		p.tentativeNext[root] = root
 		p.states[root].TerminalEntries = terminalEntries
@@ -867,27 +873,38 @@ func (p *minimizeStateMerger) compatible(
 	}
 
 	// The tokens they share must have the same actions.
-	terminals1 := p.terminalEntries(root1)
-	terminals2 := p.terminalEntries(root2)
-	i, j := 0, 0
-	for i < len(terminals1) && j < len(terminals2) {
-		switch CompareSymbol(terminals1[i].symbol, terminals2[j].symbol) {
-		case -1:
-			i++
-		case 1:
-			j++
-		default:
-			if p.actionListsConflict(terminals1[i].value, terminals2[j].value, pending) {
+	entries1 := p.terminalEntries(root1)
+	entries2 := p.terminalEntries(root2)
+	ids1, ids2 := entries1.IDs(), entries2.IDs()
+	if entries1.Symbols() == entries2.Symbols() {
+		for i, id1 := range ids1 {
+			if p.actionListsConflict(id1, ids2[i], pending) {
 				return minimizeIncompatibleCostly
 			}
-			i++
-			j++
+		}
+	} else {
+		symbols1 := entries1.Keys(p.symbolLists)
+		symbols2 := entries2.Keys(p.symbolLists)
+		i, j := 0, 0
+		for i < len(symbols1) && j < len(symbols2) {
+			switch CompareSymbol(symbols1[i], symbols2[j]) {
+			case -1:
+				i++
+			case 1:
+				j++
+			default:
+				if p.actionListsConflict(ids1[i], ids2[j], pending) {
+					return minimizeIncompatibleCostly
+				}
+				i++
+				j++
+			}
 		}
 	}
 
 	nonterminals1 := p.nonterminalEntries(root1)
 	nonterminals2 := p.nonterminalEntries(root2)
-	i, j = 0, 0
+	i, j := 0, 0
 	for i < len(nonterminals1) && j < len(nonterminals2) {
 		switch CompareSymbol(nonterminals1[i].symbol, nonterminals2[j].symbol) {
 		case -1:
@@ -1039,7 +1056,7 @@ func (m *minimizer) removeUnitReductions() {
 		onlyUnitReductions := true
 		var unitReductionSymbol Symbol
 		hasUnitReductionSymbol := false
-		for id := range state.TerminalEntries.Values() {
+		for _, id := range state.TerminalEntries.IDs() {
 			for _, action := range m.parseTable.ActionLists.Get(id) {
 				if action.Kind == ParseActionShiftExtra {
 					continue
@@ -1090,9 +1107,10 @@ func (m *minimizer) removeUnitReductions() {
 				return otherStateID
 			})
 
-			for i := range state.TerminalEntries.Len() {
-				_, oldID, _ := state.TerminalEntries.GetIndex(i)
-				actions := ActionListFromSlice(actionLists.Get(oldID))
+			ids := state.TerminalEntries.IDs()
+			for i := range ids {
+				id := &ids[i]
+				actions := ActionListFromSlice(actionLists.Get(*id))
 				changed := false
 				for j := range actions {
 					action := &actions[j]
@@ -1116,8 +1134,7 @@ func (m *minimizer) removeUnitReductions() {
 				}
 				if changed {
 					index := actionLists.Intern(actionListIDs, actions)
-					_, id, _ := state.TerminalEntries.GetIndexMut(i)
-					*id = NewActionListID(index, oldID.Reusable())
+					*id = NewActionListID(index, id.Reusable())
 				}
 			}
 		}
@@ -1130,7 +1147,7 @@ func (m *minimizer) removeUnitReductions() {
 // mergeCompatibleStates is Minimizer::merge_compatible_states.
 func (m *minimizer) mergeCompatibleStates() {
 	states := m.parseTable.States
-	stateIDsByGroupID, groupIDsByStateID := newMinimizeStateMerger(m, states).merge()
+	stateIDsByGroupID, groupIDsByStateID := newMinimizeStateMerger(m, states, &m.parseTable.SymbolLists).merge()
 
 	// The runtime needs the error and start states to hold ids 0 and 1. `merge`
 	// numbers groups by their lowest state, and neither of the two shares its core.
@@ -1152,7 +1169,7 @@ func (m *minimizer) mergeCompatibleStates() {
 			parseState.ReservedWords.InsertAll(&otherParseState.ReservedWords)
 		}
 		if len(stateIDs) > 1 {
-			for symbol := range parseState.TerminalEntries.Keys() {
+			for _, symbol := range parseState.TerminalEntries.Keys(&m.parseTable.SymbolLists) {
 				parseState.ReservedWords.Remove(symbol)
 			}
 		}

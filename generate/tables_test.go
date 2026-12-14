@@ -19,7 +19,7 @@ func TestTerminalRemapSkipsUnreferencedPoolEntries(t *testing.T) {
 	table.ActionLists.Push(ActionList{{Kind: ParseActionShift, State: 0}})
 	table.ActionLists.Push(ActionList{{Kind: ParseActionShift, State: 1}})
 	var state ParseState
-	state.TerminalEntries.Insert(SymbolEndValue, NewActionListID(0, true))
+	state.TerminalEntries.Insert(&table.SymbolLists, SymbolEndValue, NewActionListID(0, true))
 	table.States = append(table.States, state)
 
 	// Slot 1 is unreferenced, so `f` must never see state 1 (else this indexes out of bounds).
@@ -110,36 +110,52 @@ func TestIndexMapOrder(t *testing.T) {
 }
 
 // TestTerminalEntriesOrder checks that TerminalEntries keeps its entries
-// sorted by symbol, and that an insert for a symbol that has an entry sets
-// its value. It is not an upstream test.
+// sorted by symbol, that an insert for a symbol that has an entry sets its
+// value, and that entries with the same symbols share their list in the
+// SymbolListPool. It is not an upstream test.
 func TestTerminalEntriesOrder(t *testing.T) {
 	t.Parallel()
+	var pool SymbolListPool
 	var e TerminalEntries
-	e.ReserveExact(3)
-	e.Push(TerminalSymbol(2), NewActionListID(1, true))
-	e.Insert(SymbolEndValue, NewActionListID(2, false))
-	e.Insert(TerminalSymbol(2), NewActionListID(3, true))
-	e.InsertIfMissing(SymbolEndValue, NewActionListID(4, true))
-	e.InsertIfMissing(ExternalSymbol(0), NewActionListID(5, false))
+	e.Insert(&pool, TerminalSymbol(2), NewActionListID(1, true))
+	e.Insert(&pool, SymbolEndValue, NewActionListID(2, false))
+	e.Insert(&pool, TerminalSymbol(2), NewActionListID(3, true))
+	e.insertSorted(&pool, []parseStateEntry[ActionListID]{{symbol: ExternalSymbol(0), value: NewActionListID(5, false)}})
 	wantKeys := []Symbol{ExternalSymbol(0), SymbolEndValue, TerminalSymbol(2)}
-	if keys := slices.Collect(e.Keys()); !slices.Equal(keys, wantKeys) {
+	if keys := e.Keys(&pool); !slices.Equal(keys, wantKeys) {
 		t.Errorf("keys: got %v, want %v", keys, wantKeys)
 	}
 	wantValues := []ActionListID{NewActionListID(5, false), NewActionListID(2, false), NewActionListID(3, true)}
-	if values := slices.Collect(e.Values()); !slices.Equal(values, wantValues) {
+	if values := e.IDs(); !slices.Equal(values, wantValues) {
 		t.Errorf("values: got %v, want %v", values, wantValues)
 	}
-	if !e.ContainsKey(ExternalSymbol(0)) || e.ContainsKey(TerminalSymbol(0)) {
+	if !e.ContainsKey(&pool, ExternalSymbol(0)) || e.ContainsKey(&pool, TerminalSymbol(0)) {
 		t.Error("ContainsKey: got the wrong answer")
 	}
-	if _, id, ok := e.GetIndexMut(1); ok {
-		*id = NewActionListID(6, true)
+	for symbol, id := range e.AllMut(&pool) {
+		if symbol == SymbolEndValue {
+			*id = NewActionListID(6, true)
+		}
 	}
-	if k, v, ok := e.GetIndex(1); !ok || k != SymbolEndValue || v != NewActionListID(6, true) {
-		t.Errorf("GetIndex(1): got %v, %v, %t", k, v, ok)
+	if id := e.IDs()[1]; id != NewActionListID(6, true) {
+		t.Errorf("AllMut: got %v, want %v", id, NewActionListID(6, true))
 	}
-	if _, _, ok := e.GetIndex(3); ok {
-		t.Error("GetIndex(3): got true, want false")
+
+	// The pool holds the empty list, then each list that the inserts made.
+	if n := pool.Len(); n != 4 {
+		t.Errorf("Len: got %d lists, want 4", n)
+	}
+	if l := pool.Get(0); len(l) != 0 {
+		t.Errorf("list 0: got %v, want the empty list", l)
+	}
+	var f TerminalEntries
+	f.insertSorted(&pool, []parseStateEntry[ActionListID]{
+		{symbol: ExternalSymbol(0), value: NewActionListID(7, true)},
+		{symbol: SymbolEndValue, value: NewActionListID(7, true)},
+		{symbol: TerminalSymbol(2), value: NewActionListID(7, true)},
+	})
+	if f.Symbols() != e.Symbols() || pool.Len() != 4 {
+		t.Errorf("Symbols: got list %d of %d, want list %d of 4", f.Symbols(), pool.Len(), e.Symbols())
 	}
 }
 
@@ -155,7 +171,7 @@ func TestCanonicalizeKeepsEmptyListFirst(t *testing.T) {
 	ids := make(map[string]uint32)
 	intern := func(state int, symbol Symbol, list ActionList, reusable bool) {
 		index := interned.ActionLists.Intern(ids, list)
-		interned.States[state].TerminalEntries.Insert(symbol, NewActionListID(index, reusable))
+		interned.States[state].TerminalEntries.Insert(&interned.SymbolLists, symbol, NewActionListID(index, reusable))
 	}
 	intern(0, TerminalSymbol(0), ActionList{shift}, true)
 	intern(0, TerminalSymbol(1), ActionList{reduce}, false)
@@ -173,7 +189,7 @@ func TestCanonicalizeKeepsEmptyListFirst(t *testing.T) {
 	want := []ActionListID{NewActionListID(1, true), NewActionListID(2, false), NewActionListID(1, true)}
 	var got []ActionListID
 	for i := range interned.States {
-		got = slices.AppendSeq(got, interned.States[i].TerminalEntries.Values())
+		got = append(got, interned.States[i].TerminalEntries.IDs()...)
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("ids: got %v, want %v", got, want)

@@ -213,11 +213,11 @@ func (id *ActionListID) SetReusable(reusable bool) {
 	*id = ActionListID(v)
 }
 
-// actionListRange is the range of the actions of one list in an
-// ActionListPool.
+// listRange is the range of one list in an ActionListPool or a
+// SymbolListPool.
 //
-// actionListRange is ActionListRange.
-type actionListRange struct {
+// listRange is ListRange.
+type listRange struct {
 	offset uint32
 	len    uint32
 }
@@ -240,7 +240,7 @@ type actionListRange struct {
 // ready to use.
 type ActionListPool struct {
 	actions      []ParseAction
-	ranges       []actionListRange
+	ranges       []listRange
 	remapScratch []bool
 }
 
@@ -251,7 +251,7 @@ func (p *ActionListPool) Push(list []ParseAction) uint32 {
 	index := uint32(len(p.ranges))
 	offset := uint32(len(p.actions))
 	p.actions = append(p.actions, list...)
-	p.ranges = append(p.ranges, actionListRange{offset: offset, len: uint32(len(list))})
+	p.ranges = append(p.ranges, listRange{offset: offset, len: uint32(len(list))})
 	return index
 }
 
@@ -302,7 +302,9 @@ func (p *ActionListPool) Canonicalize(states []ParseState) {
 		oldToNew[i] = math.MaxUint32
 	}
 	for i := range states {
-		for id := range states[i].TerminalEntries.ValuesMut() {
+		entryIDs := states[i].TerminalEntries.IDs()
+		for j := range entryIDs {
+			id := &entryIDs[j]
 			oldIndex := id.Index()
 			newIndex := oldToNew[oldIndex]
 			// INVARIANT: [`ParseTableEntry::index`] can never return `u32::MAX`
@@ -343,11 +345,206 @@ type parseStateEntry[V any] struct {
 	value  V
 }
 
+// SymbolListID is the index of a list in a SymbolListPool.
+//
+// SymbolListID is SymbolListId.
+type SymbolListID uint32
+
+// Index returns the index of the list.
+//
+// Index is SymbolListId::index.
+func (id SymbolListID) Index() int {
+	return int(id)
+}
+
+// SymbolListPool holds each list of the symbols of the terminal entries of
+// the parse states once.
+//
+// Many states have the same lookaheads, so the terminal entries of each state
+// hold the SymbolListID of their symbols here, and only their own action list
+// ids. The list at index 0 of the pool is always the empty list.
+//
+// SymbolListPool is SymbolListPool. The zero SymbolListPool is
+// SymbolListPool::default: it holds the empty list at index 0, which Intern
+// adds when it adds the first list. Upstream finds the id of a list in a
+// HashTable, which it only looks up, and the Go form uses a map keyed by the
+// string of buildParseSymbolsKey.
+type SymbolListPool struct {
+	symbols []Symbol
+	ranges  []listRange
+	// ids holds the id of every list, by its key.
+	ids map[string]SymbolListID
+}
+
+// Len returns the number of lists in the pool.
+//
+// Len is SymbolListPool::len.
+func (p *SymbolListPool) Len() int {
+	return max(len(p.ranges), 1)
+}
+
+// Get returns the symbols of a list.
+//
+// Get is SymbolListPool::get.
+func (p *SymbolListPool) Get(id SymbolListID) []Symbol {
+	if len(p.ranges) == 0 {
+		// The empty list, which the zero pool holds.
+		return nil
+	}
+	r := p.ranges[id.Index()]
+	return p.symbols[r.offset : r.offset+r.len : r.offset+r.len]
+}
+
+// Intern returns the id of a list, and adds the list when it is new.
+//
+// Intern is SymbolListPool::intern.
+func (p *SymbolListPool) Intern(symbols []Symbol) SymbolListID {
+	if p.ids == nil {
+		p.ids = make(map[string]SymbolListID)
+		p.add("", nil)
+	}
+	key := buildParseSymbolsKey(symbols)
+	if id, ok := p.ids[key]; ok {
+		return id
+	}
+	return p.add(key, symbols)
+}
+
+// add adds a list with a key to the pool, and returns its id.
+func (p *SymbolListPool) add(key string, symbols []Symbol) SymbolListID {
+	id := SymbolListID(len(p.ranges))
+	p.ranges = append(p.ranges, listRange{
+		offset: uint32(len(p.symbols)),
+		len:    uint32(len(symbols)),
+	})
+	p.symbols = append(p.symbols, symbols...)
+	p.ids[key] = id
+	return id
+}
+
 // TerminalEntries holds the terminal entries of a parse state: the action
-// list for each lookahead.
+// list for each lookahead, sorted by symbol. Their symbols are a list in the
+// SymbolListPool of the table. The zero TerminalEntries is empty.
 //
 // TerminalEntries is TerminalEntries.
-type TerminalEntries = ParseStateEntries[ActionListID]
+type TerminalEntries struct {
+	symbols SymbolListID
+	ids     []ActionListID
+}
+
+// NewTerminalEntries returns the entries with the symbols of a list and their
+// action list ids.
+//
+// NewTerminalEntries is TerminalEntries::new.
+func NewTerminalEntries(symbols SymbolListID, ids []ActionListID) TerminalEntries {
+	return TerminalEntries{symbols: symbols, ids: ids}
+}
+
+// Symbols returns the id of the symbols of the entries in the SymbolListPool
+// of the table.
+//
+// Symbols is TerminalEntries::symbols.
+func (e *TerminalEntries) Symbols() SymbolListID {
+	return e.symbols
+}
+
+// IDs returns the action list id of each entry, in the order of the symbols.
+// The caller can change the ids.
+//
+// IDs is TerminalEntries::ids and TerminalEntries::ids_mut.
+func (e *TerminalEntries) IDs() []ActionListID {
+	return e.ids
+}
+
+// Len returns the number of entries.
+//
+// Len is TerminalEntries::len.
+func (e *TerminalEntries) Len() int {
+	return len(e.ids)
+}
+
+// Keys returns the symbols of the entries, in order.
+//
+// Keys is TerminalEntries::keys.
+func (e *TerminalEntries) Keys(pool *SymbolListPool) []Symbol {
+	return pool.Get(e.symbols)
+}
+
+// All returns each symbol and its action list id, in order.
+//
+// All is TerminalEntries::iter.
+func (e *TerminalEntries) All(pool *SymbolListPool) iter.Seq2[Symbol, ActionListID] {
+	return func(yield func(Symbol, ActionListID) bool) {
+		for i, symbol := range e.Keys(pool) {
+			if !yield(symbol, e.ids[i]) {
+				return
+			}
+		}
+	}
+}
+
+// AllMut returns each symbol and a pointer to its action list id, in order.
+//
+// AllMut is TerminalEntries::iter_mut.
+func (e *TerminalEntries) AllMut(pool *SymbolListPool) iter.Seq2[Symbol, *ActionListID] {
+	return func(yield func(Symbol, *ActionListID) bool) {
+		for i, symbol := range e.Keys(pool) {
+			if !yield(symbol, &e.ids[i]) {
+				return
+			}
+		}
+	}
+}
+
+// ContainsKey reports whether there is an entry for symbol.
+//
+// ContainsKey is TerminalEntries::contains_key.
+func (e *TerminalEntries) ContainsKey(pool *SymbolListPool, symbol Symbol) bool {
+	_, ok := slices.BinarySearchFunc(e.Keys(pool), symbol, CompareSymbol)
+	return ok
+}
+
+// Insert sets the action list id for symbol.
+//
+// Insert is TerminalEntries::insert.
+func (e *TerminalEntries) Insert(pool *SymbolListPool, symbol Symbol, id ActionListID) {
+	if index, ok := slices.BinarySearchFunc(e.Keys(pool), symbol, CompareSymbol); ok {
+		e.ids[index] = id
+		return
+	}
+	e.insertSorted(pool, []parseStateEntry[ActionListID]{{symbol: symbol, value: id}})
+}
+
+// insertSorted inserts newEntries, whose symbols must be strictly increasing
+// and must have no entry.
+//
+// insertSorted is TerminalEntries::insert_sorted. Upstream checks the
+// symbols only with debug_assert.
+func (e *TerminalEntries) insertSorted(pool *SymbolListPool, newEntries []parseStateEntry[ActionListID]) {
+	if len(newEntries) == 0 {
+		return
+	}
+	symbols := pool.Get(e.symbols)
+	n := len(symbols) + len(newEntries)
+	mergedSymbols := make([]Symbol, 0, n)
+	mergedIDs := make([]ActionListID, 0, n)
+	j := 0
+	for i, symbol := range symbols {
+		for j < len(newEntries) && CompareSymbol(newEntries[j].symbol, symbol) < 0 {
+			mergedSymbols = append(mergedSymbols, newEntries[j].symbol)
+			mergedIDs = append(mergedIDs, newEntries[j].value)
+			j++
+		}
+		mergedSymbols = append(mergedSymbols, symbol)
+		mergedIDs = append(mergedIDs, e.ids[i])
+	}
+	for _, entry := range newEntries[j:] {
+		mergedSymbols = append(mergedSymbols, entry.symbol)
+		mergedIDs = append(mergedIDs, entry.value)
+	}
+	e.symbols = pool.Intern(mergedSymbols)
+	e.ids = mergedIDs
+}
 
 // NonterminalEntries holds the non-terminal entries of a parse state: what
 // to do after a reduction to each non-terminal.
@@ -376,19 +573,6 @@ func (e *ParseStateEntries[V]) All() iter.Seq2[Symbol, V] {
 	}
 }
 
-// AllMut returns each symbol and a pointer to its value, in order.
-//
-// AllMut is ParseStateEntries::iter_mut.
-func (e *ParseStateEntries[V]) AllMut() iter.Seq2[Symbol, *V] {
-	return func(yield func(Symbol, *V) bool) {
-		for i := range e.entries {
-			if !yield(e.entries[i].symbol, &e.entries[i].value) {
-				return
-			}
-		}
-	}
-}
-
 // Keys returns each symbol, in order.
 //
 // Keys is ParseStateEntries::keys.
@@ -396,32 +580,6 @@ func (e *ParseStateEntries[V]) Keys() iter.Seq[Symbol] {
 	return func(yield func(Symbol) bool) {
 		for _, entry := range e.entries {
 			if !yield(entry.symbol) {
-				return
-			}
-		}
-	}
-}
-
-// Values returns each value, in order.
-//
-// Values is ParseStateEntries::values.
-func (e *ParseStateEntries[V]) Values() iter.Seq[V] {
-	return func(yield func(V) bool) {
-		for _, entry := range e.entries {
-			if !yield(entry.value) {
-				return
-			}
-		}
-	}
-}
-
-// ValuesMut returns a pointer to each value, in order.
-//
-// ValuesMut is ParseStateEntries::values_mut.
-func (e *ParseStateEntries[V]) ValuesMut() iter.Seq[*V] {
-	return func(yield func(*V) bool) {
-		for i := range e.entries {
-			if !yield(&e.entries[i].value) {
 				return
 			}
 		}
@@ -451,37 +609,6 @@ func (e *ParseStateEntries[V]) Get(symbol Symbol) (V, bool) {
 	return e.entries[index].value, true
 }
 
-// GetIndex returns the symbol and the value at an index, and false when the
-// index is not before Len.
-//
-// GetIndex is ParseStateEntries::get_index.
-func (e *ParseStateEntries[V]) GetIndex(i int) (Symbol, V, bool) {
-	if i < 0 || i >= len(e.entries) {
-		var zero V
-		return Symbol{}, zero, false
-	}
-	return e.entries[i].symbol, e.entries[i].value, true
-}
-
-// GetIndexMut returns the symbol and a pointer to the value at an index, and
-// false when the index is not before Len.
-//
-// GetIndexMut is ParseStateEntries::get_index_mut.
-func (e *ParseStateEntries[V]) GetIndexMut(i int) (Symbol, *V, bool) {
-	if i < 0 || i >= len(e.entries) {
-		return Symbol{}, nil, false
-	}
-	return e.entries[i].symbol, &e.entries[i].value, true
-}
-
-// ContainsKey reports whether there is an entry for symbol.
-//
-// ContainsKey is ParseStateEntries::contains_key.
-func (e *ParseStateEntries[V]) ContainsKey(symbol Symbol) bool {
-	_, ok := e.position(symbol)
-	return ok
-}
-
 // Insert sets the value for symbol.
 //
 // Insert is ParseStateEntries::insert.
@@ -494,15 +621,6 @@ func (e *ParseStateEntries[V]) Insert(symbol Symbol, value V) {
 	e.entries = slices.Insert(e.entries, index, parseStateEntry[V]{symbol: symbol, value: value})
 }
 
-// InsertIfMissing adds an entry for symbol, unless there is one.
-//
-// InsertIfMissing is ParseStateEntries::insert_if_missing.
-func (e *ParseStateEntries[V]) InsertIfMissing(symbol Symbol, value V) {
-	if index, ok := e.position(symbol); !ok {
-		e.entries = slices.Insert(e.entries, index, parseStateEntry[V]{symbol: symbol, value: value})
-	}
-}
-
 // Push adds an entry for symbol, which must sort after every symbol of the
 // entries.
 //
@@ -510,18 +628,6 @@ func (e *ParseStateEntries[V]) InsertIfMissing(symbol Symbol, value V) {
 // debug_assert.
 func (e *ParseStateEntries[V]) Push(symbol Symbol, value V) {
 	e.entries = append(e.entries, parseStateEntry[V]{symbol: symbol, value: value})
-}
-
-// ReserveExact makes room for additional more entries, with no spare
-// capacity.
-//
-// ReserveExact is ParseStateEntries::reserve_exact.
-func (e *ParseStateEntries[V]) ReserveExact(additional int) {
-	if n := len(e.entries) + additional; cap(e.entries) < n {
-		entries := make([]parseStateEntry[V], len(e.entries), n)
-		copy(entries, e.entries)
-		e.entries = entries
-	}
 }
 
 // ShrinkToFit gives back the capacity that the entries grew into.
@@ -584,7 +690,11 @@ func (e *ParseStateEntries[V]) insertSorted(newEntries []parseStateEntry[V]) {
 	}
 	// Insert them from the back, moving the entries between them a block at a time.
 	end := len(e.entries)
-	e.ReserveExact(len(newEntries))
+	if n := end + len(newEntries); cap(e.entries) < n {
+		entries := make([]parseStateEntry[V], end, n)
+		copy(entries, e.entries)
+		e.entries = entries
+	}
 	e.entries = e.entries[:end+len(newEntries)]
 	for j, entry := range slices.Backward(newEntries) {
 		at, _ := slices.BinarySearchFunc(e.entries[:end], entry.symbol, func(a parseStateEntry[V], symbol Symbol) int {
@@ -663,6 +773,7 @@ func (p *ProductionInfo) Equal(other *ProductionInfo) bool {
 type ParseTable struct {
 	States                     []ParseState
 	ActionLists                ActionListPool
+	SymbolLists                SymbolListPool
 	Symbols                    []Symbol
 	ProductionInfos            []ProductionInfo
 	MaxAliasedProductionLength int
@@ -763,8 +874,8 @@ func (e ParseTableEntry) Clone() ParseTableEntry {
 // extra.
 //
 // IsEndOfNonTerminalExtra is ParseState::is_end_of_non_terminal_extra.
-func (s *ParseState) IsEndOfNonTerminalExtra() bool {
-	return s.TerminalEntries.ContainsKey(SymbolEndOfNonTerminalExtraValue)
+func (s *ParseState) IsEndOfNonTerminalExtra(symbolLists *SymbolListPool) bool {
+	return s.TerminalEntries.ContainsKey(symbolLists, SymbolEndOfNonTerminalExtraValue)
 }
 
 // ReferencedStates returns each state that s refers to: the target of each
@@ -774,14 +885,14 @@ func (s *ParseState) IsEndOfNonTerminalExtra() bool {
 // ReferencedStates is ParseState::referenced_states.
 func (s *ParseState) ReferencedStates(pool *ActionListPool) iter.Seq[ParseStateID] {
 	return func(yield func(ParseStateID) bool) {
-		for id := range s.TerminalEntries.Values() {
+		for _, id := range s.TerminalEntries.IDs() {
 			for _, action := range pool.Get(id) {
 				if action.Kind == ParseActionShift && !yield(action.State) {
 					return
 				}
 			}
 		}
-		for action := range s.NonterminalEntries.Values() {
+		for _, action := range s.NonterminalEntries.All() {
 			if action.Kind == GotoActionGoto && !yield(action.State) {
 				return
 			}
@@ -811,9 +922,7 @@ func (s *ParseState) UpdateNonterminalReferences(f func(ParseStateID, *ParseStat
 		index++
 	}
 	for _, u := range updates {
-		// INVARIANT: `index` came from enumerating these entries.
-		_, action, _ := s.NonterminalEntries.GetIndexMut(u.index)
-		*action = GotoAction{Kind: GotoActionGoto, State: u.newState}
+		s.NonterminalEntries.entries[u.index].value = GotoAction{Kind: GotoActionGoto, State: u.newState}
 	}
 }
 
@@ -830,7 +939,7 @@ func (t *ParseTable) RemapTerminalReferences(f func(ParseStateID) ParseStateID) 
 	}
 	clear(p.remapScratch)
 	for i := range t.States {
-		for id := range t.States[i].TerminalEntries.Values() {
+		for _, id := range t.States[i].TerminalEntries.IDs() {
 			p.remapScratch[id.Index()] = true
 		}
 	}

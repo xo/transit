@@ -58,16 +58,27 @@ func NewCoincidentTokenIndex(table *ParseTable, lexicalGrammar *LexicalGrammar, 
 	recordedWithWord := make(map[string]bool)
 	recordedWithoutWord := make(map[string]bool)
 	var key []byte
+	seenLists := make([]uint64, (table.SymbolLists.Len()+63)/64)
 	for s := range table.States {
 		state := &table.States[s]
+		{
+			index := state.TerminalEntries.Symbols().Index()
+			word := &seenLists[index/64]
+			mask := uint64(1) << (index % 64)
+			wasSeen := *word&mask != 0
+			*word |= mask
+			if wasSeen {
+				continue
+			}
+		}
 		terminalIndices = terminalIndices[:0]
-		for sym := range state.TerminalEntries.Keys() {
+		for _, sym := range state.TerminalEntries.Keys(&table.SymbolLists) {
 			if index, ok := sym.TerminalIndex(); ok {
 				terminalIndices = append(terminalIndices, uint32(index))
 			}
 		}
 		slices.Sort(terminalIndices)
-		hasWord := hasWordToken && state.TerminalEntries.ContainsKey(wordToken)
+		hasWord := hasWordToken && state.TerminalEntries.ContainsKey(&table.SymbolLists, wordToken)
 		recorded := recordedWithoutWord
 		if hasWord {
 			recorded = recordedWithWord

@@ -502,6 +502,9 @@ type parseTableBuilder struct {
 	// state that it works on. They are interned into the table when the
 	// state is complete.
 	terminalEntries terminalEntryScratch
+	// symbolScratch is scratch for addActions: the terminal symbols of the
+	// current state.
+	symbolScratch []Symbol
 	// successorSets is scratch for addActions: the successor item sets of
 	// the state that it builds now.
 	successorSets successorSets
@@ -1290,15 +1293,17 @@ func (b *parseTableBuilder) addActions(
 		}
 	}
 
-	// Every state stays in the table until minimization, so store its terminal entries as
-	// interned action lists, with no spare capacity, and give back the capacity its
-	// non-terminal map grew into.
-	state.TerminalEntries.ReserveExact(b.terminalEntries.len)
+	// Each state stores its action IDs and shares its symbol list with other states.
+	ids := make([]ActionListID, 0, b.terminalEntries.len)
+	b.symbolScratch = b.symbolScratch[:0]
 	actionLists, actionListIDs := &b.parseTable.ActionLists, b.actionListIDs
 	b.terminalEntries.drain(func(symbol Symbol, entry ParseTableEntry) {
 		index := actionLists.Intern(actionListIDs, entry.Actions)
-		state.TerminalEntries.Push(symbol, NewActionListID(index, entry.Reusable))
+		b.symbolScratch = append(b.symbolScratch, symbol)
+		ids = append(ids, NewActionListID(index, entry.Reusable))
 	})
+	symbols := b.parseTable.SymbolLists.Intern(b.symbolScratch)
+	state.TerminalEntries = NewTerminalEntries(symbols, ids)
 	state.NonterminalEntries.ShrinkToFit()
 
 	return nil

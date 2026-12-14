@@ -1352,7 +1352,7 @@ func (g *generator) addLexModes() {
 	modes := make([]abi.LexerMode, len(g.parseTable.States))
 	for i := range g.parseTable.States {
 		state := &g.parseTable.States[i]
-		if state.IsEndOfNonTerminalExtra() {
+		if state.IsEndOfNonTerminalExtra(&g.parseTable.SymbolLists) {
 			// (TSStateId)(-1)
 			modes[i] = abi.LexerMode{LexState: math.MaxUint16}
 			continue
@@ -1600,7 +1600,7 @@ func (g *generator) addParseTable() error {
 // as the None of upstream. A state holds it once at most, so the sort has no
 // equal elements.
 func (g *generator) sortedTerminalEntries(entries []terminalEntry, state *generate.ParseState) []terminalEntry {
-	for symbol, id := range state.TerminalEntries.All() {
+	for symbol, id := range state.TerminalEntries.All(&g.parseTable.SymbolLists) {
 		entries = append(entries, terminalEntry{symbol: symbol, id: id})
 	}
 	order := func(symbol generate.Symbol) int {

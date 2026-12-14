@@ -1317,7 +1317,7 @@ func (g *generator) addLexModes() {
 		state := &g.parseTable.States[i]
 		g.addWhitespace()
 		g.addf("[%d] = {", i)
-		if state.IsEndOfNonTerminalExtra() {
+		if state.IsEndOfNonTerminalExtra(&g.parseTable.SymbolLists) {
 			g.addf("(TSStateId)(-1),")
 		} else {
 			g.addf(".lex_state = %d", state.LexStateID)
@@ -1633,7 +1633,7 @@ func (g *generator) addParseTable() error {
 // as the None of upstream. A state holds it once at most, so the sort has no
 // equal elements.
 func (g *generator) sortedTerminalEntries(entries []terminalEntry, state *generate.ParseState) []terminalEntry {
-	for symbol, id := range state.TerminalEntries.All() {
+	for symbol, id := range state.TerminalEntries.All(&g.parseTable.SymbolLists) {
 		entries = append(entries, terminalEntry{symbol: symbol, id: id})
 	}
 	order := func(symbol generate.Symbol) int {

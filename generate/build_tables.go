@@ -213,6 +213,15 @@ func populateErrorState(parseTable *ParseTable, syntaxGrammar *SyntaxGrammar, le
 
 	recoverEntry := NewActionListID(parseTable.ActionLists.Push([]ParseAction{{Kind: ParseActionRecover}}), false)
 	state := &parseTable.States[0]
+	symbolLists := &parseTable.SymbolLists
+
+	// The tokens to recover on, in symbol order: external tokens, then terminals.
+	var recoverEntries []parseStateEntry[ActionListID]
+	for i, externalToken := range syntaxGrammar.ExternalTokens {
+		if !externalToken.HasCorrespondingInternalToken {
+			recoverEntries = append(recoverEntries, parseStateEntry[ActionListID]{symbol: ExternalSymbol(i), value: recoverEntry})
+		}
+	}
 
 	// Leave out of the state of error recovery each token that conflicts
 	// with one of the tokens that are free of conflicts.
@@ -232,16 +241,15 @@ func populateErrorState(parseTable *ParseTable, syntaxGrammar *SyntaxGrammar, le
 				continue
 			}
 		}
-		state.TerminalEntries.InsertIfMissing(symbol, recoverEntry)
+		recoverEntries = append(recoverEntries, parseStateEntry[ActionListID]{symbol: symbol, value: recoverEntry})
 	}
 
-	for i, externalToken := range syntaxGrammar.ExternalTokens {
-		if !externalToken.HasCorrespondingInternalToken {
-			state.TerminalEntries.InsertIfMissing(ExternalSymbol(i), recoverEntry)
-		}
-	}
-
-	state.TerminalEntries.Insert(SymbolEndValue, recoverEntry)
+	// An entry that the state already has stays.
+	recoverEntries = slices.DeleteFunc(recoverEntries, func(entry parseStateEntry[ActionListID]) bool {
+		return state.TerminalEntries.ContainsKey(symbolLists, entry.symbol)
+	})
+	state.TerminalEntries.insertSorted(symbolLists, recoverEntries)
+	state.TerminalEntries.Insert(symbolLists, SymbolEndValue, recoverEntry)
 }
 
 // populateUsedSymbols lists the symbols that the parse table uses, in the
@@ -255,7 +263,7 @@ func populateUsedSymbols(parseTable *ParseTable, syntaxGrammar *SyntaxGrammar, l
 	externalUsages := make([]bool, len(syntaxGrammar.ExternalTokens))
 	for i := range parseTable.States {
 		state := &parseTable.States[i]
-		for symbol := range state.TerminalEntries.Keys() {
+		for _, symbol := range state.TerminalEntries.Keys(&parseTable.SymbolLists) {
 			switch symbol.Kind() {
 			case SymbolTerminal:
 				index, _ := symbol.TerminalIndex()
@@ -324,7 +332,7 @@ func populateExternalLexStates(parseTable *ParseTable, syntaxGrammar *SyntaxGram
 
 	for i := range parseTable.States {
 		var externalTokens TokenSet
-		for token := range parseTable.States[i].TerminalEntries.Keys() {
+		for _, token := range parseTable.States[i].TerminalEntries.Keys(&parseTable.SymbolLists) {
 			switch token.Kind() {
 			case SymbolExternal:
 				externalTokens.Insert(token)
@@ -439,15 +447,16 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 // markFragileTokens is mark_fragile_tokens.
 func markFragileTokens(parseTable *ParseTable, tokenConflictMap *TokenConflictMap, tokensLexedWithSeparators *TokenSet) {
 	var validTerminalIndices []TerminalIndex
+	symbolLists := &parseTable.SymbolLists
 	for s := range parseTable.States {
 		state := &parseTable.States[s]
 		validTerminalIndices = validTerminalIndices[:0]
-		for token := range state.TerminalEntries.Keys() {
+		for _, token := range state.TerminalEntries.Keys(symbolLists) {
 			if index, ok := token.TerminalIndex(); ok {
 				validTerminalIndices = append(validTerminalIndices, index)
 			}
 		}
-		for token, id := range state.TerminalEntries.AllMut() {
+		for token, id := range state.TerminalEntries.AllMut(symbolLists) {
 			index, ok := token.TerminalIndex()
 			if !ok {
 				continue

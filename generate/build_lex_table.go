@@ -86,7 +86,7 @@ func BuildLexTable(
 			case SymbolExternal, SymbolEndOfNonTerminalExtra, SymbolNonTerminal:
 			}
 		}
-		for token := range state.TerminalEntries.Keys() {
+		for _, token := range state.TerminalEntries.Keys(&parseTable.SymbolLists) {
 			add(token)
 		}
 		for token := range state.ReservedWords.All() {

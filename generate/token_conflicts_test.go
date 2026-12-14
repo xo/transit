@@ -197,11 +197,11 @@ func lexTablesForTest(prepared *PreparedGrammar) (*LexTables, *ParseTable, *Toke
 	n := len(lexicalGrammar.Variables)
 	parseTable := &ParseTable{States: make([]ParseState, n+1)}
 	for i := range n {
-		parseTable.States[0].TerminalEntries.Insert(TerminalSymbol(i), 0)
-		parseTable.States[i+1].TerminalEntries.Insert(TerminalSymbol(i), 0)
+		parseTable.States[0].TerminalEntries.Insert(&parseTable.SymbolLists, TerminalSymbol(i), 0)
+		parseTable.States[i+1].TerminalEntries.Insert(&parseTable.SymbolLists, TerminalSymbol(i), 0)
 	}
 	for i := range parseTable.States {
-		parseTable.States[i].TerminalEntries.Insert(SymbolEndValue, 0)
+		parseTable.States[i].TerminalEntries.Insert(&parseTable.SymbolLists, SymbolEndValue, 0)
 	}
 	coincidentTokenIndex := NewCoincidentTokenIndex(parseTable, lexicalGrammar, syntaxGrammar.WordToken, syntaxGrammar.HasWordToken)
 	var keywords TokenSet
