@@ -254,8 +254,8 @@ a8ac452bd41222d6f6f71c94eeee459068c3c237	2026-12-05	not-applicable		changes only
 daf7c4daf81283c66671d3c5af5eea6688bb040d	2026-12-05	ported		refactor(cli): run corpus tests through a `TestRunner`
 ab5edc5d6ed19c08478fbc76897e67260a8254a2	2026-12-05	ported		fix(cli): reject corpus tests without a `---` line
 cc37913c1b00463b31e3a6744a8a9b45210c3704	2026-12-05	not-applicable		changes only the corpus of the test grammar named_precedences, which TestFeatureCorpusFiles of test/cgrammar reads from the checkout of upstream. transit holds no copy of it
-df9a076048750465eda03dfd859696daa95e48d4	2026-12-05	pending		port in phase 6: crates/cli/src/test.rs
-a2546a05429bece8571be4f20f827c1ca502b496	2026-12-05	pending		port in phase 6: crates/cli/src/parse.rs, crates/cli/src/test.rs
+df9a076048750465eda03dfd859696daa95e48d4	2026-12-05	not-applicable		changes only the JSON schema of the summary of `tree-sitter test` in crates/cli/src/test.rs, which transit does not port (D41)
+a2546a05429bece8571be4f20f827c1ca502b496	2026-12-05	not-applicable		changes only the build of the JSON schema of the CLI, in its Cargo.toml files and the schemars attributes of parse.rs and test.rs, which transit does not port (D41)
 6168382e02a02430a936a1620d75fec8ef004c09	2026-12-05	not-applicable		changes only paths that transit does not port: .github/workflows/ci.yml
 a3440ef56d66d8a7ef64fabfe720a247385d8c66	2026-12-05	not-applicable		removes a cfg of the build of the CLI, which transit does not port
 ea68fbbaf7fff556ef38550c523679d1c78dd5c8	2026-12-06	not-applicable		changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/py-binding.c, crates/cli/src/templates/pyproject.toml
