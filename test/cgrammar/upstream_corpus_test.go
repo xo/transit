@@ -296,23 +296,27 @@ func urParseTestContent(name, content string) (urTestEntry, error) {
 		lineNum = bodyStartLine
 
 		// Process the PREVIOUS test's body now that we know where it ends.
-		if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, prevTest); ok {
-			children = append(children, entry)
+		entry, err := urBuildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, prevTest)
+		if err != nil {
+			return urTestEntry{}, err
 		}
+		children = append(children, entry)
 
 		prevTest = pending
 	}
 
 	// Process the last test's body (terminated by end of content).
-	if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, prevTest); ok {
-		children = append(children, entry)
+	entry, err := urBuildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, prevTest)
+	if err != nil {
+		return urTestEntry{}, err
 	}
+	children = append(children, entry)
 
 	return urTestEntry{name: name, children: children}, nil
 }
 
 // urBuildTestEntry is build_test_entry.
-func urBuildTestEntry(bodyLines []string, firstSuffix *string, pending urPendingTest) (urTestEntry, bool) {
+func urBuildTestEntry(bodyLines []string, firstSuffix *string, pending urPendingTest) (urTestEntry, error) {
 	// Find the longest `---` divider line in the body whose suffix matches.
 	dividerLine := -1
 	bestTotalLen := 0
@@ -328,7 +332,8 @@ func urBuildTestEntry(bodyLines []string, firstSuffix *string, pending urPending
 		}
 	}
 	if dividerLine < 0 {
-		return urTestEntry{}, false
+		// bodyStartLine is the 1-based line of the header's closing `===`.
+		return urTestEntry{}, fmt.Errorf("Line %d: the test has no `---` line", pending.bodyStartLine)
 	}
 
 	// Input: lines before the divider (as bytes), with trailing newline stripped.
@@ -347,7 +352,7 @@ func urBuildTestEntry(bodyLines []string, firstSuffix *string, pending urPending
 	} else {
 		entry.output, entry.hasFields = urNormalizeSexpOutput(outputStr)
 	}
-	return entry, true
+	return entry, nil
 }
 
 // urNormalizeSexpOutput is normalize_sexp_output: it removes comment

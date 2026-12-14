@@ -363,18 +363,28 @@ func TestAttributeParameter(t *testing.T) {
 func TestParseTestWithMalformedMarkers(t *testing.T) {
 	for _, c := range []struct {
 		attributes string
-		want       HeaderError
+		want       FileError
 	}{
-		{":skip(windows)", HeaderError{Line: 3, Attribute: ":skip", Kind: UnexpectedParameter}},
-		{":language()", HeaderError{Line: 3, Attribute: ":language", Kind: MissingParameter}},
-		{":skp", HeaderError{Line: 3, Attribute: ":skp", Kind: UnknownAttribute}},
-		{":error\n:skp", HeaderError{Line: 4, Attribute: ":skp", Kind: UnknownAttribute}},
+		{":skip(windows)", FileError{Line: 3, Attribute: ":skip", Kind: UnexpectedParameter}},
+		{":language()", FileError{Line: 3, Attribute: ":language", Kind: MissingParameter}},
+		{":skp", FileError{Line: 3, Attribute: ":skp", Kind: UnknownAttribute}},
+		{":error\n:skp", FileError{Line: 4, Attribute: ":skp", Kind: UnknownAttribute}},
 	} {
 		content := "==========\nTest\n" + c.attributes + "\n==========\na\n---\n(b)\n"
 		_, err := parseTestContent("the-filename", content, "")
-		var got *HeaderError
+		var got *FileError
 		if !errors.As(err, &got) || *got != c.want {
 			t.Errorf("parseTestContent returns the error %v, want %v", err, &c.want)
 		}
+	}
+}
+
+// TestParseTestContentWithoutDivider is
+// test_parse_test_content_without_divider.
+func TestParseTestContentWithoutDivider(t *testing.T) {
+	_, err := parseTestContent("the-filename", "==========\nNo divider\n==========\na\n(a)\n", "")
+	var got *FileError
+	if want := (FileError{Line: 3, Kind: MissingDivider}); !errors.As(err, &got) || *got != want {
+		t.Errorf("parseTestContent returns the error %v, want %v", err, &want)
 	}
 }

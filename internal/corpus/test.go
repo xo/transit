@@ -250,43 +250,48 @@ func currentOS() string {
 	return runtime.GOOS
 }
 
-// HeaderError is a malformed attribute in the header of a corpus test.
+// FileError is a malformed corpus test: an attribute of its header, or a
+// test with no `---` line.
 //
-// HeaderError is TestHeaderError.
-type HeaderError struct {
-	// Line is the number of the line of the attribute, from 1.
+// FileError is TestFileError.
+type FileError struct {
+	// Line is the number of the line of the attribute, or of the closing
+	// `===` line of a test with no `---` line, from 1.
 	Line int
-	// Attribute is the attribute, such as ":skip".
+	// Attribute is the attribute, such as ":skip", or empty.
 	Attribute string
-	// Kind is what is wrong with the attribute.
-	Kind HeaderErrorKind
+	// Kind is what is wrong with the test.
+	Kind FileErrorKind
 }
 
-// HeaderErrorKind is what is wrong with an attribute, a variant of
-// TestHeaderError.
-type HeaderErrorKind uint8
+// FileErrorKind is what is wrong with a test, a variant of TestFileError.
+type FileErrorKind uint8
 
-// The kinds of a HeaderError.
+// The kinds of a FileError.
 const (
 	// MissingParameter is an attribute that takes a parameter and has none.
-	MissingParameter HeaderErrorKind = iota
+	MissingParameter FileErrorKind = iota
 	// UnexpectedParameter is an attribute that takes no parameter and has
 	// one.
 	UnexpectedParameter
 	// UnknownAttribute is a line that looks like an attribute and is not
 	// one.
 	UnknownAttribute
+	// MissingDivider is a test with no `---` line.
+	MissingDivider
 )
 
 // Error returns the text of the error.
-func (e *HeaderError) Error() string {
+func (e *FileError) Error() string {
 	switch e.Kind {
 	case MissingParameter:
 		return fmt.Sprintf("Line %d: `%s` takes a non-empty parameter in parentheses", e.Line, e.Attribute)
 	case UnexpectedParameter:
 		return fmt.Sprintf("Line %d: `%s` does not take a parameter", e.Line, e.Attribute)
-	default:
+	case UnknownAttribute:
 		return fmt.Sprintf("Line %d: `%s` is not a test attribute", e.Line, e.Attribute)
+	default:
+		return fmt.Sprintf("Line %d: the test has no `---` line", e.Line)
 	}
 }
 
@@ -327,7 +332,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
 		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
-			attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: UnexpectedParameter}
+			attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: UnexpectedParameter}
 		case head == ":skip":
 			seenMarker, seenSkip = true, true
 		case head == ":platform":
@@ -336,7 +341,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 				p := (platform != nil && *platform) || platforms == currentOS()
 				platform = &p
 			} else {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
+				attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":fail-fast":
 			seenMarker, failFast = true, true
@@ -347,7 +352,7 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 				seenMarker = true
 				languages = append(languages, lang)
 			} else {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
+				attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":cst":
 			seenMarker, cst = true, true
@@ -359,14 +364,14 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 			// token is never a known marker, which would have matched above, so
 			// the warning of upstream never comes before this error.
 			if strings.HasPrefix(trimmed, ":") && !strings.ContainsFunc(trimmed, unicode.IsSpace) {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
+				attributeError = &FileError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
 			}
 			testName.WriteString(lines[lineNum])
 		default:
 			// In the marker region, lines that start with `:` but don't
 			// match any known marker are most likely a typo.
 			if strings.HasPrefix(trimmed, ":") {
-				attributeError = &HeaderError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
+				attributeError = &FileError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
 			}
 		}
 		lineNum++
@@ -494,27 +499,32 @@ func parseTestContent(name, content, filePath string) (Entry, error) {
 		lineNum = bodyStartLine
 
 		// Process the PREVIOUS test's body now that we know where it ends.
-		if entry, ok := buildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, prevTest); ok {
-			children = append(children, entry)
+		entry, err := buildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, prevTest)
+		if err != nil {
+			return Entry{}, err
 		}
+		children = append(children, entry)
 
 		prevTest = pending
 	}
 
 	// Process the last test's body (terminated by end of content).
-	if entry, ok := buildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, prevTest); ok {
-		children = append(children, entry)
+	entry, err := buildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, prevTest)
+	if err != nil {
+		return Entry{}, err
 	}
+	children = append(children, entry)
 
 	return Entry{Name: name, Children: children, IsGroup: true, FilePath: filePath}, nil
 }
 
 // buildTestEntry builds a single test entry from the body lines between a
 // header and the next header. It finds the longest matching `---` divider to
-// separate the input from the expected output.
+// separate the input from the expected output. It returns an error if the
+// body has no `---` divider.
 //
 // buildTestEntry is build_test_entry.
-func buildTestEntry(bodyLines []string, firstSuffix *string, pending pendingTest) (Entry, bool) {
+func buildTestEntry(bodyLines []string, firstSuffix *string, pending pendingTest) (Entry, error) {
 	// Find the longest `---` divider line in the body whose suffix matches.
 	dividerLine := -1
 	bestTotalLen := 0
@@ -530,7 +540,8 @@ func buildTestEntry(bodyLines []string, firstSuffix *string, pending pendingTest
 		}
 	}
 	if dividerLine < 0 {
-		return Entry{}, false
+		// bodyStartLine is the 1-based line of the header's closing `===`.
+		return Entry{}, &FileError{Line: pending.bodyStartLine, Kind: MissingDivider}
 	}
 
 	// Input: lines before the divider, with the trailing newline stripped.
@@ -559,5 +570,5 @@ func buildTestEntry(bodyLines []string, firstSuffix *string, pending pendingTest
 		Output:     output,
 		HasFields:  hasFields,
 		Attributes: pending.Attributes,
-	}, true
+	}, nil
 }
