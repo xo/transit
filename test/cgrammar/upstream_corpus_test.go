@@ -202,19 +202,29 @@ func urParseTestContent(name, content string) urTestEntry {
 		lines = lines[:len(lines)-1]
 	}
 
-	// Determine the suffix from the first `===` line in the file.
+	// The first header in the file sets the suffix that every header and divider must carry.
 	var firstSuffix *string
-	for _, line := range lines {
-		if _, suffix, ok := urParseDelimiterLine(line, '='); ok && suffix != "" {
-			firstSuffix = &suffix
+	var prevTest urPendingTest
+	lineNum := -1
+	for i, line := range lines {
+		_, suffix, ok := urParseDelimiterLine(line, '=')
+		if !ok {
+			continue
+		}
+		var s *string
+		if suffix != "" {
+			s = &suffix
+		}
+		if pending, bodyStartLine, ok := urParseHeader(lines, s, i); ok {
+			firstSuffix, prevTest, lineNum = s, pending, bodyStartLine
 			break
 		}
 	}
+	if lineNum < 0 {
+		return urTestEntry{name: name, children: children}
+	}
 
 	// Scan for header blocks and build test entries from the bodies between them.
-	lineNum := 0
-	var prevTest *urPendingTest
-
 	for lineNum < len(lines) {
 		pending, bodyStartLine, ok := urParseHeader(lines, firstSuffix, lineNum)
 		if !ok {
@@ -226,20 +236,16 @@ func urParseTestContent(name, content string) urTestEntry {
 		lineNum = bodyStartLine
 
 		// Process the PREVIOUS test's body now that we know where it ends.
-		if prevTest != nil {
-			if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, *prevTest); ok {
-				children = append(children, entry)
-			}
+		if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:openingLine], firstSuffix, prevTest); ok {
+			children = append(children, entry)
 		}
 
-		prevTest = &pending
+		prevTest = pending
 	}
 
 	// Process the last test's body (terminated by end of content).
-	if prevTest != nil {
-		if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, *prevTest); ok {
-			children = append(children, entry)
-		}
+	if entry, ok := urBuildTestEntry(lines[prevTest.bodyStartLine:], firstSuffix, prevTest); ok {
+		children = append(children, entry)
 	}
 
 	return urTestEntry{name: name, children: children}

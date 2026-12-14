@@ -116,6 +116,29 @@ c
 	})
 }
 
+func TestParseTestContentWithSuffixedEqualsInSourceCode(t *testing.T) {
+	// A suffixed `===` line inside a test body must not set the file's suffix
+	checkContent(t, `
+==========
+First
+==========
+a
+=== b
+---
+(a)
+
+==========
+Second
+==========
+c
+---
+(c)
+`, []example{
+		{"First", "a\n=== b", "(a)"},
+		{"Second", "c", "(c)"},
+	})
+}
+
 func TestParseTestContentWithTiedDividerLength(t *testing.T) {
 	checkContent(t, `
 ==========
