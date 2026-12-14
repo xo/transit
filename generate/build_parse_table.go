@@ -290,6 +290,83 @@ func (r *reductionInfos) get(lookahead Symbol) *reductionInfo {
 	return &r.infos[r.indexer.index(lookahead)]
 }
 
+// terminalEntryScratch holds the terminal entries of the state that
+// addActions works on.
+//
+// terminalEntryScratch is TerminalEntryScratch. Upstream holds each slot as
+// an Option<ParseTableEntry>. Here a slot holds an entry when its bit in
+// occupied is set.
+type terminalEntryScratch struct {
+	// indexer gives each token its slot in entries.
+	indexer symbolIndexer
+	// entries holds each token's entry, by symbolIndexer.index.
+	entries []ParseTableEntry
+	// occupied holds the positions in entries that have an entry.
+	occupied BitVec
+	// len is the number of entries.
+	len int
+}
+
+// newTerminalEntryScratch returns a scratch with no entry.
+//
+// newTerminalEntryScratch is TerminalEntryScratch::new.
+func newTerminalEntryScratch(indexer symbolIndexer) terminalEntryScratch {
+	var occupied BitVec
+	occupied.Resize(int(indexer.tokenCount()), false)
+	return terminalEntryScratch{
+		indexer:  indexer,
+		entries:  make([]ParseTableEntry, indexer.tokenCount()),
+		occupied: occupied,
+		len:      0,
+	}
+}
+
+// getOrInsert returns the entry for symbol, with entry inserted first if it
+// has none.
+//
+// getOrInsert is TerminalEntryScratch::get_or_insert.
+func (s *terminalEntryScratch) getOrInsert(symbol Symbol, entry ParseTableEntry) *ParseTableEntry {
+	position := s.indexer.index(symbol)
+	if occupied, _ := s.occupied.Get(position); !occupied {
+		s.occupied.Set(position, true)
+		s.len++
+		s.entries[position] = entry
+	}
+	return &s.entries[position]
+}
+
+// getMut returns the entry for symbol, or nil if it has none.
+//
+// getMut is TerminalEntryScratch::get_mut.
+func (s *terminalEntryScratch) getMut(symbol Symbol) *ParseTableEntry {
+	position := s.indexer.index(symbol)
+	if occupied, _ := s.occupied.Get(position); !occupied {
+		return nil
+	}
+	return &s.entries[position]
+}
+
+// containsKey reports whether symbol has an entry.
+//
+// containsKey is TerminalEntryScratch::contains_key.
+func (s *terminalEntryScratch) containsKey(symbol Symbol) bool {
+	occupied, _ := s.occupied.Get(s.indexer.index(symbol))
+	return occupied
+}
+
+// drain takes the entries out in symbol order, and leaves s empty for the
+// next state.
+//
+// drain is TerminalEntryScratch::drain.
+func (s *terminalEntryScratch) drain(f func(Symbol, ParseTableEntry)) {
+	for position := range setBits(s.occupied.Words()) {
+		f(s.indexer.symbol(position), s.entries[position])
+		s.entries[position] = ParseTableEntry{}
+	}
+	s.occupied.UnsetAll()
+	s.len = 0
+}
+
 // successorSets holds the item sets of a state's successors, one for each
 // symbol that follows a dot in the state.
 //
@@ -424,7 +501,7 @@ type parseTableBuilder struct {
 	// terminalEntries is scratch for addActions: the terminal entries of the
 	// state that it works on. They are interned into the table when the
 	// state is complete.
-	terminalEntries IndexMap[Symbol, ParseTableEntry]
+	terminalEntries terminalEntryScratch
 	// successorSets is scratch for addActions: the successor item sets of
 	// the state that it builds now.
 	successorSets successorSets
@@ -739,10 +816,11 @@ func newParseTableBuilder(
 		parseTable: ParseTable{
 			MaxAliasedProductionLength: 1,
 		},
-		actionListIDs:  make(map[string]uint32),
-		strPool:        strPool,
-		successorSets:  newSuccessorSets(symbolIndexer),
-		reductionInfos: newReductionInfos(symbolIndexer),
+		actionListIDs:   make(map[string]uint32),
+		strPool:         strPool,
+		terminalEntries: newTerminalEntryScratch(symbolIndexer),
+		successorSets:   newSuccessorSets(symbolIndexer),
+		reductionInfos:  newReductionInfos(symbolIndexer),
 	}
 }
 
@@ -1010,7 +1088,7 @@ func (b *parseTableBuilder) addActions(
 			if requiresEOFLookahead && lookahead != SymbolEndValue {
 				continue
 			}
-			tableEntry := b.terminalEntries.GetOrInsertFunc(lookahead, NewParseTableEntry)
+			tableEntry := b.terminalEntries.getOrInsert(lookahead, NewParseTableEntry())
 			info := b.reductionInfos.get(lookahead)
 
 			// While inserting Reduce actions, eagerly resolve conflicts related
@@ -1081,12 +1159,12 @@ func (b *parseTableBuilder) addActions(
 		nextStateID := b.addParseState(precedingSymbols, auxiliaryContext, nextItemSet)
 		precedingSymbols = precedingSymbols[:len(precedingSymbols)-1]
 
-		entries := &b.terminalEntries
-		if e, ok := entries.Get(symbol); ok && len(e.Actions) > 0 {
+		entry := b.terminalEntries.getOrInsert(symbol, NewParseTableEntry())
+		if len(entry.Actions) > 0 {
 			lookaheadsWithConflicts.Insert(symbol)
 		}
 
-		entries.GetOrInsertFunc(symbol, NewParseTableEntry).Actions.Push(ParseAction{
+		entry.Actions.Push(ParseAction{
 			Kind:         ParseActionShift,
 			State:        nextStateID,
 			IsRepetition: false,
@@ -1126,13 +1204,13 @@ func (b *parseTableBuilder) addActions(
 	// Add actions for the grammar's `extra` symbols.
 	state := &b.parseTable.States[stateID]
 	// Same check as IsEndOfNonTerminalExtra for entries not in the table yet
-	isEndOfNonTerminalExtra := b.terminalEntries.ContainsKey(SymbolEndOfNonTerminalExtraValue)
+	isEndOfNonTerminalExtra := b.terminalEntries.containsKey(SymbolEndOfNonTerminalExtraValue)
 
 	// If this state represents the end of a non-terminal extra rule, then make sure that
 	// it doesn't have other successor states. Non-terminal extra rules must have
 	// unambiguous endings.
 	if isEndOfNonTerminalExtra {
-		if b.terminalEntries.Len() > 1 {
+		if b.terminalEntries.len > 1 {
 			// Upstream collects the variable indices into an FxHashSet and
 			// writes the names in the order of the set. fxhash.SetOrderU32
 			// gives that order.
@@ -1157,7 +1235,7 @@ func (b *parseTableBuilder) addActions(
 	} else {
 		// Add actions for the start tokens of each non-terminal extra rule.
 		for _, extra := range b.nonTerminalExtraStates {
-			b.terminalEntries.GetOrInsert(extra.terminal, ParseTableEntry{
+			b.terminalEntries.getOrInsert(extra.terminal, ParseTableEntry{
 				Reusable: true,
 				Actions: ActionList{{
 					Kind:         ParseActionShift,
@@ -1175,7 +1253,7 @@ func (b *parseTableBuilder) addActions(
 			case SymbolNonTerminal:
 				state.NonterminalEntries.Insert(extraToken, GotoAction{Kind: GotoActionShiftExtra})
 			case SymbolTerminal, SymbolExternal:
-				b.terminalEntries.GetOrInsert(extraToken, ParseTableEntry{
+				b.terminalEntries.getOrInsert(extraToken, ParseTableEntry{
 					Reusable: true,
 					Actions:  ActionList{{Kind: ParseActionShiftExtra}},
 				})
@@ -1215,11 +1293,12 @@ func (b *parseTableBuilder) addActions(
 	// Every state stays in the table until minimization, so store its terminal entries as
 	// interned action lists, with no spare capacity, and give back the capacity its
 	// non-terminal map grew into.
-	state.TerminalEntries.ReserveExact(b.terminalEntries.Len())
-	for symbol, entry := range b.terminalEntries.Drain() {
-		index := b.parseTable.ActionLists.Intern(b.actionListIDs, entry.Actions)
+	state.TerminalEntries.ReserveExact(b.terminalEntries.len)
+	actionLists, actionListIDs := &b.parseTable.ActionLists, b.actionListIDs
+	b.terminalEntries.drain(func(symbol Symbol, entry ParseTableEntry) {
+		index := actionLists.Intern(actionListIDs, entry.Actions)
 		state.TerminalEntries.Push(symbol, NewActionListID(index, entry.Reusable))
-	}
+	})
 	state.NonterminalEntries.ShrinkToFit()
 
 	return nil
@@ -1272,7 +1351,7 @@ func (b *parseTableBuilder) handleConflict(
 	auxiliaryContext auxiliaryContextID,
 	conflictingLookahead Symbol,
 ) error {
-	entry := b.terminalEntries.GetMut(conflictingLookahead)
+	entry := b.terminalEntries.getMut(conflictingLookahead)
 	reductionInfo := b.reductionInfos.get(conflictingLookahead)
 
 	// Determine which items in the set conflict with each other, and the
@@ -1379,7 +1458,7 @@ func (b *parseTableBuilder) handleConflict(
 	}
 
 	// If all of the actions but one have been eliminated, then there's no problem.
-	entry = b.terminalEntries.GetMut(conflictingLookahead)
+	entry = b.terminalEntries.getMut(conflictingLookahead)
 	if len(entry.Actions) == 1 {
 		return nil
 	}
