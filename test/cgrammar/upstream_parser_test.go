@@ -1994,83 +1994,6 @@ func TestGrammarsThatShouldNotCompile(t *testing.T) {
             },
         }
         `,
-		`
-        {
-            "name": "issue_1271",
-            "rules": {
-                "source_file": { "type": "SYMBOL", "name": "identifier" },
-                "identifier": {
-                    "type": "TOKEN",
-                    "content": {
-                        "type": "REPEAT",
-                        "content": { "type": "PATTERN", "value": "a" }
-                    }
-                }
-            },
-        }
-        `,
-		`
-        {
-            "name": "issue_1156_expl_1",
-            "rules": {
-                "source_file": {
-                    "type": "TOKEN",
-                    "content": {
-                        "type": "REPEAT",
-                        "content": { "type": "STRING", "value": "c" }
-                    }
-                }
-            },
-        }
-        `,
-		`
-        {
-            "name": "issue_1156_expl_2",
-            "rules": {
-                "source_file": {
-                    "type": "TOKEN",
-                    "content": {
-                        "type": "CHOICE",
-                        "members": [
-                            { "type": "STRING", "value": "e" },
-                            { "type": "BLANK" }
-                        ]
-                    }
-                }
-            },
-        }
-        `,
-		`
-        {
-            "name": "issue_1156_expl_3",
-            "rules": {
-                "source_file": {
-                    "type": "IMMEDIATE_TOKEN",
-                    "content": {
-                        "type": "REPEAT",
-                        "content": { "type": "STRING", "value": "p" }
-                    }
-                }
-            },
-        }
-        `,
-		`
-        {
-            "name": "issue_1156_expl_4",
-            "rules": {
-                "source_file": {
-                    "type": "IMMEDIATE_TOKEN",
-                    "content": {
-                        "type": "CHOICE",
-                        "members": [
-                            { "type": "STRING", "value": "r" },
-                            { "type": "BLANK" }
-                        ]
-                    }
-                }
-            },
-        }
-        `,
 	} {
 		if urGenerate(grammar) == nil {
 			t.Errorf("the grammar compiled: %s", grammar)
@@ -2130,6 +2053,131 @@ func TestErrorRecoveryChecksVersionsAfterFailedMissingTokenReduction(t *testing.
 	}), t, parser, urBytesInput(input))
 
 	urEqual(t, "root_node().end_byte()", tree.RootNode().EndByte(), len(input))
+}
+
+// TestErrorRecoveryWithTokensThatMatchTheEmptyString is
+// test_error_recovery_with_tokens_that_match_the_empty_string of
+// parser_test.rs.
+func TestErrorRecoveryWithTokensThatMatchTheEmptyString(t *testing.T) {
+	// Each grammar's only token can match the empty string, but nothing in the input.
+	for _, tc := range []struct {
+		name        string
+		grammarJSON string
+		input       string
+	}{
+		{
+			"issue_1271",
+			`
+            {
+                "name": "issue_1271",
+                "rules": {
+                    "source_file": { "type": "SYMBOL", "name": "identifier" },
+                    "identifier": {
+                        "type": "TOKEN",
+                        "content": {
+                            "type": "REPEAT",
+                            "content": { "type": "PATTERN", "value": "a" }
+                        }
+                    }
+                }
+            }
+            `,
+			"b",
+		},
+		{
+			"issue_1156_expl_1",
+			`
+            {
+                "name": "issue_1156_expl_1",
+                "rules": {
+                    "source_file": {
+                        "type": "TOKEN",
+                        "content": {
+                            "type": "REPEAT",
+                            "content": { "type": "STRING", "value": "c" }
+                        }
+                    }
+                }
+            }
+            `,
+			"x",
+		},
+		{
+			"issue_1156_expl_2",
+			`
+            {
+                "name": "issue_1156_expl_2",
+                "rules": {
+                    "source_file": {
+                        "type": "TOKEN",
+                        "content": {
+                            "type": "CHOICE",
+                            "members": [
+                                { "type": "STRING", "value": "e" },
+                                { "type": "BLANK" }
+                            ]
+                        }
+                    }
+                }
+            }
+            `,
+			"x",
+		},
+		{
+			"issue_1156_expl_3",
+			`
+            {
+                "name": "issue_1156_expl_3",
+                "rules": {
+                    "source_file": {
+                        "type": "IMMEDIATE_TOKEN",
+                        "content": {
+                            "type": "REPEAT",
+                            "content": { "type": "STRING", "value": "p" }
+                        }
+                    }
+                }
+            }
+            `,
+			"x",
+		},
+		{
+			"issue_1156_expl_4",
+			`
+            {
+                "name": "issue_1156_expl_4",
+                "rules": {
+                    "source_file": {
+                        "type": "IMMEDIATE_TOKEN",
+                        "content": {
+                            "type": "CHOICE",
+                            "members": [
+                                { "type": "STRING", "value": "r" },
+                                { "type": "BLANK" }
+                            ]
+                        }
+                    }
+                }
+            }
+            `,
+			"x",
+		},
+	} {
+		parser := urParser(t, urTestLanguage(t, tc.grammarJSON, ""))
+
+		progressChecks := 0
+		tree, err := parser.ParseInput(urProgressContext(func() bool {
+			progressChecks++
+			// error recovery should skip the input rather than the empty token
+			return progressChecks > 100
+		}), urBytesInput(tc.input), transit.EncodingUTF8, nil)
+		if err != nil {
+			t.Fatalf("%s: error recovery didn't finish: %v", tc.name, err)
+		}
+		root := tree.RootNode()
+		urEqual(t, tc.name+": root_node().end_byte()", root.EndByte(), len(tc.input))
+		urEqual(t, tc.name+": root_node().has_error()", root.HasError(), true)
+	}
 }
 
 // urHangEnv is the variable of the environment that makes the test

@@ -582,6 +582,14 @@ func (p *Parser) canReuseFirstLeaf(
 		return false
 	}
 
+	// The lexer ignores empty internal tokens in the error state, so do not reuse one there either.
+	if state == errorState &&
+		tree.totalBytes() == 0 &&
+		leafSymbol != builtinSymEnd &&
+		!tree.hasExternalTokens() {
+		return false
+	}
+
 	// If the token was created in a state with the same set of lookaheads, it is reusable.
 	// If the token is a keyword, an action for it means that lexing it in this state
 	// keeps it as a keyword.
@@ -713,6 +721,19 @@ func (p *Parser) lex(
 		p.lexer.start()
 		foundToken = p.callMainLexFn(lexMode)
 		lookaheadEndByte = p.lexer.finish(lookaheadEndByte)
+
+		// Avoid infinite loops caused by internal tokens that can match the empty string. When
+		// recovering from an error, the parser skips tokens that it cannot use, and skipping an empty
+		// token does not move it forward. Ignore one, so that a character is skipped instead.
+		if foundToken &&
+			parseState == errorState &&
+			p.lexer.tokenEndPosition.bytes <= currentPosition.bytes &&
+			Symbol(p.lexer.data.ResultSymbol) != builtinSymEnd {
+			if p.logging {
+				p.logf("ignore_empty_internal_token symbol:%s", p.symName(Symbol(p.lexer.data.ResultSymbol)))
+			}
+			foundToken = false
+		}
 		if foundToken {
 			break
 		}
