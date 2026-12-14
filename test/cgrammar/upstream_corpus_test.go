@@ -303,18 +303,12 @@ func urParseTestContent(name, content string) (urTestEntry, error) {
 
 // urBuildTestEntry is build_test_entry.
 func urBuildTestEntry(bodyLines []string, firstSuffix string, pending urPendingTest) (urTestEntry, error) {
-	// Find the longest `---` divider line in the body whose suffix matches.
-	dividerLine := -1
-	bestTotalLen := 0
-	for j, line := range bodyLines {
-		if n, suffix, ok := urParseDelimiterLine(line, '-'); ok && suffix == firstSuffix {
-			totalLen := n + len(suffix)
-			// For ties prefer the later candidate, as an earlier same-length
-			// `---` is a literal in the input.
-			if totalLen >= bestTotalLen {
-				dividerLine = j
-				bestTotalLen = totalLen
-			}
+	// Find the longest `---` divider line in the body whose suffix matches. For ties prefer the
+	// later candidate, as an earlier same-length `---` is a literal in the input.
+	dividerLine, bestLen := -1, 0
+	for i, line := range bodyLines {
+		if n, suffix, ok := urParseDelimiterLine(line, '-'); ok && suffix == firstSuffix && (dividerLine < 0 || n >= bestLen) {
+			dividerLine, bestLen = i, n
 		}
 	}
 	if dividerLine < 0 {

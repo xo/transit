@@ -521,18 +521,12 @@ func parseTestContent(name, content, filePath string) (Entry, error) {
 //
 // buildTestEntry is build_test_entry.
 func buildTestEntry(bodyLines []string, firstSuffix string, pending pendingTest) (Entry, error) {
-	// Find the longest `---` divider line in the body whose suffix matches.
-	dividerLine := -1
-	bestTotalLen := 0
-	for j, line := range bodyLines {
-		if delimLen, suffix, ok := parseDelimiterLine(line, '-'); ok && suffix == firstSuffix {
-			totalLen := delimLen + len(suffix)
-			// For ties prefer the later candidate, as an earlier same-length
-			// `---` is a literal in the input.
-			if totalLen >= bestTotalLen {
-				dividerLine = j
-				bestTotalLen = totalLen
-			}
+	// Find the longest `---` divider line in the body whose suffix matches. For ties prefer the
+	// later candidate, as an earlier same-length `---` is a literal in the input.
+	dividerLine, bestLen := -1, 0
+	for i, line := range bodyLines {
+		if delimLen, suffix, ok := parseDelimiterLine(line, '-'); ok && suffix == firstSuffix && (dividerLine < 0 || delimLen >= bestLen) {
+			dividerLine, bestLen = i, delimLen
 		}
 	}
 	if dividerLine < 0 {
