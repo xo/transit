@@ -199,95 +199,95 @@ f887ad178b63c91b438c62a33d68e556af120c80	2026-11-26	not-applicable	1290e4b	chang
 c5dcc34221b206b3028d072eacff5fd149c3d81d	2026-11-29	not-applicable	dbb1266	changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/build.rs, crates/cli/src/templates/build.zig
 b5c74b4d907e2b9b8fdc88f914d7abe9144486a1	2026-11-29	ported	472b078	perf(lib): defer external token lookup in changed ranges
 7f8930203e9ae88da94d33b53cb4946d0fa1181a	2026-11-30	not-applicable	3772652	changes only paths that transit does not port: lib/binding_web/script/generate-dts.js, lib/binding_web/src/lookahead_iterator.ts, lib/binding_web/src/parser.ts
-40a2cc494be5effa3d3e2af20f3d00db331a0cb5	2026-12-01	not-applicable		changes only paths that transit does not port: crates/xtask/src/build_wasm.rs, lib/src/wasm-stdlib/external_scanner_stdlib.h
-dd27b5e35b3c1f4da6a6ceaca8d19e2d7c6c9250	2026-12-01	not-applicable		changes only paths that transit does not port: lib/src/wasm-stdlib/stdio.c
-fb1dc85dbca4d129af08d2cb78e0c05762a9e296	2026-12-01	ported		fix(wasm): support `lexer->log` in external scanners
-840471aae31b8abbb5d540a260c7c26b3919647c	2026-12-01	not-applicable		changes the Wasm store, its test and a part of the scanner of the test grammar external_tokens that builds only for Wasm (D1)
-1735301c1d0562b0490025110724e9f757e4100a	2026-12-01	ported		feat(wasm): support length modifiers and `*` in the stdlib's vsnprintf
-c24c6634c6b23131b378f6fff9c104d7c92fe21a	2026-12-01	ported		perf(generate): pack `Symbol` into four bytes
-cb89ce9ff9b026a73ead37fed0a5292eca0b2681	2026-12-01	ported		perf(generate): merge parse states bottom-up
-082ec53954def9c2642f167ed58e72df82771186	2026-12-01	ported		fix(generate): let negated character classes match null bytes
-7e3128ed83ec29732b50be92f853b8b4df1c2d07	2026-12-01	ported		fix(generate): deprecate the null character as the end of input
-bf32429aa153433238092bd13557d31355ca52bc	2026-12-01	ported		fix(generate): don't give the augmented start item a symbol
-0a3fb3f67d0846002c44aaf3ad41c9067e1cb66f	2026-12-01	ported		fix(generate)!: reject rules that are their own alternative
-e92a8a3f562317428bcb2a14b6acfb37df37007b	2026-12-01	ported		fix(generate): don't let a reserved word skip the external scanner check
-13f22d66dbb5befc85d414ec2d49d543aebc955a	2026-12-01	ported		fix(generate): only accept the end of input in the EOF state
-9e7947baf91ea51a7bf380e69c2e77f0cb58ac34	2026-12-01	ported		fix(generate): skip extras before EOF when no token carries them
-f9526ed7072045719478c90e36b9951466befe27	2026-12-01	ported		perf(generate): compute NFA closures in linear time
-71bc1f96327b151ff44a6acab3614099f3ce1c27	2026-12-01	ported		refactor(generate): give NFA state ids their own type
-f1718a5eb4377852f187432fa5dd6db359128ca2	2026-12-01	ported		test(lib): find a new input for the rebuilt-subtree changed-ranges test
-864facf405a286b93103ea5836f8ae6533a8d75d	2026-12-01	ported		perf(generate): skip the minimizer's End check without a null character
-e7932222b752ff985ad5c4625ad0202ea80818bf	2026-12-01	ported		fix(generate): give End exactly where the end of input can follow
-21dd10fc96701dd1d1348886262aad7c7ff60795	2026-12-01	ported		fix(lib): don't reuse nodes that match nothing
-02eb1c2b897d45951f30f6fef242e57c5357bc82	2026-12-01	ported		fix(lib): don't end a breakdown at a node that matches nothing
-1f51aa6e5024e750fe0de641fdbf13b45b57e59d	2026-12-01	ported		fix(lib): say which tree wins a structural tie-break in the parse log
-80e2aa24464f4388d5436f9f13cd02bb46f0ff9c	2026-12-01	ported		fix(lib): don't give a rotated node a reused leaf's parse state
-ac9e2f9890fd06a75339b43dd2335ed64be5c120	2026-12-01	ported		fix(lib): compare repetitions by their items when breaking a tie
-f68e192b821514f2b9f7b1d35668c60f4005786b	2026-12-01	ported		fix(lib): make nodes fragile while a finished tree competes
-25cf813369077b1d63f523c3e6d0f6c88ca1f399	2026-12-01	ported		fix(generate): don't reuse tokens that keep separators in some lex state
-17a48392d4555e98eaf809947ff40d42349fbf31	2026-12-01	ported		fix(generate)!: reject eof() at the end of non-terminal extras
-d0b5ec988788487481c42e54a9b30ffb56ac532d	2026-12-03	ported		fix(generate)!: reject repetitions that match nothing through a token
-b5950433cf8b91147422bb00c31b748f1f092d27	2026-12-03	ported		fix(lib): don't keep skipping an empty token in error recovery
-5fbd392ba0abaa2dc4ffb02184a14e1d8d4de97b	2026-12-03	ported		fix(generate): name the rule for an empty string in the start rule
-7808fc6fe62fd9f185add9c88303981b9c123541	2026-12-03	ported		fix(generate): account for empty tokens when merging lex states
-76865e9bea4c52923d211e661b4d49c1256d9c06	2026-12-03	ported		fix(generate): don't add separators to a lex state with an empty token
-84d8087500a2b1f3b46abbd662625bb8073d13bc	2026-12-03	ported		refactor(generate): group the empty token checks for merging lex states
-4b31ee1754cde590e2aaf884d9d1316325d2612a	2026-12-03	not-applicable		changes only the documentation of upstream
-44487b81fa8ed30a1817619862fa703c2ceeda45	2026-12-03	ported		fix(lib): prefer a missing token that completes the input
-5556c5629a08c28adb6362a54928c0d051f49ab5	2026-12-04	not-applicable		changes only paths that transit does not port: crates/loader/binaryen-version
-4bf1098d76db5aa0de87ab0ada4d972501293e5f	2026-12-05	not-applicable		changes only paths that transit does not port: flake.lock
-5cc0281822c90fe9e4fda4257a7ce49f1d1f4a20	2026-12-05	not-applicable		bumps wasmtime, which transit does not use, and no crate that transit ports
-fd30f7263dc75f5867047a183a0507f4ddc57eac	2026-12-05	not-applicable		changes only paths that transit does not port: crates/cli/eslint/package-lock.json
-d0e70cc428fee17582e5efb7e4d4cf3cd9d5d7ba	2026-12-05	not-applicable		changes only paths that transit does not port: lib/binding_web/package-lock.json
-bb232df24b3e356a7b8433c87aa6e930bcc7e67d	2026-12-05	ported		fix(cli): take the delimiter suffix from a corpus file's first header
-f0f6afecec506721fecbab763981d63b4f2fb63d	2026-12-05	ported		fix(cli): allow blank lines before a corpus test's attributes
-24e4ddc4d8deffacfbf54d92237128baa280dbee	2026-12-05	ported		fix(cli): don't stop the run after a passing `:error` test with `:fail-fast`
-d4b3ee498957c77984a18d537f7db8b4fd63615a	2026-12-05	ported		fix(cli): start later lines of a multi-line CST leaf at column 0
-7461b94537ec168bb11243db6cf96129fdc9d585	2026-12-05	ported		fix(cli): warn about malformed `:language` and `:platform` attributes
-eb19d1fc2a846c66c0a77824a60af59328b7bfe0	2026-12-05	ported		fix(cli): reject malformed attributes in corpus test headers
-b78c239702f5a241b299695435681b9329c20d49	2026-12-05	ported		fix(cli): reject unknown attributes in corpus test headers
-124c965e26262bde29f7348fae0d183843bf6dd9	2026-12-05	not-applicable		changes only `test --update` and the suffix that it writes in crates/cli/src/test.rs, which transit does not port (D41)
-3f80f4e9231942bd927442cb960a91f8c5ff4c9e	2026-12-05	not-applicable		changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
-06d524d7fbe447971cfc4d0e7c59d857af5c7a65	2026-12-05	not-applicable		changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
-a9dd42fbc8ee0ee9802cb1eae75e2a9a47c4e728	2026-12-05	not-applicable		changes the language that run_tests sets after a :language test. The corpus test of transit runs a case in the package of its language and never sets another language on its parser (D83)
-a8ac452bd41222d6f6f71c94eeee459068c3c237	2026-12-05	not-applicable		changes only the groups of the report of run_tests in crates/cli/src/test.rs, which transit does not port (D41)
-daf7c4daf81283c66671d3c5af5eea6688bb040d	2026-12-05	ported		refactor(cli): run corpus tests through a `TestRunner`
-ab5edc5d6ed19c08478fbc76897e67260a8254a2	2026-12-05	ported		fix(cli): reject corpus tests without a `---` line
-cc37913c1b00463b31e3a6744a8a9b45210c3704	2026-12-05	not-applicable		changes only the corpus of the test grammar named_precedences, which TestFeatureCorpusFiles of test/cgrammar reads from the checkout of upstream. transit holds no copy of it
-df9a076048750465eda03dfd859696daa95e48d4	2026-12-05	not-applicable		changes only the JSON schema of the summary of `tree-sitter test` in crates/cli/src/test.rs, which transit does not port (D41)
-a2546a05429bece8571be4f20f827c1ca502b496	2026-12-05	not-applicable		changes only the build of the JSON schema of the CLI, in its Cargo.toml files and the schemars attributes of parse.rs and test.rs, which transit does not port (D41)
-6168382e02a02430a936a1620d75fec8ef004c09	2026-12-05	not-applicable		changes only paths that transit does not port: .github/workflows/ci.yml
-a3440ef56d66d8a7ef64fabfe720a247385d8c66	2026-12-05	not-applicable		removes a cfg of the build of the CLI, which transit does not port
-ea68fbbaf7fff556ef38550c523679d1c78dd5c8	2026-12-06	not-applicable		changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/py-binding.c, crates/cli/src/templates/pyproject.toml
-76e0345266553a22195e85e7bf1179c4f44b91f1	2026-12-06	not-applicable		changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/cmakelists.cmake
-328fe22d576e52b9c471868a5fc077fb9ed3779f	2026-12-07	ported		fix(lib): don't merge stack nodes with different external scanner states
-b94bb13bf7aa7e910d92561ca4b784f26e644839	2026-12-08	ported		fix(cli): read corpus test attributes by their shape
-8169eaeb4b15fe5651bf9c61b164db70d22d488e	2026-12-10	not-applicable		changes only the corpus of the test grammar no_internal_tokens_with_extras, which TestFeatureCorpusFiles of test/cgrammar reads from the checkout of upstream. transit holds no copy of it, and the new case passes
-35a23f88265b9f2b4d494d914db3ab60da5409a0	2026-12-10	ported		fix(cli): ignore trailing whitespace in corpus delimiter suffixes
-da65989db879090f13ef4dc46fa77b5ea81a7d63	2026-12-10	ported		refactor(cli): pick the corpus divider by its dash count alone
-40b7052d5fd4c01ba94a3a8d007eeabaf6945516	2026-12-11	not-applicable		changes only paths that transit does not port: flake.lock
-1fbbb454a5ec1aa276df6aa811e0f9118c40d200	2026-12-11	not-applicable		changes only paths that transit does not port: .github/workflows/build.yml, .github/workflows/release.yml
-37e7a451bf9086df12cca78f4e07beb962544be2	2026-12-11	not-applicable		bumps memchr and serde_json in Cargo.lock, but not regex-syntax
-7de7fb3e23d6526b850c926cc34a3c86be084c56	2026-12-11	ported		fix(generate): don't make an immediate token a keyword
-fd6840161032365023f56139f0e2a0901802cd03	2026-12-11	not-applicable		derives PartialEq and Eq for HighlightEvent, which transit does not port
-0aad63a7d425ce29f91ac36886fb04a4937c7c89	2026-12-11	not-applicable		changes how the highlighter reads UTF-16 text, and inject reads only UTF-8 text
-276143ae5dddcc4fbae576718316a1a90afde001	2026-12-11	not-applicable		changes how the command parse reads a UTF-16 file, which transit does not port (D41)
-29d72add82d143cad3f07550ea37aae8d71f076c	2026-12-11	not-applicable		decodes UTF-16 text for the predicates and the injection names of the highlighter, and changes the locals, and inject reads only UTF-8 text, for which the injections do not change
-ed94b2ee567b1eaf7ba484e6ea40c794e872fcaa	2026-12-11	not-applicable		parses UTF-16 text in place in the highlighter, and inject reads only UTF-8 text
-77652b573d73bad4f461ca621983fcfd576a7620	2026-12-11	not-applicable		changes only the C header of the highlight library, which transit does not port
-f05d71181967c7546ee306895294a5d3d6de7545	2026-12-11	not-applicable		changes only the README of the highlight crate
-01d68edbda4876bbd4ab5abf3e5d5534235a6a00	2026-12-11	not-applicable		wraps QueryCaptures of the binding in place of a copy of its layout, which gives the same captures
+40a2cc494be5effa3d3e2af20f3d00db331a0cb5	2026-12-01	not-applicable	9a92338	changes only paths that transit does not port: crates/xtask/src/build_wasm.rs, lib/src/wasm-stdlib/external_scanner_stdlib.h
+dd27b5e35b3c1f4da6a6ceaca8d19e2d7c6c9250	2026-12-01	not-applicable	9a92338	changes only paths that transit does not port: lib/src/wasm-stdlib/stdio.c
+fb1dc85dbca4d129af08d2cb78e0c05762a9e296	2026-12-01	ported	ad645c3	fix(wasm): support `lexer->log` in external scanners
+840471aae31b8abbb5d540a260c7c26b3919647c	2026-12-01	not-applicable	3d31fff	changes the Wasm store, its test and a part of the scanner of the test grammar external_tokens that builds only for Wasm (D1)
+1735301c1d0562b0490025110724e9f757e4100a	2026-12-01	ported	6a1947a	feat(wasm): support length modifiers and `*` in the stdlib's vsnprintf
+c24c6634c6b23131b378f6fff9c104d7c92fe21a	2026-12-01	ported	c929f9a	perf(generate): pack `Symbol` into four bytes
+cb89ce9ff9b026a73ead37fed0a5292eca0b2681	2026-12-01	ported	ff8de35	perf(generate): merge parse states bottom-up
+082ec53954def9c2642f167ed58e72df82771186	2026-12-01	ported	7af3759	fix(generate): let negated character classes match null bytes
+7e3128ed83ec29732b50be92f853b8b4df1c2d07	2026-12-01	ported	956fa86	fix(generate): deprecate the null character as the end of input
+bf32429aa153433238092bd13557d31355ca52bc	2026-12-01	ported	a211918	fix(generate): don't give the augmented start item a symbol
+0a3fb3f67d0846002c44aaf3ad41c9067e1cb66f	2026-12-01	ported	a675197	fix(generate)!: reject rules that are their own alternative
+e92a8a3f562317428bcb2a14b6acfb37df37007b	2026-12-01	ported	9edf9a3	fix(generate): don't let a reserved word skip the external scanner check
+13f22d66dbb5befc85d414ec2d49d543aebc955a	2026-12-01	ported	0d3cf5b	fix(generate): only accept the end of input in the EOF state
+9e7947baf91ea51a7bf380e69c2e77f0cb58ac34	2026-12-01	ported	190ffc0	fix(generate): skip extras before EOF when no token carries them
+f9526ed7072045719478c90e36b9951466befe27	2026-12-01	ported	110b473	perf(generate): compute NFA closures in linear time
+71bc1f96327b151ff44a6acab3614099f3ce1c27	2026-12-01	ported	c177310	refactor(generate): give NFA state ids their own type
+f1718a5eb4377852f187432fa5dd6db359128ca2	2026-12-01	ported	6f3fcd3	test(lib): find a new input for the rebuilt-subtree changed-ranges test
+864facf405a286b93103ea5836f8ae6533a8d75d	2026-12-01	ported	b49688d	perf(generate): skip the minimizer's End check without a null character
+e7932222b752ff985ad5c4625ad0202ea80818bf	2026-12-01	ported	8339079	fix(generate): give End exactly where the end of input can follow
+21dd10fc96701dd1d1348886262aad7c7ff60795	2026-12-01	ported	68a62b0	fix(lib): don't reuse nodes that match nothing
+02eb1c2b897d45951f30f6fef242e57c5357bc82	2026-12-01	ported	ab9cda7	fix(lib): don't end a breakdown at a node that matches nothing
+1f51aa6e5024e750fe0de641fdbf13b45b57e59d	2026-12-01	ported	9a88f80	fix(lib): say which tree wins a structural tie-break in the parse log
+80e2aa24464f4388d5436f9f13cd02bb46f0ff9c	2026-12-01	ported	721d2e9	fix(lib): don't give a rotated node a reused leaf's parse state
+ac9e2f9890fd06a75339b43dd2335ed64be5c120	2026-12-01	ported	018f3ff	fix(lib): compare repetitions by their items when breaking a tie
+f68e192b821514f2b9f7b1d35668c60f4005786b	2026-12-01	ported	b231391	fix(lib): make nodes fragile while a finished tree competes
+25cf813369077b1d63f523c3e6d0f6c88ca1f399	2026-12-01	ported	31f4258	fix(generate): don't reuse tokens that keep separators in some lex state
+17a48392d4555e98eaf809947ff40d42349fbf31	2026-12-01	ported	da0393a	fix(generate)!: reject eof() at the end of non-terminal extras
+d0b5ec988788487481c42e54a9b30ffb56ac532d	2026-12-03	ported	1684c8f	fix(generate)!: reject repetitions that match nothing through a token
+b5950433cf8b91147422bb00c31b748f1f092d27	2026-12-03	ported	6570c1e	fix(lib): don't keep skipping an empty token in error recovery
+5fbd392ba0abaa2dc4ffb02184a14e1d8d4de97b	2026-12-03	ported	39feddb	fix(generate): name the rule for an empty string in the start rule
+7808fc6fe62fd9f185add9c88303981b9c123541	2026-12-03	ported	f2920fd	fix(generate): account for empty tokens when merging lex states
+76865e9bea4c52923d211e661b4d49c1256d9c06	2026-12-03	ported	50a31d7	fix(generate): don't add separators to a lex state with an empty token
+84d8087500a2b1f3b46abbd662625bb8073d13bc	2026-12-03	ported	74ee34e	refactor(generate): group the empty token checks for merging lex states
+4b31ee1754cde590e2aaf884d9d1316325d2612a	2026-12-03	not-applicable	37bfa31	changes only the documentation of upstream
+44487b81fa8ed30a1817619862fa703c2ceeda45	2026-12-03	ported	18c180d	fix(lib): prefer a missing token that completes the input
+5556c5629a08c28adb6362a54928c0d051f49ab5	2026-12-04	not-applicable	5cfc544	changes only paths that transit does not port: crates/loader/binaryen-version
+4bf1098d76db5aa0de87ab0ada4d972501293e5f	2026-12-05	not-applicable	5cfc544	changes only paths that transit does not port: flake.lock
+5cc0281822c90fe9e4fda4257a7ce49f1d1f4a20	2026-12-05	not-applicable	5cfc544	bumps wasmtime, which transit does not use, and no crate that transit ports
+fd30f7263dc75f5867047a183a0507f4ddc57eac	2026-12-05	not-applicable	5cfc544	changes only paths that transit does not port: crates/cli/eslint/package-lock.json
+d0e70cc428fee17582e5efb7e4d4cf3cd9d5d7ba	2026-12-05	not-applicable	5cfc544	changes only paths that transit does not port: lib/binding_web/package-lock.json
+bb232df24b3e356a7b8433c87aa6e930bcc7e67d	2026-12-05	ported	bf630b6	fix(cli): take the delimiter suffix from a corpus file's first header
+f0f6afecec506721fecbab763981d63b4f2fb63d	2026-12-05	ported	6db3c83	fix(cli): allow blank lines before a corpus test's attributes
+24e4ddc4d8deffacfbf54d92237128baa280dbee	2026-12-05	ported	cb71e32	fix(cli): don't stop the run after a passing `:error` test with `:fail-fast`
+d4b3ee498957c77984a18d537f7db8b4fd63615a	2026-12-05	ported	b06c7c3	fix(cli): start later lines of a multi-line CST leaf at column 0
+7461b94537ec168bb11243db6cf96129fdc9d585	2026-12-05	ported	04102c5	fix(cli): warn about malformed `:language` and `:platform` attributes
+eb19d1fc2a846c66c0a77824a60af59328b7bfe0	2026-12-05	ported	db03085	fix(cli): reject malformed attributes in corpus test headers
+b78c239702f5a241b299695435681b9329c20d49	2026-12-05	ported	67eb437	fix(cli): reject unknown attributes in corpus test headers
+124c965e26262bde29f7348fae0d183843bf6dd9	2026-12-05	not-applicable	139a748	changes only `test --update` and the suffix that it writes in crates/cli/src/test.rs, which transit does not port (D41)
+3f80f4e9231942bd927442cb960a91f8c5ff4c9e	2026-12-05	not-applicable	139a748	changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
+06d524d7fbe447971cfc4d0e7c59d857af5c7a65	2026-12-05	not-applicable	139a748	changes only the corrections of `test --update` in run_tests of crates/cli/src/test.rs, which transit does not port (D41)
+a9dd42fbc8ee0ee9802cb1eae75e2a9a47c4e728	2026-12-05	not-applicable	139a748	changes the language that run_tests sets after a :language test. The corpus test of transit runs a case in the package of its language and never sets another language on its parser (D83)
+a8ac452bd41222d6f6f71c94eeee459068c3c237	2026-12-05	not-applicable	139a748	changes only the groups of the report of run_tests in crates/cli/src/test.rs, which transit does not port (D41)
+daf7c4daf81283c66671d3c5af5eea6688bb040d	2026-12-05	ported	cbd0af8	refactor(cli): run corpus tests through a `TestRunner`
+ab5edc5d6ed19c08478fbc76897e67260a8254a2	2026-12-05	ported	13a0717	fix(cli): reject corpus tests without a `---` line
+cc37913c1b00463b31e3a6744a8a9b45210c3704	2026-12-05	not-applicable	dba8af3	changes only the corpus of the test grammar named_precedences, which TestFeatureCorpusFiles of test/cgrammar reads from the checkout of upstream. transit holds no copy of it
+df9a076048750465eda03dfd859696daa95e48d4	2026-12-05	not-applicable	d0a7da1	changes only the JSON schema of the summary of `tree-sitter test` in crates/cli/src/test.rs, which transit does not port (D41)
+a2546a05429bece8571be4f20f827c1ca502b496	2026-12-05	not-applicable	d0a7da1	changes only the build of the JSON schema of the CLI, in its Cargo.toml files and the schemars attributes of parse.rs and test.rs, which transit does not port (D41)
+6168382e02a02430a936a1620d75fec8ef004c09	2026-12-05	not-applicable	d0a7da1	changes only paths that transit does not port: .github/workflows/ci.yml
+a3440ef56d66d8a7ef64fabfe720a247385d8c66	2026-12-05	not-applicable	d0a7da1	removes a cfg of the build of the CLI, which transit does not port
+ea68fbbaf7fff556ef38550c523679d1c78dd5c8	2026-12-06	not-applicable	d0a7da1	changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/py-binding.c, crates/cli/src/templates/pyproject.toml
+76e0345266553a22195e85e7bf1179c4f44b91f1	2026-12-06	not-applicable	d0a7da1	changes only paths that transit does not port: crates/cli/src/init.rs, crates/cli/src/templates/cmakelists.cmake
+328fe22d576e52b9c471868a5fc077fb9ed3779f	2026-12-07	ported	a213aa4	fix(lib): don't merge stack nodes with different external scanner states
+b94bb13bf7aa7e910d92561ca4b784f26e644839	2026-12-08	ported	a4e90d2	fix(cli): read corpus test attributes by their shape
+8169eaeb4b15fe5651bf9c61b164db70d22d488e	2026-12-10	not-applicable	8c2ce1b	changes only the corpus of the test grammar no_internal_tokens_with_extras, which TestFeatureCorpusFiles of test/cgrammar reads from the checkout of upstream. transit holds no copy of it, and the new case passes
+35a23f88265b9f2b4d494d914db3ab60da5409a0	2026-12-10	ported	1011658	fix(cli): ignore trailing whitespace in corpus delimiter suffixes
+da65989db879090f13ef4dc46fa77b5ea81a7d63	2026-12-10	ported	18e5dd0	refactor(cli): pick the corpus divider by its dash count alone
+40b7052d5fd4c01ba94a3a8d007eeabaf6945516	2026-12-11	not-applicable	c0fe380	changes only paths that transit does not port: flake.lock
+1fbbb454a5ec1aa276df6aa811e0f9118c40d200	2026-12-11	not-applicable	c0fe380	changes only paths that transit does not port: .github/workflows/build.yml, .github/workflows/release.yml
+37e7a451bf9086df12cca78f4e07beb962544be2	2026-12-11	not-applicable	c0fe380	bumps memchr and serde_json in Cargo.lock, but not regex-syntax
+7de7fb3e23d6526b850c926cc34a3c86be084c56	2026-12-11	ported	29fd131	fix(generate): don't make an immediate token a keyword
+fd6840161032365023f56139f0e2a0901802cd03	2026-12-11	not-applicable	bd2d793	derives PartialEq and Eq for HighlightEvent, which transit does not port
+0aad63a7d425ce29f91ac36886fb04a4937c7c89	2026-12-11	not-applicable	bd2d793	changes how the highlighter reads UTF-16 text, and inject reads only UTF-8 text
+276143ae5dddcc4fbae576718316a1a90afde001	2026-12-11	not-applicable	bd2d793	changes how the command parse reads a UTF-16 file, which transit does not port (D41)
+29d72add82d143cad3f07550ea37aae8d71f076c	2026-12-11	not-applicable	bd2d793	decodes UTF-16 text for the predicates and the injection names of the highlighter, and changes the locals, and inject reads only UTF-8 text, for which the injections do not change
+ed94b2ee567b1eaf7ba484e6ea40c794e872fcaa	2026-12-11	not-applicable	bd2d793	parses UTF-16 text in place in the highlighter, and inject reads only UTF-8 text
+77652b573d73bad4f461ca621983fcfd576a7620	2026-12-11	not-applicable	bd2d793	changes only the C header of the highlight library, which transit does not port
+f05d71181967c7546ee306895294a5d3d6de7545	2026-12-11	not-applicable	bd2d793	changes only the README of the highlight crate
+01d68edbda4876bbd4ab5abf3e5d5534235a6a00	2026-12-11	not-applicable	bd2d793	wraps QueryCaptures of the binding in place of a copy of its layout, which gives the same captures
 010962905a9e51fdefb9422d7b03832cf266b88b	2026-12-11	pending		waits for the maintainers: inject needs a new exported API to take the text in chunks, as BACKLOG.md says
-40340a97dcc45ad7afb70a3c41b05a9c4a98c048	2026-12-11	not-applicable		decodes UTF-16 text in the HTML renderer of the highlighter, which transit does not port
-25499bb203aa8c5ce5d1025b35cb1093ece564b1	2026-12-11	not-applicable		changes only paths that transit does not port: crates/cli/src/highlight.rs
-402bdedb878192bf8f8aef17808f477ffcad46d1	2026-12-11	not-applicable		changes only paths that transit does not port: crates/cli/src/highlight.rs
+40340a97dcc45ad7afb70a3c41b05a9c4a98c048	2026-12-11	not-applicable	e28dc89	decodes UTF-16 text in the HTML renderer of the highlighter, which transit does not port
+25499bb203aa8c5ce5d1025b35cb1093ece564b1	2026-12-11	not-applicable	e28dc89	changes only paths that transit does not port: crates/cli/src/highlight.rs
+402bdedb878192bf8f8aef17808f477ffcad46d1	2026-12-11	not-applicable	e28dc89	changes only paths that transit does not port: crates/cli/src/highlight.rs
 f1e30415ac11b69fa324afcc44cb469b1cf3eba9	2026-12-11	pending		waits for the maintainers: inject needs a new exported API to take a tree that is already parsed, as BACKLOG.md says
-2cfd5d01a629691df2e17ee5022ef0a09e3e40b5	2026-12-11	not-applicable		changes only the C header of the highlight library, which transit does not port
-2f162fda17a4f6ced20f09260c7999a45bdaa815	2026-12-12	not-applicable		changes the Wasm build of the Rust binding, which transit does not port
-adb80c6dcc8ab3caaae6c3e91b87a582c4830796	2026-12-12	not-applicable		changes only paths that transit does not port: crates/loader/wasi-sdk-version
-5eb064d216e51b2a57b3688276c1be11e5413705	2026-12-12	ported		perf(generate): collect a state's terminal entries by symbol position
-11124ef52e5951852712ac7512a0cab45d039a86	2026-12-12	ported		perf(generate): keep parse state entries sorted by symbol
-f98d28b7d63953dd14253f183158917c60b7db43	2026-12-12	ported		perf(generate): share terminal symbol lists across parse states
-6b7ff57f2d84b30324650bf0407d39c9414ab45a	2026-12-12	ported		perf(generate): remove redundant parse table entry sorts
-5d8700fc81f6a844f597081e1fa842863d1987fd	2026-12-12	ported		perf(generate): reuse the row-aligned coincident-token matrix
-e7d9f6d4d227e0fbb7950bfa47f2922e1c639183	2026-12-12	ported		refactor(generate): reuse the symbol list pool for auxiliary parent sets
+2cfd5d01a629691df2e17ee5022ef0a09e3e40b5	2026-12-11	not-applicable	e28dc89	changes only the C header of the highlight library, which transit does not port
+2f162fda17a4f6ced20f09260c7999a45bdaa815	2026-12-12	not-applicable	e28dc89	changes the Wasm build of the Rust binding, which transit does not port
+adb80c6dcc8ab3caaae6c3e91b87a582c4830796	2026-12-12	not-applicable	e28dc89	changes only paths that transit does not port: crates/loader/wasi-sdk-version
+5eb064d216e51b2a57b3688276c1be11e5413705	2026-12-12	ported	00ad8e7	perf(generate): collect a state's terminal entries by symbol position
+11124ef52e5951852712ac7512a0cab45d039a86	2026-12-12	ported	dc9c61e	perf(generate): keep parse state entries sorted by symbol
+f98d28b7d63953dd14253f183158917c60b7db43	2026-12-12	ported	cb54e09	perf(generate): share terminal symbol lists across parse states
+6b7ff57f2d84b30324650bf0407d39c9414ab45a	2026-12-12	ported	c3affe4	perf(generate): remove redundant parse table entry sorts
+5d8700fc81f6a844f597081e1fa842863d1987fd	2026-12-12	ported	7c17ee7	perf(generate): reuse the row-aligned coincident-token matrix
+e7d9f6d4d227e0fbb7950bfa47f2922e1c639183	2026-12-12	ported	2a4d768	refactor(generate): reuse the symbol list pool for auxiliary parent sets
