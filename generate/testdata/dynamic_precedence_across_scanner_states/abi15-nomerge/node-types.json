@@ -1,0 +1,130 @@
+[
+  {
+    "type": "a_1",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "a",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "a_2",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "a",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "head",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "a_1",
+          "named": true
+        },
+        {
+          "type": "a_2",
+          "named": true
+        },
+        {
+          "type": "mode_1",
+          "named": true
+        },
+        {
+          "type": "mode_2",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "head",
+          "named": true
+        },
+        {
+          "type": "reset",
+          "named": true
+        },
+        {
+          "type": "tail",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "tail",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "x_1",
+          "named": true
+        },
+        {
+          "type": "x_2",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "a",
+    "named": true
+  },
+  {
+    "type": "b",
+    "named": false
+  },
+  {
+    "type": "mode_1",
+    "named": true
+  },
+  {
+    "type": "mode_2",
+    "named": true
+  },
+  {
+    "type": "reset",
+    "named": true
+  },
+  {
+    "type": "x_1",
+    "named": true
+  },
+  {
+    "type": "x_2",
+    "named": true
+  }
+]

@@ -327,6 +327,22 @@ func stackSubtreeIsEquivalent(left, right subtree) bool {
 		left.externalScannerStateEq(right)
 }
 
+// lastExternalToken is stack_node_last_external_token. It returns the last
+// external token before the node, which sets the external scanner state
+// there.
+func (n *stackNode) lastExternalToken() subtree {
+	node := n
+	for node.linkCount > 0 {
+		// Every path to a node has the same scanner state, so follow each node's first link.
+		subtree := node.links[0].subtree
+		if subtree.ptr != nil && subtree.hasExternalTokens() {
+			return subtree.lastExternalToken()
+		}
+		node = node.links[0].node
+	}
+	return subtree{}
+}
+
 // addLink is stack_node_add_link.
 func (n *stackNode) addLink(link stackLink, subtreePool *subtreePool) {
 	if link.node == n {
@@ -352,10 +368,18 @@ func (n *stackNode) addLink(link stackLink, subtreePool *subtreePool) {
 				return
 			}
 
-			// If the previous nodes are mergeable, merge them recursively.
+			// If the previous nodes are mergeable, merge them recursively. Like stack versions, they
+			// must have the same external scanner state. This only needs checking when a link's subtree
+			// contains an external token, because this node and the node `link` belongs to already have
+			// the same scanner state.
 			if existingLink.node.state == link.node.state &&
 				existingLink.node.position.bytes == link.node.position.bytes &&
-				existingLink.node.errorCost == link.node.errorCost {
+				existingLink.node.errorCost == link.node.errorCost &&
+				((!(existingLink.subtree.ptr != nil && existingLink.subtree.hasExternalTokens()) &&
+					!(link.subtree.ptr != nil && link.subtree.hasExternalTokens())) ||
+					existingLink.node.lastExternalToken().externalScannerStateEq(
+						link.node.lastExternalToken(),
+					)) {
 				for j := range int(link.node.linkCount) {
 					existingLink.node.addLink(link.node.links[j], subtreePool)
 				}

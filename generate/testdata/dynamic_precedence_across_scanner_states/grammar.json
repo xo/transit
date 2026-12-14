@@ -1,0 +1,133 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "dynamic_precedence_across_scanner_states",
+  "rules": {
+    "source_file": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "head"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tail"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "reset"
+        }
+      ]
+    },
+    "head": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 1,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "a_1"
+              },
+              {
+                "type": "STRING",
+                "value": "b"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "mode_1"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "a_2"
+            },
+            {
+              "type": "STRING",
+              "value": "b"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "mode_2"
+            }
+          ]
+        }
+      ]
+    },
+    "a_1": {
+      "type": "SYMBOL",
+      "name": "a"
+    },
+    "a_2": {
+      "type": "SYMBOL",
+      "name": "a"
+    },
+    "tail": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "x_1"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": 2,
+          "content": {
+            "type": "SYMBOL",
+            "name": "x_2"
+          }
+        }
+      ]
+    },
+    "a": {
+      "type": "STRING",
+      "value": "a"
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    }
+  ],
+  "conflicts": [
+    [
+      "a_1",
+      "a_2"
+    ]
+  ],
+  "precedences": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "mode_1"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "mode_2"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "x_1"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "x_2"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "reset"
+    }
+  ],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}
