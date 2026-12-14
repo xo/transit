@@ -161,52 +161,43 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 		if _, closingSuffix, ok := urParseDelimiterLine(lines[lineNum], '='); ok && urSuffixMatches(firstSuffix, closingSuffix) {
 			break
 		}
-		trimmed := strings.TrimSpace(lines[lineNum])
+		trimmed := strings.TrimRightFunc(lines[lineNum], unicode.IsSpace)
+		isAttribute := urIsAttributeLine(trimmed)
 		// Reject a blank line in the name region so a literal `===` inside a
 		// test body can't be mistaken for an opening delimiter. Blank lines
-		// are allowed as visual separators before a line that starts with `:`
-		// and between markers.
-		if trimmed == "" && !seenMarker && !urNextLineIsMarker(lines[lineNum+1:]) {
+		// are allowed as visual separators before an attribute line and
+		// between attributes.
+		if trimmed == "" && !seenMarker && !urNextLineIsAttribute(lines[lineNum+1:]) {
 			return urPendingTest{}, 0, false, nil
 		}
+		// Any attribute line ends the name, even a malformed one.
+		seenMarker = seenMarker || isAttribute
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
 		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
 			attributeError = fmt.Errorf("Line %d: `%s` does not take a parameter", lineNum+1, head)
 		case head == ":skip":
-			seenMarker = true
 		case head == ":platform":
-			if _, ok := urAttributeParameter(trimmed, ":platform"); ok {
-				seenMarker = true
-			} else {
+			if _, ok := urAttributeParameter(trimmed, ":platform"); !ok {
 				attributeError = fmt.Errorf("Line %d: `%s` takes a non-empty parameter in parentheses", lineNum+1, head)
 			}
 		case head == ":fail-fast":
-			seenMarker = true
 		case head == ":error":
-			seenMarker = true
 		case head == ":language":
 			if lang, ok := urAttributeParameter(trimmed, ":language"); ok {
-				seenMarker = true
 				languages = append(languages, lang)
 			} else {
 				attributeError = fmt.Errorf("Line %d: `%s` takes a non-empty parameter in parentheses", lineNum+1, head)
 			}
 		case head == ":cst":
-			seenMarker, cst = true, true
+			cst = true
+		case isAttribute:
+			attributeError = fmt.Errorf("Line %d: `%s` is not a test attribute", lineNum+1, head)
+		case trimmed == "":
 		case !seenMarker:
-			// A line that is itself a single `:` prefixed token and didn't
-			// match any known marker is most likely a typo'd attribute.
-			if strings.HasPrefix(trimmed, ":") && !strings.ContainsFunc(trimmed, unicode.IsSpace) {
-				attributeError = fmt.Errorf("Line %d: `%s` is not a test attribute", lineNum+1, trimmed)
-			}
 			testName += lines[lineNum]
 		default:
-			// In the marker region, lines that start with `:` but don't
-			// match any known marker are most likely a typo.
-			if strings.HasPrefix(trimmed, ":") {
-				attributeError = fmt.Errorf("Line %d: `%s` is not a test attribute", lineNum+1, trimmed)
-			}
+			attributeError = fmt.Errorf("Line %d: `%s` follows an attribute, but is not one", lineNum+1, trimmed)
 		}
 	}
 
@@ -236,15 +227,22 @@ func urParseHeader(lines []string, firstSuffix *string, startLine int) (urPendin
 	return pending, lineNum + 1, true, nil // +1 to consume the closing `===` line
 }
 
-// urNextLineIsMarker reports whether the first line that is not blank
-// starts with `:`.
-func urNextLineIsMarker(lines []string) bool {
+// urNextLineIsAttribute reports whether the first line that is not blank
+// is an attribute line.
+func urNextLineIsAttribute(lines []string) bool {
 	for _, line := range lines {
-		if line := strings.TrimSpace(line); line != "" {
-			return strings.HasPrefix(line, ":")
+		if strings.TrimRightFunc(line, unicode.IsSpace) != "" {
+			return urIsAttributeLine(line)
 		}
 	}
 	return false
+}
+
+// urIsAttributeLine is is_attribute_line.
+func urIsAttributeLine(line string) bool {
+	line = strings.TrimRightFunc(line, unicode.IsSpace)
+	name, _, _ := strings.Cut(line, "(")
+	return strings.HasPrefix(line, ":") && !strings.ContainsFunc(name, unicode.IsSpace)
 }
 
 // urParseTestContent is parse_test_content.

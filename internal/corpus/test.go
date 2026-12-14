@@ -250,6 +250,16 @@ func currentOS() string {
 	return runtime.GOOS
 }
 
+// isAttributeLine reports whether a header line is an attribute line: it
+// starts with `:`, with no whitespace before its first `(` or its end.
+//
+// isAttributeLine is is_attribute_line.
+func isAttributeLine(line string) bool {
+	line = strings.TrimRightFunc(line, unicode.IsSpace)
+	name, _, _ := strings.Cut(line, "(")
+	return strings.HasPrefix(line, ":") && !strings.ContainsFunc(name, unicode.IsSpace)
+}
+
 // FileError is a malformed corpus test: an attribute of its header, or a
 // test with no `---` line.
 //
@@ -260,6 +270,8 @@ type FileError struct {
 	Line int
 	// Attribute is the attribute, such as ":skip", or empty.
 	Attribute string
+	// Text is the line of a NotAnAttribute error, or empty.
+	Text string
 	// Kind is what is wrong with the test.
 	Kind FileErrorKind
 }
@@ -277,6 +289,8 @@ const (
 	// UnknownAttribute is a line that looks like an attribute and is not
 	// one.
 	UnknownAttribute
+	// NotAnAttribute is a line after an attribute that is not one.
+	NotAnAttribute
 	// MissingDivider is a test with no `---` line.
 	MissingDivider
 )
@@ -290,6 +304,8 @@ func (e *FileError) Error() string {
 		return fmt.Sprintf("Line %d: `%s` does not take a parameter", e.Line, e.Attribute)
 	case UnknownAttribute:
 		return fmt.Sprintf("Line %d: `%s` is not a test attribute", e.Line, e.Attribute)
+	case NotAnAttribute:
+		return fmt.Sprintf("Line %d: `%s` follows an attribute, but is not one", e.Line, e.Text)
 	default:
 		return fmt.Sprintf("Line %d: the test has no `---` line", e.Line)
 	}
@@ -299,7 +315,8 @@ func (e *FileError) Error() string {
 // the markers, and the closing `===`) that starts at lines[startLine]. It
 // returns the header and the index of the line after the closing `===`, and
 // false when lines[startLine] is not a matching `===` delimiter. It returns
-// an error if the header has a malformed attribute.
+// an error if the header has a malformed or unknown attribute, or a line
+// after its attributes that is not one.
 //
 // parseHeader is parse_header.
 func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTest, int, bool, error) {
@@ -321,58 +338,51 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 		if _, closingSuffix, ok := parseDelimiterLine(lines[lineNum], '='); ok && suffixMatches(firstSuffix, closingSuffix) {
 			break
 		}
-		trimmed := strings.TrimSpace(lines[lineNum])
+		trimmed := strings.TrimRightFunc(lines[lineNum], unicode.IsSpace)
+		isAttribute := isAttributeLine(trimmed)
 		// Reject a blank line in the name region so a literal `===` inside a
 		// test body can't be mistaken for an opening delimiter. Blank lines
-		// are allowed as visual separators before a line that starts with `:`
-		// and between markers.
-		if trimmed == "" && !seenMarker && !nextLineIsMarker(lines[lineNum+1:]) {
+		// are allowed as visual separators before an attribute line and
+		// between attributes.
+		if trimmed == "" && !seenMarker && !nextLineIsAttribute(lines[lineNum+1:]) {
 			return pendingTest{}, 0, false, nil
 		}
+		// Any attribute line ends the name, even a malformed one.
+		seenMarker = seenMarker || isAttribute
 		head, _, _ := strings.Cut(trimmed, "(")
 		switch {
 		case (head == ":skip" || head == ":fail-fast" || head == ":error" || head == ":cst") && head != trimmed:
 			attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: UnexpectedParameter}
 		case head == ":skip":
-			seenMarker, seenSkip = true, true
+			seenSkip = true
 		case head == ":platform":
 			if platforms, ok := attributeParameter(trimmed, ":platform"); ok {
-				seenMarker = true
 				p := (platform != nil && *platform) || platforms == currentOS()
 				platform = &p
 			} else {
 				attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":fail-fast":
-			seenMarker, failFast = true, true
+			failFast = true
 		case head == ":error":
-			seenMarker, seenError = true, true
+			seenError = true
 		case head == ":language":
 			if lang, ok := attributeParameter(trimmed, ":language"); ok {
-				seenMarker = true
 				languages = append(languages, lang)
 			} else {
 				attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: MissingParameter}
 			}
 		case head == ":cst":
-			seenMarker, cst = true, true
+			cst = true
+		case isAttribute:
+			attributeError = &FileError{Line: lineNum + 1, Attribute: head, Kind: UnknownAttribute}
+		case trimmed == "":
 		case !seenMarker:
 			// This line is part of the test name. Upstream warns when it holds
 			// a token that looks like an attribute marker.
-			// A line that is itself a single `:` prefixed token and didn't
-			// match any known marker is most likely a typo'd attribute. Such a
-			// token is never a known marker, which would have matched above, so
-			// the warning of upstream never comes before this error.
-			if strings.HasPrefix(trimmed, ":") && !strings.ContainsFunc(trimmed, unicode.IsSpace) {
-				attributeError = &FileError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
-			}
 			testName.WriteString(lines[lineNum])
 		default:
-			// In the marker region, lines that start with `:` but don't
-			// match any known marker are most likely a typo.
-			if strings.HasPrefix(trimmed, ":") {
-				attributeError = &FileError{Line: lineNum + 1, Attribute: trimmed, Kind: UnknownAttribute}
-			}
+			attributeError = &FileError{Line: lineNum + 1, Text: trimmed, Kind: NotAnAttribute}
 		}
 		lineNum++
 	}
@@ -419,12 +429,12 @@ func parseHeader(lines []string, firstSuffix *string, startLine int) (pendingTes
 	return pending, lineNum + 1, true, nil
 }
 
-// nextLineIsMarker reports whether the first line that is not blank starts
-// with `:`.
-func nextLineIsMarker(lines []string) bool {
+// nextLineIsAttribute reports whether the first line that is not blank is
+// an attribute line.
+func nextLineIsAttribute(lines []string) bool {
 	for _, line := range lines {
-		if line := strings.TrimSpace(line); line != "" {
-			return strings.HasPrefix(line, ":")
+		if strings.TrimRightFunc(line, unicode.IsSpace) != "" {
+			return isAttributeLine(line)
 		}
 	}
 	return false

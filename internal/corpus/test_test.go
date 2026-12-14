@@ -182,6 +182,40 @@ b
 	})
 }
 
+// TestParseTestContentHeaderLines is test_parse_test_content_header_lines.
+// The port has no attributes_str, so it compares the names and the
+// expectations.
+func TestParseTestContentHeaderLines(t *testing.T) {
+	type test struct {
+		name        string
+		expectation Expectation
+	}
+	for _, c := range []struct {
+		header string
+		tests  []test
+	}{
+		{"Test\n:skip  \n\n:error", []test{{"Test", ExpectSkip}}},
+		{":nth-child selectors\n:skip", []test{{":nth-child selectors", ExpectSkip}}},
+		{"Test\n  :skip", []test{{"Test\n  :skip", ExpectPass}}},
+		{"First\nsecond\n\n:skip", []test{{"First\nsecond", ExpectSkip}}},
+		// A blank line before the attributes must be followed by one.
+		{"Test\n\n: a note", nil},
+	} {
+		content := "==========\n" + c.header + "\n==========\na\n---\n(b)\n"
+		entry, err := parseTestContent("", content, "")
+		if err != nil {
+			t.Fatalf("%q: %v", c.header, err)
+		}
+		var got []test
+		for _, child := range entry.Children {
+			got = append(got, test{child.Name, child.Attributes.Expectation})
+		}
+		if !reflect.DeepEqual(got, c.tests) {
+			t.Errorf("%q: the tests are %+v, want %+v", c.header, got, c.tests)
+		}
+	}
+}
+
 func TestParseTestContentWithTiedDividerLength(t *testing.T) {
 	checkContent(t, `
 ==========
@@ -369,6 +403,9 @@ func TestParseTestWithMalformedMarkers(t *testing.T) {
 		{":language()", FileError{Line: 3, Attribute: ":language", Kind: MissingParameter}},
 		{":skp", FileError{Line: 3, Attribute: ":skp", Kind: UnknownAttribute}},
 		{":error\n:skp", FileError{Line: 4, Attribute: ":skp", Kind: UnknownAttribute}},
+		{":language()\n\nmore", FileError{Line: 5, Text: "more", Kind: NotAnAttribute}},
+		{":error\n  :skip", FileError{Line: 4, Text: "  :skip", Kind: NotAnAttribute}},
+		{":error\n(a)", FileError{Line: 4, Text: "(a)", Kind: NotAnAttribute}},
 	} {
 		content := "==========\nTest\n" + c.attributes + "\n==========\na\n---\n(b)\n"
 		_, err := parseTestContent("the-filename", content, "")
