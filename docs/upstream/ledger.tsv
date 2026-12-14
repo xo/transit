@@ -269,14 +269,14 @@ da65989db879090f13ef4dc46fa77b5ea81a7d63	2026-12-10	ported		refactor(cli): pick 
 1fbbb454a5ec1aa276df6aa811e0f9118c40d200	2026-12-11	not-applicable		changes only paths that transit does not port: .github/workflows/build.yml, .github/workflows/release.yml
 37e7a451bf9086df12cca78f4e07beb962544be2	2026-12-11	not-applicable		bumps memchr and serde_json in Cargo.lock, but not regex-syntax
 7de7fb3e23d6526b850c926cc34a3c86be084c56	2026-12-11	ported		fix(generate): don't make an immediate token a keyword
-fd6840161032365023f56139f0e2a0901802cd03	2026-12-11	pending		review: crates/highlight/src/highlight.rs
-0aad63a7d425ce29f91ac36886fb04a4937c7c89	2026-12-11	pending		review: crates/cli/src/tests/highlight_test.rs, crates/highlight/src/highlight.rs
-276143ae5dddcc4fbae576718316a1a90afde001	2026-12-11	pending		port in phase 6: crates/cli/src/parse.rs
-29d72add82d143cad3f07550ea37aae8d71f076c	2026-12-11	pending		review: crates/cli/src/tests/highlight_test.rs, crates/highlight/src/highlight.rs
-ed94b2ee567b1eaf7ba484e6ea40c794e872fcaa	2026-12-11	pending		review: crates/cli/src/tests/highlight_test.rs, crates/highlight/src/highlight.rs
+fd6840161032365023f56139f0e2a0901802cd03	2026-12-11	not-applicable		derives PartialEq and Eq for HighlightEvent, which transit does not port
+0aad63a7d425ce29f91ac36886fb04a4937c7c89	2026-12-11	not-applicable		changes how the highlighter reads UTF-16 text, and inject reads only UTF-8 text
+276143ae5dddcc4fbae576718316a1a90afde001	2026-12-11	not-applicable		changes how the command parse reads a UTF-16 file, which transit does not port (D41)
+29d72add82d143cad3f07550ea37aae8d71f076c	2026-12-11	not-applicable		decodes UTF-16 text for the predicates and the injection names of the highlighter, and changes the locals, and inject reads only UTF-8 text, for which the injections do not change
+ed94b2ee567b1eaf7ba484e6ea40c794e872fcaa	2026-12-11	not-applicable		parses UTF-16 text in place in the highlighter, and inject reads only UTF-8 text
 77652b573d73bad4f461ca621983fcfd576a7620	2026-12-11	not-applicable		changes only the C header of the highlight library, which transit does not port
 f05d71181967c7546ee306895294a5d3d6de7545	2026-12-11	not-applicable		changes only the README of the highlight crate
-01d68edbda4876bbd4ab5abf3e5d5534235a6a00	2026-12-11	pending		review: crates/highlight/src/highlight.rs
+01d68edbda4876bbd4ab5abf3e5d5534235a6a00	2026-12-11	not-applicable		wraps QueryCaptures of the binding in place of a copy of its layout, which gives the same captures
 010962905a9e51fdefb9422d7b03832cf266b88b	2026-12-11	pending		review: crates/cli/src/tests/highlight_test.rs, crates/highlight/README.md, crates/highlight/src/c_lib.rs
 40340a97dcc45ad7afb70a3c41b05a9c4a98c048	2026-12-11	pending		review: crates/cli/src/tests/highlight_test.rs, crates/highlight/include/tree_sitter/highlight.h, crates/highlight/src/highlight.rs
 25499bb203aa8c5ce5d1025b35cb1093ece564b1	2026-12-11	not-applicable		changes only paths that transit does not port: crates/cli/src/highlight.rs
