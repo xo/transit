@@ -691,6 +691,30 @@ func TestParsingAfterEditingTextAfterAnEmptyNode(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command (argument)))")
 }
 
+// TestParsingAfterMovingATokenIntoARepetitionAndBack is
+// test_parsing_after_moving_a_token_into_a_repetition_and_back of
+// parser_test.rs.
+func TestParsingAfterMovingATokenIntoARepetitionAndBack(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "reused_token_in_repetition"))
+
+	code := []byte("run --opt $a b c")
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(),
+		"(source_file (value (word)) (fragment (word) (word)))")
+
+	// `x` becomes the value, so the `$` that started it is now in `fragment`, where the reparse
+	// reuses it.
+	urPerformEdit(t, tree, &code, urEdit{position: 9, insertedText: []byte(" x y")})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(),
+		"(source_file (value (word)) (fragment (word) (word) (word) (word)))")
+
+	urPerformEdit(t, tree, &code, urEdit{position: 9, deletedLength: 4})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(),
+		"(source_file (value (word)) (fragment (word) (word)))")
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.

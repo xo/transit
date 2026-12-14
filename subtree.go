@@ -670,10 +670,17 @@ func (s subtree) compress(count uint32, language *Language, stack *subtreeArray)
 		child := tree.ptr.children[0]
 		grandchild := child.ptr.children[len(child.ptr.children)-1]
 		grandchild.summarizeChildren(language)
-		// `grandchild` now starts at its new first child, so it takes that child's parse state,
-		// unless it has none.
+		// `grandchild` now starts at its new first child, so its parse state is the state before that
+		// child, unless it has none. A node's parse state is the state before it. A leaf's is the state
+		// it was lexed in, which can come from another parse when the leaf was reused, so then
+		// `grandchild` gets none, and is not reused.
 		if grandchild.ptr.parseState != tsTreeStateNone {
-			grandchild.ptr.parseState = grandchild.ptr.children[0].parseState()
+			firstChild := grandchild.ptr.children[0]
+			if firstChild.childCount() > 0 {
+				grandchild.ptr.parseState = firstChild.parseState()
+			} else {
+				grandchild.ptr.parseState = tsTreeStateNone
+			}
 		}
 		child.summarizeChildren(language)
 		tree.summarizeChildren(language)
