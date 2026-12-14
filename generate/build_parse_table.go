@@ -43,7 +43,7 @@ func (id auxiliaryContextID) index() int {
 // auxiliaryParentSetID is an index into auxiliarySymbolContexts.parentSets.
 //
 // auxiliaryParentSetID is AuxiliaryParentSetId.
-type auxiliaryParentSetID uint32
+type auxiliaryParentSetID = SymbolListID
 
 // auxiliarySymbolContexts holds, for conflict reporting, the auxiliary
 // (repeat) symbols in progress along the path to each parse state, and their
@@ -56,24 +56,15 @@ type auxiliaryParentSetID uint32
 // it. Successor states share a context, and a lookup follows the
 // predecessors back to the most recent state that used the symbol.
 //
-// auxiliarySymbolContexts is AuxiliarySymbolContexts. The zero value is
-// AuxiliarySymbolContexts::default. Upstream finds the id of a parent set
-// in a HashTable of ids. The Go form maps the key of each parent set to its
-// id, and only looks it up.
+// auxiliarySymbolContexts is AuxiliarySymbolContexts. Make one with
+// newAuxiliarySymbolContexts.
 type auxiliarySymbolContexts struct {
 	// contexts is indexed by auxiliaryContextID.index.
 	contexts []auxiliaryContext
 	// entries holds every context's (auxiliary symbol, parent set) pairs.
 	entries []auxiliaryContextEntry
-	// parentSymbols holds the symbols of every distinct parent set,
-	// concatenated in intern order.
-	parentSymbols []Symbol
-	// parentSets holds each parent set's slice of parentSymbols, indexed by
-	// auxiliaryParentSetID.
-	parentSets []auxiliaryParentSet
-	// parentSetIDs holds the auxiliaryParentSetIDs of every distinct parent
-	// set, by the buildParseSymbolsKey of its symbols.
-	parentSetIDs map[string]auxiliaryParentSetID
+	// parentSets holds the parent lists that the context entries refer to.
+	parentSets SymbolListPool
 }
 
 // auxiliaryContextEntry is an auxiliary symbol of a context, with its parent
@@ -95,13 +86,12 @@ type auxiliaryContext struct {
 	len         uint32
 }
 
-// auxiliaryParentSet is one parent set's slice of
-// auxiliarySymbolContexts.parentSymbols.
+// newAuxiliarySymbolContexts returns contexts with no context, whose pool of
+// parent sets starts with no list.
 //
-// auxiliaryParentSet is AuxiliaryParentSet.
-type auxiliaryParentSet struct {
-	start uint32
-	len   uint32
+// newAuxiliarySymbolContexts is AuxiliarySymbolContexts::default.
+func newAuxiliarySymbolContexts() auxiliarySymbolContexts {
+	return auxiliarySymbolContexts{parentSets: newSymbolListPool()}
 }
 
 // auxiliaryUse pairs an auxiliary symbol at a dot in a state with the rule of
@@ -152,7 +142,7 @@ func (c *auxiliarySymbolContexts) push(grammar *SyntaxGrammar, predecessor auxil
 				parents = append(parents, use.parent.Symbol())
 			}
 		}
-		parentSet := c.intern(parents)
+		parentSet := c.parentSets.Intern(parents)
 		symbol := group[0].symbol
 		c.entries = append(c.entries, auxiliaryContextEntry{symbol: symbol, parentSet: parentSet})
 	}
@@ -176,41 +166,12 @@ func (c *auxiliarySymbolContexts) parents(context auxiliaryContextID, symbol Non
 		entries := c.entries[ctx.start : ctx.start+ctx.len]
 		for _, entry := range entries {
 			if entry.symbol == symbol {
-				return c.parentSet(entry.parentSet), true
+				return c.parentSets.Get(entry.parentSet), true
 			}
 		}
 		context = ctx.predecessor
 	}
 	return nil, false
-}
-
-// intern returns the id of the parent set parents, interning it if it's new.
-//
-// intern is AuxiliarySymbolContexts::intern.
-func (c *auxiliarySymbolContexts) intern(parents []Symbol) auxiliaryParentSetID {
-	key := buildParseSymbolsKey(parents)
-	if id, ok := c.parentSetIDs[key]; ok {
-		return id
-	}
-	if c.parentSetIDs == nil {
-		c.parentSetIDs = make(map[string]auxiliaryParentSetID)
-	}
-	id := auxiliaryParentSetID(len(c.parentSets))
-	c.parentSets = append(c.parentSets, auxiliaryParentSet{
-		start: uint32(len(c.parentSymbols)),
-		len:   uint32(len(parents)),
-	})
-	c.parentSymbols = append(c.parentSymbols, parents...)
-	c.parentSetIDs[key] = id
-	return id
-}
-
-// parentSet returns the symbols of a parent set.
-//
-// parentSet is AuxiliarySymbolContexts::parent_set.
-func (c *auxiliarySymbolContexts) parentSet(id auxiliaryParentSetID) []Symbol {
-	set := c.parentSets[id]
-	return c.parentSymbols[set.start : set.start+set.len : set.start+set.len]
 }
 
 // ParseStateInfo is what the builder of the parse table knows about each
@@ -813,6 +774,7 @@ func newParseTableBuilder(
 		itemSetBuilder:            itemSetBuilder,
 		variableInfo:              variableInfo,
 		stateIDsByItemSet:         make(map[string]ParseStateID),
+		auxiliaryContexts:         newAuxiliarySymbolContexts(),
 		coreIDsByCore:             make(map[string]uint32),
 		productionInfoIDsByProdID: productionInfoIDs,
 		actualConflicts:           actualConflicts,

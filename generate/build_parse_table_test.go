@@ -210,7 +210,7 @@ func TestAuxiliaryContextLookup(t *testing.T) {
 	//   source_file: • repeat('x') block
 	//   block: '{' • repeat('y') '}' repeat('x')
 	//   block: '{' repeat('y') '}' • repeat('x')
-	var contexts auxiliarySymbolContexts
+	contexts := newAuxiliarySymbolContexts()
 	first := contexts.push(grammar, 0, []auxiliaryUse{{xRepeat, sourceFile}})
 	second := contexts.push(grammar, first, []auxiliaryUse{{yRepeat, block}})
 	third := contexts.push(grammar, second, []auxiliaryUse{{xRepeat, block}})

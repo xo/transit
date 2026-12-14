@@ -357,37 +357,45 @@ func (id SymbolListID) Index() int {
 	return int(id)
 }
 
-// SymbolListPool holds each list of the symbols of the terminal entries of
-// the parse states once.
-//
-// Many states have the same lookaheads, so the terminal entries of each state
-// hold the SymbolListID of their symbols here, and only their own action list
-// ids. The list at index 0 of the pool is always the empty list.
+// SymbolListPool holds lists of grammar symbols, each list once. The zero
+// SymbolListPool holds the empty list at index 0.
 //
 // SymbolListPool is SymbolListPool. The zero SymbolListPool is
-// SymbolListPool::default: it holds the empty list at index 0, which Intern
-// adds when it adds the first list. Upstream finds the id of a list in a
-// HashTable, which it only looks up, and the Go form uses a map keyed by the
-// string of buildParseSymbolsKey.
+// SymbolListPool::default, and Intern adds its empty list when it adds the
+// first list. newSymbolListPool is SymbolListPool::new. Upstream finds the id
+// of a list in a HashTable, which it only looks up, and the Go form uses a
+// map keyed by the string of buildParseSymbolsKey.
 type SymbolListPool struct {
 	symbols []Symbol
 	ranges  []listRange
-	// ids holds the id of every list, by its key.
+	// ids holds the id of every list, by its key. It is nil until the pool
+	// adds a list.
 	ids map[string]SymbolListID
+}
+
+// newSymbolListPool returns a pool with no list.
+//
+// newSymbolListPool is SymbolListPool::new.
+func newSymbolListPool() SymbolListPool {
+	return SymbolListPool{ids: make(map[string]SymbolListID)}
 }
 
 // Len returns the number of lists in the pool.
 //
 // Len is SymbolListPool::len.
 func (p *SymbolListPool) Len() int {
-	return max(len(p.ranges), 1)
+	if p.ids == nil {
+		// The empty list, which the zero pool holds.
+		return 1
+	}
+	return len(p.ranges)
 }
 
 // Get returns the symbols of a list.
 //
 // Get is SymbolListPool::get.
 func (p *SymbolListPool) Get(id SymbolListID) []Symbol {
-	if len(p.ranges) == 0 {
+	if p.ids == nil {
 		// The empty list, which the zero pool holds.
 		return nil
 	}
