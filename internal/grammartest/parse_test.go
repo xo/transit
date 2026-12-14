@@ -7,8 +7,8 @@ import (
 	"github.com/xo/transit"
 )
 
-// This file tests the helpers of parse.go that need no language. The test
-// module runs RenderCST on the corpus cases with the attribute :cst of the
+// This file tests the helpers of parse.go, and RenderCST on a small grammar.
+// The test module runs RenderCST on the corpus cases with the attribute :cst of the
 // json grammar and of the test grammar basic_cst of upstream.
 
 // TestFromUTF8Lossy makes sure that each maximal part of an invalid
@@ -82,5 +82,36 @@ func TestCSTNodeText(t *testing.T) {
 	}
 	if got, want := cstLineFeed("a\"\n"), "a\\\"\\n"; got != want {
 		t.Errorf("cstLineFeed = %q, want %q", got, want)
+	}
+}
+
+// TestRenderCSTMultilineLeaf makes sure that the later lines of a named
+// leaf of more than one line start at column 0.
+func TestRenderCSTMultilineLeaf(t *testing.T) {
+	t.Parallel()
+	language := grammarLanguage(t, `{
+  "name": "text",
+  "rules": {
+    "source": {"type": "REPEAT", "content": {"type": "SYMBOL", "name": "text"}},
+    "text": {"type": "PATTERN", "value": "<[^>]*>"}
+  },
+  "extras": [{"type": "PATTERN", "value": "\\s"}]
+}`)
+	parser := transit.NewParser()
+	if err := parser.SetLanguage(language); err != nil {
+		t.Fatal(err)
+	}
+	input := []byte("  <ab\ncd\nef>")
+	tree, err := parser.Parse(t.Context(), input, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "0:2 - 2:3   source\n" +
+		"0:2 - 2:3     text\n" +
+		"0:2 - 0:6       `<ab\\n`\n" +
+		"1:0 - 1:3       `cd\\n`\n" +
+		"2:0 - 2:3       `ef>`"
+	if got := RenderCST(input, tree); got != want {
+		t.Errorf("RenderCST =\n%s\nwant\n%s", got, want)
 	}
 }

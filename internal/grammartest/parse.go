@@ -206,11 +206,11 @@ func writeNodeText(out *strings.Builder, cursor *transit.TreeCursor, isNamed boo
 		// For each line of text, adjust the row by shifting it down `i` rows,
 		// and adjust the column by setting it to the length of *this* line.
 		nodeRange.StartPoint.Row += i
-		nodeRange.EndPoint.Row = nodeRange.StartPoint.Row
-		nodeRange.EndPoint.Column = len(line)
-		if i == 0 {
-			nodeRange.EndPoint.Column += nodeRange.StartPoint.Column
+		if i > 0 {
+			nodeRange.StartPoint.Column = 0
 		}
+		nodeRange.EndPoint.Row = nodeRange.StartPoint.Row
+		nodeRange.EndPoint.Column = nodeRange.StartPoint.Column + len(line)
 		if multiline {
 			out.WriteString("\n")
 			out.WriteString(cstNodeRange(totalWidth, nodeRange))
