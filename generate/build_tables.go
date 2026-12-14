@@ -128,7 +128,7 @@ func BuildTables(syntaxGrammar *SyntaxGrammar, lexicalGrammar *LexicalGrammar, s
 	MinimizeParseTable(&parseTable, syntaxGrammar, lexicalGrammar, simpleAliases, tokenConflictMap, &keywords, strPool, optimizations)
 	lexTables := BuildLexTable(&parseTable, syntaxGrammar, lexicalGrammar, &keywords, coincidentTokenIndex, tokenConflictMap)
 	populateExternalLexStates(&parseTable, syntaxGrammar)
-	markFragileTokens(&parseTable, tokenConflictMap)
+	markFragileTokens(&parseTable, tokenConflictMap, &lexTables.TokensLexedWithSeparators)
 	parseTable.ActionLists.Canonicalize(parseTable.States)
 
 	if len(parseTable.States) > math.MaxUint16 {
@@ -423,10 +423,11 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 }
 
 // markFragileTokens marks as not reusable each token of a state that can
-// overlap another token of that state.
+// overlap another token of that state, and each token that some lex state
+// returns with separators at its start.
 //
 // markFragileTokens is mark_fragile_tokens.
-func markFragileTokens(parseTable *ParseTable, tokenConflictMap *TokenConflictMap) {
+func markFragileTokens(parseTable *ParseTable, tokenConflictMap *TokenConflictMap, tokensLexedWithSeparators *TokenSet) {
 	var validTerminalIndices []TerminalIndex
 	for s := range parseTable.States {
 		state := &parseTable.States[s]
@@ -439,6 +440,12 @@ func markFragileTokens(parseTable *ParseTable, tokenConflictMap *TokenConflictMa
 		for token, id := range state.TerminalEntries.AllMut() {
 			index, ok := token.TerminalIndex()
 			if !ok {
+				continue
+			}
+			// Some lex state keeps separators before such a token as its content, and others
+			// skip them. So the token may not start where lexing it here would.
+			if tokensLexedWithSeparators.ContainsTerminal(int(index)) {
+				id.SetReusable(false)
 				continue
 			}
 			for _, i := range validTerminalIndices {

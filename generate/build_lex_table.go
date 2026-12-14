@@ -3,6 +3,7 @@ package generate
 import (
 	"encoding/binary"
 	"slices"
+	"sort"
 )
 
 // This file ports crates/generate/src/build_tables/build_lex_table.rs: the lex
@@ -35,6 +36,10 @@ type LexTables struct {
 	MainLexTable       LexTable
 	KeywordLexTable    LexTable
 	LargeCharacterSets []LargeCharacterSet
+	// TokensLexedWithSeparators holds the tokens that some lex state can
+	// return with separators at their start, where other lex states skip
+	// those separators.
+	TokensLexedWithSeparators TokenSet
 }
 
 // BuildLexTable builds the main lex table and the keyword lex table, and sets
@@ -110,6 +115,12 @@ func BuildLexTable(
 		}
 	}
 
+	tokensLexedWithSeparators := builder.tokensLexedWithSeparators()
+	if syntaxGrammar.HasWordToken && tokensLexedWithSeparators.Contains(syntaxGrammar.WordToken) {
+		// A keyword is lexed as the word token.
+		tokensLexedWithSeparators.InsertAllTerminals(keywords)
+	}
+
 	mainLexTable := builder.table
 	builder.table = LexTable{}
 	minimizeLexTable(&mainLexTable, parseTable)
@@ -148,6 +159,8 @@ func BuildLexTable(
 		MainLexTable:       mainLexTable,
 		KeywordLexTable:    keywordLexTable,
 		LargeCharacterSets: largeCharacterSets,
+
+		TokensLexedWithSeparators: tokensLexedWithSeparators,
 	}
 }
 
@@ -184,6 +197,135 @@ func newLexTableBuilder(lexicalGrammar *LexicalGrammar) *lexTableBuilder {
 		cursor:                NewNfaCursor(&lexicalGrammar.Nfa, nil),
 		stateIDsByNfaStateSet: make(map[string]LexStateID),
 	}
+}
+
+// tokensLexedWithSeparators returns the tokens that a state accepts after the
+// lexer advanced over characters that the threads of the token took only as
+// separators, with no skip since. The content of another token made the
+// lexer advance there, so the accepted token starts with those separators.
+//
+// tokensLexedWithSeparators is LexTableBuilder::tokens_lexed_with_separators.
+func (b *lexTableBuilder) tokensLexedWithSeparators() TokenSet {
+	grammar := b.lexicalGrammar
+	words := (len(grammar.Variables) + 63) / 64
+	stateCount := len(b.table.States)
+	nfaStates := make([][]NfaStateID, stateCount)
+	for key, stateID := range b.stateIDsByNfaStateSet {
+		nfaStates[stateID] = lexStateSetFromKey(key)
+	}
+
+	// For each state, a bit per token that some path reaches it with: the lexer advanced over
+	// characters that only the separator threads of that token took. Allocated when a bit is set.
+	tokensWithSeparators := make([][]uint64, stateCount)
+	var queue []int
+	type tokenSeparators struct {
+		token          int
+		onlySeparators CharacterSet
+	}
+	var separatorOnlyChars []tokenSeparators
+	for stateID := range b.table.States {
+		state := &b.table.States[stateID]
+		if !slices.ContainsFunc(state.AdvanceActions, func(a LexAdvance) bool { return a.Action.InMainToken }) {
+			continue
+		}
+		separatorOnlyChars = separatorOnlyChars[:0]
+		forEachToken(grammar, nfaStates[stateID], func(token int, tokenStates []NfaStateID) {
+			if !slices.ContainsFunc(tokenStates, func(id NfaStateID) bool {
+				nfaState := &grammar.Nfa.States[id]
+				return nfaState.Kind == NfaAdvance && nfaState.IsSep
+			}) {
+				return
+			}
+			var separators, content CharacterSet
+			for _, id := range tokenStates {
+				if nfaState := &grammar.Nfa.States[id]; nfaState.Kind == NfaAdvance {
+					if nfaState.IsSep {
+						separators = separators.Add(nfaState.Chars)
+					} else {
+						content = content.Add(nfaState.Chars)
+					}
+				}
+			}
+			onlySeparators := separators.Difference(content)
+			if !onlySeparators.IsEmpty() {
+				separatorOnlyChars = append(separatorOnlyChars, tokenSeparators{token, onlySeparators})
+			}
+		})
+		for _, advance := range state.AdvanceActions {
+			if !advance.Action.InMainToken {
+				continue
+			}
+			next := int(advance.Action.State)
+			changed := false
+			for _, ts := range separatorOnlyChars {
+				if ts.onlySeparators.DoesIntersect(advance.Chars) {
+					changed = insertToken(&tokensWithSeparators[next], words, ts.token) || changed
+				}
+			}
+			if changed {
+				queue = append(queue, next)
+			}
+		}
+	}
+
+	// A token keeps those separators along each advance after which it still has a thread.
+	liveTokens := make([][]uint64, stateCount)
+	hasLiveTokens := make([]bool, stateCount)
+	for len(queue) > 0 {
+		stateID := queue[len(queue)-1]
+		queue = queue[:len(queue)-1]
+		from := slices.Clone(tokensWithSeparators[stateID])
+		for _, advance := range b.table.States[stateID].AdvanceActions {
+			if !advance.Action.InMainToken {
+				continue
+			}
+			next := int(advance.Action.State)
+			if !hasLiveTokens[next] {
+				var bits []uint64
+				forEachToken(grammar, nfaStates[next], func(token int, _ []NfaStateID) {
+					insertToken(&bits, words, token)
+				})
+				liveTokens[next], hasLiveTokens[next] = bits, true
+			}
+			live := liveTokens[next]
+			to := &tokensWithSeparators[next]
+			changed := false
+			for word := range words {
+				added := wordAt(from, word) & wordAt(live, word) &^ wordAt(*to, word)
+				if added != 0 {
+					if len(*to) < words {
+						*to = append(*to, make([]uint64, words-len(*to))...)
+					}
+					(*to)[word] |= added
+					changed = true
+				}
+			}
+			if changed {
+				queue = append(queue, next)
+			}
+		}
+	}
+
+	var result TokenSet
+	for stateID := range b.table.States {
+		state := &b.table.States[stateID]
+		if !state.HasAcceptAction {
+			continue
+		}
+		if index, ok := state.AcceptAction.TerminalIndex(); ok && containsToken(tokensWithSeparators[stateID], int(index)) {
+			result.Insert(state.AcceptAction)
+		}
+	}
+	return result
+}
+
+// lexStateSetFromKey returns the NFA states of a key of lexStateSetKey.
+func lexStateSetFromKey(key string) []NfaStateID {
+	states := make([]NfaStateID, 0, len(key)/4)
+	for i := 0; i+4 <= len(key); i += 4 {
+		states = append(states, NfaStateID(binary.LittleEndian.Uint32([]byte(key[i:i+4]))))
+	}
+	return states
 }
 
 // reset empties the table, the queue and the map of the builder.
@@ -315,6 +457,44 @@ func (b *lexTableBuilder) populateState(stateID LexStateID, nfaStates []NfaState
 		state.AcceptAction = TerminalSymbol(completionID)
 		state.HasAcceptAction = true
 	}
+}
+
+// forEachToken calls f with each token that has a thread in states, and the
+// states of that token. The NFA states of a token have consecutive ids, so
+// sorted states come grouped by token.
+//
+// forEachToken is for_each_token.
+func forEachToken(grammar *LexicalGrammar, states []NfaStateID, f func(token int, tokenStates []NfaStateID)) {
+	start := 0
+	for start < len(states) && !grammar.IsEOFNfaState(states[start]) {
+		token := grammar.VariableIndexForNfaState(states[start])
+		lastID := grammar.Variables[token].StartState
+		rest := states[start:]
+		end := start + sort.Search(len(rest), func(i int) bool { return rest[i] > lastID })
+		f(token, states[start:end])
+		start = end
+	}
+}
+
+// insertToken sets the bit of token in bits, which holds a bit for each token
+// in words words once any is set. It reports whether the bit was unset.
+//
+// insertToken is insert_token.
+func insertToken(bits *[]uint64, words, token int) bool {
+	if len(*bits) < words {
+		*bits = append(*bits, make([]uint64, words-len(*bits))...)
+	}
+	bit := uint64(1) << (token % 64)
+	wasUnset := (*bits)[token/64]&bit == 0
+	(*bits)[token/64] |= bit
+	return wasUnset
+}
+
+// containsToken reports whether the bit of token is set in bits.
+//
+// containsToken is contains_token.
+func containsToken(bits []uint64, token int) bool {
+	return wordAt(bits, token/64)&(uint64(1)<<(token%64)) != 0
 }
 
 // checkTokenConflicts reports whether terminal i conflicts with a terminal of

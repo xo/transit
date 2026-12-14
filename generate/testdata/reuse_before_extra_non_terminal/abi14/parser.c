@@ -719,9 +719,9 @@ static const uint16_t ts_small_parse_table[] = {
     STATE(32), 1,
       sym_comment,
   [497] = 3,
-    ACTIONS(91), 1,
+    ACTIONS(3), 1,
       anon_sym_SLASH_STAR,
-    ACTIONS(93), 1,
+    ACTIONS(91), 1,
       aux_sym_comment_token1,
     STATE(33), 1,
       sym_comment,
@@ -740,7 +740,7 @@ static const uint16_t ts_small_parse_table[] = {
     STATE(35), 1,
       sym_comment,
   [527] = 1,
-    ACTIONS(95), 1,
+    ACTIONS(93), 1,
       ts_builtin_sym_end,
 };
 
@@ -785,7 +785,7 @@ static const uint32_t ts_small_parse_table_map[] = {
 static const TSParseActionEntry ts_parse_actions[] = {
   [0] = {.entry = {.count = 0, .reusable = false}},
   [1] = {.entry = {.count = 1, .reusable = false}}, RECOVER(),
-  [3] = {.entry = {.count = 1, .reusable = true}}, SHIFT(33),
+  [3] = {.entry = {.count = 1, .reusable = false}}, SHIFT(33),
   [5] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_program, 0, 0, 0),
   [7] = {.entry = {.count = 1, .reusable = true}}, SHIFT(16),
   [9] = {.entry = {.count = 1, .reusable = true}}, SHIFT(2),
@@ -827,9 +827,8 @@ static const TSParseActionEntry ts_parse_actions[] = {
   [85] = {.entry = {.count = 1, .reusable = true}},  ACCEPT_INPUT(),
   [87] = {.entry = {.count = 1, .reusable = true}}, SHIFT(17),
   [89] = {.entry = {.count = 1, .reusable = true}}, SHIFT(36),
-  [91] = {.entry = {.count = 1, .reusable = false}}, SHIFT(33),
-  [93] = {.entry = {.count = 1, .reusable = false}}, SHIFT(32),
-  [95] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_comment, 3, 0, 0),
+  [91] = {.entry = {.count = 1, .reusable = false}}, SHIFT(32),
+  [93] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_comment, 3, 0, 0),
 };
 
 enum ts_external_scanner_symbol_identifiers {

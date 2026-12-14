@@ -758,6 +758,34 @@ func TestParsingAfterUndoingAnErrorBeforeAnAmbiguousNode(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
 }
 
+// TestParsingAfterMovingACommentOutOfAString is
+// test_parsing_after_moving_a_comment_out_of_a_string of parser_test.rs.
+func TestParsingAfterMovingACommentOutOfAString(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "separators_lexed_as_content"))
+	must := urMust(t)
+
+	code := []byte("a\n  # c\nb")
+	tree := urParse(t, parser, code, nil)
+	expected := "(source_file (word) (comment) (word))"
+	commentRange := transit.Range{
+		StartByte:  4,
+		EndByte:    7,
+		StartPoint: transit.Point{Row: 1, Column: 2},
+		EndPoint:   transit.Point{Row: 1, Column: 5},
+	}
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+	urEqual(t, "named_child(1).range()", must(tree.RootNode().NamedChild(1)).Range(), commentRange)
+
+	// Inside the string, the comment is lexed with the whitespace before it, so deleting the quote
+	// must not reuse it at the top level, where that whitespace is skipped.
+	urPerformEdit(t, tree, &code, urEdit{position: 0, insertedText: []byte("'")})
+	tree = urParse(t, parser, code, tree)
+	urPerformEdit(t, tree, &code, urEdit{position: 0, deletedLength: 1})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+	urEqual(t, "named_child(1).range()", must(tree.RootNode().NamedChild(1)).Range(), commentRange)
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.
