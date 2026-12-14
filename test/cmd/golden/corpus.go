@@ -269,6 +269,13 @@ func (h *harness) runCorpus(ctx context.Context, dir, libDir string) (testSummar
 	if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil {
 		return testSummary{}, fmt.Errorf("running tree-sitter test in %s: %w: %s", dir, runErrOr(runErr, err), strings.TrimSpace(stderr.String()))
 	}
+	// Since ab5edc5d of upstream, the tool rejects a
+	// corpus file that it cannot read, such as one with a test that has no
+	// `---` line. It then writes a summary with no result and exits with an
+	// error, and that is an error of the run, not a corpus of no tests.
+	if runErr != nil && len(raw.ParseResults) == 0 {
+		return testSummary{}, fmt.Errorf("running tree-sitter test in %s: %w: %s", dir, runErr, toolError(stderr.String()))
+	}
 	var s testSummary
 	for _, r := range raw.ParseResults {
 		if err := collectOutcomes(r, "", &s); err != nil {
@@ -333,6 +340,17 @@ func uniqueValues(m map[int]string) []string {
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
+}
+
+// toolError returns the error that the tool writes to stderr, from its line
+// "Error:" to the end, with each run of whitespace made one space, so that the
+// first line of the error holds its cause. The compiler of the grammar can
+// write warnings before it.
+func toolError(stderr string) string {
+	if i := strings.Index(stderr, "Error:"); i >= 0 {
+		stderr = stderr[i:]
+	}
+	return strings.Join(strings.Fields(stderr), " ")
 }
 
 // firstLine returns the first line of a text.
