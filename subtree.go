@@ -960,39 +960,90 @@ func (s subtree) release(pool *subtreePool) {
 	}
 }
 
+// isRepetitionNode is ts_subtree__is_repetition. The method isRepetition
+// ports ts_subtree_is_repetition. It reports whether tree is a node of a
+// repetition: a hidden auxiliary rule, whose nodes compress regroups.
+func isRepetitionNode(tree subtree) bool {
+	return tree.childCount() > 0 && !tree.visible() && !tree.named()
+}
+
+// appendRepetitionItems is ts_subtree__append_repetition_items. It appends
+// the items of the repetition s to items: its children, with each child of
+// the same symbol replaced by its own items. These do not depend on how
+// compress grouped the repetition, so a reused, rebalanced node compares like
+// a newly built one.
+func (s subtree) appendRepetitionItems(items, stack *subtreeArray) {
+	symbol := s.symbol()
+	*stack = (*stack)[:0]
+	*stack = append(*stack, s)
+	for len(*stack) > 0 {
+		node := (*stack)[len(*stack)-1]
+		*stack = (*stack)[:len(*stack)-1]
+		if node.symbol() == symbol && node.childCount() > 0 {
+			for i := node.childCount(); i > 0; i-- {
+				*stack = append(*stack, node.ptr.children[i-1])
+			}
+		} else {
+			*items = append(*items, node)
+		}
+	}
+}
+
 // compare is ts_subtree_compare.
 func compare(left, right subtree, pool *subtreePool) int {
+	var leftItems, rightItems, stack subtreeArray
 	pool.treeStack = append(pool.treeStack, left, right)
 
-	for len(pool.treeStack) > 0 {
+	result := 0
+	for result == 0 && len(pool.treeStack) > 0 {
 		right = pool.treeStack[len(pool.treeStack)-1]
 		left = pool.treeStack[len(pool.treeStack)-2]
 		pool.treeStack = pool.treeStack[:len(pool.treeStack)-2]
+		if left.ptr == right.ptr {
+			continue
+		}
 
-		result := 0
 		switch {
 		case left.symbol() < right.symbol():
 			result = -1
 		case right.symbol() < left.symbol():
 			result = 1
+		case isRepetitionNode(left) && isRepetitionNode(right):
+			// A repetition that starts with the other one has more items.
+			switch {
+			case left.ptr.children[0].ptr == right.ptr:
+				result = 1
+			case right.ptr.children[0].ptr == left.ptr:
+				result = -1
+			default:
+				leftItems = leftItems[:0]
+				rightItems = rightItems[:0]
+				left.appendRepetitionItems(&leftItems, &stack)
+				right.appendRepetitionItems(&rightItems, &stack)
+				if len(leftItems) < len(rightItems) {
+					result = -1
+				} else if len(rightItems) < len(leftItems) {
+					result = 1
+				}
+				for i := len(leftItems); i > 0 && result == 0; i-- {
+					pool.treeStack = append(pool.treeStack, leftItems[i-1], rightItems[i-1])
+				}
+			}
 		case left.childCount() < right.childCount():
 			result = -1
 		case right.childCount() < left.childCount():
 			result = 1
-		}
-		if result != 0 {
-			pool.treeStack = pool.treeStack[:0]
-			return result
-		}
-
-		for i := left.childCount(); i > 0; i-- {
-			leftChild := left.ptr.children[i-1]
-			rightChild := right.ptr.children[i-1]
-			pool.treeStack = append(pool.treeStack, leftChild, rightChild)
+		default:
+			for i := left.childCount(); i > 0; i-- {
+				leftChild := left.ptr.children[i-1]
+				rightChild := right.ptr.children[i-1]
+				pool.treeStack = append(pool.treeStack, leftChild, rightChild)
+			}
 		}
 	}
 
-	return 0
+	pool.treeStack = pool.treeStack[:0]
+	return result
 }
 
 // setHasChanges is ts_subtree_set_has_changes.

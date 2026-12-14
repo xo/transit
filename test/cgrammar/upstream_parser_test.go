@@ -715,6 +715,26 @@ func TestParsingAfterMovingATokenIntoARepetitionAndBack(t *testing.T) {
 		"(source_file (value (word)) (fragment (word) (word)))")
 }
 
+// TestParsingAfterEditingTextBeforeAnAmbiguousRepetition is
+// test_parsing_after_editing_text_before_an_ambiguous_repetition of
+// parser_test.rs.
+func TestParsingAfterEditingTextBeforeAnAmbiguousRepetition(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "ambiguous_repetition_end"))
+
+	// The comment can end the second command, or be the last item of its fragment.
+	code := []byte("run a\nrun m n o \\\n  r # x\n\nrun z\n")
+	tree := urParse(t, parser, code, nil)
+	expected := "(source_file (command (fragment (word))) " +
+		"(command (fragment (word) (word) (word) (line_continuation) (word)) (comment)) " +
+		"(command (fragment (word))))"
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+
+	// The reparse reuses the second fragment's repetition, which the first parse regrouped.
+	urPerformEdit(t, tree, &code, urEdit{position: 5, insertedText: []byte("w")})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), expected)
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.
