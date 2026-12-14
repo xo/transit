@@ -103,9 +103,9 @@
         }
       },
       "corpus": {
-        "tests": 117,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-1595352583: exit status 1: Error: Error in test file /tmp/golden-corpus-1595352583/test/corpus/batch.txt Caused by: Line 100: the test has no `---` line"
       }
     },
     {
@@ -343,9 +343,9 @@
         }
       },
       "corpus": {
-        "tests": 88,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-3428655832: exit status 1: Error: Error in test file /tmp/golden-corpus-3428655832/test/corpus/literals.txt Caused by: Line 55: the test has no `---` line"
       }
     },
     {
@@ -593,9 +593,9 @@
         }
       },
       "corpus": {
-        "tests": 228,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-3681138784: exit status 1: Error: Error in test file /tmp/golden-corpus-3681138784/test/corpus/strings.txt Caused by: Line 22: the test has no `---` line"
       }
     },
     {
@@ -1488,7 +1488,10 @@
       },
       "corpus": {
         "tests": 91,
-        "failures": 0,
+        "failures": 1,
+        "failing": [
+          "directives/invalid directive, because it's indented"
+        ],
         "transit": "same"
       }
     },
@@ -1672,9 +1675,9 @@
         }
       },
       "corpus": {
-        "tests": 292,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-2370686388: exit status 1: Error: Error in test file /tmp/golden-corpus-2370686388/test/corpus/term/alias.txt Caused by: Line 77: the test has no `---` line"
       }
     },
     {
@@ -2127,9 +2130,9 @@
         }
       },
       "corpus": {
-        "tests": 143,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-1554227233: exit status 1: Error: Error in test file /tmp/golden-corpus-1554227233/test/corpus/zsh/extended_glob_patterns.txt Caused by: Line 3: the test has no `---` line"
       }
     },
     {
@@ -2640,7 +2643,11 @@
       },
       "corpus": {
         "tests": 104,
-        "failures": 0,
+        "failures": 2,
+        "failing": [
+          "commands/Command with incomplete argument",
+          "groups/Unbalanced curly braces"
+        ],
         "transit": "same"
       }
     },
@@ -2706,7 +2713,7 @@
       "corpus": {
         "tests": 0,
         "failures": 0,
-        "error": "running tree-sitter test in /tmp/golden-corpus-2387748957: exit status 1: Error: Parser compilation failed."
+        "error": "running tree-sitter test in /tmp/golden-corpus-3971473154: exit status 1: Error: Parser compilation failed."
       }
     },
     {
@@ -2848,7 +2855,7 @@
         }
       },
       "corpus": {
-        "tests": 57,
+        "tests": 60,
         "failures": 0,
         "transit": "same"
       }
@@ -3152,9 +3159,9 @@
         }
       },
       "corpus": {
-        "tests": 62,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-1302095718: exit status 1: Error: Error in test file /tmp/golden-corpus-1302095718/test/corpus/expressions.txt Caused by: Line 56: the test has no `---` line"
       }
     },
     {
@@ -3415,9 +3422,9 @@
         }
       },
       "corpus": {
-        "tests": 142,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-77053111: exit status 1: Error: Error in test file /tmp/golden-corpus-77053111/test/corpus/error_scopes.txt Caused by: Line 3: the test has no `---` line"
       }
     },
     {
@@ -3761,9 +3768,9 @@
         }
       },
       "corpus": {
-        "tests": 35,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-2312740133: exit status 1: Error: Error in test file /tmp/golden-corpus-2312740133/test/corpus/sections.txt Caused by: Line 3: the test has no `---` line"
       }
     },
     {
@@ -4018,7 +4025,7 @@
       "corpus": {
         "tests": 0,
         "failures": 0,
-        "error": "running tree-sitter test in /tmp/golden-corpus-2600004292: exit status 1: Error: Parser compilation failed."
+        "error": "running tree-sitter test in /tmp/golden-corpus-3722344721: exit status 1: Error: Parser compilation failed."
       }
     },
     {
@@ -6222,9 +6229,9 @@
         }
       },
       "corpus": {
-        "tests": 99,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-384768072: exit status 1: Error: Error in test file /tmp/golden-corpus-384768072/test/corpus/shell.mk Caused by: Line 131: the test has no `---` line"
       }
     },
     {
@@ -6284,9 +6291,9 @@
         }
       },
       "corpus": {
-        "tests": 323,
+        "tests": 0,
         "failures": 0,
-        "transit": "same"
+        "error": "running tree-sitter test in /tmp/golden-corpus-3238639667/tree-sitter-markdown-inline: exit status 1: Error: Error in test file /tmp/golden-corpus-3238639667/tree-sitter-markdown-inline/test/corpus/spec.txt Caused by: Line 932: the test has no `---` line"
       }
     },
     {
@@ -6342,20 +6349,9 @@
         }
       },
       "corpus": {
-        "tests": 363,
-        "failures": 9,
-        "failing": [
-          "extension_wikilink/Basic Wiki-link parsing.",
-          "extension_wikilink/Wiki-link to a file",
-          "extension_wikilink/Wiki-link to a heading in a note",
-          "extension_wikilink/Wiki-link with title",
-          "extension_wikilink/Wiki-link version of Example 556",
-          "spec/Example 324 - https://github.github.com/gfm/#example-324",
-          "spec/Example 527 - https://github.github.com/gfm/#example-527",
-          "spec/Example 638 - https://github.github.com/gfm/#example-638",
-          "tags/Tags are working"
-        ],
-        "transit": "same"
+        "tests": 0,
+        "failures": 0,
+        "error": "running tree-sitter test in /tmp/golden-corpus-3238639667/tree-sitter-markdown-inline: exit status 1: Error: Error in test file /tmp/golden-corpus-3238639667/tree-sitter-markdown-inline/test/corpus/spec.txt Caused by: Line 932: the test has no `---` line"
       }
     },
     {
@@ -8298,7 +8294,7 @@
       "corpus": {
         "tests": 0,
         "failures": 0,
-        "error": "running tree-sitter test in /tmp/golden-corpus-943914066: signal: segmentation fault (core dumped): "
+        "error": "running tree-sitter test in /tmp/golden-corpus-2275907472: signal: segmentation fault (core dumped): "
       }
     },
     {
@@ -8357,7 +8353,7 @@
       "corpus": {
         "tests": 0,
         "failures": 0,
-        "error": "running tree-sitter test in /tmp/golden-corpus-943914066: signal: segmentation fault (core dumped): "
+        "error": "running tree-sitter test in /tmp/golden-corpus-2275907472: signal: segmentation fault (core dumped): "
       }
     },
     {
