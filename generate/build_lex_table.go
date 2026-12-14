@@ -61,6 +61,14 @@ func BuildLexTable(
 		keywordLexTable = builder.table
 	}
 
+	var emptyTokens TokenSet
+	var reached []NfaStateID
+	for i := range lexicalGrammar.Variables {
+		if lexicalGrammar.TokenMatchesEmpty(i, &reached) {
+			emptyTokens.Insert(TerminalSymbol(i))
+		}
+	}
+
 	type tokenSetStates struct {
 		tokens        TokenSet
 		parseStateIDs []ParseStateID
@@ -94,7 +102,7 @@ func BuildLexTable(
 		didMerge := false
 		for e := range parseStateIDsByTokenSet {
 			entry := &parseStateIDsByTokenSet[e]
-			if mergeTokenSet(&entry.tokens, &tokens, tokenConflictMap, coincidentTokenIndex) {
+			if mergeTokenSet(&entry.tokens, &tokens, &emptyTokens, tokenConflictMap, coincidentTokenIndex) {
 				didMerge = true
 				entry.parseStateIDs = append(entry.parseStateIDs, uint32(i))
 				break
@@ -532,17 +540,45 @@ func checkTokenConflicts(
 	return false
 }
 
+// emptyTokensPreventMerge reports whether merging other into set would
+// change what the lexer returns for the parse states of set, because of a
+// token that can match the empty string:
+//   - set would gain such a token. The lexer accepts it before reading a
+//     character, which can keep it from skipping separators or lexing the
+//     other tokens of set.
+//   - set has such a token and would gain End, which the lexer returns
+//     instead of it at the end of input.
+//
+// emptyTokensPreventMerge is empty_tokens_prevent_merge.
+func emptyTokensPreventMerge(set, other, emptyTokens *TokenSet) bool {
+	setWords := set.TerminalWords()
+	otherWords := other.TerminalWords()
+	gainsEmpty, hasEmpty := false, false
+	for i, empty := range emptyTokens.TerminalWords() {
+		gainsEmpty = gainsEmpty || wordAt(otherWords, i)&empty&^wordAt(setWords, i) != 0
+		hasEmpty = hasEmpty || wordAt(setWords, i)&empty != 0
+	}
+	return gainsEmpty || (hasEmpty && other.Contains(SymbolEndValue) && !set.Contains(SymbolEndValue))
+}
+
 // mergeTokenSet adds the tokens of other to tokens and returns true, unless a
-// token of one set conflicts with the other set. Then it changes nothing and
-// returns false.
+// token of one set conflicts with the other set, or a token that can match
+// the empty string prevents the merge. Then it changes nothing and returns
+// false.
 //
 // mergeTokenSet is merge_token_set.
 func mergeTokenSet(
 	tokens *TokenSet,
 	other *TokenSet,
+	emptyTokens *TokenSet,
 	tokenConflictMap *TokenConflictMap,
 	coincidentTokenIndex *CoincidentTokenIndex,
 ) bool {
+	if emptyTokensPreventMerge(tokens, other, emptyTokens) ||
+		emptyTokensPreventMerge(other, tokens, emptyTokens) {
+		return false
+	}
+
 	for index := range tokens.Terminals() {
 		if !other.ContainsTerminal(int(index)) &&
 			checkTokenConflicts(int(index), other, tokenConflictMap, coincidentTokenIndex) {
