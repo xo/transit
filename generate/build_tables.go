@@ -364,6 +364,8 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 		panic("internal error: entered unreachable code")
 	}
 	cursor := NewNfaCursor(&lexicalGrammar.Nfa, nil)
+	var reached []NfaStateID
+	wordTokenSkipsSeparators := lexicalGrammar.CanSkipSeparators(lexicalGrammar.Variables[wordTokenIndex].StartState, &reached)
 
 	// First find the candidates: the tokens that start with a letter or an
 	// underscore and can match the same string as the word token.
@@ -377,9 +379,17 @@ func identifyKeywords(lexicalGrammar *LexicalGrammar, wordToken Symbol, hasWordT
 		}
 	}
 
-	// Leave out a candidate that shadows another candidate.
+	// Leave out a candidate that another candidate shadows. Also leave out a
+	// candidate that skips other separators than the word token. A keyword is
+	// lexed as the word token, so an immediate keyword would be accepted after
+	// separators. A candidate that is left out stays a candidate, which the
+	// conflict check below skips.
 	var keywords TokenSet
 	for token := range keywordCandidates.Terminals() {
+		variable := &lexicalGrammar.Variables[int(token)]
+		if lexicalGrammar.CanSkipSeparators(variable.StartState, &reached) != wordTokenSkipsSeparators {
+			continue
+		}
 		shadows := false
 		for other := range keywordCandidates.Terminals() {
 			if other != token && tokenConflictMap.DoesMatchSameString(int(other), int(token)) {
