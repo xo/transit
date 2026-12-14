@@ -59,15 +59,44 @@ type additionInfo struct {
 	containsWord         bool
 }
 
+// propagation tells which of the lookaheads of the symbol that the builder
+// expands can also follow an addition. The values are in order, so the
+// larger of two propagations holds the smaller.
+//
+// propagation is Propagation.
+type propagation uint8
+
+// The propagations.
+const (
+	// propagationNone propagates no lookahead.
+	propagationNone propagation = iota
+	// propagationEnd propagates only the end of input, when everything
+	// between the addition and the end of the expanded symbol can match
+	// nothing there.
+	propagationEnd
+	// propagationAll propagates every lookahead.
+	propagationAll
+)
+
+// endOfInputAddition is an addition that the end of input follows whenever
+// it follows the symbol that the builder expands.
+//
+// endOfInputAddition is EndOfInputAddition.
+type endOfInputAddition struct {
+	item ParseItem
+	// rank is item's rank, which locates its entry in a closure.
+	rank firstStepRank
+}
+
 // followSetInfo is the accumulator of the follow set of a non-terminal that
 // the builder changes. lookaheads is a TokenSet that the traversal can join
 // step by step, and it is interned into an additionInfo once it is complete.
 //
 // followSetInfo is FollowSetInfo.
 type followSetInfo struct {
-	lookaheads           TokenSet
-	reservedLookaheads   ReservedWordSetID
-	propagatesLookaheads bool
+	lookaheads         TokenSet
+	reservedLookaheads ReservedWordSetID
+	propagation        propagation
 }
 
 // ParseItemSetBuilder computes the transitive closure of item sets.
@@ -81,13 +110,103 @@ type ParseItemSetBuilder struct {
 	firstSets     map[Symbol]*TokenSet
 	// firstSetIDs holds each FIRST set interned, for the propagation of the
 	// closure by id.
-	firstSetIDs                map[Symbol]LookaheadSetID
-	reservedFirstSets          map[Symbol]ReservedWordSetID
-	lastSets                   map[Symbol]*TokenSet
+	firstSetIDs       map[Symbol]LookaheadSetID
+	reservedFirstSets map[Symbol]ReservedWordSetID
+	lastSets          map[Symbol]*TokenSet
+	// eofNullable holds, by non-terminal index, where the non-terminal can
+	// match nothing.
+	eofNullable                []eofNullable
 	inlines                    *InlinedProductionMap
 	transitiveClosureAdditions [][]transitiveClosureAddition
+	// endOfInputAdditions holds, by non-terminal index, the additions that
+	// only the end of input can follow, besides their own lookaheads. They
+	// are kept apart so that the closures of grammars without eof() do not
+	// check for them.
+	endOfInputAdditions [][]endOfInputAddition
 	// closureScratch is scratch for TransitiveClosure.
 	closureScratch closureEntries
+}
+
+// eofNullable tells where a non-terminal can match nothing. Only the start
+// rule can have an empty production without eof(), and it is never part of
+// another production, so the others can match nothing only at the end of
+// input. The values are in order.
+//
+// eofNullable is EofNullable.
+type eofNullable uint8
+
+// The places where a non-terminal can match nothing.
+const (
+	// eofNullableNo is nowhere.
+	eofNullableNo eofNullable = iota
+	// eofNullableAtEnd is only as the last step of a production. This is an
+	// inlined rule that needs one of its eof() productions to match nothing,
+	// and processInlines drops those wherever another step follows.
+	eofNullableAtEnd
+	// eofNullableAnywhere is wherever the non-terminal is.
+	eofNullableAnywhere
+)
+
+// eofNullableNonTerminals returns, by non-terminal index, where each
+// non-terminal can match nothing.
+//
+// eofNullableNonTerminals is eof_nullable_non_terminals.
+func eofNullableNonTerminals(syntaxGrammar *SyntaxGrammar) []eofNullable {
+	result := make([]eofNullable, len(syntaxGrammar.Variables))
+	changed := true
+	for changed {
+		changed = false
+		for i := range result {
+			inlined := slices.Contains(syntaxGrammar.VariablesToInline, NonTerminalSymbol(i))
+			start, end := syntaxGrammar.VariableProdIDs(i)
+			for prodID := start; prodID < end; prodID++ {
+				production := syntaxGrammar.Production(prodID)
+				var nullable eofNullable
+				switch {
+				case !stepsAreEOFNullable(result, production.Steps):
+					nullable = eofNullableNo
+				case !inlined || (!production.RequiresEOFLookahead &&
+					!slices.ContainsFunc(production.Steps, func(step ProductionStep) bool {
+						return stepEOFNullable(result, step) != eofNullableAnywhere
+					})):
+					nullable = eofNullableAnywhere
+				default:
+					nullable = eofNullableAtEnd
+				}
+				if nullable > result[i] {
+					result[i] = nullable
+					changed = true
+				}
+			}
+		}
+	}
+	return result
+}
+
+// stepEOFNullable returns where the symbol of a step can match nothing.
+//
+// stepEOFNullable is step_eof_nullable.
+func stepEOFNullable(nullable []eofNullable, step ProductionStep) eofNullable {
+	index, ok := step.NonTerminalIndex()
+	if !ok {
+		return eofNullableNo
+	}
+	return nullable[index]
+}
+
+// stepsAreEOFNullable reports whether steps, which end a production, can all
+// match nothing at the end of input.
+//
+// stepsAreEOFNullable is steps_are_eof_nullable.
+func stepsAreEOFNullable(nullable []eofNullable, steps []ProductionStep) bool {
+	if len(steps) == 0 {
+		return true
+	}
+	last, beforeLast := steps[len(steps)-1], steps[:len(steps)-1]
+	return stepEOFNullable(nullable, last) != eofNullableNo &&
+		!slices.ContainsFunc(beforeLast, func(step ProductionStep) bool {
+			return stepEOFNullable(nullable, step) != eofNullableAnywhere
+		})
 }
 
 // pushUnique pushes value unless vector already has it. indices holds the
@@ -343,10 +462,10 @@ func (c *closureEntries) takeItemSet() ParseItemSet {
 
 // followSetStackEntry is an entry of the stack of NewParseItemSetBuilder.
 type followSetStackEntry struct {
-	symIx                int
-	lookaheads           *TokenSet
-	reservedWordSetID    ReservedWordSetID
-	propagatesLookaheads bool
+	symIx             int
+	lookaheads        *TokenSet
+	reservedWordSetID ReservedWordSetID
+	propagation       propagation
 }
 
 // NewParseItemSetBuilder returns a builder for a grammar, with the FIRST and
@@ -360,10 +479,12 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 		firstSetIDs:                make(map[Symbol]LookaheadSetID),
 		reservedFirstSets:          make(map[Symbol]ReservedWordSetID),
 		lastSets:                   make(map[Symbol]*TokenSet),
+		eofNullable:                eofNullableNonTerminals(syntaxGrammar),
 		inlines:                    inlines,
 		KeyMap:                     keyMap,
 		Lookaheads:                 NewLookaheadSetPool(),
 		transitiveClosureAdditions: nil,
+		endOfInputAdditions:        nil,
 		closureScratch:             closureEntries{},
 	}
 
@@ -523,20 +644,23 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 	emptyLookaheads := TokenSet{}
 	var eofLookaheads TokenSet
 	eofLookaheads.Insert(SymbolEndValue)
+	eofLookaheadID := result.Lookaheads.InternRef(&eofLookaheads)
 	var stack []followSetStackEntry
 	followSetInfoByNonTerminal := make(map[int]*followSetInfo)
 	additions := make([][]itemAddition, len(syntaxGrammar.Variables))
 	additionIndices := make(map[itemAdditionKey]uint32)
+	endOfInputAdditions := make([][]ParseItem, len(syntaxGrammar.Variables))
+	endOfInputIndices := make(map[ParseItemKey]bool)
 	for i := range additions {
 		additionsForNonTerminal := &additions[i]
 		// First, build up a map whose keys are all of the non-terminals that can
 		// appear at the beginning of non-terminal `i`, and whose values store
 		// information about the tokens that can follow those non-terminals.
 		stack = append(stack[:0], followSetStackEntry{
-			symIx:                i,
-			lookaheads:           &emptyLookaheads,
-			reservedWordSetID:    0,
-			propagatesLookaheads: true,
+			symIx:             i,
+			lookaheads:        &emptyLookaheads,
+			reservedWordSetID: 0,
+			propagation:       propagationAll,
 		})
 		clear(followSetInfoByNonTerminal)
 		for len(stack) > 0 {
@@ -553,8 +677,8 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 				info.reservedLookaheads = top.reservedWordSetID
 				didAdd = true
 			}
-			didAdd = didAdd || (top.propagatesLookaheads && !info.propagatesLookaheads)
-			info.propagatesLookaheads = info.propagatesLookaheads || top.propagatesLookaheads
+			didAdd = didAdd || top.propagation > info.propagation
+			info.propagation = max(info.propagation, top.propagation)
 			if !didAdd {
 				continue
 			}
@@ -570,28 +694,36 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 				if !ok {
 					continue
 				}
-				switch {
-				case len(production.Steps) > 1:
-					nextSymbol := production.Steps[1].Symbol()
+				rest := production.Steps[1:]
+				if len(rest) > 0 {
+					nextSymbol := rest[0].Symbol()
 					stack = append(stack, followSetStackEntry{
-						symIx:                int(index),
-						lookaheads:           result.mustFirstSet(nextSymbol),
-						reservedWordSetID:    result.mustReservedFirstSet(nextSymbol),
-						propagatesLookaheads: false,
+						symIx:             int(index),
+						lookaheads:        result.mustFirstSet(nextSymbol),
+						reservedWordSetID: result.mustReservedFirstSet(nextSymbol),
+						propagation:       propagationNone,
 					})
-				case production.RequiresEOFLookahead:
+				}
+				if len(rest) == 0 && !production.RequiresEOFLookahead {
 					stack = append(stack, followSetStackEntry{
-						symIx:                int(index),
-						lookaheads:           &eofLookaheads,
-						reservedWordSetID:    0,
-						propagatesLookaheads: false,
+						symIx:             int(index),
+						lookaheads:        top.lookaheads,
+						reservedWordSetID: top.reservedWordSetID,
+						propagation:       top.propagation,
 					})
-				default:
+				} else if stepsAreEOFNullable(result.eofNullable, rest) {
+					// The rest of the production can match nothing only at the end of
+					// input, where an `eof()` production has to end anyway. So of the
+					// lookaheads of `sym_ix`, only the end of input can follow `index`.
+					end := &emptyLookaheads
+					if top.lookaheads.Contains(SymbolEndValue) {
+						end = &eofLookaheads
+					}
 					stack = append(stack, followSetStackEntry{
-						symIx:                int(index),
-						lookaheads:           top.lookaheads,
-						reservedWordSetID:    top.reservedWordSetID,
-						propagatesLookaheads: top.propagatesLookaheads,
+						symIx:             int(index),
+						lookaheads:        end,
+						reservedWordSetID: 0,
+						propagation:       min(top.propagation, propagationEnd),
 					})
 				}
 			}
@@ -611,6 +743,7 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 		// orders ids or walks the pool to make output, so the numbers cannot
 		// reach the output. Go walks the variables in order.
 		clear(additionIndices)
+		clear(endOfInputIndices)
 		for _, variableIndex := range slices.Sorted(maps.Keys(followSetInfoByNonTerminal)) {
 			followSetInfo := followSetInfoByNonTerminal[variableIndex]
 			nonTerminal := NonTerminalSymbol(variableIndex)
@@ -620,8 +753,18 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 			info := additionInfo{
 				lookaheads:           result.Lookaheads.InternRef(&followSetInfo.lookaheads),
 				reservedLookaheads:   followSetInfo.reservedLookaheads,
-				propagatesLookaheads: followSetInfo.propagatesLookaheads,
+				propagatesLookaheads: followSetInfo.propagation == propagationAll,
 				containsWord:         syntaxGrammar.HasWordToken && followSetInfo.lookaheads.Contains(syntaxGrammar.WordToken),
+			}
+			// An `eof()` production can only be followed by the end of input.
+			endInfo := additionInfo{
+				lookaheads:           LookaheadSetPoolEmpty,
+				reservedLookaheads:   0,
+				propagatesLookaheads: false,
+				containsWord:         false,
+			}
+			if followSetInfo.lookaheads.Contains(SymbolEndValue) {
+				endInfo.lookaheads = eofLookaheadID
 			}
 			start, end := syntaxGrammar.VariableProdIDs(variableIndex)
 			for prodID := start; prodID < end; prodID++ {
@@ -633,32 +776,26 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 					HasPrecedingInheritedFields: false,
 				}
 
-				if ids, ok := inlines.InlinedProdIDs(item.ProdID, item.StepIndex); ok {
-					for _, id := range ids {
-						itemInfo := info
-						if syntaxGrammar.Production(id).RequiresEOFLookahead {
-							itemInfo.lookaheads = result.Lookaheads.InternRef(&eofLookaheads)
-							itemInfo.reservedLookaheads = 0
-							itemInfo.propagatesLookaheads = false
-							itemInfo.containsWord = false
-						}
-						pushUnique(additionsForNonTerminal, additionIndices, itemAddition{
-							item: item.SubstituteProduction(id, keyMap.KeysFor(id)),
-							info: itemInfo,
-						})
-					}
-				} else {
-					itemInfo := info
-					if syntaxGrammar.Production(prodID).RequiresEOFLookahead {
-						itemInfo.lookaheads = result.Lookaheads.InternRef(&eofLookaheads)
-						itemInfo.reservedLookaheads = 0
-						itemInfo.propagatesLookaheads = false
-						itemInfo.containsWord = false
+				ids, ok := inlines.InlinedProdIDs(prodID, 0)
+				if !ok {
+					ids = []uint32{prodID}
+				}
+				for _, id := range ids {
+					item := item.SubstituteProduction(id, keyMap.KeysFor(id))
+					itemInfo, itemPropagation := info, followSetInfo.propagation
+					if syntaxGrammar.Production(id).RequiresEOFLookahead {
+						itemInfo, itemPropagation = endInfo, min(followSetInfo.propagation, propagationEnd)
 					}
 					pushUnique(additionsForNonTerminal, additionIndices, itemAddition{
 						item: item,
 						info: itemInfo,
 					})
+					if itemPropagation == propagationEnd {
+						if key := item.Key(); !endOfInputIndices[key] {
+							endOfInputIndices[key] = true
+							endOfInputAdditions[i] = append(endOfInputAdditions[i], item)
+						}
+					}
 				}
 			}
 		}
@@ -687,6 +824,16 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 			}
 		}
 	}
+	result.endOfInputAdditions = make([][]endOfInputAddition, len(endOfInputAdditions))
+	for i, items := range endOfInputAdditions {
+		result.endOfInputAdditions[i] = make([]endOfInputAddition, len(items))
+		for j := range items {
+			result.endOfInputAdditions[i][j] = endOfInputAddition{
+				item: items[j],
+				rank: ranks.rank(&items[j]),
+			}
+		}
+	}
 	result.closureScratch = newClosureEntries(ranks)
 
 	return result
@@ -702,10 +849,18 @@ func (b *ParseItemSetBuilder) TransitiveClosure(itemSet *ParseItemSet) ParseItem
 		entry := &itemSet.Entries[i]
 		if ids, ok := b.inlines.InlinedProdIDs(entry.Item.ProdID, entry.Item.StepIndex); ok {
 			for _, id := range ids {
+				// An `eof()` production can only be followed by the end of input.
+				lookaheads, followingReservedWordSet := entry.Lookaheads, entry.FollowingReservedWordSet
+				if b.syntaxGrammar.Production(id).RequiresEOFLookahead {
+					lookaheads, followingReservedWordSet = LookaheadSetPoolEmpty, 0
+					if b.Lookaheads.Get(entry.Lookaheads).Contains(SymbolEndValue) {
+						lookaheads = b.Lookaheads.Singleton(SymbolEndValue)
+					}
+				}
 				b.addItem(&ParseItemSetEntry{
 					Item:                     entry.Item.SubstituteProduction(id, b.KeyMap.KeysFor(id)),
-					Lookaheads:               entry.Lookaheads,
-					FollowingReservedWordSet: entry.FollowingReservedWordSet,
+					Lookaheads:               lookaheads,
+					FollowingReservedWordSet: followingReservedWordSet,
 				})
 			}
 		} else {
@@ -776,18 +931,25 @@ func (b *ParseItemSetBuilder) LastSet(symbol Symbol) *TokenSet {
 func (b *ParseItemSetBuilder) addItem(entry *ParseItemSetEntry) {
 	if step, ok := entry.Item.Step(b.syntaxGrammar); ok {
 		if index, ok := step.NonTerminalIndex(); ok {
-			successor := entry.Item.Successor()
+			rest := entry.Item.Production(b.syntaxGrammar).Steps[entry.Item.StepIndex+1:]
 
 			// Determine which tokens can follow this non-terminal.
 			var followingTokens LookaheadSetID
 			var followingReservedTokens ReservedWordSetID
-			if nextStep, ok := successor.Step(b.syntaxGrammar); ok {
-				key := nextStep.Symbol()
+			if len(rest) > 0 {
+				key := rest[0].Symbol()
 				id, ok := b.firstSetIDs[key]
 				if !ok {
 					panic("generate: no FIRST set id for a symbol")
 				}
-				followingTokens, followingReservedTokens = id, b.mustReservedFirstSet(key)
+				followingTokens = id
+				// The rest can match nothing at the end of input, so the end of input can
+				// follow this non-terminal if it can follow the item.
+				if stepsAreEOFNullable(b.eofNullable, rest) &&
+					b.Lookaheads.Get(entry.Lookaheads).Contains(SymbolEndValue) {
+					followingTokens = b.Lookaheads.Insert(followingTokens, SymbolEndValue)
+				}
+				followingReservedTokens = b.mustReservedFirstSet(key)
 			} else {
 				followingTokens, followingReservedTokens = entry.Lookaheads, entry.FollowingReservedWordSet
 			}
@@ -808,6 +970,15 @@ func (b *ParseItemSetBuilder) addItem(entry *ParseItemSetEntry) {
 					if b.syntaxGrammar.HasWordToken && b.Lookaheads.Get(followingTokens).Contains(b.syntaxGrammar.WordToken) {
 						e.FollowingReservedWordSet = max(e.FollowingReservedWordSet, followingReservedTokens)
 					}
+				}
+			}
+
+			if endOfInputAdditions := b.endOfInputAdditions[index]; len(endOfInputAdditions) > 0 &&
+				b.Lookaheads.Get(followingTokens).Contains(SymbolEndValue) {
+				for i := range endOfInputAdditions {
+					addition := &endOfInputAdditions[i]
+					e := b.closureScratch.firstStepEntry(addition.rank, addition.item)
+					e.Lookaheads = b.Lookaheads.Insert(e.Lookaheads, SymbolEndValue)
 				}
 			}
 		}
