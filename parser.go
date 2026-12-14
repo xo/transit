@@ -932,6 +932,18 @@ func (p *Parser) reuseNode(
 		}
 
 		leafSymbol := result.leafSymbol()
+
+		// A node that matches nothing has no first token, only itself, and so does a node that starts
+		// with one. Only a rule with `eof()` matches nothing, at the end of input, where the parser
+		// derives it again, so skip it.
+		if uint32(leafSymbol) >= p.language.tables.TokenCount && uint32(leafSymbol) < p.language.tables.SymbolCount {
+			if p.logging {
+				p.logf("cant_reuse_empty_node tree:%s", p.treeName(result))
+			}
+			p.reusableNode.advance()
+			continue
+		}
+
 		*tableEntry = p.language.tableEntry(*state, leafSymbol)
 		if !p.canReuseFirstLeaf(*state, result, tableEntry) {
 			if p.logging {

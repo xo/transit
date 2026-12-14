@@ -660,6 +660,21 @@ func TestParsingAfterEditingTextBeforeAMissingToken(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), fresh.RootNode().String())
 }
 
+// TestParsingAfterEditingTextBeforeAnEmptyNode is
+// test_parsing_after_editing_text_before_an_empty_node of parser_test.rs.
+func TestParsingAfterEditingTextBeforeAnEmptyNode(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "eof_empty_node"))
+
+	// At the end of input `_eol` matches nothing, so the tree has an empty `_eol` after `a`.
+	code := []byte("CMD a")
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command (argument)))")
+
+	urPerformEdit(t, tree, &code, urEdit{position: 4, deletedLength: 1, insertedText: []byte("b")})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command (argument)))")
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.
