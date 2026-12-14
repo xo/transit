@@ -675,6 +675,22 @@ func TestParsingAfterEditingTextBeforeAnEmptyNode(t *testing.T) {
 	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command (argument)))")
 }
 
+// TestParsingAfterEditingTextAfterAnEmptyNode is
+// test_parsing_after_editing_text_after_an_empty_node of parser_test.rs.
+func TestParsingAfterEditingTextAfterAnEmptyNode(t *testing.T) {
+	parser := urParser(t, urTestFixtureLanguage(t, "eof_empty_node"))
+
+	// The `command` ends with an empty `_eol`. Typing after the spaces leaves it unchanged, so the
+	// reparse reuses it, then has to break it down again for the argument.
+	code := []byte("CMD   ")
+	tree := urParse(t, parser, code, nil)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command))")
+
+	urPerformEdit(t, tree, &code, urEdit{position: 6, insertedText: []byte("a")})
+	tree = urParse(t, parser, code, tree)
+	urEqual(t, "to_sexp", tree.RootNode().String(), "(source_file (command (argument)))")
+}
+
 // TestParsingAfterEditingTextAfterAZeroWidthToken is
 // test_parsing_after_editing_text_after_a_zero_width_token of
 // parser_test.rs.

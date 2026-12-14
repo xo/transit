@@ -330,6 +330,17 @@ func (p *Parser) log() {
 	}
 }
 
+// isEmptyNode is ts_parser__is_empty_node. It reports whether tree is a node
+// that matches nothing. Only a rule with `eof()` matches nothing, at the end
+// of input, where the parser derives it again.
+func (p *Parser) isEmptyNode(tree subtree) bool {
+	if tree.childCount() > 0 {
+		return false
+	}
+	symbol := tree.symbol()
+	return uint32(symbol) >= p.language.tables.TokenCount && uint32(symbol) < p.language.tables.SymbolCount
+}
+
 // breakdownTopOfStack is ts_parser__breakdown_top_of_stack.
 func (p *Parser) breakdownTopOfStack(version stackVersion) bool {
 	didBreakDown := false
@@ -350,6 +361,11 @@ func (p *Parser) breakdownTopOfStack(version stackVersion) bool {
 
 			for j, n := uint32(0), parent.childCount(); j < n; j++ {
 				child := parent.ptr.children[j]
+				// An empty node is at the end of input, and so is everything after it. Pushed, it would end
+				// the breakdown before the child that the next token may continue.
+				if p.isEmptyNode(child) {
+					break
+				}
 				pending = child.childCount() > 0
 
 				if child.isError() {
