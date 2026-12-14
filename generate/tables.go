@@ -327,8 +327,8 @@ type ParseTableEntry struct {
 }
 
 // ParseStateEntries holds the entries of a parse state, one for each
-// symbol, in the order in which they were added. The zero ParseStateEntries
-// is empty and ready to use.
+// symbol, sorted by symbol. The zero ParseStateEntries is empty and ready to
+// use.
 //
 // ParseStateEntries is ParseStateEntries, a Vec<(Symbol, V)>.
 type ParseStateEntries[V any] struct {
@@ -428,18 +428,27 @@ func (e *ParseStateEntries[V]) ValuesMut() iter.Seq[*V] {
 	}
 }
 
+// position returns the index of the entry of symbol and true, or the index
+// where it would go and false.
+//
+// position is ParseStateEntries::position.
+func (e *ParseStateEntries[V]) position(symbol Symbol) (int, bool) {
+	return slices.BinarySearchFunc(e.entries, symbol, func(entry parseStateEntry[V], symbol Symbol) int {
+		return CompareSymbol(entry.symbol, symbol)
+	})
+}
+
 // Get returns the value of symbol, and false when there is no entry for
 // symbol.
 //
 // Get is ParseStateEntries::get.
 func (e *ParseStateEntries[V]) Get(symbol Symbol) (V, bool) {
-	for _, entry := range e.entries {
-		if entry.symbol == symbol {
-			return entry.value, true
-		}
+	index, ok := e.position(symbol)
+	if !ok {
+		var zero V
+		return zero, false
 	}
-	var zero V
-	return zero, false
+	return e.entries[index].value, true
 }
 
 // GetIndex returns the symbol and the value at an index, and false when the
@@ -469,37 +478,33 @@ func (e *ParseStateEntries[V]) GetIndexMut(i int) (Symbol, *V, bool) {
 //
 // ContainsKey is ParseStateEntries::contains_key.
 func (e *ParseStateEntries[V]) ContainsKey(symbol Symbol) bool {
-	for _, entry := range e.entries {
-		if entry.symbol == symbol {
-			return true
-		}
-	}
-	return false
+	_, ok := e.position(symbol)
+	return ok
 }
 
-// Insert sets the value for symbol. An entry that exists keeps its place.
+// Insert sets the value for symbol.
 //
 // Insert is ParseStateEntries::insert.
 func (e *ParseStateEntries[V]) Insert(symbol Symbol, value V) {
-	for i := range e.entries {
-		if e.entries[i].symbol == symbol {
-			e.entries[i].value = value
-			return
-		}
+	index, ok := e.position(symbol)
+	if ok {
+		e.entries[index].value = value
+		return
 	}
-	e.entries = append(e.entries, parseStateEntry[V]{symbol: symbol, value: value})
+	e.entries = slices.Insert(e.entries, index, parseStateEntry[V]{symbol: symbol, value: value})
 }
 
 // InsertIfMissing adds an entry for symbol, unless there is one.
 //
 // InsertIfMissing is ParseStateEntries::insert_if_missing.
 func (e *ParseStateEntries[V]) InsertIfMissing(symbol Symbol, value V) {
-	if !e.ContainsKey(symbol) {
-		e.entries = append(e.entries, parseStateEntry[V]{symbol: symbol, value: value})
+	if index, ok := e.position(symbol); !ok {
+		e.entries = slices.Insert(e.entries, index, parseStateEntry[V]{symbol: symbol, value: value})
 	}
 }
 
-// Push adds an entry for symbol, which must not have one yet.
+// Push adds an entry for symbol, which must sort after every symbol of the
+// entries.
 //
 // Push is ParseStateEntries::push. Upstream checks the symbol only with
 // debug_assert.
@@ -540,17 +545,6 @@ func (e *ParseStateEntries[V]) ShrinkToFit() {
 // asSlice is ParseStateEntries::as_slice.
 func (e *ParseStateEntries[V]) asSlice() []parseStateEntry[V] {
 	return e.entries
-}
-
-// sortBySymbol sorts the entries by symbol.
-//
-// sortBySymbol is ParseStateEntries::sort_by_symbol. Upstream sorts with
-// sort_unstable_by_key. The symbols of the entries are different, so the
-// order is the same in Go.
-func (e *ParseStateEntries[V]) sortBySymbol() {
-	slices.SortFunc(e.entries, func(a, b parseStateEntry[V]) int {
-		return CompareSymbol(a.symbol, b.symbol)
-	})
 }
 
 // mergeSorted merges other into the entries, both sorted by symbol, and

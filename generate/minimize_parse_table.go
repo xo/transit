@@ -1129,12 +1129,6 @@ func (m *minimizer) removeUnitReductions() {
 //
 // mergeCompatibleStates is Minimizer::merge_compatible_states.
 func (m *minimizer) mergeCompatibleStates() {
-	// The merger compares states' entries in symbol order.
-	for i := range m.parseTable.States {
-		m.parseTable.States[i].TerminalEntries.sortBySymbol()
-		m.parseTable.States[i].NonterminalEntries.sortBySymbol()
-	}
-
 	states := m.parseTable.States
 	stateIDsByGroupID, groupIDsByStateID := newMinimizeStateMerger(m, states).merge()
 

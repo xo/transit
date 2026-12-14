@@ -109,9 +109,9 @@ func TestIndexMapOrder(t *testing.T) {
 	}
 }
 
-// TestTerminalEntriesOrder checks that TerminalEntries keeps its entries in
-// the order in which they were added, and that an entry that exists keeps its
-// place. It is not an upstream test.
+// TestTerminalEntriesOrder checks that TerminalEntries keeps its entries
+// sorted by symbol, and that an insert for a symbol that has an entry sets
+// its value. It is not an upstream test.
 func TestTerminalEntriesOrder(t *testing.T) {
 	t.Parallel()
 	var e TerminalEntries
@@ -121,11 +121,11 @@ func TestTerminalEntriesOrder(t *testing.T) {
 	e.Insert(TerminalSymbol(2), NewActionListID(3, true))
 	e.InsertIfMissing(SymbolEndValue, NewActionListID(4, true))
 	e.InsertIfMissing(ExternalSymbol(0), NewActionListID(5, false))
-	wantKeys := []Symbol{TerminalSymbol(2), SymbolEndValue, ExternalSymbol(0)}
+	wantKeys := []Symbol{ExternalSymbol(0), SymbolEndValue, TerminalSymbol(2)}
 	if keys := slices.Collect(e.Keys()); !slices.Equal(keys, wantKeys) {
 		t.Errorf("keys: got %v, want %v", keys, wantKeys)
 	}
-	wantValues := []ActionListID{NewActionListID(3, true), NewActionListID(2, false), NewActionListID(5, false)}
+	wantValues := []ActionListID{NewActionListID(5, false), NewActionListID(2, false), NewActionListID(3, true)}
 	if values := slices.Collect(e.Values()); !slices.Equal(values, wantValues) {
 		t.Errorf("values: got %v, want %v", values, wantValues)
 	}
