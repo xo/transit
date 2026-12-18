@@ -1,0 +1,161 @@
+================================================================================
+Plain scalars
+================================================================================
+
+name: Run the tests
+url: http://example.com:8080/a#b
+key:value
+t: 42 apples
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (plain_scalar)
+  (key
+    (plain_scalar))
+  (plain_scalar)
+  (plain_scalar)
+  (key
+    (plain_scalar))
+  (plain_scalar))
+
+================================================================================
+Numbers, booleans and null
+================================================================================
+
+a: 42
+b: -1
+c: 0x1F
+d: 0o17
+e: 1.5e3
+f: -.inf
+g: .NaN
+h: true
+i: False
+j: null
+k: ~
+1: one
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (integer)
+  (key
+    (plain_scalar))
+  (integer)
+  (key
+    (plain_scalar))
+  (integer)
+  (key
+    (plain_scalar))
+  (integer)
+  (key
+    (plain_scalar))
+  (float)
+  (key
+    (plain_scalar))
+  (float)
+  (key
+    (plain_scalar))
+  (float)
+  (key
+    (plain_scalar))
+  (boolean)
+  (key
+    (plain_scalar))
+  (boolean)
+  (key
+    (plain_scalar))
+  (null)
+  (key
+    (plain_scalar))
+  (null)
+  (key
+    (integer))
+  (plain_scalar))
+
+================================================================================
+Quoted scalars
+================================================================================
+
+'single key': 'it''s'
+"double": "a \"b\" \x41 \u263A \n"
+
+---
+
+(source_file
+  (key
+    (single_quoted_scalar))
+  (single_quoted_scalar)
+  (key
+    (double_quoted_scalar))
+  (double_quoted_scalar
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Block scalars
+================================================================================
+
+run: |
+  go test ./...
+  echo "a: b" # not a comment
+
+  make lint
+folded: >-
+    some text
+    more
+empty: |
+next: 1
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (block_scalar
+    (block_indicator)
+    (block_content))
+  (key
+    (plain_scalar))
+  (block_scalar
+    (block_indicator)
+    (block_content))
+  (key
+    (plain_scalar))
+  (block_scalar
+    (block_indicator))
+  (key
+    (plain_scalar))
+  (integer))
+
+================================================================================
+A nested block scalar ends at a less indented line
+================================================================================
+
+steps:
+  - run: |
+      make
+      make test
+  - name: lint
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (key
+    (plain_scalar))
+  (block_scalar
+    (block_indicator)
+    (block_content))
+  (key
+    (plain_scalar))
+  (plain_scalar))

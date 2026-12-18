@@ -58,6 +58,11 @@ tables of numbers of a grammar as one string constant, compressed with
 `compress/flate`, and `Language` unpacks them once (D154). The names and the
 metadata of the symbols and the fields are still Go literals.
 
+On 2026-12-18, xo wrote the package `fence`, which maps the word of a
+Markdown code block to a language (D146), and 15 small grammars for the
+languages of tier 1 of the code blocks of Markdown (D145, D157). The command
+`transit` uses them in place of the fixture grammars of those languages.
+
 [ts]: https://github.com/tree-sitter/tree-sitter
 
 ## Standing rules
@@ -145,7 +150,9 @@ the next question is question 119.
    license `styles/licenses/chroma/COPYING`, which `test/cmd/chromastyles`
    writes, and for the license `styles/licenses/pygments/LICENSE`, which is
    copied from Pygments (D65). To change a style of chroma, run that command
-   again. The same rule holds for the images in `docs/images/`, which the
+   again. The same rule holds for the table `fence/table.go` and the license
+   `fence/licenses/linguist/LICENSE`, which `test/cmd/fencetable` writes from
+   Linguist (D146). To change the table, run that command again. The same rule holds for the images in `docs/images/`, which the
    command `transit` draws (D149). To change an image, run that command
    again with the command line that `README.md` gives.
 8. Do not add a Go package from outside this repository without the approval
@@ -216,6 +223,8 @@ these files:
 | `internal/grammartest/` | the tests of a grammar package, which its `grammar_test.go` calls: the corpus, the queries, the highlight tests and the generator. `grammartest.go` and `query_testing.go` port parts of `crates/cli/src/test.rs` and `query_testing.rs` |
 | `internal/corpus/` | the reader of the corpus of a grammar package, of the `tree-sitter.json` of its module and of its `testdata/failing.txt`, for the corpus test and for the example that the Go backend writes (D115). `test.go` ports the parts of `crates/cli/src/test.rs` that read a corpus |
 | `skills_test.go`, `docs_test.go` | the tests of the agent setup and the documents |
+| `grammars_test.go` | the test that the `parser.go` of each small grammar of D145 is at most 1 MB (D147) |
+| `fence/` | the package `fence`, which maps the word of a Markdown code block to the name of its language in Linguist (D146). `table.go` holds the table, which `test/cmd/fencetable` writes |
 | `upstream_test.go`, `docs/upstream/ledger.tsv` | the ledger of upstream commits and its test (D30) |
 | `upstream.txt` | the upstream commit that transit matches, which each transit commit of phase 6 writes (D116) |
 | `.github/workflows/test.yml`, `.golangci.yml` | CI on each push and the lint configuration (D36) |
@@ -228,9 +237,9 @@ these files:
 | `test/_prototypes/example/` | the working C example and its build script (D10) |
 | `_example/` | the module `github.com/xo/transit/_example`, with its own `go.mod`, which holds the two sample programs of D53. `highlight` highlights the input of usql as rline will, and `complete` completes at a cursor as usql will. `internal/dialect` holds what they share: the dialects, the options of the usql grammar for each one, and the placeholders of the variables |
 | `test/_prototypes/subtree/` | the benchmark of the Go form of a subtree (D29, D62). It is in the test module |
-| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
+| `test/` | the test module, with its own `go.mod` (D12). `test/cmd/golden` is the golden harness (D58), `test/cmd/regextables` writes the Unicode tables of the port of `regex-syntax` (D60), `test/cmd/railroad` reads the `grammar.json` of a grammar and draws a railroad diagram of each rule, as an HTML page and SVG files, `test/cmd/chromastyles` measures the capture names of the highlight queries and converts the styles of chroma into `styles/` (D65), `test/cmd/fencetable` writes the table of the package `fence` from `languages.yml` of Linguist at a pinned commit (D146), and `test/cgrammar` loads a C grammar into the Go runtime, compares the Go trees and the matches of queries with those of the C runtime, measures `StatesAt`, compares the layers of `inject` with those of the Rust oracle, compares the tables, the lexers and the trees of the Go backend and of the grammar packages with those of the C grammars in `gopackage_test.go`, runs the other tests of phase 3 on the grammar packages too through `languages_test.go`, and holds the ported tests of `crates/cli/src/tests` of upstream in `upstream_*_test.go` (D35). `test/injectoracle` is the Rust oracle of `inject` (D71). Its `build.rs` copies `highlight.rs` of the checkout and records each layer that upstream builds, and cargo builds it offline into the cache |
 | `gen.sh` | the script that writes the `replace` block of each `go.mod`, with `-m` (D49), and the version of each module of the repository that a `go.mod` requires, with `-r` |
-| `cmd/transit/` | the module `github.com/xo/transit/cmd/transit`, with its own `go.mod`, which holds the command `transit` (D149). It highlights the syntax of a text in a terminal, as an HTML page or as an SVG image, in any style of `styles`, with every grammar package of the repository. `languages.go` lists the languages and their queries, `svg.go` draws an SVG image, the subcommand `preview` highlights the samples of the package `samples`, `generate.go` holds the subcommand `generate` (D41), and `build.sh` builds the binaries that each release attaches |
+| `cmd/transit/` | the module `github.com/xo/transit/cmd/transit`, with its own `go.mod`, which holds the command `transit` (D149). It highlights the syntax of a text in a terminal, as an HTML page or as an SVG image, in any style of `styles`. It imports each grammar package of the repository but the fixtures that a small grammar replaces (D157). `languages.go` lists the languages and their queries, `svg.go` draws an SVG image, the subcommand `preview` highlights the samples of the package `samples`, `generate.go` holds the subcommand `generate` (D41), and `build.sh` builds the binaries that each release attaches |
 | `generate/` | the generator (D7). One Go file ports one Rust file of `crates/generate` (D24) |
 | `generate/templates/` | the headers `parser.h`, `alloc.h` and `array.h` that a generated parser includes, copied from upstream |
 | `generate/backend/c/` | the C backend, a port of `render.rs` (D8) |
@@ -251,6 +260,7 @@ these files:
 | `grammars/sql/` | the module and the package `sql` of the generic SQL grammar, which xo writes for the dialects that have no grammar of their own, from the SQL documentation of Snowflake, BigQuery and Databricks (D143). It replaces the grammar of `DerekStride/tree-sitter-sql`, and the package has the same functions. The grammar is lenient, and it has no external scanner. The module holds `grammar.js`, `queries/highlights.scm` and `test/corpus/`. `testdata/corpus/` is a copy of `test/corpus/`, and `testdata/highlight/` holds the highlight tests |
 | `grammars/postgres/` | the module of the PostgreSQL grammars, with the packages `postgres` and `plpgsql` (D122). xo writes the grammar `postgres` from the manual of PostgreSQL 19, in `postgres/grammar.js`, with `postgres/src/scanner.c`, which reads the comments and the dollar-quoted strings, and `postgres/scanner.go`, its port. `postgres/test/corpus/` holds its corpus, `postgres/testdata/corpus/` a copy of it, and `postgres/testdata/highlight/` its highlight tests. xo writes the grammar `plpgsql` from the chapter on PL/pgSQL of the same manual, in `plpgsql/grammar.js`, with `plpgsql/src/scanner.c`, which reads each expression and each SQL statement of a body as one token, and `plpgsql/scanner.go`, its port. The package `plpgsql` has the same folders as the package `postgres`. The injection query of `plpgsql` gives the SQL to `postgres`, and the injection query of `postgres` gives the body of a function or of a `DO` block to `plpgsql` or to `postgres`. `tree-sitter.json` of the module lists both grammars |
 | `grammars/cql/`, `grammars/neo4j/`, `grammars/surrealdb/`, `grammars/ydb/` | the modules and the packages of the small grammars of CQL, Cypher, SurrealQL and YQL, which xo writes from the documentation of each language (D155). A module of the language of one dialect has the name of the dialect, and each package has the name of its folder (D107), so the grammars `cql`, `cypher`, `surrealql` and `yql` live in `grammars/cql`, `grammars/neo4j`, `grammars/surrealdb` and `grammars/ydb`. Each module holds `grammar.js`, `queries/highlights.scm` and `test/corpus/`. `testdata/corpus/` is a copy of `test/corpus/`, and `testdata/highlight/` holds the highlight tests. No grammar has an external scanner |
+| `grammars/shell/`, `grammars/shellsession/`, `grammars/jsonlite/`, `grammars/yaml/`, `grammars/javascriptlite/`, `grammars/pythonlite/`, `grammars/typescriptlite/`, `grammars/htmllite/`, `grammars/css/`, `grammars/markdown/`, `grammars/dockerfile/`, `grammars/golite/`, `grammars/diff/`, `grammars/toml/`, `grammars/xml/` | the modules and the packages of the small grammars for the code blocks of Markdown, tier 1, which xo writes (D145, D157). A small grammar for a language that has a fixture grammar has the name of the fixture and the suffix `lite`. Each module has the layout of `grammars/cql`. No grammar has an external scanner. The injection queries of `shellsession`, `dockerfile`, `htmllite`, `javascriptlite`, `typescriptlite` and `markdown` name the other grammars |
 | `grammars/sparql/`, `grammars/graphql/` | the modules of the grammars of the languages of dbmeta that are not SQL: `GordianDziwis/tree-sitter-sparql` and `bkegley/tree-sitter-graphql` (D21, D23) |
 | `styles/` | the module `github.com/xo/transit/styles`, which has its own `go.mod` (D99). It holds the styles as JSON files: the styles of chroma in `chroma/`, the styles that a person makes in `themes/`, the license files in `licenses/`, and the list of capture names in `captures.txt` (D65) |
 | `tree-sitter/` | the upstream checkout, which git ignores |
@@ -293,7 +303,7 @@ module in `styles/`, the module of the sample programs in `_example/` and
 the module of the command in `cmd/transit/` have their own `go.mod`, so
 `./...` in the root does not reach them. The last five commands run the same
 commands in those modules. The sample programs import the package
-`postgres`, and the command imports every grammar package, so their lint
+`postgres`, and the command imports most grammar packages, so their lint
 runs with `GOGC=25` and one job at a time, as the lint of the test module
 does in CI (D109).
 The lint of the command turns off `goconst`, because the table of languages

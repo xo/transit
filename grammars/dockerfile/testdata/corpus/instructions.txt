@@ -1,0 +1,167 @@
+================================================================================
+Comments and directives
+================================================================================
+
+# syntax=docker/dockerfile:1
+# escape=\
+# A comment
+FROM alpine
+
+---
+
+(source_file
+  (parser_directive)
+  (parser_directive)
+  (comment)
+  (instruction
+    (keyword)
+    (word)))
+
+================================================================================
+FROM with a stage
+================================================================================
+
+FROM --platform=$BUILDPLATFORM golang:1.23 AS build
+from scratch
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (option)
+    (word)
+    (word)
+    (word))
+  (instruction
+    (keyword)
+    (word)))
+
+================================================================================
+ARG, ENV and LABEL
+================================================================================
+
+ARG VERSION=1.0
+ENV PATH="/go/bin:$PATH" CGO_ENABLED=0
+ENV NAME value
+LABEL org.example.version=${VERSION:-dev} other='x'
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (pair)
+    (word))
+  (instruction
+    (keyword)
+    (pair)
+    (string
+      (string_content)
+      (expansion))
+    (pair)
+    (word))
+  (instruction
+    (keyword)
+    (word)
+    (word))
+  (instruction
+    (keyword)
+    (pair)
+    (expansion)
+    (pair)
+    (raw_string)))
+
+================================================================================
+COPY, ADD and WORKDIR
+================================================================================
+
+WORKDIR /src
+COPY --from=build --chmod=644 go.mod go.sum ./
+ADD https://example.com/a.tgz /tmp/
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (word))
+  (instruction
+    (keyword)
+    (option)
+    (option)
+    (word)
+    (word)
+    (word))
+  (instruction
+    (keyword)
+    (word)
+    (word)))
+
+================================================================================
+EXPOSE, USER, VOLUME and STOPSIGNAL
+================================================================================
+
+EXPOSE 8080/tcp 9090
+USER app:app
+VOLUME ["/data", "/logs"]
+STOPSIGNAL SIGTERM
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (word)
+    (word))
+  (instruction
+    (keyword)
+    (word))
+  (instruction
+    (keyword)
+    (json_array
+      (string
+        (string_content))
+      (string
+        (string_content))))
+  (instruction
+    (keyword)
+    (word)))
+
+================================================================================
+SHELL
+================================================================================
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (json_array
+      (string
+        (string_content))
+      (string
+        (string_content))
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+================================================================================
+A line that goes on
+================================================================================
+
+COPY a \
+  b \
+  /dst/
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (word)
+    (word)
+    (word)))

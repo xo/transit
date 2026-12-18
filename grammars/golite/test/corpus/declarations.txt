@@ -1,0 +1,222 @@
+================================================================================
+Package and imports
+================================================================================
+
+package main
+
+import (
+	"fmt"
+	str "strings"
+)
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (string)
+      (identifier)
+      (string))))
+
+================================================================================
+Types
+================================================================================
+
+type Point struct {
+	X, Y int `json:"x"`
+}
+
+type Number interface{ ~int | ~float64 }
+
+type (
+	A = int
+	B []string
+)
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (raw_string)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (block
+    (element
+      (operator)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (array)
+      (identifier))))
+
+================================================================================
+Functions and methods
+================================================================================
+
+func (p *Point) Move(dx int) error {
+	p.X += dx
+	return nil
+}
+
+func Map[T, U any](s []T, f func(T) U) []U {
+	return nil
+}
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (selector
+        (identifier))
+      (operator)
+      (identifier)
+      (keyword)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (array)
+      (identifier))
+    (element
+      (identifier)
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (identifier)))
+  (array)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier))))
+
+================================================================================
+Statements
+================================================================================
+
+func main() {
+	for i := 0; i < 10; i++ {
+		if v, ok := m[i].(int); ok {
+			go func() { ch <- v }()
+		} else {
+			defer fmt.Println(v)
+		}
+	}
+	switch x := y.(type) {
+	case int:
+		fallthrough
+	default:
+	}
+}
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (block
+        (element
+          (keyword)
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (identifier)
+          (array
+            (element
+              (identifier)))
+          (selector
+            (list
+              (element
+                (identifier))))
+          (identifier)
+          (block
+            (element
+              (keyword)
+              (keyword)
+              (list)
+              (block
+                (element
+                  (identifier)
+                  (operator)
+                  (identifier)))
+              (list)))
+          (keyword)
+          (block
+            (element
+              (keyword)
+              (identifier)
+              (selector
+                (call
+                  (identifier)
+                  (element
+                    (identifier))))))))
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (selector
+        (list
+          (element
+            (keyword))))
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (keyword)
+          (keyword))))))

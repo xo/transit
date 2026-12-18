@@ -1,0 +1,33 @@
+{
+  "grammars": [
+    {
+      "name": "toml",
+      "camelcase": "TOML",
+      "scope": "source.toml",
+      "path": ".",
+      "file-types": [
+        "toml",
+        "toml.example",
+        "Cargo.lock",
+        "Cargo.toml.orig",
+        "Gopkg.lock",
+        "Pipfile",
+        "mise.local.lock",
+        "mise.lock",
+        "pdm.lock",
+        "poetry.lock",
+        "uv.lock"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^toml$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of TOML",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

@@ -1,0 +1,102 @@
+================================================================================
+The shell form
+================================================================================
+
+RUN apt-get update && apt-get install -y curl
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (shell_command)))
+
+================================================================================
+The shell form on lines that go on
+================================================================================
+
+RUN --mount=type=cache,target=/root/.cache \
+    go build -o /out/app ./cmd/app && \
+    echo "done"
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (option)
+    (shell_command)))
+
+================================================================================
+The JSON form
+================================================================================
+
+CMD ["/out/app", "serve"]
+ENTRYPOINT ["/sbin/tini", "--"]
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (json_array
+      (string
+        (string_content))
+      (string
+        (string_content))))
+  (instruction
+    (keyword)
+    (json_array
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+================================================================================
+A heredoc
+================================================================================
+
+RUN <<EOF
+apt-get update
+apt-get install -y curl
+EOF
+USER app
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (instruction
+    (keyword)
+    (word)))
+
+================================================================================
+HEALTHCHECK and ONBUILD
+================================================================================
+
+HEALTHCHECK --interval=30s CMD curl -f http://localhost/ || exit 1
+HEALTHCHECK NONE
+ONBUILD RUN make
+
+---
+
+(source_file
+  (instruction
+    (keyword)
+    (option)
+    (instruction
+      (keyword)
+      (shell_command)))
+  (instruction
+    (keyword)
+    (keyword))
+  (instruction
+    (keyword)
+    (instruction
+      (keyword)
+      (shell_command))))

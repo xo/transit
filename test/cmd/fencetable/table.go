@@ -1,0 +1,181 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"go/format"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode"
+)
+
+// The ranks of a claim on a fence word. A claim of a lower rank wins.
+const (
+	// rankAlias is the claim of a name or an alias.
+	rankAlias = iota
+	// rankPrimary is the claim of the first extension of a language, which
+	// languages.yml calls its primary extension.
+	rankPrimary
+	// rankExtension is the claim of any other extension.
+	rankExtension
+)
+
+// claim is the claim of a language on a fence word.
+type claim struct {
+	lang int
+	rank int
+}
+
+// entry is a fence word and the index of its language.
+type entry struct {
+	word string
+	lang int
+}
+
+// build returns the fence words of the languages, sorted, each with the
+// index of the language that it names, and a line for each word that more
+// than one language claims.
+//
+// A language claims its default alias, which is its name in lowercase with
+// a dash for each space, its aliases, and its extensions without the dot.
+// When more than one language claims a word, build keeps the claims of the
+// lowest rank. Of those, it keeps the languages with a tm_scope that is not
+// none, if there are any. Of those, it keeps the languages of popular, if
+// there are any. If one language is left, the word names it. If more than
+// one language is left, the word is not in the table, because only the
+// content of a file can settle it. Two languages that claim the same alias
+// are an error, because Linguist does not allow them.
+func build(langs []language, popular map[string]bool) ([]entry, []string, error) {
+	claims := make(map[string][]claim)
+	add := func(word string, c claim) {
+		word = strings.ToLower(word)
+		if !reachable(word) {
+			return
+		}
+		for i, old := range claims[word] {
+			if old.lang == c.lang {
+				claims[word][i].rank = min(old.rank, c.rank)
+				return
+			}
+		}
+		claims[word] = append(claims[word], c)
+	}
+	for i, l := range langs {
+		add(defaultAlias(l.Name), claim{lang: i, rank: rankAlias})
+		for _, w := range l.Aliases {
+			add(w, claim{lang: i, rank: rankAlias})
+		}
+		for j, ext := range l.Extensions {
+			w, ok := strings.CutPrefix(ext, ".")
+			if !ok {
+				return nil, nil, fmt.Errorf("the extension %q of %s does not start with a dot", ext, l.Name)
+			}
+			rank := rankExtension
+			if j == 0 {
+				rank = rankPrimary
+			}
+			add(w, claim{lang: i, rank: rank})
+		}
+	}
+	words := make([]string, 0, len(claims))
+	for w := range claims {
+		words = append(words, w)
+	}
+	slices.Sort(words)
+	var entries []entry
+	var report []string
+	for _, w := range words {
+		cs := claims[w]
+		if len(cs) == 1 {
+			entries = append(entries, entry{word: w, lang: cs[0].lang})
+			continue
+		}
+		rank := slices.MinFunc(cs, func(a, b claim) int { return a.rank - b.rank }).rank
+		left := keep(cs, func(c claim) bool { return c.rank == rank })
+		if rank == rankAlias && len(left) > 1 {
+			return nil, nil, fmt.Errorf("the alias %q of %s is an alias of %s too", w, langs[left[1].lang].Name, langs[left[0].lang].Name)
+		}
+		left = keep(left, func(c claim) bool { return langs[c.lang].TmScope != "none" })
+		left = keep(left, func(c claim) bool { return popular[langs[c.lang].Name] })
+		var others []string
+		for _, c := range cs {
+			if len(left) > 1 || c.lang != left[0].lang {
+				others = append(others, langs[c.lang].Name)
+			}
+		}
+		if len(left) > 1 {
+			report = append(report, fmt.Sprintf("%s: none of %s", w, strings.Join(others, ", ")))
+			continue
+		}
+		entries = append(entries, entry{word: w, lang: left[0].lang})
+		report = append(report, fmt.Sprintf("%s: %s over %s", w, langs[left[0].lang].Name, strings.Join(others, ", ")))
+	}
+	return entries, report, nil
+}
+
+// keep returns the claims of cs for which f is true, or cs when f is true
+// for none of them.
+func keep(cs []claim, f func(claim) bool) []claim {
+	var kept []claim
+	for _, c := range cs {
+		if f(c) {
+			kept = append(kept, c)
+		}
+	}
+	if len(kept) == 0 {
+		return cs
+	}
+	return kept
+}
+
+// defaultAlias returns the alias that Linguist gives each language: its name
+// in lowercase, with a dash for each white space character.
+func defaultAlias(name string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			return '-'
+		}
+		return r
+	}, strings.ToLower(name))
+}
+
+// reachable reports whether fence.Lookup can find the word. Lookup cuts the
+// word at a comma, a brace or white space, and it removes a leading dot.
+func reachable(word string) bool {
+	return word != "" && word[0] != '.' && !strings.ContainsFunc(word, func(r rune) bool {
+		return r == ',' || r == '{' || r == '}' || unicode.IsSpace(r)
+	})
+}
+
+// render returns the Go file of the table, for the commit of Linguist.
+func render(commit string, langs []language, entries []entry) ([]byte, error) {
+	if len(langs) > 1<<16 {
+		return nil, fmt.Errorf("%d languages do not fit in a uint16", len(langs))
+	}
+	var b bytes.Buffer
+	fmt.Fprintf(&b, "// Code generated by test/cmd/fencetable. DO NOT EDIT.\n\n")
+	fmt.Fprintf(&b, "// The table comes from lib/linguist/languages.yml and lib/linguist/popular.yml\n")
+	fmt.Fprintf(&b, "// of github.com/github-linguist/linguist at commit\n")
+	fmt.Fprintf(&b, "// %s.\n", commit)
+	fmt.Fprintf(&b, "// licenses/linguist/LICENSE holds their license.\n\n")
+	fmt.Fprintf(&b, "package fence\n\n")
+	fmt.Fprintf(&b, "// names holds the name of each language, in the order of languages.yml.\n")
+	fmt.Fprintf(&b, "var names = [...]string{\n")
+	for _, l := range langs {
+		fmt.Fprintf(&b, "%s,\n", strconv.Quote(l.Name))
+	}
+	fmt.Fprintf(&b, "}\n\n")
+	fmt.Fprintf(&b, "// words holds each fence word and the index in names of its language,\n")
+	fmt.Fprintf(&b, "// sorted by the word.\n")
+	fmt.Fprintf(&b, "var words = [...]word{\n")
+	for _, e := range entries {
+		fmt.Fprintf(&b, "{%s, %d},\n", strconv.Quote(e.word), e.lang)
+	}
+	fmt.Fprintf(&b, "}\n")
+	src, err := format.Source(b.Bytes())
+	if err != nil {
+		return nil, fmt.Errorf("formatting the table: %w", err)
+	}
+	return src, nil
+}

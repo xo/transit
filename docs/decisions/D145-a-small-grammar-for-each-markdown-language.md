@@ -1,6 +1,6 @@
 # D145. A small grammar for each language of a Markdown code block
 
-Status: Decided.
+Status: Decided, amended by D157.
 
 xo will write small grammars for the code blocks of Markdown, as "Write
 small grammars for the code blocks of Markdown" in `docs/BACKLOG.md` says.

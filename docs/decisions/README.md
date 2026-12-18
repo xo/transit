@@ -163,11 +163,11 @@ An open question is not a decision. It goes at the end of
 | [D142](D142-backslash-escapes-are-an-option.md) | A backslash escape in a string is an option of the usql grammar | Decided, amends D105 and D108 |
 | [D143](D143-xo-writes-the-generic-sql-grammar.md) | xo writes the generic SQL grammar | Decided, amends D106 |
 | [D144](D144-a-package-is-one-statement.md) | A package and a type body are each one statement | Decided, amends D138 |
-| [D145](D145-a-small-grammar-for-each-markdown-language.md) | A small grammar for each language of a Markdown code block | Decided |
+| [D145](D145-a-small-grammar-for-each-markdown-language.md) | A small grammar for each language of a Markdown code block | Decided, amended by D157 |
 | [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
-| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152 |
+| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152 and D157 |
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
 | [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
@@ -175,3 +175,4 @@ An open question is not a decision. It goes at the end of
 | [D154](D154-the-go-backend-compresses-its-tables.md) | The Go backend compresses its tables | Decided, amends D121 |
 | [D155](D155-xo-writes-small-grammars-for-five-languages-of-usql.md) | xo writes small grammars for five languages of usql | Decided, amends D21, D23, D106, D107, D113, D124 and D125 |
 | [D156](D156-inject-ports-two-features-of-the-highlighter.md) | inject ports two features of the highlighter | Decided, amends D72 |
+| [D157](D157-the-small-grammars-of-tier-1.md) | The small grammars of tier 1 | Decided, amends D145 and D149 |

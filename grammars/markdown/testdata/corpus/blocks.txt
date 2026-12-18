@@ -1,0 +1,164 @@
+================================================================================
+ATX headings
+================================================================================
+
+# One
+## Two
+### Three
+#### Four
+##### Five
+###### Six
+####### Seven
+#hashtag
+
+---
+
+(source_file
+  (atx_heading
+    (atx_h1_marker))
+  (atx_heading
+    (atx_h2_marker))
+  (atx_heading
+    (atx_h3_marker))
+  (atx_heading
+    (atx_h4_marker))
+  (atx_heading
+    (atx_h5_marker))
+  (atx_heading
+    (atx_h6_marker))
+  (paragraph)
+  (paragraph))
+
+================================================================================
+Setext headings
+================================================================================
+
+Title
+=====
+Subtitle
+  --------
+
+text
+
+---
+
+(source_file
+  (setext_heading
+    (heading_content)
+    (setext_h1_underline))
+  (setext_heading
+    (heading_content)
+    (setext_h2_underline))
+  (paragraph))
+
+================================================================================
+Thematic breaks
+================================================================================
+
+***
+- - -
+___
+
+---
+
+(source_file
+  (thematic_break)
+  (thematic_break)
+  (thematic_break))
+
+================================================================================
+Lists
+================================================================================
+
+- one
+* two
++ three
+1. first
+2) second
+- [ ] to do
+- [x] done
+  continued
+
+---
+
+(source_file
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (ordered_list_marker))
+  (list_item
+    (ordered_list_marker))
+  (list_item
+    (list_marker)
+    (task_list_marker))
+  (list_item
+    (list_marker)
+    (task_list_marker))
+  (paragraph))
+
+================================================================================
+Block quotes
+================================================================================
+
+> a quote
+> > nested
+> - item
+> # heading
+>
+
+---
+
+(source_file
+  (block_quote
+    (paragraph))
+  (block_quote
+    (block_quote
+      (paragraph)))
+  (block_quote
+    (list_item
+      (list_marker)))
+  (block_quote
+    (atx_heading
+      (atx_h1_marker)))
+  (block_quote))
+
+================================================================================
+Tables
+================================================================================
+
+| a | b |
+|---|:-:|
+| 1 | 2 |
+x | y
+--- | ---
+
+---
+
+(source_file
+  (paragraph)
+  (table_delimiter_row)
+  (paragraph)
+  (paragraph)
+  (table_delimiter_row))
+
+================================================================================
+Link reference definitions
+================================================================================
+
+[ref]: https://example.com "Title"
+[other]: <a b.html>
+
+---
+
+(source_file
+  (link_reference_definition
+    (link_label)
+    (link_destination)
+    (link_title))
+  (link_reference_definition
+    (link_label)
+    (link_destination)))

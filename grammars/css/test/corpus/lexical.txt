@@ -1,0 +1,71 @@
+================================================================================
+Comments
+================================================================================
+
+/* a comment */
+a { /* inside */ color: red; /* a
+two lines **/ }
+
+---
+
+(stylesheet
+  (comment)
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (comment)
+      (declaration
+        (property_name)
+        (plain_value))
+      (comment))))
+
+================================================================================
+Numbers and units
+================================================================================
+
+a { width: 10px; height: 1.5e3; line-height: 1.2; margin: -2em +3%; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (number_value
+          (unit)))
+      (declaration
+        (property_name)
+        (number_value))
+      (declaration
+        (property_name)
+        (number_value))
+      (declaration
+        (property_name)
+        (number_value
+          (unit))
+        (number_value
+          (unit))))))
+
+================================================================================
+Names with escapes
+================================================================================
+
+.md\:flex, .é { color: red }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name))
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))

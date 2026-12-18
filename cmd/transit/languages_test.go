@@ -18,41 +18,47 @@ import (
 // treeSitterJSON names the tree-sitter.json of the grammar of each language,
 // under grammars/, and the name of the grammar in it.
 var treeSitterJSON = map[string][2]string{
-	"bash":       {"bash", ""},
-	"c":          {"c", "c"},
-	"clickhouse": {"clickhouse", "clickhouse"},
-	"cpp":        {"cpp", "cpp"},
-	"cql":        {"cql", "cql"},
-	"cypher":     {"neo4j", "cypher"},
-	"duckdb":     {"duckdb", "duckdb"},
-	"ejs":        {"embeddedtemplate", "embedded-template"},
-	"erb":        {"embeddedtemplate", "embedded-template"},
-	"go":         {"go", "go"},
-	"graphql":    {"graphql", ""},
-	"html":       {"html", "html"},
-	"java":       {"java", "java"},
-	"javascript": {"javascript", "javascript"},
-	"jsdoc":      {"jsdoc", "jsdoc"},
-	"json":       {"json", "json"},
-	"mysql":      {"mysql", "mysql"},
-	"oracle":     {"oracle", "oracle"},
-	"php":        {"php", "php"},
-	"php_only":   {"php", "php_only"},
-	"plpgsql":    {"postgres", "plpgsql"},
-	"postgres":   {"postgres", "postgres"},
-	"python":     {"python", "python"},
-	"ruby":       {"ruby", "ruby"},
-	"rust":       {"rust", "rust"},
-	"sparql":     {"sparql", ""},
-	"sql":        {"sql", "sql"},
-	"sqlite3":    {"sqlite3", "sqlite3"},
-	"sqlserver":  {"sqlserver", "sqlserver"},
-	"surrealql":  {"surrealdb", "surrealql"},
-	"trino":      {"trino", "trino"},
-	"tsx":        {"typescript", "tsx"},
-	"typescript": {"typescript", "typescript"},
-	"usql":       {"usql", "usql"},
-	"yql":        {"ydb", "yql"},
+	"c":            {"c", "c"},
+	"clickhouse":   {"clickhouse", "clickhouse"},
+	"cpp":          {"cpp", "cpp"},
+	"cql":          {"cql", "cql"},
+	"css":          {"css", "css"},
+	"cypher":       {"neo4j", "cypher"},
+	"diff":         {"diff", "diff"},
+	"dockerfile":   {"dockerfile", "dockerfile"},
+	"duckdb":       {"duckdb", "duckdb"},
+	"ejs":          {"embeddedtemplate", "embedded-template"},
+	"erb":          {"embeddedtemplate", "embedded-template"},
+	"go":           {"golite", "golite"},
+	"graphql":      {"graphql", ""},
+	"html":         {"htmllite", "htmllite"},
+	"java":         {"java", "java"},
+	"javascript":   {"javascriptlite", "javascriptlite"},
+	"json":         {"jsonlite", "jsonlite"},
+	"markdown":     {"markdown", "markdown"},
+	"mysql":        {"mysql", "mysql"},
+	"oracle":       {"oracle", "oracle"},
+	"php":          {"php", "php"},
+	"php_only":     {"php", "php_only"},
+	"plpgsql":      {"postgres", "plpgsql"},
+	"postgres":     {"postgres", "postgres"},
+	"python":       {"pythonlite", "pythonlite"},
+	"ruby":         {"ruby", "ruby"},
+	"rust":         {"rust", "rust"},
+	"shell":        {"shell", "shell"},
+	"shellsession": {"shellsession", "shellsession"},
+	"sparql":       {"sparql", ""},
+	"sql":          {"sql", "sql"},
+	"sqlite3":      {"sqlite3", "sqlite3"},
+	"sqlserver":    {"sqlserver", "sqlserver"},
+	"surrealql":    {"surrealdb", "surrealql"},
+	"toml":         {"toml", "toml"},
+	"trino":        {"trino", "trino"},
+	"typescript":   {"typescriptlite", "typescriptlite"},
+	"usql":         {"usql", "usql"},
+	"xml":          {"xml", "xml"},
+	"yaml":         {"yaml", "yaml"},
+	"yql":          {"ydb", "yql"},
 }
 
 // stringList is a list of strings in tree-sitter.json, which is one string
@@ -195,9 +201,11 @@ func TestDetectLanguage(t *testing.T) {
 		{"main.go", "", "go"},
 		{"a/b/QUERY.SQL", "", "sql"},
 		{"Rakefile", "", "ruby"},
-		{"x.tsx", "", "tsx"},
+		{"x.tsx", "", "typescript"},
+		{"Dockerfile", "", "dockerfile"},
+		{"a/Cargo.lock", "", "toml"},
 		{"script", "#!/usr/bin/env python3\nprint(1)\n", "python"},
-		{"", "#!/bin/bash -e\n", "bash"},
+		{"", "#!/bin/bash -e\n", "shell"},
 		{"", "#!/usr/bin/env -S node --no-warnings\n", "javascript"},
 		{"", "#!/usr/bin/python3.12\n", "python"},
 		{"notes.txt", "hello", ""},
@@ -212,7 +220,7 @@ func TestDetectLanguage(t *testing.T) {
 			t.Errorf("detectLanguage(%q, %q) = %q, want %q", test.name, test.src, got, test.want)
 		}
 	}
-	for _, alias := range []string{"Go", "golang", " PG ", "t-sql", "neo4j"} {
+	for _, alias := range []string{"Go", "golang", " PG ", "t-sql", "neo4j", "yml", "console", "tsx"} {
 		if _, ok := findLanguage(alias); !ok {
 			t.Errorf("findLanguage(%q) found nothing", alias)
 		}
@@ -285,11 +293,11 @@ func TestStyles(t *testing.T) {
 	}
 }
 
-// TestBashInterpolation makes sure that the highlight query of xo for bash
-// colors the parts of a string that the shell interpolates (D151).
-func TestBashInterpolation(t *testing.T) {
+// TestShellInterpolation makes sure that the highlight query of the small
+// grammar shell colors the parts of a string that the shell interpolates.
+func TestShellInterpolation(t *testing.T) {
 	t.Parallel()
-	l, _ := findLanguage("bash")
+	l, _ := findLanguage("shell")
 	src := `echo "a $x ${y:-z} $@ $(pwd) $((2 + n))"` + "\n"
 	names, _, err := newHighlighter().highlight(context.Background(), l, []byte(src))
 	if err != nil {
@@ -303,14 +311,14 @@ func TestBashInterpolation(t *testing.T) {
 		{"$x", "variable"},
 		{"${", "punctuation.special"},
 		{"y", "variable"},
-		{":-", "keyword.operator"},
+		{":-", "string"},
 		{"}", "punctuation.special"},
-		{"$@", "variable.builtin"},
-		{"$(", "punctuation.bracket"},
-		{"pwd", "function"},
+		{"$@", "variable"},
+		{"$(", "punctuation.special"},
+		{"pwd", "function.builtin"},
 		{"$((", "punctuation.special"},
 		{"2", "number"},
-		{"n", "property"},
+		{"n", "variable"},
 	} {
 		i := strings.Index(src, test.text)
 		if test.text == "$@" {
@@ -319,6 +327,43 @@ func TestBashInterpolation(t *testing.T) {
 		}
 		if got := names[i].capture; got != test.want {
 			t.Errorf("%q at byte %d is %q, want %q", test.text, i, got, test.want)
+		}
+	}
+}
+
+// TestFenceWords makes sure that the fence words of Markdown find the
+// language of the small grammar, through an alias or through the package
+// fence (D146).
+func TestFenceWords(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		word, want string
+	}{
+		{"sh", "shell"},
+		{"zsh", "shell"},
+		{"console", "shellsession"},
+		{"jsonc", "json"},
+		{"yml", "yaml"},
+		{"jsx", "javascript"},
+		{"es6", "javascript"},
+		{"py", "python"},
+		{"{.python}", "python"},
+		{"tsx", "typescript"},
+		{"xhtml", "html"},
+		{"md", "markdown"},
+		{"containerfile", "dockerfile"},
+		{"golang", "go"},
+		{"patch", "diff"},
+		{"svg", "xml"},
+		{"rust,ignore", "rust"},
+		{"cs", ""},
+	} {
+		got := ""
+		if l, ok := findLanguage(test.word); ok {
+			got = l.name
+		}
+		if got != test.want {
+			t.Errorf("findLanguage(%q) = %q, want %q", test.word, got, test.want)
 		}
 	}
 }

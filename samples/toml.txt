@@ -1,0 +1,17 @@
+# The configuration of shapes.
+title = "Shapes"
+version = 2
+created = 2026-12-18T09:30:00Z
+
+[server]
+listen = ":8080"
+timeout = 2.5
+debug = false
+
+[[shape]]
+kind = "circle"
+radius = 1e3
+tags = ["round", 'smooth']
+
+[shape.style]
+fill = { color = "#3b82f6", opacity = 0.5 }

@@ -1,0 +1,348 @@
+================================================================================
+Division and regular expressions
+================================================================================
+
+a / b / c;
+x = (a + b) / 2;
+y = a[0] / f(x) / this / 3;
+if (ok) return /re/.test(s);
+z = cond ? /a/ : /b/;
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (number)))
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (keyword)
+  (operator)
+  (number)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (regex
+    (regex_pattern))
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier))))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (regex
+    (regex_pattern))
+  (regex
+    (regex_pattern)))
+
+================================================================================
+Calls and property access
+================================================================================
+
+console.log(a.b.c, f(1)(2), obj?.prop, obj?.[0], obj?.(x));
+
+---
+
+(program
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (member
+          (identifier))
+        (member
+          (identifier)))
+      (element
+        (call
+          (identifier)
+          (element
+            (number)))
+        (list
+          (element
+            (number))))
+      (element
+        (identifier)
+        (member
+          (identifier)))
+      (element
+        (identifier)
+        (member
+          (array
+            (element
+              (number)))))
+      (element
+        (identifier)
+        (member
+          (list
+            (element
+              (identifier))))))))
+
+================================================================================
+Functions and arrows
+================================================================================
+
+async function load(url, {retries = 3} = {}) {
+  const res = await fetch(url);
+  return res.json();
+}
+const add = (a, b) => a + b;
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (object
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (operator)
+      (object)))
+  (object
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)))
+      (keyword)
+      (identifier)
+      (member
+        (call
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Classes
+================================================================================
+
+class Point extends Base {
+  #x = 0;
+  static origin() { return new Point(); }
+  get x() { return this.#x; }
+}
+@decorator
+class A {}
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (call
+        (identifier))
+      (object
+        (element
+          (keyword)
+          (keyword)
+          (call
+            (identifier))))
+      (identifier)
+      (call
+        (identifier))
+      (object
+        (element
+          (keyword)
+          (keyword)
+          (member
+            (identifier))))))
+  (decorator)
+  (keyword)
+  (identifier)
+  (object))
+
+================================================================================
+Imports and exports
+================================================================================
+
+import React, { useState as useS } from "react";
+export default function App() {}
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (string)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier))
+  (object))
+
+================================================================================
+Loops and control flow
+================================================================================
+
+for (let i = 0; i < n; i++) {
+  if (i % 2) continue;
+  else break;
+}
+for (const x of list) {}
+try { throw new Error("x"); } catch (e) {} finally {}
+
+---
+
+(program
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator)))
+  (object
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (keyword)
+      (keyword)))
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (object)
+  (keyword)
+  (object
+    (element
+      (keyword)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (object)
+  (keyword)
+  (object))
+
+================================================================================
+Objects and arrays
+================================================================================
+
+const o = {a: 1, 'b': [1, 2, ...rest], [key]: {nested: true}, m() {}};
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (number))
+    (element
+      (string)
+      (array
+        (element
+          (number))
+        (element
+          (number))
+        (element
+          (operator)
+          (identifier))))
+    (element
+      (array
+        (element
+          (identifier)))
+      (object
+        (element
+          (identifier)
+          (true))))
+    (element
+      (call
+        (identifier))
+      (object))))
+
+================================================================================
+A part of a text
+================================================================================
+
+  return x;
+}
+
+---
+
+(program
+  (keyword)
+  (identifier))

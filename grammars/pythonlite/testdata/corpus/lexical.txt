@@ -1,0 +1,174 @@
+================================================================================
+Comments and line joins
+================================================================================
+
+# a comment
+x = 1 + \
+    2  # another comment
+
+---
+
+(module
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb \"c\" # not a comment"
+'it\'s' u"text" b'\x00\d'
+"""three "double" ""
+quotes"""
+'''three 'single'
+quotes'''
+r"\d+\.\w*" rb'\x00' Br"""raw
+"""
+
+---
+
+(module
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string
+    (escape_sequence))
+  (string)
+  (string)
+  (string)
+  (string)
+  (string))
+
+================================================================================
+F-strings
+================================================================================
+
+f"{x!r:>10} and {{braces}} and {data['a'][0]=}"
+F'{a + b}' rf"{x}\d" t"hi {name}"
+f"""multi {
+    value
+} line"""
+
+---
+
+(module
+  (string
+    (interpolation
+      (identifier)
+      (identifier)
+      (operator)
+      (number))
+    (escape_sequence)
+    (escape_sequence)
+    (interpolation
+      (identifier)
+      (array
+        (element
+          (string)))
+      (array
+        (element
+          (number)))
+      (operator)))
+  (string
+    (interpolation
+      (identifier)
+      (operator)
+      (identifier)))
+  (string
+    (interpolation
+      (identifier)))
+  (string
+    (interpolation
+      (identifier)))
+  (string
+    (interpolation
+      (identifier))))
+
+================================================================================
+Numbers
+================================================================================
+
+7 2147483647 0o177 0b100110111 0xdeadbeef 100_000_000_000 0b_1110_0101
+3.14 10. .001 1e100 3.14e-10 0e0 3.14_15_93
+3.14j 10.j 10j .001j 1e100j 3.14_15_93j
+
+---
+
+(module
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a ** b // c @ d
+x += 1; y //= 2
+if (n := len(a)) >= 10: pass
+f(*args, **kwargs) -> None
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (operator)
+  (number)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (operator)
+      (identifier))
+    (element
+      (operator)
+      (identifier)))
+  (operator)
+  (none))

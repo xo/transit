@@ -9,20 +9,23 @@ import (
 	"strings"
 
 	"github.com/xo/transit"
-	"github.com/xo/transit/grammars/bash"
+	"github.com/xo/transit/fence"
 	"github.com/xo/transit/grammars/c"
 	"github.com/xo/transit/grammars/clickhouse"
 	"github.com/xo/transit/grammars/cpp"
 	"github.com/xo/transit/grammars/cql"
+	"github.com/xo/transit/grammars/css"
+	"github.com/xo/transit/grammars/diff"
+	"github.com/xo/transit/grammars/dockerfile"
 	"github.com/xo/transit/grammars/duckdb"
 	"github.com/xo/transit/grammars/embeddedtemplate"
-	golang "github.com/xo/transit/grammars/go"
+	"github.com/xo/transit/grammars/golite"
 	"github.com/xo/transit/grammars/graphql"
-	"github.com/xo/transit/grammars/html"
+	"github.com/xo/transit/grammars/htmllite"
 	"github.com/xo/transit/grammars/java"
-	"github.com/xo/transit/grammars/javascript"
-	"github.com/xo/transit/grammars/jsdoc"
-	"github.com/xo/transit/grammars/json"
+	"github.com/xo/transit/grammars/javascriptlite"
+	"github.com/xo/transit/grammars/jsonlite"
+	"github.com/xo/transit/grammars/markdown"
 	"github.com/xo/transit/grammars/mysql"
 	"github.com/xo/transit/grammars/neo4j"
 	"github.com/xo/transit/grammars/oracle"
@@ -30,18 +33,22 @@ import (
 	"github.com/xo/transit/grammars/php/phponly"
 	"github.com/xo/transit/grammars/postgres/plpgsql"
 	"github.com/xo/transit/grammars/postgres/postgres"
-	"github.com/xo/transit/grammars/python"
+	"github.com/xo/transit/grammars/pythonlite"
 	"github.com/xo/transit/grammars/ruby"
 	"github.com/xo/transit/grammars/rust"
+	"github.com/xo/transit/grammars/shell"
+	"github.com/xo/transit/grammars/shellsession"
 	"github.com/xo/transit/grammars/sparql"
 	"github.com/xo/transit/grammars/sql"
 	"github.com/xo/transit/grammars/sqlite3"
 	"github.com/xo/transit/grammars/sqlserver"
 	"github.com/xo/transit/grammars/surrealdb"
+	"github.com/xo/transit/grammars/toml"
 	"github.com/xo/transit/grammars/trino"
-	"github.com/xo/transit/grammars/typescript/tsx"
-	"github.com/xo/transit/grammars/typescript/typescript"
+	"github.com/xo/transit/grammars/typescriptlite"
 	"github.com/xo/transit/grammars/usql"
+	"github.com/xo/transit/grammars/xml"
+	"github.com/xo/transit/grammars/yaml"
 	"github.com/xo/transit/grammars/ydb"
 )
 
@@ -73,6 +80,10 @@ type language struct {
 	// interpreters are the commands of a #! line of a script of the
 	// language.
 	interpreters []string
+	// linguist are the names of the languages of Linguist that the language
+	// reads. A fence word of Markdown that is not a name or an alias finds
+	// the language through them and the package fence (D146).
+	linguist []string
 	// grammar returns the language of the grammar package.
 	grammar func() *transit.Language
 	// queries holds the queries of the grammar package.
@@ -83,24 +94,18 @@ type language struct {
 	highlights, injections []string
 }
 
-// languages holds each language, sorted by name. Each grammar package of
-// the repository has one, and the grammar embedded_template has two, one for
-// each injection query that its tree-sitter.json names: erb and ejs.
+// languages holds each language, sorted by name. Each grammar package that
+// the command imports has one, and the grammar embedded_template has two, one
+// for each injection query that its tree-sitter.json names: erb and ejs.
+// Where xo wrote a small grammar for a language that has a fixture grammar,
+// the language takes the small grammar, which keeps the command small
+// (D145, D157).
 var languages = []*language{
-	{
-		name:         "bash",
-		aliases:      []string{"sh", "shell", "zsh"},
-		extensions:   []string{"sh", "bash", "zsh"},
-		filenames:    []string{".bashrc", ".bash_profile", ".profile", ".zshrc"},
-		interpreters: []string{"bash", "sh", "zsh"},
-		grammar:      bash.Language,
-		queries:      bash.Queries,
-		highlights:   []string{highlightsQuery, xoHighlightsQuery},
-	},
 	{
 		name:       "c",
 		aliases:    []string{"h"},
 		extensions: []string{"c", "h"},
+		linguist:   []string{"C"},
 		grammar:    c.Language,
 		queries:    c.Queries,
 		highlights: []string{highlightsQuery},
@@ -117,6 +122,7 @@ var languages = []*language{
 		name:       "cpp",
 		aliases:    []string{"c++", "cc", "cxx"},
 		extensions: []string{"cc", "cpp", "cxx", "c++", "hpp", "hxx", "hh", "h++"},
+		linguist:   []string{"C++"},
 		grammar:    cpp.Language,
 		queries:    cpp.Queries,
 		highlights: []string{"c/highlights.scm", highlightsQuery},
@@ -131,12 +137,41 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:       "css",
+		extensions: []string{"css"},
+		linguist:   []string{"CSS"},
+		grammar:    css.Language,
+		queries:    css.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "cypher",
 		aliases:    []string{"neo4j"},
 		extensions: []string{"cypher", "cyp"},
+		linguist:   []string{"Cypher"},
 		grammar:    neo4j.Language,
 		queries:    neo4j.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "diff",
+		aliases:    []string{"patch", "udiff"},
+		extensions: []string{"diff", "patch"},
+		linguist:   []string{"Diff"},
+		grammar:    diff.Language,
+		queries:    diff.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "dockerfile",
+		aliases:    []string{"containerfile", "docker"},
+		extensions: []string{"dockerfile", "containerfile"},
+		filenames:  []string{"Dockerfile", "Containerfile"},
+		linguist:   []string{"Dockerfile"},
+		grammar:    dockerfile.Language,
+		queries:    dockerfile.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "duckdb",
@@ -148,6 +183,7 @@ var languages = []*language{
 	{
 		name:       "ejs",
 		extensions: []string{"ejs"},
+		linguist:   []string{"EJS"},
 		grammar:    embeddedtemplate.Language,
 		queries:    embeddedtemplate.Queries,
 		highlights: []string{highlightsQuery},
@@ -157,6 +193,7 @@ var languages = []*language{
 		name:       "erb",
 		aliases:    []string{"embedded_template", "embeddedtemplate"},
 		extensions: []string{"erb"},
+		linguist:   []string{"HTML+ERB"},
 		grammar:    embeddedtemplate.Language,
 		queries:    embeddedtemplate.Queries,
 		highlights: []string{highlightsQuery},
@@ -164,59 +201,70 @@ var languages = []*language{
 	},
 	{
 		name:       "go",
-		aliases:    []string{"golang"},
+		aliases:    []string{"golang", "golite"},
 		extensions: []string{"go"},
-		grammar:    golang.Language,
-		queries:    golang.Queries,
+		linguist:   []string{"Go"},
+		grammar:    golite.Language,
+		queries:    golite.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "graphql",
 		aliases:    []string{"gql"},
 		extensions: []string{"graphql", "graphqls", "gql"},
+		linguist:   []string{"GraphQL"},
 		grammar:    graphql.Language,
 		queries:    graphql.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "html",
-		aliases:    []string{"htm", "xhtml"},
+		aliases:    []string{"htm", "xhtml", "htmllite"},
 		extensions: []string{"html", "htm", "xhtml"},
-		grammar:    html.Language,
-		queries:    html.Queries,
+		linguist:   []string{"HTML"},
+		grammar:    htmllite.Language,
+		queries:    htmllite.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "java",
 		extensions: []string{"java"},
+		linguist:   []string{"Java"},
 		grammar:    java.Language,
 		queries:    java.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
 		name:         "javascript",
-		aliases:      []string{"js", "jsx", "node", "mjs", "cjs"},
+		aliases:      []string{"js", "jsx", "node", "mjs", "cjs", "javascriptlite"},
 		extensions:   []string{"js", "mjs", "cjs", "jsx"},
 		interpreters: []string{"node", "nodejs"},
-		grammar:      javascript.Language,
-		queries:      javascript.Queries,
-		highlights:   []string{highlightsQuery, "highlights-jsx.scm", "highlights-params.scm"},
+		linguist:     []string{"JavaScript"},
+		grammar:      javascriptlite.Language,
+		queries:      javascriptlite.Queries,
+		highlights:   []string{highlightsQuery},
 		injections:   []string{injectionsQuery},
 	},
 	{
-		name:       "jsdoc",
-		grammar:    jsdoc.Language,
-		queries:    jsdoc.Queries,
+		name:       "json",
+		aliases:    []string{"jsonc", "jsonl", "json5", "jsonlite"},
+		extensions: []string{"json", "jsonc", "jsonl", "json5"},
+		filenames:  []string{".prettierrc", ".babelrc", ".eslintrc"},
+		linguist:   []string{"JSON", "JSON with Comments", "JSON5", "JSONLD"},
+		grammar:    jsonlite.Language,
+		queries:    jsonlite.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
-		name:       "json",
-		extensions: []string{"json"},
-		filenames:  []string{".prettierrc", ".babelrc", ".eslintrc"},
-		grammar:    json.Language,
-		queries:    json.Queries,
+		name:       "markdown",
+		aliases:    []string{"md"},
+		extensions: []string{"md", "markdown"},
+		linguist:   []string{"Markdown"},
+		grammar:    markdown.Language,
+		queries:    markdown.Queries,
 		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "mysql",
@@ -231,6 +279,7 @@ var languages = []*language{
 		name:       "oracle",
 		aliases:    []string{"plsql", "pl/sql"},
 		extensions: []string{"pls", "pks", "pkb", "pck"},
+		linguist:   []string{"PLSQL"},
 		grammar:    oracle.Language,
 		queries:    oracle.Queries,
 		highlights: []string{highlightsQuery},
@@ -240,6 +289,7 @@ var languages = []*language{
 		name:         "php",
 		extensions:   []string{"php", "phtml"},
 		interpreters: []string{"php"},
+		linguist:     []string{"PHP"},
 		grammar:      php.Language,
 		queries:      php.Queries,
 		highlights:   []string{highlightsQuery},
@@ -255,6 +305,7 @@ var languages = []*language{
 	},
 	{
 		name:       "plpgsql",
+		linguist:   []string{"PLpgSQL"},
 		grammar:    plpgsql.Language,
 		queries:    plpgsql.Queries,
 		highlights: []string{highlightsQuery},
@@ -271,11 +322,12 @@ var languages = []*language{
 	},
 	{
 		name:         "python",
-		aliases:      []string{"py", "python3"},
+		aliases:      []string{"py", "py3", "python3", "pythonlite"},
 		extensions:   []string{"py", "pyi", "pyw"},
 		interpreters: []string{"python", "python3", "python2"},
-		grammar:      python.Language,
-		queries:      python.Queries,
+		linguist:     []string{"Python"},
+		grammar:      pythonlite.Language,
+		queries:      pythonlite.Queries,
 		highlights:   []string{highlightsQuery},
 	},
 	{
@@ -284,6 +336,7 @@ var languages = []*language{
 		extensions:   []string{"rb", "rake", "gemspec", "ru"},
 		filenames:    []string{"Rakefile", "Gemfile", "Guardfile", "Vagrantfile"},
 		interpreters: []string{"ruby"},
+		linguist:     []string{"Ruby"},
 		grammar:      ruby.Language,
 		queries:      ruby.Queries,
 		highlights:   []string{highlightsQuery},
@@ -292,8 +345,30 @@ var languages = []*language{
 		name:       "rust",
 		aliases:    []string{"rs"},
 		extensions: []string{"rs"},
+		linguist:   []string{"Rust"},
 		grammar:    rust.Language,
 		queries:    rust.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
+	},
+	{
+		name:         "shell",
+		aliases:      []string{"sh", "bash", "zsh"},
+		extensions:   []string{"sh", "bash", "zsh"},
+		filenames:    []string{".bashrc", ".bash_profile", ".profile", ".zshrc", "PKGBUILD"},
+		interpreters: []string{"bash", "sh", "zsh"},
+		linguist:     []string{"Shell"},
+		grammar:      shell.Language,
+		queries:      shell.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
+		name:       "shellsession",
+		aliases:    []string{"console", "shell-session", "sh-session"},
+		extensions: []string{"sh-session"},
+		linguist:   []string{"ShellSession"},
+		grammar:    shellsession.Language,
+		queries:    shellsession.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
 	},
@@ -302,12 +377,14 @@ var languages = []*language{
 		name:       "sparql",
 		aliases:    []string{"rq"},
 		extensions: []string{"sparql", "rq"},
+		linguist:   []string{"SPARQL"},
 		grammar:    sparql.Language,
 		queries:    sparql.Queries,
 	},
 	{
 		name:       "sql",
 		extensions: []string{"sql"},
+		linguist:   []string{"SQL"},
 		grammar:    sql.Language,
 		queries:    sql.Queries,
 		highlights: []string{highlightsQuery},
@@ -325,6 +402,7 @@ var languages = []*language{
 		name:       "sqlserver",
 		aliases:    []string{"mssql", "tsql", "t-sql"},
 		extensions: []string{"tsql"},
+		linguist:   []string{"TSQL"},
 		grammar:    sqlserver.Language,
 		queries:    sqlserver.Queries,
 		highlights: []string{highlightsQuery},
@@ -339,6 +417,15 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:       "toml",
+		extensions: []string{"toml"},
+		filenames:  []string{"Cargo.lock", "Gopkg.lock", "Pipfile", "poetry.lock", "uv.lock"},
+		linguist:   []string{"TOML"},
+		grammar:    toml.Language,
+		queries:    toml.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "trino",
 		aliases:    []string{"presto", "athena"},
 		extensions: []string{"trino"},
@@ -348,21 +435,14 @@ var languages = []*language{
 		injections: []string{injectionsQuery},
 	},
 	{
-		name:       "tsx",
-		extensions: []string{"tsx"},
-		grammar:    tsx.Language,
-		queries:    tsx.Queries,
-		highlights: []string{highlightsQuery, "javascript/highlights-jsx.scm", "javascript/highlights.scm"},
-		injections: []string{"javascript/injections.scm"},
-	},
-	{
 		name:       "typescript",
-		aliases:    []string{"ts", "mts", "cts"},
-		extensions: []string{"ts", "mts", "cts"},
-		grammar:    typescript.Language,
-		queries:    typescript.Queries,
-		highlights: []string{highlightsQuery, "javascript/highlights.scm"},
-		injections: []string{"javascript/injections.scm"},
+		aliases:    []string{"ts", "mts", "cts", "tsx", "typescriptlite"},
+		extensions: []string{"ts", "mts", "cts", "tsx"},
+		linguist:   []string{"TypeScript", "TSX"},
+		grammar:    typescriptlite.Language,
+		queries:    typescriptlite.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "usql",
@@ -370,6 +450,25 @@ var languages = []*language{
 		queries:    usql.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+	},
+	{
+		name:       "xml",
+		aliases:    []string{"svg", "xsd", "xsl", "xslt", "plist", "rss"},
+		extensions: []string{"xml", "svg", "xsd", "xsl", "xslt", "plist", "rss", "wsdl", "csproj"},
+		linguist:   []string{"XML", "SVG", "XML Property List", "XSLT"},
+		grammar:    xml.Language,
+		queries:    xml.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "yaml",
+		aliases:    []string{"yml"},
+		extensions: []string{"yaml", "yml"},
+		filenames:  []string{".clang-format", ".clang-tidy"},
+		linguist:   []string{"YAML"},
+		grammar:    yaml.Language,
+		queries:    yaml.Queries,
+		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "yql",
@@ -382,11 +481,20 @@ var languages = []*language{
 }
 
 // findLanguage returns the language of a name or an alias, ignoring case.
+// A name that is neither, such as a fence word of Markdown, finds the
+// language of its name in Linguist, which the package fence gives (D146).
 func findLanguage(name string) (*language, bool) {
 	name = strings.ToLower(strings.TrimSpace(name))
 	for _, l := range languages {
 		if l.name == name || slices.Contains(l.aliases, name) {
 			return l, true
+		}
+	}
+	if lang, ok := fence.Lookup(name); ok {
+		for _, l := range languages {
+			if slices.Contains(l.linguist, lang) {
+				return l, true
+			}
 		}
 	}
 	return nil, false

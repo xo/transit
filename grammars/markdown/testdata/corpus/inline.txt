@@ -1,0 +1,112 @@
+================================================================================
+Emphasis, strong emphasis and strikethrough
+================================================================================
+
+*em* _em_ **strong** __strong__ ***both*** ~~gone~~
+snake_case_word 2*3 a * b
+
+---
+
+(source_file
+  (paragraph
+    (emphasis)
+    (emphasis)
+    (strong_emphasis)
+    (strong_emphasis)
+    (strong_emphasis)
+    (strikethrough))
+  (paragraph))
+
+================================================================================
+Code spans
+================================================================================
+
+Run `go test` or ``a ` b``.
+
+---
+
+(source_file
+  (paragraph
+    (code_span)
+    (code_span)))
+
+================================================================================
+Links and images
+================================================================================
+
+A [link](https://x.com "Title"), [ref][a], [short] and ![img](a.png).
+[![badge](b.svg)](https://ci.example.com)
+
+---
+
+(source_file
+  (paragraph
+    (link
+      (link_text)
+      (link_destination)
+      (link_title))
+    (link
+      (link_text)
+      (link_label))
+    (link
+      (link_text))
+    (image
+      (image_description)
+      (link_destination)))
+  (paragraph
+    (link
+      (link_text)
+      (link_destination))))
+
+================================================================================
+Autolinks
+================================================================================
+
+<https://example.com> <me@example.com> https://bare.example.com/a
+
+---
+
+(source_file
+  (paragraph
+    (autolink)
+    (autolink)
+    (autolink)))
+
+================================================================================
+HTML, comments, entities and escapes
+================================================================================
+
+<b>bold</b> <img src="a.png" /> <!-- a
+comment --> &amp; &#42; \* a < b
+
+---
+
+(source_file
+  (paragraph
+    (html_tag)
+    (html_tag)
+    (html_tag)
+    (comment)
+    (entity_reference)
+    (entity_reference)
+    (backslash_escape)))
+
+================================================================================
+Inline parts in a heading and in a list item
+================================================================================
+
+# The `transit` *package*
+- see [docs](docs/README.md)
+
+---
+
+(source_file
+  (atx_heading
+    (atx_h1_marker)
+    (code_span)
+    (emphasis))
+  (list_item
+    (list_marker)
+    (link
+      (link_text)
+      (link_destination))))

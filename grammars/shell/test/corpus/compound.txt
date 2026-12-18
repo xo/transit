@@ -1,0 +1,216 @@
+================================================================================
+If
+================================================================================
+
+if [ -f "$f" ]; then
+  echo yes
+elif [[ $x == y ]]; then
+  echo no
+else
+  echo none
+fi
+
+---
+
+(program
+  (keyword)
+  (test_command
+    (word)
+    (string
+      (simple_expansion)))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword)
+  (test_command
+    (simple_expansion)
+    (operator)
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword))
+
+================================================================================
+Loops
+================================================================================
+
+for i in a b c; do echo $i; done
+for ((i = 0; i < 3; i++)); do :; done
+while read -r line; do echo "$line"; done < file
+
+---
+
+(program
+  (for_head
+    (variable_name)
+    (word)
+    (word)
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (simple_expansion))
+  (keyword)
+  (for_head
+    (arithmetic_command
+      (variable_name)
+      (operator)
+      (number)
+      (operator)
+      (variable_name)
+      (operator)
+      (number)
+      (operator)
+      (variable_name)
+      (operator)))
+  (keyword)
+  (command
+    (command_name
+      (word)))
+  (keyword)
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word)
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (string
+      (simple_expansion)))
+  (keyword)
+  (command
+    (redirect
+      (operator)
+      (word))))
+
+================================================================================
+Case
+================================================================================
+
+case "$1" in
+  start|run) echo start ;;
+  *) echo other ;;
+esac
+
+---
+
+(program
+  (case_statement
+    (string
+      (simple_expansion))
+    (case_item
+      (word)
+      (word)
+      (command
+        (command_name
+          (word))
+        (word)))
+    (case_item
+      (word)
+      (command
+        (command_name
+          (word))
+        (word)))))
+
+================================================================================
+Functions
+================================================================================
+
+greet() {
+  echo hi
+}
+function bye { echo bye; }
+
+---
+
+(program
+  (function_definition
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword)
+  (function_definition
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword))
+
+================================================================================
+A subshell and a group
+================================================================================
+
+(cd /tmp && make) 2>/dev/null
+{ echo a; echo b; } > out
+
+---
+
+(program
+  (subshell
+    (command
+      (command_name
+        (word))
+      (word))
+    (command
+      (command_name
+        (word)))
+    (redirect
+      (operator)
+      (word)))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword)
+  (command
+    (redirect
+      (operator)
+      (word))))
+
+================================================================================
+A negation
+================================================================================
+
+if ! grep -q x file; then exit 1; fi
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)
+    (word))
+  (keyword)
+  (command
+    (command_name
+      (word))
+    (word))
+  (keyword))

@@ -1,0 +1,85 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+{
+  /* a block
+     comment */
+  "a": 1 // after a value
+}
+
+---
+
+(document
+  (comment)
+  (object
+    (comment)
+    (pair
+      (string)
+      (number))
+    (comment)))
+
+================================================================================
+Trailing commas
+================================================================================
+
+{"a": [1, 2,], "b": 3,}
+
+---
+
+(document
+  (object
+    (pair
+      (string)
+      (array
+        (number)
+        (number)))
+    (pair
+      (string)
+      (number))))
+
+================================================================================
+JSON Lines
+================================================================================
+
+{"id": 1}
+{"id": 2}
+
+---
+
+(document
+  (object
+    (pair
+      (string)
+      (number)))
+  (object
+    (pair
+      (string)
+      (number))))
+
+================================================================================
+JSON5
+================================================================================
+
+{unquoted: 'single', hex: 0xFF, half: .5, big: +Infinity, nan: NaN}
+
+---
+
+(document
+  (object
+    (pair
+      (identifier)
+      (string))
+    (pair
+      (identifier)
+      (number))
+    (pair
+      (identifier)
+      (number))
+    (pair
+      (identifier)
+      (number))
+    (pair
+      (identifier)
+      (number))))

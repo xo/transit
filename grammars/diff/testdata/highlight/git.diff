@@ -1,0 +1,28 @@
+Subject: [PATCH] Print a greeting
+# <- comment
+diff --git a/main.go b/main.go
+# <- keyword
+#    ^ variable.parameter
+#          ^ string.special.path
+index 1a2b3c4..5d6e7f8 100644
+# <- keyword
+#     ^ constant
+#                      ^ number
+rename from old.go
+#           ^ string.special.path
+--- a/main.go
+# <- diff.minus
++++ b/main.go
+# <- diff.plus
+@@ -1,4 +1,5 @@ func main() {
+# <- punctuation.special
+#  ^ number
+#        ^ number
+#                ^ function
+ package main
+-import "fmt"
+# <- diff.minus
++import "os"
+# <- diff.plus
+\ No newline at end of file
+# <- comment

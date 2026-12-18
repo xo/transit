@@ -1,0 +1,111 @@
+================================================================================
+XML declaration
+================================================================================
+
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<root/>
+
+---
+
+(document
+  (xml_declaration
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (empty_tag
+    (tag_name)))
+
+================================================================================
+Processing instructions
+================================================================================
+
+<?xml-stylesheet type="text/xsl" href="a.xsl"?>
+<?php echo 1 > 0; ?>
+<?empty?>
+
+---
+
+(document
+  (processing_instruction
+    (target)
+    (content))
+  (processing_instruction
+    (target)
+    (content))
+  (processing_instruction
+    (target)))
+
+================================================================================
+Doctype
+================================================================================
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+---
+
+(document
+  (doctype
+    (name)
+    (keyword)
+    (string)
+    (string)))
+
+================================================================================
+Doctype with an internal subset
+================================================================================
+
+<!DOCTYPE note SYSTEM "note.dtd" [
+  <!ELEMENT note (to, from, body?)*>
+  <!ELEMENT to (#PCDATA)>
+  <!ATTLIST note id ID #REQUIRED kind (a|b) "a">
+  <!ENTITY % common "x">
+  <!ENTITY writer "Donald">
+  <!NOTATION gif SYSTEM "image/gif">
+  %common;
+  <!-- in the subset -->
+]>
+
+---
+
+(document
+  (doctype
+    (name)
+    (keyword)
+    (string)
+    (internal_subset
+      (declaration
+        (name)
+        (name)
+        (name)
+        (name))
+      (declaration
+        (name)
+        (keyword))
+      (declaration
+        (name)
+        (name)
+        (name)
+        (keyword)
+        (name)
+        (name)
+        (name)
+        (string))
+      (declaration
+        (name)
+        (string))
+      (declaration
+        (name)
+        (string))
+      (declaration
+        (name)
+        (keyword)
+        (string))
+      (parameter_reference)
+      (comment))))

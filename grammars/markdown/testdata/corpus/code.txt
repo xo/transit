@@ -1,0 +1,135 @@
+================================================================================
+A fenced code block with a language
+================================================================================
+
+```go
+fmt.Println("# not a heading")
+```
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter)))
+
+================================================================================
+An info string with more than the language
+================================================================================
+
+```rust,ignore title="x"
+let x = 1;
+```
+``` {.python}
+x
+```
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string)
+    (code_fence_content)
+    (fence_delimiter)))
+
+================================================================================
+A fence that holds a shorter fence
+================================================================================
+
+````markdown
+```sh
+echo hi
+```
+````
+`````
+````
+`````
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (fenced_code_block
+    (fence_delimiter)
+    (code_fence_content)
+    (fence_delimiter)))
+
+================================================================================
+Fences of tildes
+================================================================================
+
+~~~yaml
+a: 1
+```
+~~~
+~~~~
+~~~
+~~~~
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (fenced_code_block
+    (fence_delimiter)
+    (code_fence_content)
+    (fence_delimiter)))
+
+================================================================================
+A code block with Markdown, blank lines and indented lines
+================================================================================
+
+```
+    indented
+| a | b |
+|---|---|
+
+> not a quote
+```
+after
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (code_fence_content)
+    (fence_delimiter))
+  (paragraph))
+
+================================================================================
+A code block that does not close runs to the end
+================================================================================
+
+```py
+def f():
+    pass
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)))

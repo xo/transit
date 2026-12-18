@@ -1,0 +1,94 @@
+================================================================================
+Elements
+================================================================================
+
+const el = <div className="box" id={id} {...props}>Hello, {name}!</div>;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (jsx_element
+    (jsx_opening_element
+      (tag_name)
+      (jsx_attribute
+        (attribute_name)
+        (string))
+      (jsx_attribute
+        (attribute_name)
+        (jsx_expression
+          (element
+            (identifier))))
+      (jsx_expression
+        (element
+          (operator)
+          (identifier))))
+    (jsx_text)
+    (jsx_expression
+      (element
+        (identifier)))
+    (jsx_text)
+    (jsx_closing_element
+      (tag_name))))
+
+================================================================================
+Self-closing and nested elements
+================================================================================
+
+return (
+  <Layout.Main>
+    <img src="a.png" alt='' />
+    <p>http://example.com</p>
+    <>text</>
+  </Layout.Main>
+);
+
+---
+
+(program
+  (keyword)
+  (list
+    (element
+      (jsx_element
+        (jsx_opening_element
+          (tag_name))
+        (jsx_element
+          (jsx_self_closing_element
+            (tag_name)
+            (jsx_attribute
+              (attribute_name)
+              (string))
+            (jsx_attribute
+              (attribute_name)
+              (string))))
+        (jsx_element
+          (jsx_opening_element
+            (tag_name))
+          (jsx_text)
+          (jsx_closing_element
+            (tag_name)))
+        (jsx_element
+          (jsx_opening_element)
+          (jsx_text)
+          (jsx_closing_element))
+        (jsx_closing_element
+          (tag_name))))))
+
+================================================================================
+Comparison after an operand
+================================================================================
+
+a < b && c > d;
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

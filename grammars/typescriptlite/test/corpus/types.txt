@@ -1,0 +1,296 @@
+================================================================================
+Annotations
+================================================================================
+
+let count: number = 0;
+function greet(name: string, age?: number): Promise<void> {}
+const f = (x: T): x is Foo => true;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (object)
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (true))
+
+================================================================================
+Generics
+================================================================================
+
+const m: Map<string, Array<number>> = new Map();
+function id<T extends keyof U>(x: T): T { return x; }
+useState<string>("");
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (keyword)
+  (call
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (object
+    (element
+      (keyword)
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (string))))
+
+================================================================================
+Interfaces
+================================================================================
+
+export interface User extends Base {
+  readonly id: number;
+  name?: string;
+  tags: string[];
+  greet(msg: string): void;
+}
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (identifier)
+      (array)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (keyword))))
+
+================================================================================
+Type aliases
+================================================================================
+
+type Result<T> = { ok: true; value: T } | { ok: false; error: Error };
+type Keys = keyof typeof obj;
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (true)
+      (identifier)
+      (identifier)))
+  (operator)
+  (object
+    (element
+      (identifier)
+      (false)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+Enums
+================================================================================
+
+enum Color { Red = 1, Green, Blue }
+declare const enum E { A }
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier))))
+
+================================================================================
+Classes
+================================================================================
+
+abstract class Shape implements Drawable {
+  private readonly sides: number;
+  constructor(public name: string) { super(); }
+  abstract area(): number;
+}
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (keyword)
+          (identifier)
+          (identifier)))
+      (object
+        (element
+          (keyword)
+          (list)))
+      (identifier)
+      (call
+        (identifier))
+      (identifier))))
+
+================================================================================
+Casts and assertions
+================================================================================
+
+const el = document.getElementById("x") as HTMLElement;
+const n = value! + (other satisfies number);
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Namespaces and imports
+================================================================================
+
+import type { A, B } from "./types";
+declare module "x" {
+  namespace Inner {}
+}
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (string)
+  (identifier)
+  (identifier)
+  (string)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (object))))

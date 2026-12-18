@@ -1,0 +1,133 @@
+================================================================================
+Documents, directives and comments
+================================================================================
+
+%YAML 1.2
+---
+# a comment
+a: 1 # after a value
+...
+---
+b: 2
+
+---
+
+(source_file
+  (directive)
+  (document_start)
+  (comment)
+  (key
+    (plain_scalar))
+  (integer)
+  (comment)
+  (document_end)
+  (document_start)
+  (key
+    (plain_scalar))
+  (integer))
+
+================================================================================
+Sequences and nested mappings
+================================================================================
+
+jobs:
+  test:
+    steps:
+      - uses: actions/checkout@v4
+      - - a
+        - b
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (key
+    (plain_scalar))
+  (key
+    (plain_scalar))
+  (key
+    (plain_scalar))
+  (plain_scalar)
+  (plain_scalar)
+  (plain_scalar))
+
+================================================================================
+Collections of the flow style
+================================================================================
+
+branches: [main, "release/*", [a, b]]
+with: {a: 1, b: [true, null], 'c d': ~}
+multi: [
+  a,
+  b,
+]
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (flow_sequence
+    (plain_scalar)
+    (double_quoted_scalar)
+    (flow_sequence
+      (plain_scalar)
+      (plain_scalar)))
+  (key
+    (plain_scalar))
+  (flow_mapping
+    (key
+      (plain_scalar))
+    (integer)
+    (key
+      (plain_scalar))
+    (flow_sequence
+      (boolean)
+      (null))
+    (key
+      (single_quoted_scalar))
+    (null))
+  (key
+    (plain_scalar))
+  (flow_sequence
+    (plain_scalar)
+    (plain_scalar)))
+
+================================================================================
+Anchors, aliases, tags and complex keys
+================================================================================
+
+base: &base
+  x: 1
+other:
+  <<: *base
+  y: !!str 42
+  z: !<tag:yaml.org,2002:int> 7
+? complex key
+: value
+
+---
+
+(source_file
+  (key
+    (plain_scalar))
+  (anchor)
+  (key
+    (plain_scalar))
+  (integer)
+  (key
+    (plain_scalar))
+  (key
+    (plain_scalar))
+  (alias)
+  (key
+    (plain_scalar))
+  (tag)
+  (integer)
+  (key
+    (plain_scalar))
+  (tag)
+  (integer)
+  (plain_scalar)
+  (plain_scalar))

@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D156 record the answers and the other choices of
+came. The decisions D1 to D157 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -71,7 +71,9 @@ After phase 5, xo wrote more grammars in this repository: `postgres` and
 (D126), `clickhouse` and `trino` (D127), and the generic grammar `sql`
 (D143). On 2026-12-11, xo wrote small grammars for `cql`, `cypher`,
 `surrealql` and `yql`, and a small grammar `oracle` in place of the large
-one (D155). `README.md` lists each grammar package.
+one (D155). On 2026-12-18, xo wrote the package `fence` (D146) and 15 small
+grammars for the code blocks of Markdown, tier 1 of the list in
+`docs/BACKLOG.md` (D145, D157). `README.md` lists each grammar package.
 
 Phase 6 ports the upstream commits after the base commit, in order (D116).
 On 2026-10-10, phase 6 ported every upstream commit up to `e9930e09`, which

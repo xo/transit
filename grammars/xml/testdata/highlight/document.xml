@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- <- punctuation.bracket -->
+  <!-- <- keyword -->
+<!--  ^ attribute -->
+<!--          ^ string -->
+<!--                                ^ punctuation.bracket -->
+<?xml-stylesheet type="text/xsl" href="a.xsl"?>
+  <!-- <- keyword -->
+<!--             ^ embedded -->
+<!DOCTYPE note SYSTEM "note.dtd" [
+  <!-- <- keyword -->
+<!--      ^ type -->
+<!--           ^ keyword -->
+<!--                  ^ string -->
+<!--                             ^ punctuation.bracket -->
+  <!ELEMENT note (to, body?)*>
+    <!-- <- keyword -->
+<!--        ^ type -->
+<!--                      ^ operator -->
+  <!ATTLIST note id ID #REQUIRED>
+<!--                   ^ keyword -->
+  <!ENTITY % common "x">
+<!--       ^ operator -->
+  %common;
+  <!-- <- constant -->
+]>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+ <!-- <- module -->
+    <!-- <- punctuation.delimiter -->
+<!-- ^ tag -->
+<!--            ^ module -->
+<!--                  ^ attribute -->
+<!--                     ^ operator -->
+<!--                      ^ string -->
+  <note id="a&amp;b">Tom &lt; Jerry &#x41;</note>
+   <!-- <- tag -->
+<!--         ^ character.special -->
+<!--                     ^ character.special -->
+<!--                                ^ character.special -->
+<!--                                      ^ punctuation.bracket -->
+  <![CDATA[ <raw> ]]>
+<!-- ^ markup.raw -->
+  <empty/>
+<!--    ^ punctuation.bracket -->
+  <!-- a comment -->
+<!--   ^ comment -->
+</xsl:stylesheet>
+<!--  ^ tag -->

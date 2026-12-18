@@ -1,0 +1,128 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+x /* a block
+comment */ y
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and runes
+================================================================================
+
+"a\tb\"c // not a comment"
+`raw \n
+string`
+'x' '\n' '\x41' '\u00e9' 'é'
+""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (raw_string)
+  (rune)
+  (rune)
+  (rune)
+  (rune)
+  (rune)
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+42 4_2 0600 0o600 0O600 0xBadFace 0x_67_7a 0b1011
+0. 72.40 072.40 2.71828 1.e+0 6.67428e-11 1E6 .25 .12345E+5 1_5. 0.15e+0_2
+0x1p-2 0x2.p10 0x1.Fp+0 0X.8p-0 0x15e-2
+0i 0123i 0o123i 0xabci 2.71828i 1.e+0i .25i 0x1p-2i
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a += b &^ c << 2
+ch <- v
+x := <-ch
+f(args...)
+!ok && a != b || ^m
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier))

@@ -1,0 +1,142 @@
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env node
+// a line comment
+/* a block
+   comment */
+x;
+
+---
+
+(program
+  (hash_bang_line)
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+'single' + "double \"quoted\"" + '\x41\u{1F600}\n';
+
+---
+
+(program
+  (string)
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Numbers
+================================================================================
+
+1 + 1.5 + .5 + 1e10 + 0xFF + 0o17 + 0b1010 + 1_000_000 + 10n;
+
+---
+
+(program
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Template strings
+================================================================================
+
+`plain ${name} and ${a + `inner ${b}`} $ cost $${price} // text`;
+
+---
+
+(program
+  (template_string
+    (string_fragment)
+    (template_substitution
+      (element
+        (identifier)))
+    (string_fragment)
+    (template_substitution
+      (element
+        (identifier)
+        (operator)
+        (template_string
+          (string_fragment)
+          (template_substitution
+            (element
+              (identifier))))))
+    (string_fragment)
+    (string_fragment)
+    (template_substitution
+      (element
+        (identifier)))
+    (string_fragment)))
+
+================================================================================
+Literals and keywords
+================================================================================
+
+const a = true, b = false, c = null, d = this;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (true)
+  (identifier)
+  (operator)
+  (false)
+  (identifier)
+  (operator)
+  (null)
+  (identifier)
+  (operator)
+  (keyword))
+
+================================================================================
+Regular expressions
+================================================================================
+
+const re = /ab+c/gi, cls = /[/]\//, esc = /\d+\.\d*/;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (regex
+    (regex_pattern)
+    (regex_flags))
+  (identifier)
+  (operator)
+  (regex
+    (regex_pattern))
+  (identifier)
+  (operator)
+  (regex
+    (regex_pattern)))

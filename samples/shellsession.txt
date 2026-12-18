@@ -1,0 +1,6 @@
+$ go test ./...
+ok  	example.com/shapes	0.012s
+$ shapes --kind circle --radius 2
+12.566370614359172
+$ echo "total: $(shapes --all | wc -l)"
+total: 3

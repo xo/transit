@@ -1,0 +1,33 @@
+title = "TOML \"example\""
+# <- property
+#     ^ operator
+#       ^ string
+#             ^ string.escape
+site."google.com" = true
+# <- property
+#   ^ punctuation.delimiter
+#      ^ property
+#                   ^ boolean
+[owner.info]
+# <- punctuation.bracket
+#^ type
+#      ^ type
+dob = 1979-05-27T07:32:00-08:00
+#     ^ string.special
+ports = [ 8000, 0x1F, 3.14, -inf ]
+#       ^ punctuation.bracket
+#         ^ number
+#               ^ number
+#                     ^ number.float
+#                           ^ number.float
+point = { x = 1, y = 'raw\n' }
+#       ^ punctuation.bracket
+#         ^ property
+#                    ^ string
+[[products]]
+# <- punctuation.bracket
+# ^ type
+text = """
+two "quoted" lines
+"""
+# <- string

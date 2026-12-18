@@ -1,0 +1,745 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "yaml",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_item"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_newline"
+          }
+        ]
+      }
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "directive"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "document_start"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "document_end"
+        },
+        {
+          "type": "STRING",
+          "value": "-"
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "key"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "anchor"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "alias"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "block_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "flow_sequence"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "flow_mapping"
+        }
+      ]
+    },
+    "directive": {
+      "type": "PATTERN",
+      "value": "%[^\\r\\n]*"
+    },
+    "document_start": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "STRING",
+          "value": "---"
+        }
+      }
+    },
+    "document_end": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "STRING",
+          "value": "..."
+        }
+      }
+    },
+    "key": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SYMBOL",
+        "name": "_scalar"
+      }
+    },
+    "_scalar": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "integer"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "float"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "null"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "plain_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "single_quoted_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "double_quoted_scalar"
+        }
+      ]
+    },
+    "_flow_scalar": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "integer"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "float"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "null"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_flow_plain_scalar"
+          },
+          "named": true,
+          "value": "plain_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "single_quoted_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "double_quoted_scalar"
+        }
+      ]
+    },
+    "flow_sequence": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_flow_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "flow_mapping": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_flow_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "_flow_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_flow_key"
+              },
+              "named": true,
+              "value": "key"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "anchor"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "alias"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_flow_scalar"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "flow_sequence"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "flow_mapping"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        }
+      ]
+    },
+    "_flow_key": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SYMBOL",
+        "name": "_flow_scalar"
+      }
+    },
+    "block_scalar": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "block_indicator"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n  [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n  [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n   [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n   [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n    [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n    [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n     [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n     [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n      [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n      [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n       [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n       [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n        [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n        [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n         [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n         [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n          [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n          [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n           [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n           [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n            [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n            [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n             [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n             [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n              [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n              [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n               [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n               [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                 [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                 [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                  [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                  [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                   [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                   [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                    [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                    [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                     [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                     [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                      [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                      [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                       [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                       [^\\r\\n]*)*"
+                    }
+                  },
+                  {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "(\\r?\\n[ \\t]*)*\\r?\\n                        [^ \\t\\r\\n][^\\r\\n]*((\\r?\\n[ \\t]*)*\\r?\\n                        [^\\r\\n]*)*"
+                    }
+                  }
+                ]
+              },
+              "named": true,
+              "value": "block_content"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "block_indicator": {
+      "type": "PATTERN",
+      "value": "[|>][0-9+-]*"
+    },
+    "anchor": {
+      "type": "PATTERN",
+      "value": "&[^\\s,\\[\\]{}]+"
+    },
+    "alias": {
+      "type": "PATTERN",
+      "value": "\\*[^\\s,\\[\\]{}]+"
+    },
+    "tag": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "![^\\s,\\[\\]{}]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "!<[^>\\s]*>"
+          }
+        ]
+      }
+    },
+    "integer": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[-+]?[0-9]+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0o[0-7]+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0x[0-9a-fA-F]+"
+          }
+        ]
+      }
+    },
+    "float": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[-+]?(\\.[0-9]+|[0-9]+(\\.[0-9]*)?)([eE][-+]?[0-9]+)?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[-+]?\\.(inf|Inf|INF)"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\.(nan|NaN|NAN)"
+          }
+        ]
+      }
+    },
+    "boolean": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "true"
+          },
+          {
+            "type": "STRING",
+            "value": "True"
+          },
+          {
+            "type": "STRING",
+            "value": "TRUE"
+          },
+          {
+            "type": "STRING",
+            "value": "false"
+          },
+          {
+            "type": "STRING",
+            "value": "False"
+          },
+          {
+            "type": "STRING",
+            "value": "FALSE"
+          }
+        ]
+      }
+    },
+    "null": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "null"
+          },
+          {
+            "type": "STRING",
+            "value": "Null"
+          },
+          {
+            "type": "STRING",
+            "value": "NULL"
+          },
+          {
+            "type": "STRING",
+            "value": "~"
+          }
+        ]
+      }
+    },
+    "plain_scalar": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "([^\\s\\-?:,\\[\\]{}#&*!|>'\"%@\\x60]|[-?:][^\\s])([^\\s:]|:[^\\s])*([ \\t]+([^\\s:#]|:[^\\s])([^\\s:]|:[^\\s])*)*"
+      }
+    },
+    "_flow_plain_scalar": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "([^\\s\\-?:,\\[\\]{}#&*!|>'\"%@\\x60]|[-?:][^\\s,\\[\\]{}])([^\\s:,\\[\\]{}]|:[^\\s,\\[\\]{}])*([ \\t]+([^\\s:#,\\[\\]{}]|:[^\\s,\\[\\]{}])([^\\s:,\\[\\]{}]|:[^\\s,\\[\\]{}])*)*"
+      }
+    },
+    "single_quoted_scalar": {
+      "type": "PATTERN",
+      "value": "'([^'\\r\\n]|'')*'"
+    },
+    "double_quoted_scalar": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\""
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PREC",
+                  "value": 1,
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[^\"\\\\\\r\\n]+"
+                  }
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "escape_sequence"
+              }
+            ]
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "\""
+          }
+        }
+      ]
+    },
+    "escape_sequence": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "\\"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[0abt\\tnvfre \"\\/\\\\N_LP]"
+              },
+              {
+                "type": "PATTERN",
+                "value": "x[0-9a-fA-F]{2}"
+              },
+              {
+                "type": "PATTERN",
+                "value": "u[0-9a-fA-F]{4}"
+              },
+              {
+                "type": "PATTERN",
+                "value": "U[0-9a-fA-F]{8}"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^\\r\\n]"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "comment": {
+      "type": "PATTERN",
+      "value": "#[^\\r\\n]*"
+    },
+    "_newline": {
+      "type": "PATTERN",
+      "value": "\\r?\\n"
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "[ \\t\\uFEFF]"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

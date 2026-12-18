@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "dockerfile",
+      "camelcase": "Dockerfile",
+      "scope": "source.dockerfile",
+      "path": ".",
+      "file-types": [
+        "dockerfile",
+        "containerfile",
+        "Dockerfile",
+        "Containerfile"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "injection-regex": "^(dockerfile|containerfile|docker)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of a Dockerfile",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

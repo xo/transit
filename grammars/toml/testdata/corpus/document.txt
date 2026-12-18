@@ -1,0 +1,135 @@
+================================================================================
+Pairs and comments
+================================================================================
+
+# A comment
+title = "TOML" # another comment
+"quoted key" = 'C:\path'
+site."google.com".x = true
+1234 = false
+
+---
+
+(document
+  (comment)
+  (pair
+    (bare_key)
+    (string))
+  (comment)
+  (pair
+    (quoted_key)
+    (string))
+  (pair
+    (dotted_key
+      (bare_key)
+      (quoted_key)
+      (bare_key))
+    (boolean))
+  (pair
+    (bare_key)
+    (boolean)))
+
+================================================================================
+Tables
+================================================================================
+
+[owner]
+name = "Tom"
+
+[database . servers]
+port = 8000
+
+["a b".c]
+
+---
+
+(document
+  (table
+    (bare_key)
+    (pair
+      (bare_key)
+      (string)))
+  (table
+    (dotted_key
+      (bare_key)
+      (bare_key))
+    (pair
+      (bare_key)
+      (integer)))
+  (table
+    (dotted_key
+      (quoted_key)
+      (bare_key))))
+
+================================================================================
+Arrays of tables
+================================================================================
+
+[[products]]
+name = "Hammer"
+[[products]]
+[[fruits.varieties]]
+name = "red"
+
+---
+
+(document
+  (table_array_element
+    (bare_key)
+    (pair
+      (bare_key)
+      (string)))
+  (table_array_element
+    (bare_key))
+  (table_array_element
+    (dotted_key
+      (bare_key)
+      (bare_key))
+    (pair
+      (bare_key)
+      (string))))
+
+================================================================================
+Arrays and inline tables
+================================================================================
+
+ports = [ 8000, 8001, 8002, ]
+data = [ ["delta", "phi"], [3.14] ]
+empty = []
+temp = { cpu = 79.5, case.inner = 72.0 }
+none = {}
+
+---
+
+(document
+  (pair
+    (bare_key)
+    (array
+      (integer)
+      (integer)
+      (integer)))
+  (pair
+    (bare_key)
+    (array
+      (array
+        (string)
+        (string))
+      (array
+        (float))))
+  (pair
+    (bare_key)
+    (array))
+  (pair
+    (bare_key)
+    (inline_table
+      (pair
+        (bare_key)
+        (float))
+      (pair
+        (dotted_key
+          (bare_key)
+          (bare_key))
+        (float))))
+  (pair
+    (bare_key)
+    (inline_table)))

@@ -1,0 +1,87 @@
+================================================================================
+An object
+================================================================================
+
+{"name": "transit", "version": 1.5, "ok": true, "none": null, "off": false}
+
+---
+
+(document
+  (object
+    (pair
+      (string)
+      (string))
+    (pair
+      (string)
+      (number))
+    (pair
+      (string)
+      (true))
+    (pair
+      (string)
+      (null))
+    (pair
+      (string)
+      (false))))
+
+================================================================================
+Nested objects and arrays
+================================================================================
+
+{
+  "list": [1, -2, 3e10, {"a": []}],
+  "map": {"b": {}}
+}
+
+---
+
+(document
+  (object
+    (pair
+      (string)
+      (array
+        (number)
+        (number)
+        (number)
+        (object
+          (pair
+            (string)
+            (array)))))
+    (pair
+      (string)
+      (object
+        (pair
+          (string)
+          (object))))))
+
+================================================================================
+Escapes in a string
+================================================================================
+
+["a\"b", "\u00e9\n", "//not a comment"]
+
+---
+
+(document
+  (array
+    (string
+      (escape_sequence))
+    (string
+      (escape_sequence)
+      (escape_sequence))
+    (string)))
+
+================================================================================
+Values at the top
+================================================================================
+
+"text"
+42
+null
+
+---
+
+(document
+  (string)
+  (number)
+  (null))

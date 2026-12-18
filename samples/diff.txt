@@ -1,0 +1,15 @@
+diff --git a/shapes.go b/shapes.go
+index 3b18e51..a1c9d2f 100644
+--- a/shapes.go
++++ b/shapes.go
+@@ -12,7 +12,8 @@ func Area(s Shape) float64 {
+ 	switch s := s.(type) {
+ 	case Circle:
+-		return 3.14 * s.R * s.R
++		return math.Pi * s.R * s.R
++	case Square:
++		return s.Side * s.Side
+ 	}
+ 	return 0
+ }
+\ No newline at end of file

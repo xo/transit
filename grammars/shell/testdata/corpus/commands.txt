@@ -1,0 +1,255 @@
+================================================================================
+A command with arguments
+================================================================================
+
+ls -la /tmp
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)))
+
+================================================================================
+Assignments before a command
+================================================================================
+
+FOO=bar BAZ="a b" make all
+
+---
+
+(program
+  (command
+    (assignment
+      (variable_name)
+      (word))
+    (assignment
+      (variable_name)
+      (string
+        (string_content)))
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+An assignment alone
+================================================================================
+
+x=1
+y=
+arr=(a b c)
+n+=1
+
+---
+
+(program
+  (command
+    (assignment
+      (variable_name)
+      (word)))
+  (command
+    (assignment
+      (variable_name)))
+  (command
+    (assignment
+      (variable_name)
+      (array
+        (word)
+        (word)
+        (word))))
+  (command
+    (assignment
+      (variable_name)
+      (word))))
+
+================================================================================
+An argument that looks like an assignment
+================================================================================
+
+local x=1
+export PATH="$HOME/bin:$PATH"
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))
+    (word)
+    (string
+      (simple_expansion)
+      (string_content)
+      (simple_expansion))))
+
+================================================================================
+Pipes and lists
+================================================================================
+
+ls | wc -l && echo ok || echo no; sleep 1 &
+
+---
+
+(program
+  (command
+    (command_name
+      (word)))
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+Redirections
+================================================================================
+
+cmd > out.txt 2>&1 < in.txt >> log 2>/dev/null &> all
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)
+      (word))))
+
+================================================================================
+A here-string
+================================================================================
+
+cat <<< "$x"
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (redirect
+      (operator)
+      (string
+        (simple_expansion)))))
+
+================================================================================
+Comments
+================================================================================
+
+# a comment
+echo a # another
+echo a#b
+
+---
+
+(program
+  (comment)
+  (command
+    (command_name
+      (word))
+    (word))
+  (comment)
+  (command
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+A line continuation
+================================================================================
+
+echo a \
+  b
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)))
+
+================================================================================
+A word with escapes
+================================================================================
+
+find . -name '*.go' -exec touch {} \;
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)
+    (raw_string)
+    (word)
+    (word)
+    (word)
+    (word)))
+
+================================================================================
+Parts of a command name that touch
+================================================================================
+
+$HOME/bin/tool --flag
+
+---
+
+(program
+  (command
+    (command_name
+      (simple_expansion)
+      (word))
+    (word)))
+
+================================================================================
+A keyword as an argument
+================================================================================
+
+echo if then fi
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)
+    (word)))

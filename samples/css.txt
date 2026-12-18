@@ -1,0 +1,19 @@
+/* The card of a shape. */
+@import url("theme.css");
+
+:root {
+  --accent: #3b82f6;
+}
+
+.card > h1,
+.card a:hover::after {
+  color: var(--accent);
+  margin: 0 auto 1.5rem;
+  font: 600 1rem/1.4 "Inter", sans-serif !important;
+}
+
+@media (min-width: 640px) {
+  #shapes [data-kind="circle"] {
+    width: calc(100% - 2em);
+  }
+}

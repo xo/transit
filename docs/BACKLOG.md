@@ -504,7 +504,9 @@ xo writes a small grammar for each language, also for a language that has a
 fixture, in a module with another name, such as `grammars/shell` next to
 `grammars/bash` (D145). The package `fence` maps a fence word to the name of
 a language (D146). The `parser.go` of a small grammar is at most 1 MB
-(D147).
+(D147). On 2026-12-18, xo wrote the package `fence` and the 15 small
+grammars of tier 1, and the command `transit` took them (D157). Tiers 2 and
+3 are not done.
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -529,22 +531,22 @@ Tier 1. These languages are in most READMEs:
 
 | Order | Language | Fence words | transit today |
 | --- | --- | --- | --- |
-| 1 | Shell | `sh`, `bash`, `shell`, `zsh` | fixture `bash`, 3.6 MB |
-| 2 | ShellSession | `console`, `shell-session` | none. A `$` prompt line holds shell, and the other lines are output |
-| 3 | JSON | `json`, `jsonc`, `jsonl` | fixture `json`, 23 KB |
-| 4 | YAML | `yaml`, `yml` | none |
-| 5 | JavaScript | `js`, `javascript`, `jsx`, `node` | fixture `javascript`, 1.0 MB |
-| 6 | Python | `py`, `python` | fixture `python`, 2.2 MB |
-| 7 | TypeScript | `ts`, `typescript`, `tsx` | fixture `typescript` and `tsx`, 2.9 MB each |
-| 8 | HTML | `html`, `xhtml` | fixture `html`, 48 KB |
-| 9 | CSS | `css` | none |
-| 10 | Markdown | `md`, `markdown` | none |
+| 1 | Shell | `sh`, `bash`, `shell`, `zsh` | xo `shell`, 84 KB, and fixture `bash` |
+| 2 | ShellSession | `console`, `shell-session` | xo `shellsession`, 7 KB |
+| 3 | JSON | `json`, `jsonc`, `jsonl` | xo `jsonlite`, 12 KB, and fixture `json` |
+| 4 | YAML | `yaml`, `yml` | xo `yaml`, 40 KB |
+| 5 | JavaScript | `js`, `javascript`, `jsx`, `node` | xo `javascriptlite`, 44 KB, and fixture `javascript` |
+| 6 | Python | `py`, `python` | xo `pythonlite`, 42 KB, and fixture `python` |
+| 7 | TypeScript | `ts`, `typescript`, `tsx` | xo `typescriptlite`, 44 KB, and fixtures `typescript` and `tsx` |
+| 8 | HTML | `html`, `xhtml` | xo `htmllite`, 16 KB, and fixture `html` |
+| 9 | CSS | `css` | xo `css`, 26 KB |
+| 10 | Markdown | `md`, `markdown` | xo `markdown`, 59 KB |
 | 11 | SQL | `sql` | xo `sql`, 2.5 MB, and the dialects |
-| 12 | Dockerfile | `dockerfile`, `containerfile` | none |
-| 13 | Go | `go`, `golang` | fixture `go`, 814 KB |
-| 14 | Diff | `diff`, `patch` | none |
-| 15 | TOML | `toml` | none |
-| 16 | XML | `xml`, `svg`, `xsd` | none |
+| 12 | Dockerfile | `dockerfile`, `containerfile` | xo `dockerfile`, 25 KB |
+| 13 | Go | `go`, `golang` | xo `golite`, 21 KB, and fixture `go` |
+| 14 | Diff | `diff`, `patch` | xo `diff`, 18 KB |
+| 15 | TOML | `toml` | xo `toml`, 17 KB |
+| 16 | XML | `xml`, `svg`, `xsd` | xo `xml`, 23 KB |
 
 Tier 2. These languages are common in the documents of a project:
 
@@ -615,6 +617,70 @@ Notes for the work:
    the step that lowercases the word and cuts it at `,`, `{` and a space.
    rline, usql and blitz can share it. D146 puts it in the package
    `fence`, which returns the name of a language.
+6. `fence.Lookup` finds no language for `h`, because C, C++ and
+   Objective-C tie on it in Linguist. It finds none for `shell-session`
+   either, because Linguist has no such alias. The command `transit` has
+   `shell-session` as an alias of `shellsession`.
+
+### The forms that the small grammars of tier 1 leave out
+
+D147 asks for this list. A form here does not stop the highlighting of the
+rest of a text. Add a form to a grammar when a consumer needs it and the
+grammar stays under 1 MB.
+
+- `shell`: a heredoc with a delimiter other than `EOF`, `EOT`, `END`,
+  `EOL`, `EOM` and `HEREDOC`, and a heredoc body that ends at a known
+  delimiter that is not its own. The inside of backquotes. The nesting of
+  `if`, `while` and `for` blocks. A case pattern that starts with `(`.
+  `${#}` and `${!}`. The joining of the parts of an argument. A `#` in a
+  word after an expansion. `$"..."` strings, the syntax of zsh only, and
+  `coproc` bodies.
+- `shellsession`: the prompts of PowerShell and Windows, `>>>` prompts, and
+  a `$` with no space after it. A string that one command leaves open runs
+  into the next commands.
+- `jsonlite`: strings over several lines of JSON5, a strict reading of the
+  odd number forms of JSON5, and a stray closing bracket at the top.
+- `yaml`: the nesting by indentation, quoted scalars over several lines,
+  the forms of YAML 1.1 such as `yes` and `0755`, timestamps, a block scalar
+  indented more than 24 spaces, and the indentation indicator of a block
+  scalar.
+- `javascriptlite` and `typescriptlite`: a regular expression after `)`, as
+  in `if (x) /re/.test(s)`, and a division after `x++`. The insertion of
+  semicolons at a line break. The matching of a JSX closing tag. JSX
+  generic components. In `typescriptlite`, a generic arrow function and the
+  old type assertion `<T>x`, which read as JSX, and a node for type
+  arguments. A query pattern that starts with a bare name and has no parent
+  node took seconds to compile in these flat grammars, so the queries avoid
+  that form.
+- `pythonlite`: blocks and statements, because a line break and the
+  indentation are white space. The soft keyword `type` and the `_` of
+  `case _`. A node for a format spec of an f-string, and the raw f-string.
+  A docstring is a plain string.
+- `htmllite`: processing instructions and CDATA, an entity inside an
+  attribute value, and the tree of matched elements. Every script goes to
+  `javascriptlite`, whatever its `type`.
+- `css`: the structure of a complex selector, namespace selectors,
+  `U+` ranges, the recovery from a bad string or URL, the syntax of SCSS and
+  Less, and a custom property whose value holds a block.
+- `markdown`: indented code blocks, the nesting and the continuation lines
+  of a list item, paragraphs over several lines, HTML blocks over several
+  lines, emphasis inside emphasis or over several lines, link labels with
+  nested brackets, front matter, footnotes, math, hard line breaks, and a
+  fenced code block inside a block quote. The flanking rules of CommonMark
+  are approximated.
+- `dockerfile`: the escape character of `# escape=`, heredocs in `COPY` and
+  `ADD`, a heredoc after a command, a comment line inside a continued
+  instruction, and the structure of each instruction.
+- `golite`: statements and blocks. Only the first name of a group in
+  `type ( ... )` is a type definition. Struct field names, labels, the type
+  of a composite literal, a type after `*`, a qualified type and the type in
+  `var x T` are not found.
+- `diff`: the counting of hunk lines, so a removed line whose text starts
+  with `-- ` reads as a header, and the data after `GIT binary patch`.
+- `toml`: one pair on each line, the escapes of a string over several
+  lines, and the checks of keys, values, dates and times.
+- `xml`: the structure of the declarations of a DTD, the matching of tags,
+  and the exact classes of the characters of a name.
 
 ## The command transit
 

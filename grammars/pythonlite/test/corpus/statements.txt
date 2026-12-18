@@ -1,0 +1,324 @@
+================================================================================
+Imports
+================================================================================
+
+import os.path, re
+from . import sibling
+from ..pkg.mod import (thing as other, more)
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (attribute
+    (identifier))
+  (identifier)
+  (keyword)
+  (attribute)
+  (keyword)
+  (identifier)
+  (keyword)
+  (attribute)
+  (attribute
+    (identifier))
+  (attribute
+    (identifier))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+Decorators and classes
+================================================================================
+
+@dataclass(frozen=True)
+class Point(Base, metaclass=Meta):
+    x: int = 0
+
+    @property
+    def norm(self) -> float:
+        return (self.x ** 2) ** .5
+
+---
+
+(module
+  (decorator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (true)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (decorator)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (attribute
+        (identifier))
+      (operator)
+      (number)))
+  (operator)
+  (number))
+
+================================================================================
+Functions
+================================================================================
+
+async def main(*args, key=None, **kwargs):
+    lam = lambda a, b=2: a
+    await something()
+    yield from items
+    return True
+
+---
+
+(module
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (none))
+    (element
+      (operator)
+      (identifier)))
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (keyword)
+  (call
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (true))
+
+================================================================================
+Control flow
+================================================================================
+
+if x is not None and y:
+    pass
+elif z:
+    ...
+else:
+    raise ValueError("bad")
+for i in range(10):
+    continue
+while False:
+    break
+try:
+    del data["a"]
+except (KeyError, TypeError) as err:
+    print(err)
+finally:
+    with open(p) as fh:
+        global g
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (none)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (ellipsis)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (number)))
+  (keyword)
+  (keyword)
+  (false)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (string)))
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+Collections
+================================================================================
+
+data = {"a": [1, 2, 3], 'b': (4,), "c": {5, 6}}
+squares = [n * n for n in range(10) if n % 2]
+pair = data["a"][1:2]
+empty = ((), [], {})
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (object
+    (element
+      (string)
+      (array
+        (element
+          (number))
+        (element
+          (number))
+        (element
+          (number))))
+    (element
+      (string)
+      (list
+        (element
+          (number))))
+    (element
+      (string)
+      (object
+        (element
+          (number))
+        (element
+          (number)))))
+  (identifier)
+  (operator)
+  (array
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (keyword)
+      (identifier)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (number)))
+      (keyword)
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (string)))
+  (array
+    (element
+      (number)
+      (number)))
+  (identifier)
+  (operator)
+  (list
+    (element
+      (list))
+    (element
+      (array))
+    (element
+      (object))))
+
+================================================================================
+Soft keywords
+================================================================================
+
+match command.split():
+    case [action, obj]:
+        pass
+    case _:
+        pass
+type Alias = list[int]
+
+---
+
+(module
+  (identifier)
+  (identifier)
+  (attribute
+    (call
+      (identifier)))
+  (identifier)
+  (array
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (identifier))))

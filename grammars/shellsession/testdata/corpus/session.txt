@@ -1,0 +1,126 @@
+================================================================================
+A command and its output
+================================================================================
+$ echo hello
+hello
+
+---
+
+(session
+  (input
+    (prompt)
+    (command))
+  (output))
+
+================================================================================
+Prompts with a name
+================================================================================
+user@host:~/src$ ls
+a.go
+[user@box dir]$ pwd
+/home/user/dir
+(venv) user@host:~$ python -V
+Python 3.13.0
+
+---
+
+(session
+  (input
+    (prompt)
+    (command))
+  (output)
+  (input
+    (prompt)
+    (command))
+  (output)
+  (input
+    (prompt)
+    (command))
+  (output))
+
+================================================================================
+The prompts of root and of zsh
+================================================================================
+# whoami
+root
+% exit
+
+---
+
+(session
+  (input
+    (prompt)
+    (command))
+  (output)
+  (input
+    (prompt)
+    (command)))
+
+================================================================================
+A command on two lines
+================================================================================
+$ ls -la \
+  /tmp
+total 0
+
+---
+
+(session
+  (input
+    (prompt)
+    (command))
+  (output))
+
+================================================================================
+Lines that go on with a command
+================================================================================
+$ cat <<EOF
+> one
+> EOF
+one
+
+---
+
+(session
+  (input
+    (prompt)
+    (command)
+    (prompt)
+    (command)
+    (prompt)
+    (command))
+  (output))
+
+================================================================================
+A prompt with no command
+================================================================================
+$ 
+$ ls
+
+---
+
+(session
+  (input
+    (prompt)
+    (command))
+  (input
+    (prompt)
+    (command)))
+
+================================================================================
+Output that is not a prompt
+================================================================================
+$5 is a price
+> not a continuation
+#hash
+
+  indented
+
+---
+
+(session
+  (output)
+  (output)
+  (output)
+  (output)
+  (output))

@@ -1,0 +1,107 @@
+================================================================================
+A heredoc
+================================================================================
+
+cat <<EOF > out.txt
+hello $name
+  EOFX
+EOF
+echo after
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (heredoc_redirect
+      (heredoc_start)
+      (redirect
+        (operator)
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (command
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+A heredoc in quotes with a pipe
+================================================================================
+
+cat <<'END' | sh
+echo $x
+END
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (heredoc_redirect
+      (heredoc_start)
+      (command
+        (command_name
+          (word)))
+      (heredoc_body)
+      (heredoc_end))))
+
+================================================================================
+A heredoc with a tab
+================================================================================
+
+cat <<-EOF
+	indented
+	EOF
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))))
+
+================================================================================
+A heredoc with an unknown delimiter
+================================================================================
+
+cat <<MARK
+MARK
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (redirect
+      (operator)
+      (word)))
+  (command
+    (command_name
+      (word))))
+
+================================================================================
+A heredoc with no end
+================================================================================
+
+cat <<EOF
+line one
+line two
+
+
+---
+
+(program
+  (command
+    (command_name
+      (word))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body))))

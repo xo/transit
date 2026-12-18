@@ -623,6 +623,13 @@ Each one follows these rules, in addition to the rest of this document:
    wins when two tokens match the same text. Each grammar has 51 to 101
    parse states, and each `parser.go` is 36 to 68 KB. Each package adds
    about 70 KB to a binary, beside the runtime.
+   The small grammars for the code blocks of Markdown follow the same
+   rules (D145, D157). Each one reads a text as a flat list of items, or as
+   a list of lines, and its `parser.go` is 7 to 84 KB. A test of the root
+   module makes sure that each one stays at most 1 MB (D147). In such a flat
+   grammar, a query pattern that starts with a bare node and has no parent
+   node can take seconds to compile, such as `((identifier) . (identifier))`.
+   Give each pattern a parent node or a first node that is rare.
 
 A change to such a grammar is a change to transit. It follows "Before you
 stage" in `AGENTS.md`, and its golden files are made again.
@@ -637,7 +644,8 @@ external scanner. `grammars/trino` is laid out as `grammars/sqlite3`,
 because the Trino grammar needs no external scanner either, and so are
 `grammars/sql` and the small grammars of D155 in `grammars/cql`,
 `grammars/neo4j`, `grammars/oracle`, `grammars/surrealdb` and
-`grammars/ydb`. `grammars/duckdb` and
+`grammars/ydb`, and the small grammars of D157, such as `grammars/shell` and
+`grammars/pythonlite`. `grammars/duckdb` and
 `grammars/clickhouse` are laid out as `grammars/mysql`. `grammars/postgres`
 holds the grammars `postgres` and `plpgsql` in the folders of their
 packages, `grammars/postgres/postgres` and `grammars/postgres/plpgsql`. Each folder holds the same files as

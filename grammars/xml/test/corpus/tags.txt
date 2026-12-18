@@ -1,0 +1,109 @@
+================================================================================
+Tags and attributes
+================================================================================
+
+<note id="1" lang='en'>
+  <to>Tove</to>
+  <empty/>
+  <empty a="b" />
+</note>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (start_tag
+    (tag_name))
+  (text)
+  (end_tag
+    (tag_name))
+  (empty_tag
+    (tag_name))
+  (empty_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Namespaces
+================================================================================
+
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+  <xsl:template match="/"/>
+</xsl:stylesheet>
+
+---
+
+(document
+  (start_tag
+    (namespace)
+    (tag_name)
+    (attribute
+      (namespace)
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (empty_tag
+    (namespace)
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (end_tag
+    (namespace)
+    (tag_name)))
+
+================================================================================
+Text and references
+================================================================================
+
+<p a="x&amp;y&#65;">Tom &lt; Jerry &#x41; &#169;</p>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value
+        (entity_reference)
+        (character_reference))))
+  (text)
+  (entity_reference)
+  (text)
+  (character_reference)
+  (character_reference)
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Tags that do not match
+================================================================================
+
+<a><b></a>
+</c>
+
+---
+
+(document
+  (start_tag
+    (tag_name))
+  (start_tag
+    (tag_name))
+  (end_tag
+    (tag_name))
+  (end_tag
+    (tag_name)))

@@ -1,0 +1,46 @@
+%YAML 1.2
+# <- keyword.directive
+---
+# <- punctuation.special
+name: CI # the name
+# <- property
+#   ^ punctuation.delimiter
+#     ^ string
+#        ^ comment
+on:
+  push:
+    branches: [main, "release/*"]
+#             ^ punctuation.bracket
+#              ^ string
+#                  ^ punctuation.delimiter
+#                    ^ string
+jobs:
+  test:
+    timeout: 30
+#            ^ number
+    retry: 1.5
+#          ^ number.float
+    enabled: true
+#            ^ boolean
+    env: ~
+#        ^ constant.builtin
+    steps:
+      - uses: actions/checkout@v4
+#     ^ punctuation.delimiter
+#       ^ property
+#             ^ string
+      - run: |
+#            ^ punctuation.special
+          go test ./...
+#         ^ string
+base: &base
+#     ^ label
+other:
+  <<: *base
+#     ^ label
+  y: !!str 42
+#    ^ type
+#          ^ number
+  q: "a \n b"
+#    ^ string
+#       ^ string.escape

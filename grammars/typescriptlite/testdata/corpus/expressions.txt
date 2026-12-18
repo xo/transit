@@ -1,0 +1,128 @@
+================================================================================
+Division and regular expressions
+================================================================================
+
+const half = total / 2 / count, re = /ab+c\/[/]/gi;
+if (re.test(s)) return /x/;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (regex
+    (regex_pattern)
+    (regex_flags))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))))))
+  (keyword)
+  (regex
+    (regex_pattern)))
+
+================================================================================
+Template strings
+================================================================================
+
+const s = `id ${user.id}: ${`${a}`}`;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (template_string
+    (string_fragment)
+    (template_substitution
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (string_fragment)
+    (template_substitution
+      (element
+        (template_string
+          (template_substitution
+            (element
+              (identifier))))))))
+
+================================================================================
+Calls and property access
+================================================================================
+
+console.log(a?.b, a?.[0], f(1)(2));
+
+---
+
+(program
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (member
+          (identifier)))
+      (element
+        (identifier)
+        (member
+          (array
+            (element
+              (number)))))
+      (element
+        (call
+          (identifier)
+          (element
+            (number)))
+        (list
+          (element
+            (number)))))))
+
+================================================================================
+Decorators
+================================================================================
+
+@Component({selector: "app"})
+class AppComponent {}
+
+---
+
+(program
+  (decorator)
+  (list
+    (element
+      (object
+        (element
+          (identifier)
+          (string)))))
+  (keyword)
+  (identifier)
+  (object))
+
+================================================================================
+A part of a text
+================================================================================
+
+  return x;
+}
+
+---
+
+(program
+  (keyword)
+  (identifier))

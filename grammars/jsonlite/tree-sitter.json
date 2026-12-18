@@ -1,0 +1,34 @@
+{
+  "grammars": [
+    {
+      "name": "jsonlite",
+      "camelcase": "JSONLite",
+      "scope": "source.json",
+      "path": ".",
+      "file-types": [
+        "json",
+        "jsonc",
+        "jsonl",
+        "json5",
+        "geojson",
+        "topojson",
+        "webmanifest",
+        "har",
+        "avsc",
+        "mcmeta",
+        "tfstate",
+        "code-workspace"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(json|jsonc|jsonl|json5)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of JSON, for the code blocks of Markdown",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

@@ -408,8 +408,10 @@ The flag `-dialect` takes `athena`, `clickhouse`, `cql`, `duckdb`,
 ## The command transit
 
 The command `transit` highlights the syntax of a text in a terminal, as an
-HTML page or as an SVG image, with each grammar of the repository and each
-style of the package `styles`. It is pure Go, and it is in the module
+HTML page or as an SVG image, with the grammars of the repository and each
+style of the package `styles`. Where xo wrote a small grammar for a language
+that has a fixture grammar, such as `pythonlite` for Python, the command
+uses the small grammar (D157). It is pure Go, and it is in the module
 `github.com/xo/transit/cmd/transit` (D149). Each release from `v0.8.0` on
 has an archive of the command for Linux, macOS and Windows, on amd64 and
 arm64. From `v0.8.1` on, `go install` builds it too:
@@ -809,6 +811,45 @@ string after `EXECUTE IMMEDIATE` to the grammar `oracle` (D153). The
 grammars of the four other repositories, and the grammar of
 `andreasmaierde/tree-sitter-plsql`, stay in the golden set, but they have
 no Go package.
+
+### The small grammars for the code blocks of Markdown
+
+xo writes a small grammar for each language that a code block of Markdown
+is likely to hold (D145). A small grammar is lenient, as the small grammars
+above are, and its `parser.go` is at most 1 MB (D147). A small grammar for a
+language that has a fixture grammar has the name of the fixture and the
+suffix `lite`. The fixture stays, because the tests of phase 3 compare it
+with the C runtime (D157). These are the grammars of tier 1 of the list in
+[docs/BACKLOG.md](docs/BACKLOG.md):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/shell` | Shell | 84 KB |
+| `github.com/xo/transit/grammars/shellsession` | a shell session, with prompts and output | 7 KB |
+| `github.com/xo/transit/grammars/jsonlite` | JSON, JSON with comments, JSON Lines and JSON5 | 12 KB |
+| `github.com/xo/transit/grammars/yaml` | YAML | 40 KB |
+| `github.com/xo/transit/grammars/javascriptlite` | JavaScript and JSX | 44 KB |
+| `github.com/xo/transit/grammars/pythonlite` | Python | 42 KB |
+| `github.com/xo/transit/grammars/typescriptlite` | TypeScript and TSX | 44 KB |
+| `github.com/xo/transit/grammars/htmllite` | HTML | 16 KB |
+| `github.com/xo/transit/grammars/css` | CSS | 26 KB |
+| `github.com/xo/transit/grammars/markdown` | Markdown | 59 KB |
+| `github.com/xo/transit/grammars/dockerfile` | Dockerfile | 25 KB |
+| `github.com/xo/transit/grammars/golite` | Go | 21 KB |
+| `github.com/xo/transit/grammars/diff` | Diff | 18 KB |
+| `github.com/xo/transit/grammars/toml` | TOML | 17 KB |
+| `github.com/xo/transit/grammars/xml` | XML and SVG | 23 KB |
+
+The injection queries join them. The grammar `markdown` gives a code block
+to the language of its info string, `htmllite` gives a script to
+`javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`
+give their commands to `shell`.
+
+The package `github.com/xo/transit/fence` maps the word of a code block,
+such as `sh`, `yml`, `rust,ignore` or `{.python}`, to the name of its
+language in Linguist, which GitHub uses too (D146). `fence.Lookup("yml")`
+returns `YAML`. The package imports no grammar, and the consumer maps each
+name to the grammar packages that it imports.
 
 Some grammars ship queries written for Neovim, which transit does not support
 now. [docs/NEOVIM.md](docs/NEOVIM.md) lists them.

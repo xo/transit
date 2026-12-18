@@ -1,0 +1,143 @@
+================================================================================
+At-rules with a semicolon
+================================================================================
+
+@charset "utf-8";
+@import url("a.css") screen and (min-width: 600px);
+@layer base, components;
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (string_value))
+  (at_rule
+    (at_keyword)
+    (call_expression
+      (function_name)
+      (arguments
+        (string_value)))
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (plain_value)
+      (number_value
+        (unit))))
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (plain_value)))
+
+================================================================================
+Media
+================================================================================
+
+@media screen and (400px <= width <= 700px) {
+  a { color: red }
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (number_value
+        (unit))
+      (plain_value)
+      (number_value
+        (unit)))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value)))))))
+
+================================================================================
+Keyframes
+================================================================================
+
+@keyframes spin {
+  from { opacity: 0 }
+  50% { opacity: .5 }
+  to { opacity: 1 }
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (number_value))))
+      (rule_set
+        (selectors
+          (number_value
+            (unit)))
+        (block
+          (declaration
+            (property_name)
+            (number_value))))
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (number_value)))))))
+
+================================================================================
+Font face
+================================================================================
+
+@font-face {
+  font-family: X;
+  src: url('x.woff2') format("woff2");
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (string_value)))
+        (call_expression
+          (function_name)
+          (arguments
+            (string_value)))))))
+
+================================================================================
+An at-rule of Less
+================================================================================
+
+@width: 10px;
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (number_value
+      (unit))))

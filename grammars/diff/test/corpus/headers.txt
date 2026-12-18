@@ -1,0 +1,137 @@
+================================================================================
+A diff of git
+================================================================================
+
+diff --git a/main.go b/main.go
+index 1a2b3c4..5d6e7f8 100644
+--- a/main.go
++++ b/main.go
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument)
+    (argument))
+  (index
+    (commit)
+    (file_mode))
+  (old_file
+    (filename))
+  (new_file
+    (filename)))
+
+================================================================================
+A new file, a deleted file and a changed mode
+================================================================================
+
+diff --git a/new.txt b/new.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/old.txt b/old.txt
+deleted file mode 100755
+index e69de29..0000000
+diff --git a/run.sh b/run.sh
+old mode 100644
+new mode 100755
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument)
+    (argument))
+  (mode
+    (file_mode))
+  (index
+    (commit))
+  (command
+    (option)
+    (argument)
+    (argument))
+  (mode
+    (file_mode))
+  (index
+    (commit))
+  (command
+    (option)
+    (argument)
+    (argument))
+  (mode
+    (file_mode))
+  (mode
+    (file_mode)))
+
+================================================================================
+A rename and a copy
+================================================================================
+
+diff --git a/a.go b/b.go
+similarity index 90%
+rename from a.go
+rename to b.go
+dissimilarity index 10%
+copy from c.go
+copy to d.go
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument)
+    (argument))
+  (similarity
+    (score))
+  (rename
+    (filename))
+  (rename
+    (filename))
+  (similarity
+    (score))
+  (copy
+    (filename))
+  (copy
+    (filename)))
+
+================================================================================
+A diff of diff -u, with dates
+================================================================================
+
+diff -u old.txt new.txt
+--- old.txt	2026-12-18 10:00:00.000000000 +0000
++++ new.txt	2026-12-18 10:05:00.000000000 +0000
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument)
+    (argument))
+  (old_file
+    (filename))
+  (new_file
+    (filename)))
+
+================================================================================
+A binary file
+================================================================================
+
+diff --git a/logo.png b/logo.png
+index 1a2b3c4..5d6e7f8 100644
+Binary files a/logo.png and b/logo.png differ
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument)
+    (argument))
+  (index
+    (commit)
+    (file_mode))
+  (binary))

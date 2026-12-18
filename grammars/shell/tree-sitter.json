@@ -1,0 +1,41 @@
+{
+  "grammars": [
+    {
+      "name": "shell",
+      "camelcase": "Shell",
+      "scope": "source.shell",
+      "path": ".",
+      "file-types": [
+        "sh",
+        "bash",
+        "bats",
+        "command",
+        "ksh",
+        "zsh",
+        "tmux",
+        ".bashrc",
+        ".bash_profile",
+        ".bash_logout",
+        ".bash_aliases",
+        ".profile",
+        ".zshrc",
+        ".zshenv",
+        ".zprofile",
+        ".zlogin",
+        ".zlogout",
+        "PKGBUILD",
+        "APKBUILD"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(sh|bash|shell|zsh)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of the shell language of sh, bash and zsh",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

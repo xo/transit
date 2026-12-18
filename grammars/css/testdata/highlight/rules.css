@@ -1,0 +1,40 @@
+@import url("a.css") screen and (min-width: 600px);
+/* <- keyword */
+/*      ^ function */
+/*          ^ string */
+/*                          ^ keyword.operator */
+/*                               ^ property */
+/*                                          ^ number */
+/*                                             ^ type */
+/*                                                ^ punctuation.delimiter */
+a:hover, .btn > #main[data-x="y"]::before {
+/* <- tag */
+  /* <- attribute */
+/*     ^ punctuation.delimiter */
+/*        ^ type */
+/*            ^ operator */
+/*              ^ constant */
+/*                    ^ attribute */
+/*                           ^ string */
+/*                                 ^ attribute */
+/*                                        ^ punctuation.bracket */
+  --main-color: #06c;
+  /* <- variable */
+/*              ^ string.special */
+  color: var(--main-color) !important;
+  /* <- property */
+/*       ^ function */
+/*           ^ variable */
+/*                         ^ keyword.modifier */
+  font: 12px/1.5 "Helvetica", sans-serif; /* a comment */
+/*          ^ operator */
+/*               ^ string */
+/*                                           ^ comment */
+  &:focus { outline: none }
+  /* <- tag */
+/*          ^ property */
+}
+@keyframes spin { from { opacity: 0 } to { opacity: 1 } }
+/* <- keyword */
+/*                ^ keyword */
+/*                                    ^ keyword */

@@ -1,0 +1,126 @@
+================================================================================
+A hunk
+================================================================================
+
+@@ -1,4 +1,5 @@ func main() {
+ package main
+-import "fmt"
++import (
++	"fmt"
++)
+
+---
+
+(source_file
+  (hunk_header
+    (range)
+    (range)
+    (section))
+  (context)
+  (deletion)
+  (addition)
+  (addition)
+  (addition))
+
+================================================================================
+A hunk with no section, and an empty line
+================================================================================
+
+@@ -1 +1 @@
+-a
+
++b
+
+---
+
+(source_file
+  (hunk_header
+    (range)
+    (range))
+  (deletion)
+  (addition))
+
+================================================================================
+No newline at the end of a file
+================================================================================
+
+@@ -1 +1 @@
+-old
+\ No newline at end of file
++new
+\ No newline at end of file
+
+---
+
+(source_file
+  (hunk_header
+    (range)
+    (range))
+  (deletion)
+  (no_newline)
+  (addition)
+  (no_newline))
+
+================================================================================
+A combined diff of a merge
+================================================================================
+
+diff --cc file.txt
+index 1a2b3c4,5d6e7f8..9a0b1c2
+@@@ -1,2 -1,2 +1,3 @@@
+  common
+- ours
+ +theirs
+++both
+
+---
+
+(source_file
+  (command
+    (option)
+    (argument))
+  (index
+    (commit))
+  (hunk_header
+    (range)
+    (range)
+    (range))
+  (context)
+  (deletion)
+  (context)
+  (addition))
+
+================================================================================
+A line that starts with three dashes
+================================================================================
+
+@@ -1,2 +1 @@
+---
+---x
+ a
+
+---
+
+(source_file
+  (hunk_header
+    (range)
+    (range))
+  (deletion)
+  (deletion)
+  (context))
+
+================================================================================
+The last line has no newline
+================================================================================
+
+@@ -1 +1 @@
++a
+-b
+---
+
+(source_file
+  (hunk_header
+    (range)
+    (range))
+  (addition)
+  (deletion))

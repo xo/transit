@@ -1,0 +1,78 @@
+================================================================================
+Elements
+================================================================================
+
+const App = (props: Props): JSX.Element => <div className={props.c}>Hi {props.name}</div>;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (jsx_element
+    (jsx_opening_element
+      (tag_name)
+      (jsx_attribute
+        (attribute_name)
+        (jsx_expression
+          (element
+            (identifier)
+            (member
+              (identifier))))))
+    (jsx_text)
+    (jsx_expression
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (jsx_closing_element
+      (tag_name))))
+
+================================================================================
+Self-closing and nested elements
+================================================================================
+
+return (
+  <List items={xs} />
+);
+
+---
+
+(program
+  (keyword)
+  (list
+    (element
+      (jsx_element
+        (jsx_self_closing_element
+          (tag_name)
+          (jsx_attribute
+            (attribute_name)
+            (jsx_expression
+              (element
+                (identifier)))))))))
+
+================================================================================
+Fragments
+================================================================================
+
+return <><Item /></>;
+
+---
+
+(program
+  (keyword)
+  (jsx_element
+    (jsx_opening_element)
+    (jsx_element
+      (jsx_self_closing_element
+        (tag_name)))
+    (jsx_closing_element)))
