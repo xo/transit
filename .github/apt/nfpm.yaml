@@ -1,0 +1,47 @@
+# The nFPM configuration of the transit package for Debian and Ubuntu (D166). The
+# apt workflow runs nFPM in a directory that holds the binary transit, its
+# LICENSE and its folder licenses, from one release archive, and sets the
+# variables below.
+#
+# The binary is static, so the package depends on nothing, and one package for
+# each architecture installs on every release of Debian and Ubuntu.
+#
+# The workflow sets SOURCE_DATE_EPOCH to the time of the release. nFPM then
+# gives each file that time, so a package that the workflow builds again for
+# the same release is the same file, with the same checksum.
+name: transit
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: text
+priority: optional
+maintainer: ${MAINTAINER}
+homepage: https://github.com/xo/transit
+# the command and its grammars are MIT. It holds the styles of Pygments
+# under the BSD-2-Clause, and Unicode tables under the license of Unicode.
+# The folder licenses holds each license file
+license: MIT and BSD-2-Clause and Unicode-DFS-2016
+description: |-
+  highlight the syntax of a text in a terminal, as HTML or as SVG
+  transit highlights the syntax of a text of more than 80 languages with
+  tree-sitter grammars in pure Go, in a terminal, as an HTML page or as an
+  SVG image, in a style of chroma or of its own.
+disable_globbing: true
+deb:
+  # xz makes a smaller package than gzip, and dpkg reads it on every release
+  # of Debian and Ubuntu that apt can reach the repository from
+  compression: xz
+contents:
+  - src: ./transit
+    dst: /usr/bin/transit
+    file_info:
+      mode: 0755
+  # Debian keeps the license of a package in this file
+  - src: ./LICENSE
+    dst: /usr/share/doc/transit/copyright
+    file_info:
+      mode: 0644
+  # the license files of each package in the binary, under its import path
+  - src: ./licenses
+    dst: /usr/share/doc/transit/licenses
+    type: tree

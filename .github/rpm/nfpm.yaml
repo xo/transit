@@ -1,0 +1,48 @@
+# The nFPM configuration of the transit package for RHEL, CentOS Stream, Rocky,
+# Alma, Fedora and Amazon Linux (D166). The rpm workflow runs nFPM in a
+# directory that holds the binary transit, its LICENSE and its folder licenses,
+# from one release archive, and sets the variables below.
+#
+# The binary is static, so the package depends on nothing, and one package for
+# each architecture installs on every release of these systems.
+#
+# nFPM signs the package with the key in RPM_KEY_FILE, which is the key of the
+# apt repository, and reads its passphrase from NFPM_RPM_PASSPHRASE.
+name: transit
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+maintainer: ${MAINTAINER}
+homepage: https://github.com/xo/transit
+# the command and its grammars are MIT. It holds the styles of Pygments
+# under the BSD-2-Clause, and Unicode tables under the license of Unicode.
+# The folder licenses holds each license file
+license: MIT AND BSD-2-Clause AND Unicode-DFS-2016
+description: |-
+  highlight the syntax of a text in a terminal, as HTML or as SVG
+  transit highlights the syntax of a text of more than 80 languages with
+  tree-sitter grammars in pure Go, in a terminal, as an HTML page or as an
+  SVG image, in a style of chroma or of its own.
+disable_globbing: true
+rpm:
+  # xz makes a smaller package than gzip, and rpm reads it on every release
+  # that dnf or yum can reach the repository from
+  compression: xz
+  signature:
+    key_file: ${RPM_KEY_FILE}
+contents:
+  - src: ./transit
+    dst: /usr/bin/transit
+    file_info:
+      mode: 0755
+  # an RPM package keeps its license in this directory
+  - src: ./LICENSE
+    dst: /usr/share/licenses/transit/LICENSE
+    type: license
+    file_info:
+      mode: 0644
+  # the license files of each package in the binary, under its import path
+  - src: ./licenses
+    dst: /usr/share/licenses/transit/licenses
+    type: tree

@@ -1,8 +1,8 @@
 #!/bin/bash
 # build.sh builds the command transit for one platform, and packs it with
-# the license of transit, as the build scripts of kenshaw/iv and xo/usql do
-# (D149). The command is pure Go, so one machine builds it for each
-# platform.
+# the license files of each package in it, as the build scripts of
+# kenshaw/iv, xo/usql and xo/zuzu do (D149, D166). The command is pure Go,
+# so one machine builds it for each platform.
 #
 #   ./build.sh [-v VERSION] [-o OS] [-a ARCH] [-f] [-n] [-i] [-b] [-x] [-r]
 #
@@ -17,7 +17,10 @@
 #   -r          take the version of the latest tag
 #
 # The archive is build/OS/ARCH/VERSION/transit-VERSION-OS-ARCH.tar.bz2, or
-# .zip for windows.
+# .zip for windows. It holds the binary transit, the LICENSE of transit, and
+# the folder licenses, with the license files of each package in the binary
+# under its import path: the grammars, the styles of chroma and Pygments, the
+# table of Linguist, and the modules that transit imports.
 
 set -e
 
@@ -154,22 +157,60 @@ if [[ "$CHECK" == "1" ]]; then
   fi
 fi
 
+# the license files of each package in the binary, under the import path of
+# the package: the files in the folder of the package, and the folder
+# licenses of a package that embeds data, such as
+# styles/licenses/chroma/COPYING and fence/licenses/linguist/LICENSE. find
+# looks no deeper in a folder, because the folder of the root package is the
+# folder of the repository
+LICENSES=$DIR/licenses
+if [ -d "$LICENSES" ]; then
+  rm -r "$LICENSES"
+fi
+CGO_ENABLED=0 GOOS=$PLATFORM GOARCH=$ARCH \
+  go list -deps -f '{{if not .Standard}}{{.ImportPath}} {{.Dir}} {{.Module.Dir}}{{end}}' . \
+  |while read -r PKG PKGDIR MODDIR; do
+    # each folder from the package up to its module, because a license can
+    # be in a folder above the package, such as the license of regex-syntax
+    # in generate/internal/regexsyntax, above its packages ast and hir
+    while :; do
+      {
+        find "$PKGDIR" -maxdepth 1 -type f \( -name 'LICENSE*' -o -name 'COPYING*' -o -name 'NOTICE*' \)
+        if [ -d "$PKGDIR/licenses" ]; then
+          find "$PKGDIR/licenses" -type f
+        fi
+      } \
+        |while read -r FILE; do
+          REL=${FILE#"$PKGDIR"/}
+          mkdir -p "$LICENSES/$PKG/$(dirname "$REL")"
+          # cat, and not cp, because a file of the module cache is read
+          # only, and cp keeps its mode, so that a second copy cannot write
+          # it
+          cat "$FILE" > "$LICENSES/$PKG/$REL"
+        done
+      if [[ "$PKGDIR" == "$MODDIR" || "$PKG" != */* ]]; then
+        break
+      fi
+      PKGDIR=$(dirname "$PKGDIR") PKG=$(dirname "$PKG")
+    done
+  done
+
 # pack
 cp "$ROOT/LICENSE" "$DIR"
 case $EXT in
-  tar.bz2) $TAR -C "$DIR" -cjf "$OUT" "$(basename "$BIN")" LICENSE ;;
-  zip) zip "$OUT" -j "$BIN" "$DIR/LICENSE" ;;
+  tar.bz2) $TAR -C "$DIR" -cjf "$OUT" "$(basename "$BIN")" LICENSE licenses ;;
+  zip) (cd "$DIR" && zip -qr "$OUT" "$(basename "$BIN")" LICENSE licenses) ;;
 esac
 
 echo "PACKED:      $OUT ($(du -sh "$OUT" | awk '{print $1}'))"
 
 case $EXT in
-  tar.bz2) (set -x; $TAR -jvtf "$OUT") ;;
-  zip)     (set -x; unzip -l "$OUT") ;;
+  tar.bz2) (set -x; $TAR -jtf "$OUT" | head -20) ;;
+  zip)     (set -x; unzip -l "$OUT" | head -20) ;;
 esac
 
 (set -x;
-  sha256sum "$DIR"/*
+  sha256sum "$OUT"
 )
 
 popd &> /dev/null

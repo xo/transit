@@ -167,7 +167,7 @@ An open question is not a decision. It goes at the end of
 | [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
-| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152 and D157 |
+| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152, D157 and D166 |
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
 | [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
@@ -184,3 +184,4 @@ An open question is not a decision. It goes at the end of
 | [D163](D163-the-rest-of-the-mysql-grammar.md) | The rest of the MySQL grammar | Decided, amends D123 |
 | [D164](D164-the-rest-of-the-postgresql-grammars.md) | The rest of the PostgreSQL grammars | Decided, amends D122 |
 | [D165](D165-a-layer-parses-the-text-of-its-parent.md) | A layer parses the text of its parent | Decided, amends D111 and D153 |
+| [D166](D166-the-packages-of-the-command.md) | The packages of the command | Decided, amends D149 |

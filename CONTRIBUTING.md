@@ -104,3 +104,8 @@ To release every module at a version such as `v0.2.0`:
    `cmd/transit/go.mod` and `cmd/transit/go.sum`. Tag that commit
    `cmd/transit/v0.2.0`, push only that tag, and check out `main` again.
    No branch holds the commit, and CI does not run on a tag.
+7. Within 12 hours, the workflows `APT`, `RPM` and `Homebrew` publish the
+   release to apt.xoxo.sh, to rpm.xoxo.sh and to the tap xo/homebrew-xo
+   (D166). To publish it sooner, run each workflow by hand, as
+   `gh workflow run apt.yml` does. The workflow `Homebrew` needs the notes
+   of the release.
