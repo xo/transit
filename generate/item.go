@@ -3,6 +3,7 @@ package generate
 import (
 	"cmp"
 	"encoding/binary"
+	"hash/maphash"
 	"math"
 	"slices"
 	"strconv"
@@ -305,7 +306,8 @@ func (c itemContent) compare(other itemContent) int {
 
 // ParseItem is a match of one production of a grammar that is in progress.
 //
-// ParseItem is ParseItem.
+// ParseItem is ParseItem. Rust orders the fields to make the struct small,
+// and Go does not, so Keys is last. Then a ParseItem is 40 bytes, not 48.
 type ParseItem struct {
 	// VariableIndex is the index of the parent rule within the grammar.
 	VariableIndex uint32
@@ -313,8 +315,6 @@ type ParseItem struct {
 	StepIndex uint32
 	// ProdID is the id of the production being matched.
 	ProdID uint32
-	// Keys is the identity keys of the production, indexed by StepIndex.
-	Keys []DotKeys
 	// HasPrecedingInheritedFields is true when any of the already-matched
 	// children were hidden nodes and had fields. Ordinarily, a parse item's
 	// behavior is not affected by the symbols of its preceding children; it
@@ -329,6 +329,8 @@ type ParseItem struct {
 	// true, then the item's set of inherited fields may depend on the specific
 	// symbols of its preceding children.
 	HasPrecedingInheritedFields bool
+	// Keys is the identity keys of the production, indexed by StepIndex.
+	Keys []DotKeys
 }
 
 // LookaheadSetID is the id of a lookahead set in a LookaheadSetPool. The ids
@@ -978,20 +980,42 @@ func appendItemKey(buf []byte, item *ParseItem) []byte {
 	return binary.LittleEndian.AppendUint32(buf, k.Class)
 }
 
-// Key returns a string that is the same for two item sets exactly when they
-// are equal, for a map key. Two sets are equal when their entries are equal
-// in order: the items, the lookahead ids and the reserved word sets.
+// Hash returns the hash of the item set, with the seed of h. Two equal sets
+// have the same hash. Hash resets h first, so the caller can use one h for
+// many sets.
 //
-// Key stands in for the Hash and the Eq of ParseItemSet.
-func (s *ParseItemSet) Key() string {
-	buf := make([]byte, 0, 21*len(s.Entries))
+// Hash is the Hash of ParseItemSet.
+func (s *ParseItemSet) Hash(h *maphash.Hash) uint64 {
+	h.Reset()
+	var buf [21]byte
 	for i := range s.Entries {
 		entry := &s.Entries[i]
-		buf = appendItemKey(buf, &entry.Item)
-		buf = binary.LittleEndian.AppendUint32(buf, uint32(entry.Lookaheads))
-		buf = binary.LittleEndian.AppendUint32(buf, uint32(entry.FollowingReservedWordSet))
+		b := appendItemKey(buf[:0], &entry.Item)
+		b = binary.LittleEndian.AppendUint32(b, uint32(entry.Lookaheads))
+		b = binary.LittleEndian.AppendUint32(b, uint32(entry.FollowingReservedWordSet))
+		_, _ = h.Write(b)
 	}
-	return string(buf)
+	return h.Sum64()
+}
+
+// Equal reports whether two item sets are equal. Two sets are equal when
+// their entries are equal in order: the items, the lookahead ids and the
+// reserved word sets.
+//
+// Equal is the PartialEq of ParseItemSet.
+func (s *ParseItemSet) Equal(other *ParseItemSet) bool {
+	if len(s.Entries) != len(other.Entries) {
+		return false
+	}
+	for i := range s.Entries {
+		a, b := &s.Entries[i], &other.Entries[i]
+		if a.Lookaheads != b.Lookaheads ||
+			a.FollowingReservedWordSet != b.FollowingReservedWordSet ||
+			!a.Item.Equal(&b.Item) {
+			return false
+		}
+	}
+	return true
 }
 
 // Key returns a string that is the same for two cores exactly when they are

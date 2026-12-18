@@ -48,11 +48,12 @@ type Layer struct {
 	// Depth is 0 for the root layer, and one more than the depth of its
 	// parent for another layer.
 	Depth int
-	// Text is the text that the layer parses. It is the text of Layers,
-	// with the replacements of WithReplacer for this layer, and it has the
-	// same length and the same offsets. When nothing is replaced, it is the
-	// text of Layers, not a copy. Text is an API that upstream does not have
-	// (D28, D111).
+	// Text is the text that the layer parses. For the root layer, it is the
+	// text of Layers. For another layer, it is the Text of its parent layer,
+	// with the replacements of WithReplacer for this layer. It has the
+	// length and the offsets of the text of Layers. When nothing is replaced
+	// in this layer or in a layer that holds it, it is the text of Layers,
+	// not a copy. Text is an API that upstream does not have (D28, D111).
 	Text []byte
 }
 
@@ -206,7 +207,7 @@ func (c *Config) layers(ctx context.Context, b *builder, opts []Option) ([]Layer
 		}
 		ranges, tree = o.tree.IncludedRanges(), o.tree.Copy()
 	}
-	layers, err := b.newLayer(ctx, "", false, c, c.languageName, 0, nil, ranges, tree)
+	layers, err := b.newLayer(ctx, "", false, c, c.languageName, 0, nil, b.src, ranges, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -283,7 +284,9 @@ type queuedLayer struct {
 	name   string
 	depth  int
 	parent *transit.Tree
-	ranges []transit.Range
+	// parentText is the Text of the layer that holds this one.
+	parentText []byte
+	ranges     []transit.Range
 }
 
 // combinedInjection is the language name, the content nodes and the
@@ -298,9 +301,9 @@ type combinedInjection struct {
 
 // newLayer parses a layer of config over ranges, and the layers of its
 // combined injections, and returns them in that order. parentName is the
-// name that injection.parent gives, when hasParentName is true. parent is
-// the tree of the layer that holds the new layer, or nil for the root
-// layer.
+// name that injection.parent gives, when hasParentName is true. parent and
+// parentText are the tree and the Text of the layer that holds the new
+// layer, or nil and the text of Layers for the root layer.
 //
 // In the event that the new layer contains "combined injections"
 // (injections where multiple disjoint ranges are parsed as one syntax tree),
@@ -317,6 +320,7 @@ func (b *builder) newLayer(
 	name string,
 	depth int,
 	parent *transit.Tree,
+	parentText []byte,
 	ranges []transit.Range,
 	tree *transit.Tree,
 ) ([]Layer, error) {
@@ -327,7 +331,7 @@ func (b *builder) newLayer(
 		tree = nil
 		if layerTree == nil {
 			var err error
-			layerTree, text, err = b.parse(ctx, config, name, parent, ranges)
+			layerTree, text, err = b.parse(ctx, config, name, parent, parentText, ranges)
 			if err != nil {
 				return nil, err
 			}
@@ -360,7 +364,7 @@ func (b *builder) newLayer(
 					}
 					injectionRanges := intersectRanges(ranges, entry.contentNodes, entry.includeChildren)
 					if len(injectionRanges) != 0 {
-						queue = append(queue, queuedLayer{nextConfig, entry.languageName, depth + 1, tree, injectionRanges})
+						queue = append(queue, queuedLayer{nextConfig, entry.languageName, depth + 1, tree, text, injectionRanges})
 					}
 				}
 			}
@@ -381,7 +385,7 @@ func (b *builder) newLayer(
 
 		next := queue[0]
 		queue = queue[1:]
-		config, name, depth, parent, ranges = next.config, next.name, next.depth, next.parent, next.ranges
+		config, name, depth, parent, parentText, ranges = next.config, next.name, next.depth, next.parent, next.parentText, next.ranges
 	}
 	return result, nil
 }
@@ -429,7 +433,7 @@ func (b *builder) injections(ctx context.Context, parentName string, layer Layer
 		if len(ranges) == 0 {
 			continue
 		}
-		layers, err := b.newLayer(ctx, parentName, true, nextConfig, inj.languageName, layer.Depth+1, layer.Tree, ranges, nil)
+		layers, err := b.newLayer(ctx, parentName, true, nextConfig, inj.languageName, layer.Depth+1, layer.Tree, layer.Text, ranges, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -444,7 +448,8 @@ func (b *builder) injections(ctx context.Context, parentName string, layer Layer
 // parse parses the parts of the text in ranges with the language of config,
 // and returns the tree and the text that it parsed. It returns a nil tree if
 // the parser rejects the ranges. name and parent are the name and the parent
-// tree of the layer, for WithReplacer.
+// tree of the layer, for WithReplacer. parentText is the Text of the parent
+// layer, which the layer parses with the replacements of WithReplacer.
 //
 // parse is HighlightIterLayer::parse.
 func (b *builder) parse(
@@ -452,6 +457,7 @@ func (b *builder) parse(
 	config *Config,
 	name string,
 	parent *transit.Tree,
+	parentText []byte,
 	ranges []transit.Range,
 ) (*transit.Tree, []byte, error) {
 	if err := b.p.SetIncludedRanges(ranges); err != nil {
@@ -460,12 +466,12 @@ func (b *builder) parse(
 	if err := b.p.SetLanguage(config.language); err != nil {
 		return nil, nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
 	}
-	text, replaced, err := b.replaced(name, parent, ranges)
+	text, err := b.replaced(name, parent, parentText, ranges)
 	if err != nil {
 		return nil, nil, err
 	}
 	var tree *transit.Tree
-	if b.in != nil && !replaced {
+	if b.in != nil && b.isSource(text) {
 		// The parse reads the chunks, as the read of upstream does.
 		tree, err = b.p.ParseInput(ctx, b.in, transit.EncodingUTF8, nil)
 	} else {
@@ -475,6 +481,12 @@ func (b *builder) parse(
 		return nil, nil, fmt.Errorf("parsing the layer of %s: %w", config.languageName, err)
 	}
 	return tree, text, nil
+}
+
+// isSource reports whether text is the text of Layers, and not a copy with
+// replacements.
+func (b *builder) isSource(text []byte) bool {
+	return len(text) == 0 || &text[0] == &b.src[0]
 }
 
 // intersectRanges computes the ranges that should be included when parsing

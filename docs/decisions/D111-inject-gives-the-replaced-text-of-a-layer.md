@@ -1,6 +1,6 @@
 # D111. inject gives the replaced text of a layer
 
-Status: Decided.
+Status: Decided, amended by D165.
 
 To complete in a SQL statement, usql runs `StatesAt` with the grammar of the
 dialect on the text of the statement, with the same placeholders that

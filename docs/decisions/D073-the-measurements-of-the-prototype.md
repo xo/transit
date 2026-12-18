@@ -1,6 +1,6 @@
 # D73. The measurements of the prototype of phase 3
 
-Status: Decided.
+Status: Decided, amended by D161.
 
 The maintainer decided on 2026-09-30 that this decision records the measurements
 of the prototype of D47. The prototype is not kept (D47). It was a scratch

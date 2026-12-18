@@ -86,3 +86,37 @@ func TestPackageQueryPath(t *testing.T) {
 		}
 	}
 }
+
+// TestIncludePathInQueryError makes sure that the error of a query that
+// joins two files names the file that holds the error, with the row in that
+// file, as upstream writes it. The column stays the same, as upstream.
+func TestIncludePathInQueryError(t *testing.T) {
+	first := "(a) @a\n(b) @b\n"
+	second := "(c) @c\n\n(? ) @d\n"
+	source := first + second
+	ranges := []pathRange{
+		{path: "queries/first.scm", start: 0, end: len(first)},
+		{path: "../other/queries/second.scm", start: len(first), end: len(source)},
+	}
+	// the section of the highlights starts after 10 bytes of injections
+	const startOffset = 10
+	offset := startOffset + len(first) + len("(c) @c\n\n(")
+	err := includePathInQueryError(transit.QueryError{
+		Offset:  offset,
+		Row:     4,
+		Column:  1,
+		Kind:    transit.QueryErrorNodeType,
+		Message: "\"?\"",
+	}, ranges, source, startOffset)
+	want := "Error in query file ../other/queries/second.scm:\nQuery error at 3:2. Invalid node type \"?\""
+	if err.Error() != want {
+		t.Errorf("got the error %q, want %q", err, want)
+	}
+	var queryErr *transit.QueryError
+	if !errors.As(err, &queryErr) {
+		t.Fatalf("the error %v is not a QueryError", err)
+	}
+	if want := len("(c) @c\n\n("); queryErr.Offset != want {
+		t.Errorf("got the offset %d, want %d", queryErr.Offset, want)
+	}
+}

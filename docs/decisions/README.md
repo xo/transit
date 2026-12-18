@@ -91,14 +91,14 @@ An open question is not a decision. It goes at the end of
 | [D70](D070-statesat-stops-before-the-first-token-after-the-offset.md) | StatesAt stops before the first token that ends after the offset | Decided |
 | [D71](D071-inject-takes-utf-8-and-a-rust-oracle-tests-it.md) | The package inject takes UTF-8, and a Rust oracle tests it | Decided |
 | [D72](D072-the-api-of-inject-gives-every-layer-at-once.md) | The API of inject gives every layer at once | Decided, amended by D153 and D156 |
-| [D73](D073-the-measurements-of-the-prototype.md) | The measurements of the prototype of phase 3 | Decided |
+| [D73](D073-the-measurements-of-the-prototype.md) | The measurements of the prototype of phase 3 | Decided, amended by D161 |
 | [D74](D074-the-go-backend-writes-literal-tables-and-a-lexer-as-data.md) | The Go backend writes literal tables and a lexer as data | Decided, amended by D121 |
 | [D75](D075-phase-4-starts-before-the-review-of-api-md.md) | Phase 4 starts before the review of API.md | Decided |
 | [D76](D076-nodetype-holds-node-types-json.md) | NodeType holds node-types.json | Decided |
 | [D77](D077-the-rules-of-a-generated-grammar-package.md) | The rules of a generated grammar package | Decided, amended by D82 |
 | [D78](D078-a-large-character-set-of-surrogates-is-an-error.md) | A large character set of surrogates is an error | Decided |
 | [D79](D079-the-tests-of-a-grammar-module.md) | The tests of a grammar module | Decided, amended by D80, D83 and D88 |
-| [D80](D080-the-highlight-test-follows-the-upstream-highlighter.md) | The highlight test follows the upstream highlighter | Decided, amends D79, amended by D84 |
+| [D80](D080-the-highlight-test-follows-the-upstream-highlighter.md) | The highlight test follows the upstream highlighter | Decided, amends D79, amended by D84 and D160 |
 | [D81](D081-the-ruby-scanner-checks-the-room-of-its-state.md) | The ruby scanner checks the room of its state | Decided |
 | [D82](D082-keywords-leaves-out-hidden-tokens.md) | Keywords leaves out hidden tokens | Decided, amends D77 |
 | [D83](D083-a-corpus-case-runs-in-the-package-of-its-grammar.md) | A corpus case runs in the package of its grammar | Decided, amends D79 |
@@ -129,7 +129,7 @@ An open question is not a decision. It goes at the end of
 | [D108](D108-the-usql-grammar-is-one-language-that-takes-options.md) | The usql grammar is one language that takes options | Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140 and D142 |
 | [D109](D109-the-grammar-modules-fit-a-runner-of-ci.md) | The grammar modules fit a runner of CI | Decided |
 | [D110](D110-no-grammar-for-bigquery-or-spanner.md) | No grammar for bigquery or spanner | Decided, amends D107 |
-| [D111](D111-inject-gives-the-replaced-text-of-a-layer.md) | inject gives the replaced text of a layer | Decided |
+| [D111](D111-inject-gives-the-replaced-text-of-a-layer.md) | inject gives the replaced text of a layer | Decided, amended by D165 |
 | [D112](D112-the-usql-grammar-can-keep-a-block-in-one-statement.md) | The usql grammar can keep a block in one statement | Decided, amends D108, amended by D128 and D130 |
 | [D113](D113-xo-writes-the-highlight-queries-that-upstream-lacks.md) | xo writes the highlight queries that upstream lacks | Decided, amended by D151 and D155 |
 | [D114](D114-usql-language-has-the-options-of-postgres.md) | usql.Language has the options of PostgreSQL | Decided, amends D108 |
@@ -140,8 +140,8 @@ An open question is not a decision. It goes at the end of
 | [D119](D119-the-go-api-gets-the-forms-that-upstream-tests-need.md) | The Go API gets the forms that the upstream tests need | Decided, amends D103 |
 | [D120](D120-transit-does-not-report-the-nul-byte-fault.md) | transit does not report the NUL byte fault upstream | Decided |
 | [D121](D121-the-go-backend-can-change-the-form-of-its-tables.md) | The Go backend can change the form of its tables | Decided, amends D74, amended by D154 |
-| [D122](D122-xo-writes-the-postgresql-grammars.md) | xo writes the PostgreSQL grammars | Decided, amends D106 |
-| [D123](D123-the-mysql-grammar-tunes-its-identifier-rules.md) | The MySQL grammar tunes its identifier rules | Decided |
+| [D122](D122-xo-writes-the-postgresql-grammars.md) | xo writes the PostgreSQL grammars | Decided, amends D106, amended by D164 |
+| [D123](D123-the-mysql-grammar-tunes-its-identifier-rules.md) | The MySQL grammar tunes its identifier rules | Decided, amended by D163 |
 | [D124](D124-xo-writes-the-oracle-and-sql-server-grammars.md) | xo writes the Oracle and SQL Server grammars | Decided, amends D106, amended by D125 and D155 |
 | [D125](D125-the-oracle-grammar-has-no-fixed-size-budget.md) | The Oracle grammar has no fixed size budget | Decided, amends D124, amended by D155 |
 | [D126](D126-xo-writes-the-sqlite-and-duckdb-grammars.md) | xo writes the SQLite and DuckDB grammars | Decided, amends D106 |
@@ -171,10 +171,16 @@ An open question is not a decision. It goes at the end of
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
 | [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
-| [D153](D153-the-sql-grammars-inject-embedded-code.md) | The SQL grammars inject embedded code | Decided, amends D72 |
+| [D153](D153-the-sql-grammars-inject-embedded-code.md) | The SQL grammars inject embedded code | Decided, amends D72, amended by D165 |
 | [D154](D154-the-go-backend-compresses-its-tables.md) | The Go backend compresses its tables | Decided, amends D121 |
 | [D155](D155-xo-writes-small-grammars-for-five-languages-of-usql.md) | xo writes small grammars for five languages of usql | Decided, amends D21, D23, D106, D107, D113, D124 and D125 |
 | [D156](D156-inject-ports-two-features-of-the-highlighter.md) | inject ports two features of the highlighter | Decided, amends D72 |
 | [D157](D157-the-small-grammars-of-tier-1.md) | The small grammars of tier 1 | Decided, amends D145 and D149 |
 | [D158](D158-the-small-grammars-of-tier-2.md) | The small grammars of tier 2 | Decided |
 | [D159](D159-the-small-grammars-of-tier-3.md) | The small grammars of tier 3 | Decided |
+| [D160](D160-the-highlight-test-and-the-upstream-tool.md) | The highlight test and the upstream tool | Decided, amends D80 |
+| [D161](D161-the-memory-of-the-generator.md) | The memory of the generator | Decided, amends D73 |
+| [D162](D162-the-decoders-and-the-trees-at-abi-14.md) | The decoders and the trees at ABI 14 | Decided |
+| [D163](D163-the-rest-of-the-mysql-grammar.md) | The rest of the MySQL grammar | Decided, amends D123 |
+| [D164](D164-the-rest-of-the-postgresql-grammars.md) | The rest of the PostgreSQL grammars | Decided, amends D122 |
+| [D165](D165-a-layer-parses-the-text-of-its-parent.md) | A layer parses the text of its parent | Decided, amends D111 and D153 |

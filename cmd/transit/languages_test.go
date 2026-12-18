@@ -372,6 +372,36 @@ func TestShellInterpolation(t *testing.T) {
 	}
 }
 
+// TestQuotedBody makes sure that the body of a DO block in single quotes,
+// in which each quote is doubled, gets the colors of PL/pgSQL. The replacer
+// of the package postgres makes the quotes single. Without it, the word it of
+// the string is a name.
+func TestQuotedBody(t *testing.T) {
+	t.Parallel()
+	l, _ := findLanguage("postgres")
+	src := "DO 'BEGIN RAISE NOTICE ''it''''s %'', now(); END';\n"
+	names, _, err := newHighlighter().highlight(context.Background(), l, []byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		text string
+		want string
+	}{
+		{"BEGIN", "keyword"},
+		{"RAISE", "keyword"},
+		{"it", "string"},
+		{"s %", "string"},
+		{"now", "function.call"},
+		{"END", "keyword"},
+	} {
+		i := strings.Index(src, test.text)
+		if got := names[i].capture; got != test.want {
+			t.Errorf("%q at byte %d is %q, want %q", test.text, i, got, test.want)
+		}
+	}
+}
+
 // TestFenceWords makes sure that the fence words of Markdown find the
 // language of the small grammar, through an alias or through the package
 // fence (D146).

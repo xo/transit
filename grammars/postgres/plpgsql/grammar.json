@@ -2927,29 +2927,8 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "FIELD",
-                      "name": "count",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "-"
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "number"
-                          }
-                        ]
-                      }
+                      "type": "SYMBOL",
+                      "name": "_count"
                     },
                     {
                       "type": "ALIAS",
@@ -2988,34 +2967,13 @@
       "type": "FIELD",
       "name": "count",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "-"
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
-              },
-              {
-                "type": "SYMBOL",
-                "name": "number"
-              }
-            ]
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_name"
-          }
-        ]
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_sql_count"
+        },
+        "named": true,
+        "value": "sql_expression"
       }
     },
     "close_statement": {
@@ -3611,6 +3569,10 @@
     {
       "type": "SYMBOL",
       "name": "_sql_subscript"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_sql_count"
     },
     {
       "type": "SYMBOL",

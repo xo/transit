@@ -1,6 +1,6 @@
 # D122. xo writes the PostgreSQL grammars
 
-Status: Decided, amends D106.
+Status: Decided, amends D106, amended by D164.
 
 The grammar `gmr/tree-sitter-postgres` is made from the Bison grammar of
 PostgreSQL. It keeps the keyword classes of that grammar, so 5,401 of its

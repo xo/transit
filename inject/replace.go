@@ -10,7 +10,9 @@ import (
 // options are an API that upstream does not have (D28), except WithTree,
 // which ports a parameter of upstream (D156). WithReplacer replaces the text
 // of nodes before a layer is parsed, so that a variable of the input of usql
-// reaches the SQL grammar as a placeholder of the same length (D101).
+// reaches the SQL grammar as a placeholder of the same length (D101), and
+// so that the body of a function of PostgreSQL in single quotes reaches
+// plpgsql with its quotes made single.
 
 // Option changes what Layers does.
 type Option func(*options)
@@ -41,57 +43,69 @@ func WithTree(tree *transit.Tree) Option {
 
 // Replacer gives the text that takes the place of the node n of a parent
 // layer in the text of the injected layer of the language name, and true.
-// It returns false for a node whose text stays. src is the whole text. The
-// text must have as many bytes as the node, so that every offset of the
-// layer stays the same.
+// It returns false for a node whose text stays. src is the Text of the
+// parent layer, which has the offsets of the text of Layers. The text must
+// have as many bytes as the node, so that every offset of the layer stays
+// the same.
 type Replacer func(name string, n transit.Node, src []byte) ([]byte, bool)
 
 // WithReplacer makes Layers ask r about the nodes of the parent layer that
 // an injected layer holds, before it parses that layer. Layers walks the
 // named and anonymous nodes of the parent tree inside the ranges of the
-// layer, from the root down. When r gives a text for a node, the layer
-// parses that text in place of the text of the node, and Layers does not
-// ask r about the children of the node. The root layer has no parent, so
-// its text stays. The text of the other layers, and the text that the
-// injection queries match, stay the text of src.
+// layer, from the root down. It asks r about each node that the ranges hold
+// whole, and about each leaf node that the ranges hold in part, such as a
+// string whose quotes are outside the ranges. When r gives a text for a
+// node, the layer parses that text in place of the part of the node inside
+// its ranges, and Layers does not ask r about the children of the node.
+//
+// The root layer has no parent, so its text stays. An injected layer starts
+// from the Text of its parent layer, so a replacement in a layer reaches the
+// layers inside it. The injection queries match the text of Layers, not the
+// Text of a layer.
 func WithReplacer(r Replacer) Option {
 	return func(o *options) { o.replacer = r }
 }
 
 // replaced returns the text that the layer of the language name over ranges
-// parses: src, with the replacements of the replacer for the nodes of
-// parent that the ranges hold. It returns src and false when nothing is
-// replaced, and a copy of src and true when something is. A replacement
-// whose length is not the length of its node is an error.
-func (b *builder) replaced(name string, parent *transit.Tree, ranges []transit.Range) ([]byte, bool, error) {
+// parses: parentText, the Text of the parent layer, with the replacements
+// of the replacer for the nodes of parent that the ranges hold. Only the
+// bytes inside the ranges change. It returns parentText when nothing is
+// replaced, and a copy of it when something is. A replacement whose length
+// is not the length of its node is an error.
+func (b *builder) replaced(name string, parent *transit.Tree, parentText []byte, ranges []transit.Range) ([]byte, error) {
 	if b.replacer == nil || parent == nil {
-		return b.src, false, nil
+		return parentText, nil
 	}
-	text, copied := b.src, false
+	text, copied := parentText, false
 	c := parent.Walk()
 	for {
 		n := c.Node()
 		inside, overlaps := within(n, ranges)
 		replacement, ok := []byte(nil), false
-		if inside {
-			replacement, ok = b.replacer(name, n, b.src)
+		if inside || overlaps && n.ChildCount() == 0 {
+			replacement, ok = b.replacer(name, n, parentText)
 		}
 		if ok {
 			if len(replacement) != n.EndByte()-n.StartByte() {
-				return nil, false, fmt.Errorf("replacing the node %s at byte %d in the layer of %s: the text has %d bytes, and the node has %d",
+				return nil, fmt.Errorf("replacing the node %s at byte %d in the layer of %s: the text has %d bytes, and the node has %d",
 					n.Kind(), n.StartByte(), name, len(replacement), n.EndByte()-n.StartByte())
 			}
 			if !copied {
-				text, copied = append([]byte(nil), b.src...), true
+				text, copied = append([]byte(nil), parentText...), true
 			}
-			copy(text[n.StartByte():], replacement)
+			for _, r := range ranges {
+				start, end := max(n.StartByte(), r.StartByte), min(n.EndByte(), r.EndByte)
+				if start < end {
+					copy(text[start:end], replacement[start-n.StartByte():end-n.StartByte()])
+				}
+			}
 		}
 		if !ok && overlaps && c.GotoFirstChild() {
 			continue
 		}
 		for !c.GotoNextSibling() {
 			if !c.GotoParent() {
-				return text, copied, nil
+				return text, nil
 			}
 		}
 	}

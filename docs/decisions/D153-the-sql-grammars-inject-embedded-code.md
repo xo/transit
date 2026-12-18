@@ -1,6 +1,6 @@
 # D153. The SQL grammars inject embedded code
 
-Status: Decided, amends D72.
+Status: Decided, amends D72, amended by D165.
 
 A SQL grammar that xo writes holds code in another language, or SQL, in a
 string: the body of a function in PL/Python or JavaScript, a body in single

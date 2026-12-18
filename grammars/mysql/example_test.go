@@ -50,6 +50,6 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 	}
 	// Output:
 	// (source_file (set_statement (identifier) (identifier)))
-	// patterns in queries/highlights.scm: 44
+	// patterns in queries/highlights.scm: 45
 	// patterns in queries/injections.scm: 3
 }

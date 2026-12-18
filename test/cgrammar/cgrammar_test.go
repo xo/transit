@@ -121,8 +121,15 @@ func grammarDirs(cache string, f fixture) (string, string) {
 // skips the test when the grammar is not in the cache.
 func loadFixture(t *testing.T, cache string, f fixture) (*Grammar, []Example) {
 	t.Helper()
+	return loadFixtureMode(t, cache, f, testBuild)
+}
+
+// loadFixtureMode is loadFixture with the build mode. It fails the test
+// when the ABI version of the grammar is not the ABI version of mode.
+func loadFixtureMode(t *testing.T, cache string, f fixture, mode buildMode) (*Grammar, []Example) {
+	t.Helper()
 	dir, corpusDir := grammarDirs(cache, f)
-	so, err := BuildGrammar(context.Background(), dir, cache)
+	so, err := buildGrammar(context.Background(), dir, cache, nil, mode)
 	if errors.Is(err, ErrMissing) {
 		t.Skipf("skipping: %v", err)
 	}
@@ -132,6 +139,9 @@ func loadFixture(t *testing.T, cache string, f fixture) (*Grammar, []Example) {
 	g, err := Load(so, f.Name)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if mode.abi != 0 && g.Language.ABIVersion() != mode.abi {
+		t.Fatalf("the grammar has ABI version %d, want %d", g.Language.ABIVersion(), mode.abi)
 	}
 	examples, err := ReadCorpus(corpusDir)
 	if err != nil {
@@ -175,11 +185,27 @@ func goParse(p *transit.Parser, src []byte) (tree *transit.Tree, err error) {
 // 3 in docs/PLAN.md.
 func TestFixtureTreesMatchC(t *testing.T) {
 	t.Parallel()
+	compareFixtureTrees(t, testBuild)
+}
+
+// TestFixtureTreesMatchCABI14 is TestFixtureTreesMatchC with each fixture
+// grammar at ABI 14. The parser.c of a grammar at ABI 14 has the lex modes
+// of TSLexMode, and it has no reserved words, no supertypes, no name and no
+// metadata, so the runtime reads it in another way.
+func TestFixtureTreesMatchCABI14(t *testing.T) {
+	t.Parallel()
+	compareFixtureTrees(t, abi14Build)
+}
+
+// compareFixtureTrees runs TestFixtureTreesMatchC with the grammars of the
+// build mode.
+func compareFixtureTrees(t *testing.T, mode buildMode) {
+	t.Helper()
 	root, cache := setup(t)
 	for _, f := range fixtures(t, root) {
 		t.Run(f.Name, func(t *testing.T) {
 			t.Parallel()
-			g, examples := loadFixture(t, cache, f)
+			g, examples := loadFixtureMode(t, cache, f, mode)
 			examples = append(examples, errorCorpus(t, root, f.Name)...)
 			p := transit.NewParser()
 			if err := p.SetLanguage(g.Language); err != nil {
@@ -314,11 +340,25 @@ func edit(src []byte, start, oldEnd int, insert []byte) (transit.InputEdit, []by
 // the changed ranges after each step.
 func TestFixtureEditsMatchC(t *testing.T) {
 	t.Parallel()
+	compareFixtureEdits(t, testBuild)
+}
+
+// TestFixtureEditsMatchCABI14 is TestFixtureEditsMatchC with each fixture
+// grammar at ABI 14.
+func TestFixtureEditsMatchCABI14(t *testing.T) {
+	t.Parallel()
+	compareFixtureEdits(t, abi14Build)
+}
+
+// compareFixtureEdits runs TestFixtureEditsMatchC with the grammars of the
+// build mode.
+func compareFixtureEdits(t *testing.T, mode buildMode) {
+	t.Helper()
 	root, cache := setup(t)
 	for _, f := range fixtures(t, root) {
 		t.Run(f.Name, func(t *testing.T) {
 			t.Parallel()
-			g, examples := loadFixture(t, cache, f)
+			g, examples := loadFixtureMode(t, cache, f, mode)
 			examples = append(examples, errorCorpus(t, root, f.Name)...)
 			failures := 0
 			for _, e := range examples {

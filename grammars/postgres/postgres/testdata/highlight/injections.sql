@@ -17,3 +17,6 @@ DO LANGUAGE plpgsql $body$ BEGIN PERFORM 1; END $body$;
 --                               ^ keyword
 CREATE FUNCTION h() RETURNS int AS $$ BEGIN END $$ LANGUAGE perl;
 --                                    ^ string
+DO $$ BEGIN IF lower(a) = 'x' THEN NULL; END IF; END $$;
+--             ^ function.call
+--                        ^ string

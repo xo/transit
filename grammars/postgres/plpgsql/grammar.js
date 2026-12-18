@@ -106,6 +106,7 @@ module.exports = grammar({
     $._sql_list_loop,
     $._sql_argument,
     $._sql_subscript,
+    $._sql_count,
     $._dollar_quoted_string,
     $._error_sentinel,
   ],
@@ -464,10 +465,10 @@ module.exports = grammar({
       ';',
     ),
 
-    // The direction of FETCH and MOVE. The grammar takes a number or a
-    // variable as a count, where PostgreSQL takes an expression. After
-    // FORWARD and BACKWARD, it takes only a number, because a name there
-    // can also be the cursor.
+    // The direction of FETCH and MOVE. A count is an expression, which ends
+    // at FROM or IN, as in PostgreSQL. The scanner reads a count only when
+    // FROM or IN ends it, so a name with no FROM or IN after it is the
+    // cursor.
     direction: $ => choice(
       kw('NEXT'),
       kw('PRIOR'),
@@ -476,13 +477,13 @@ module.exports = grammar({
       seq(choice(kw('ABSOLUTE'), kw('RELATIVE')), $._count),
       seq(
         choice(kw('FORWARD'), kw('BACKWARD')),
-        optional(choice(field('count', seq(optional('-'), $.number)), kw('ALL'))),
+        optional(choice($._count, kw('ALL'))),
       ),
       $._count,
       kw('ALL'),
     ),
 
-    _count: $ => field('count', choice(seq(optional('-'), $.number), $._name)),
+    _count: $ => field('count', alias($._sql_count, $.sql_expression)),
 
     close_statement: $ => seq(kw('CLOSE'), field('cursor', $._name), ';'),
 

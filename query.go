@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/xo/transit/internal/abi"
+	"github.com/xo/transit/internal/decode"
 )
 
 // This file ports lib/src/query.c, and the types of
@@ -585,7 +586,7 @@ const (
 func (s *stream) advance() bool {
 	s.input += uint32(s.nextSize)
 	if s.input < uint32(len(s.source)) {
-		size, next := decodeUTF8(s.source[s.input:])
+		size, next := decode.UTF8(s.source[s.input:])
 		s.next = next
 		if size > 0 {
 			s.nextSize = uint8(size)

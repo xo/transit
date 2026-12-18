@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/xo/transit"
 	"github.com/xo/transit/inject"
@@ -81,6 +82,27 @@ func (h *highlighter) compile(l *language) (*compiled, error) {
 	return c, c.err
 }
 
+// replacers gives the replacer of each grammar of a language that has one.
+var replacers = sync.OnceValue(func() map[*transit.Language]inject.Replacer {
+	m := map[*transit.Language]inject.Replacer{}
+	for _, l := range languages {
+		if l.replacer != nil {
+			m[l.grammar()] = l.replacer
+		}
+	}
+	return m
+})
+
+// replace is the replacer of every layer. It gives a node to the replacer
+// of the grammar of the node, and it returns false for a grammar that has
+// no replacer.
+func replace(name string, n transit.Node, src []byte) ([]byte, bool) {
+	if r, ok := replacers()[n.Language()]; ok {
+		return r(name, n, src)
+	}
+	return nil, false
+}
+
 // highlight returns the capture name of each byte of src in the language
 // l, or "" for a byte that no capture names, and whether each byte is in an
 // ERROR or a MISSING node of the tree of l. An injected language that the
@@ -105,8 +127,9 @@ func (h *highlighter) highlight(ctx context.Context, l *language, src []byte) ([
 		return c.config, true
 	}
 	// WithOffset reads #offset!, which trims the quotes of a string that an
-	// injection query gives to another language (D153)
-	layers, err := root.config.Layers(ctx, h.parser, src, lookup, inject.WithOffset())
+	// injection query gives to another language (D153), and the replacer
+	// makes single the doubled quotes in such a string of postgres
+	layers, err := root.config.Layers(ctx, h.parser, src, lookup, inject.WithOffset(), inject.WithReplacer(replace))
 	if err != nil {
 		return nil, nil, fmt.Errorf("parsing the %s text: %w", l.name, err)
 	}

@@ -481,6 +481,81 @@ SELECT EXTRACT(YEAR FROM d), d + INTERVAL 1 DAY, DATE_ADD(d, INTERVAL '1:30' HOU
             (interval_unit)))))))
 
 ================================================================================
+Interval with an operator
+================================================================================
+
+SELECT d + INTERVAL n + 1 DAY, INTERVAL -1 DAY + d, INTERVAL a * 2 HOUR_MINUTE;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (binary_expression
+        (column_reference
+          (identifier))
+        (interval_expression
+          (binary_expression
+            (column_reference
+              (identifier))
+            (number))
+          (interval_unit)))
+      (binary_expression
+        (interval_expression
+          (unary_expression
+            (number))
+          (interval_unit))
+        (column_reference
+          (identifier)))
+      (interval_expression
+        (binary_expression
+          (column_reference
+            (identifier))
+          (number))
+        (interval_unit)))))
+
+================================================================================
+Reserved interval units
+================================================================================
+
+SELECT t.day_hour, `year_month`, INTERVAL '1 2' DAY_HOUR, year, YEAR(d) FROM t;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (column_reference
+        (identifier)
+        (identifier))
+      (column_reference
+        (identifier))
+      (interval_expression
+        (string)
+        (interval_unit))
+      (column_reference
+        (identifier))
+      (function_call
+        (identifier)
+        (arguments
+          (column_reference
+            (identifier))))
+      (from_clause
+        (table_reference
+          (identifier))))))
+
+================================================================================
+A reserved interval unit as a name
+:error
+================================================================================
+
+SELECT day_hour FROM t;
+
+---
+
+(source_file)
+
+================================================================================
 Trim, substring and position
 ================================================================================
 
@@ -638,6 +713,41 @@ SELECT 3 MEMBER OF ('[1, 2, 3]');
           (string))))))
 
 ================================================================================
+Sounds like and member of after an operator
+================================================================================
+
+SELECT a AND b SOUNDS LIKE c, a OR b MEMBER OF ('[1]'), sounds, member FROM t;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (binary_expression
+        (column_reference
+          (identifier))
+        (like_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (binary_expression
+        (column_reference
+          (identifier))
+        (binary_expression
+          (column_reference
+            (identifier))
+          (parenthesized_expression
+            (string))))
+      (column_reference
+        (identifier))
+      (column_reference
+        (identifier))
+      (from_clause
+        (table_reference
+          (identifier))))))
+
+================================================================================
 Match against
 ================================================================================
 
@@ -659,6 +769,41 @@ SELECT * FROM docs WHERE MATCH (title, body) AGAINST ('tree' IN BOOLEAN MODE);
           (column_reference
             (identifier))
           (string))))))
+
+================================================================================
+Match against an expression with an operator
+================================================================================
+
+SELECT MATCH (a) AGAINST (x || y), MATCH (a, b) AGAINST (CONCAT(x, y) IN BOOLEAN MODE) FROM t;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (match_expression
+        (column_reference
+          (identifier))
+        (binary_expression
+          (column_reference
+            (identifier))
+          (column_reference
+            (identifier))))
+      (match_expression
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier))
+        (function_call
+          (identifier)
+          (arguments
+            (column_reference
+              (identifier))
+            (column_reference
+              (identifier)))))
+      (from_clause
+        (table_reference
+          (identifier))))))
 
 ================================================================================
 Row constructors

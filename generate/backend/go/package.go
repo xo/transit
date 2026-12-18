@@ -34,6 +34,10 @@ type Options struct {
 	Corpus bool
 	// Highlight is true when the folder holds testdata/highlight.
 	Highlight bool
+	// Replacer is true when the folder holds replacer.go, which a person
+	// writes. It defines Replacer, a replacer of the package inject for the
+	// layers that the grammar holds, which the highlight test uses.
+	Replacer bool
 	// Others holds the other grammar packages of the module that the
 	// highlight test can inject: each grammar of tree-sitter.json with an
 	// injection-regex (D80).
@@ -69,6 +73,13 @@ func ReadOptions(dir string) (Options, error) {
 		case !errors.Is(err, fs.ErrNotExist):
 			return opts, fmt.Errorf("finding testdata/%s in %s: %w", f.name, dir, err)
 		}
+	}
+	info, err := os.Stat(filepath.Join(dir, "replacer.go"))
+	switch {
+	case err == nil:
+		opts.Replacer = info.Mode().IsRegular()
+	case !errors.Is(err, fs.ErrNotExist):
+		return opts, fmt.Errorf("finding replacer.go in %s: %w", dir, err)
 	}
 	return opts, nil
 }
@@ -289,7 +300,8 @@ func PackageInDirectory(dir, outDir string, abiVersion int, generateParser bool,
 // docs/GRAMMAR.md, which call the package internal/grammartest. The corpus
 // test and the highlight test are there only when the package has a
 // corpus and a folder of highlight tests. The highlight test gives each
-// grammar of opts.Others. The file holds no other data of the grammar, so
+// grammar of opts.Others, and it gives the function Replacer of the package
+// when opts.Replacer is true. The file holds no other data of the grammar, so
 // it is the same in and outside a checkout of transit (D88).
 func Tests(pkg string, opts Options) string {
 	var b strings.Builder
@@ -333,10 +345,14 @@ func TestQueries(t *testing.T) {
 func TestHighlight(t *testing.T) {
 	t.Parallel()
 `)
+		call := "\tgrammartest.Highlight(t, Language(), Queries, \"testdata/highlight\""
+		if opts.Replacer {
+			call = "\tgrammartest.HighlightReplacer(t, Language(), Queries, \"testdata/highlight\", Replacer"
+		}
 		if len(opts.Others) == 0 {
-			b.WriteString("\tgrammartest.Highlight(t, Language(), Queries, \"testdata/highlight\")\n")
+			b.WriteString(call + ")\n")
 		} else {
-			b.WriteString("\tgrammartest.Highlight(t, Language(), Queries, \"testdata/highlight\",\n")
+			b.WriteString(call + ",\n")
 			for _, o := range opts.Others {
 				b.WriteString("\t\tgrammartest.Grammar{Language: " + o.Package + ".Language(), Queries: " + o.Package + ".Queries},\n")
 			}

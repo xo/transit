@@ -15,7 +15,8 @@
 // WithReplacer, Layer.Text and Layer.StatesAt are APIs that upstream does
 // not have (D28, D101, D111). They let a consumer such as usql replace the
 // variables of its input before a SQL layer is parsed, and complete in that
-// layer.
+// layer. With WithReplacer, the package postgres makes single the doubled
+// quotes of the body of a function in single quotes.
 //
 // The examples of Layers and WithReplacer are in the grammar package
 // github.com/xo/transit/grammars/html, because they need the grammars of

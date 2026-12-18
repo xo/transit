@@ -325,7 +325,8 @@ func TestHighlightJavaScript(t *testing.T) {
 // TestHighlightMatchesUpstream runs the highlight test on test/highlight of
 // grammars in the cache of the golden harness, with their C grammars in the
 // Go runtime. tree-sitter test of the upstream tool passes each file of
-// each grammar at the tag of grammars/grammars.json, on 2026-09-30 (D80).
+// each grammar at the tag of grammars/grammars.json, on 2026-09-30 for the
+// first 11 grammars and on 2026-12-19 for the others (D80).
 // The working folder is the folder of tree-sitter.json, because upstream
 // reads the paths of the query files from that folder.
 func TestHighlightMatchesUpstream(t *testing.T) {
@@ -342,6 +343,33 @@ func TestHighlightMatchesUpstream(t *testing.T) {
 		{"tree-sitter-grammars/tree-sitter-lua", ".", "lua"},
 		{"tree-sitter-grammars/tree-sitter-toml", ".", "toml"},
 		{"tree-sitter-grammars/tree-sitter-yaml", ".", "yaml"},
+		// the grammars that the comparison of 2026-12-19 adds
+		{"alex-pinkus/tree-sitter-swift", ".", "swift"},
+		{"casey/tree-sitter-just", ".", "just"},
+		{"DerekStride/tree-sitter-sql", ".", "sql"},
+		{"elixir-lang/tree-sitter-elixir", ".", "elixir"},
+		{"elm-tooling/tree-sitter-elm", ".", "elm"},
+		{"gleam-lang/tree-sitter-gleam", ".", "gleam"},
+		{"nushell/tree-sitter-nu", ".", "nu"},
+		{"phoenixframework/tree-sitter-heex", ".", "heex"},
+		{"rescript-lang/tree-sitter-rescript", ".", "rescript"},
+		{"r-lib/tree-sitter-r", ".", "r"},
+		{"taekwombo/tree-sitter-cypher", ".", "cypher"},
+		{"tree-sitter-grammars/tree-sitter-hyprlang", ".", "hyprlang"},
+		{"tree-sitter-grammars/tree-sitter-poe-filter", ".", "poe_filter"},
+		{"tree-sitter-grammars/tree-sitter-properties", ".", "properties"},
+		{"tree-sitter-grammars/tree-sitter-pymanifest", ".", "pymanifest"},
+		{"tree-sitter-grammars/tree-sitter-query", ".", "query"},
+		{"tree-sitter-grammars/tree-sitter-requirements", ".", "requirements"},
+		{"tree-sitter-grammars/tree-sitter-ssh-config", ".", "ssh_config"},
+		{"tree-sitter-grammars/tree-sitter-starlark", ".", "starlark"},
+		{"tree-sitter-grammars/tree-sitter-vim", ".", "vim"},
+		{"tree-sitter-grammars/tree-sitter-xcompose", ".", "xcompose"},
+		{"tree-sitter-perl/tree-sitter-perl", ".", "perl"},
+		{"tree-sitter/tree-sitter-ocaml", "grammars/ocaml", "ocaml"},
+		{"tree-sitter/tree-sitter-scala", ".", "scala"},
+		{"UserNobody14/tree-sitter-dart", ".", "dart"},
+		{"uyha/tree-sitter-cmake", ".", "cmake"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			root := filepath.Join(cache, "grammars", filepath.FromSlash(c.repo))

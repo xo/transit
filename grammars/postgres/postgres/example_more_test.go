@@ -121,3 +121,28 @@ $$ LANGUAGE plpgsql;`)
 	// Output:
 	// [<< ASSERT BEGIN CASE CLOSE COMMIT CONTINUE DECLARE END EXCEPTION EXECUTE EXIT FETCH FOR FOREACH GET IF LOOP MOVE NULL OPEN PERFORM RAISE RETURN ROLLBACK WHILE]
 }
+
+// This example parses a DO block whose body is in single quotes, with the
+// replacer of the package. Each quote in the body is doubled. The replacer
+// makes the quotes single in the text of the layer of plpgsql, so the
+// layer has no error. The text keeps the offsets of src.
+func Example_replacer() {
+	src := []byte(`DO 'BEGIN RAISE NOTICE ''it''''s %'', now(); END';`)
+	lookup := lookup()
+	config, _ := lookup("postgres")
+	layers, err := config.Layers(context.Background(), transit.NewParser(), src, lookup,
+		inject.WithOffset(), inject.WithReplacer(postgres.Replacer))
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, l := range layers[1:] {
+		var texts []string
+		for _, r := range l.Ranges {
+			texts = append(texts, string(l.Text[r.StartByte:r.EndByte]))
+		}
+		fmt.Printf("%d %-8s %q error: %t\n", l.Depth, l.Name, texts, l.Tree.RootNode().HasError())
+	}
+	// Output:
+	// 1 plpgsql  ["BEGIN RAISE NOTICE ' it''  s %' , now(); END"] error: false
+	// 2 postgres ["now()"] error: false
+}

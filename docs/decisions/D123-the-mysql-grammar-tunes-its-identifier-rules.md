@@ -1,6 +1,6 @@
 # D123. The MySQL grammar tunes its identifier rules
 
-Status: Decided.
+Status: Decided, amended by D163.
 
 The MySQL grammar that xo writes (D106) has 1,179 large parse states of
 7,307, and its package adds 2.8 MB to a binary. A keyword that is not

@@ -64,7 +64,7 @@ to the path is recorded and not ported.
 | `lib/src/parser.h` | Port | the tables of a language and the lexer that a lex function calls, in `internal/abi` (D63), and the output of the generator |
 | `lib/include/tree_sitter/api.h` | Port | the exported API of the root package |
 | `lib/src/wasm_store.*`, `lib/src/wasm-stdlib` | Not applicable | nothing (D1) |
-| `lib/src/unicode/`, `lib/src/portable/` | Review | the decoder in `lexer.go`. The rule for decoding is below |
+| `lib/src/unicode/`, `lib/src/portable/` | Review | the decoders in `internal/decode/unicode.go`. The rule for decoding is below |
 | `crates/generate/src`, except `render.rs` | Port | the package `generate` |
 | `crates/generate/src/render.rs` | Port | the C backend (D8). A change here can also change what the Go backend must write, so read the diff for the Go backend too |
 | `crates/generate/src/dsl.js`, `crates/generate/src/quickjs.rs` | Review | nothing, because the generator reads `grammar.json` (D17). A change of `dsl.js` can change what `grammar.json` holds, and then the parser of `grammar.json` changes |
@@ -113,11 +113,13 @@ applicable.
 | `tree.h` | `tree.go` |
 | `tree_cursor.h` | `tree_cursor.go` |
 | `ts_assert.h` | `assert.go` |
-| `unicode.h` | `lexer.go` |
+| `unicode.h` | `internal/decode/unicode.go` |
 
 `length.go`, `reusable_node.go` and `assert.go` have no C file of the same
 name. They exist because their header holds enough code for a file of its
-own. `point.go` ports `point.c` and `point.h`.
+own. `point.go` ports `point.c` and `point.h`. `unicode.h` goes to the
+package `internal/decode`, so that the test module can call the decoders
+and the root package exports no new API.
 
 `alloc.c` becomes nothing, because Go allocates. `lib.c` includes every other
 C file, to build the runtime as one file, and it becomes nothing.
@@ -183,9 +185,12 @@ these cases. These two results are different. The lexer, the byte offsets of
 the tree and the column of each point depend on them.
 
 The Go decoder must return what the C decoder returns, for every input. The
-test of the decoder compares the two for every sequence of up to four bytes,
-in the test module (D12).
-The same rule holds for the two UTF-16 decoders.
+test `TestDecodersMatchC` of `test/cgrammar` compares the two for every
+sequence of one to four bytes (D12). It builds the C decoders from
+`lib/src/unicode.h` of the checkout. The same rule holds for the two UTF-16
+decoders, and the test compares them too. It leaves out the empty sequence,
+because `U8_NEXT` reads the first byte before it looks at the length. The Go
+decoder returns the size 0 and `decode.Error` for it.
 
 ### The generator
 

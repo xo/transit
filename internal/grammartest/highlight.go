@@ -54,7 +54,9 @@ type highlightConfiguration struct {
 // language and set of highlighting queries.
 //
 // newHighlightConfiguration is HighlightConfiguration::new, with the
-// configuration of inject in place of the combined injections query.
+// configuration of inject in place of the combined injections query. As
+// upstream, it returns the error of the query as it is, so that the loader
+// can give the query file and the row of the error.
 func newHighlightConfiguration(language *transit.Language, name, highlightsQuery, injectionQuery, localsQuery string) (*highlightConfiguration, error) {
 	// Concatenate the query strings, keeping track of the start offset of each section.
 	querySource := injectionQuery + localsQuery + highlightsQuery
@@ -65,7 +67,7 @@ func newHighlightConfiguration(language *transit.Language, name, highlightsQuery
 	// range of pattern indices that belong to each individual string.
 	query, err := transit.NewQuery(language, querySource)
 	if err != nil {
-		return nil, fmt.Errorf("compiling the queries of %s: %w", name, err)
+		return nil, err
 	}
 	localsPatternIndex, highlightsPatternIndex := 0, 0
 	for i := range query.PatternCount() {

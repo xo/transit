@@ -25,3 +25,7 @@ select * from `_tbl` where TRUE      and _id = 1;
 --                         ^ boolean
 --                                   ^ keyword.operator
 --                                       ^ variable.member
+select _utf8mb4 0x41, _binary'z' from t;
+--     ^ type.builtin
+--              ^ number
+--                    ^ string

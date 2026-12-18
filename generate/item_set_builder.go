@@ -355,6 +355,9 @@ type closureEntries struct {
 	// laterIndices holds the positions of later's entries, by the key of
 	// their items.
 	laterIndices map[ParseItemKey]uint32
+	// taken holds the entries of the item set that takeItemSet returned last.
+	// The next takeItemSet uses its memory again.
+	taken []ParseItemSetEntry
 }
 
 // newClosureEntries returns the entries of an empty closure, for items with
@@ -435,13 +438,16 @@ func closureNewEntry(item ParseItem) ParseItemSetEntry {
 }
 
 // takeItemSet takes the entries out in item order, leaving c empty for the
-// next closure.
+// next closure. The item set that it returns is valid until the next call,
+// which uses its memory again.
 //
 // takeItemSet is ClosureEntries::take_item_set. Upstream sorts with
 // sort_unstable_by. No two items of a closure are equal, so the order is the
-// same in Go.
+// same in Go. Upstream returns a new item set, and Rust gives its memory back
+// when the caller drops it. The Go garbage collector gives memory back much
+// later, so the Go form uses the memory of the last item set again.
 func (c *closureEntries) takeItemSet() ParseItemSet {
-	entries := make([]ParseItemSetEntry, 0, c.firstStepLen+len(c.later))
+	entries := slices.Grow(c.taken[:0], c.firstStepLen+len(c.later))
 	for rank := range setBits(c.occupied.Words()) {
 		// INVARIANT: occupied ranks have entries
 		entries = append(entries, c.firstStep[rank])
@@ -457,6 +463,7 @@ func (c *closureEntries) takeItemSet() ParseItemSet {
 	clear(c.later)
 	c.later = c.later[:0]
 	clear(c.laterIndices)
+	c.taken = entries
 	return ParseItemSet{Entries: entries}
 }
 
@@ -841,7 +848,8 @@ func NewParseItemSetBuilder(syntaxGrammar *SyntaxGrammar, lexicalGrammar *Lexica
 
 // TransitiveClosure returns the closure of an item set: its items, with each
 // symbol that is inlined replaced by its productions, and the items that
-// each non-terminal after a dot adds.
+// each non-terminal after a dot adds. The item set that it returns is valid
+// until the next call of TransitiveClosure, which uses its memory again.
 //
 // TransitiveClosure is ParseItemSetBuilder::transitive_closure.
 func (b *ParseItemSetBuilder) TransitiveClosure(itemSet *ParseItemSet) ParseItemSet {

@@ -122,6 +122,26 @@ SET autocommit = 1;
       (number))))
 
 ================================================================================
+Set a structured system variable
+================================================================================
+
+SET GLOBAL default.key_buffer_size = 1, hot_cache.key_buffer_size = DEFAULT;
+
+---
+
+(source_file
+  (set_statement
+    (variable_assignment
+      (column_reference
+        (identifier)
+        (identifier))
+      (number))
+    (variable_assignment
+      (column_reference
+        (identifier)
+        (identifier)))))
+
+================================================================================
 Set names
 ================================================================================
 

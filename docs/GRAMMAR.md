@@ -330,6 +330,14 @@ Each one follows these rules, in addition to the rest of this document:
    of `EXECUTE IMMEDIATE` to the grammar `oracle` (D153). The SQL Server
    grammar reads the procedural statements of Transact-SQL in the same
    way.
+   In an injection pattern, capture no node before `@injection.content`
+   when the grammar makes each later step of the pattern sure to match.
+   The query cursor then gives the first capture before the match ends,
+   and the highlighter of upstream finds no content and builds no layer.
+   `inject` does the same (hard rule 6). Capture the node that a predicate
+   tests after the content, as `phplite` and `rubylite` capture the end of
+   a heredoc. `TestInjectCaptureBeforeContent` in
+   `test/cgrammar/inject_test.go` shows the behavior.
 7. A SQL grammar keeps its parse tables small (D122, D123). The token
    `identifier` is the word of the grammar, so one token covers each
    keyword that the language does not reserve. The reserved words of the
@@ -661,7 +669,8 @@ because the Trino grammar needs no external scanner either, and so are
 holds the grammars `postgres` and `plpgsql` in the folders of their
 packages, `grammars/postgres/postgres` and `grammars/postgres/plpgsql`. Each folder holds the same files as
 `grammars/usql` but `options.go` and `testdata/options/`, and the
-`tree-sitter.json` of the module lists both grammars. The usql grammar is
+`tree-sitter.json` of the module lists both grammars. The folder of the
+package `postgres` also holds `replacer.go`. The usql grammar is
 one language for every SQL dialect, and the options of the dialect change
 only its scanner (D108):
 
@@ -677,6 +686,7 @@ only its scanner (D108):
 | `scanner.go` | the port of `src/scanner.c` | a person |
 | `options.go` | `Options`, the options of a dialect, and `LanguageFor`, which gives the language with a scanner that reads them | a person |
 | `testdata/options/<name>.txt` | the corpus cases that need options other than the default, which `options_test.go` runs with the options `<name>` | a person |
+| `replacer.go` | `Replacer`, a replacer of the option `WithReplacer` of the package `inject`, such as the replacer of `postgres` that makes single the doubled quotes of a body in single quotes. When the folder holds this file, the highlight test of `grammar_test.go` gives `Replacer` to `Layers` | a person |
 | `testdata/highlight/` | the highlight tests, with their assertions in `--` comments | a person |
 
 The upstream tool, the golden harness and the corpus test use the default

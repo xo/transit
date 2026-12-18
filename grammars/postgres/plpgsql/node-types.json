@@ -540,19 +540,11 @@
     "named": true,
     "fields": {
       "count": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
-            "type": "-",
-            "named": false
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "number",
+            "type": "sql_expression",
             "named": true
           }
         ]
@@ -2218,10 +2210,6 @@
   },
   {
     "type": ",",
-    "named": false
-  },
-  {
-    "type": "-",
     "named": false
   },
   {

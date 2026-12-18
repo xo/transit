@@ -317,3 +317,49 @@ func TestInjectNewConfigError(t *testing.T) {
 		})
 	}
 }
+
+// TestInjectCaptureBeforeContent compares inject with upstream on an
+// injection pattern that captures a node before @injection.content. When
+// the grammar makes each step after that capture sure to match, the query
+// cursor of upstream gives the capture before the match ends. The match
+// then holds no content node yet, and highlight.rs removes it, so no layer
+// is built. A predicate on the first capture does not change this. The
+// pattern that captures the content first builds the layer. The phplite
+// and rubylite grammars found this behavior.
+func TestInjectCaptureBeforeContent(t *testing.T) {
+	t.Parallel()
+	oracle, root, cache := oracleSetup(t)
+	const src = "{\"a\": {\"b\": 1}}\n"
+	tests := []struct {
+		query  string
+		layers int
+	}{
+		{`(pair key: (_) @_key value: (_) @injection.content (#set! injection.language "json"))`, 1},
+		{`(pair key: (_) @_key value: (_) @injection.content (#eq? @_key "\"a\"") (#set! injection.language "json"))`, 1},
+		{`(pair key: (_) value: (_) @injection.content (#set! injection.language "json"))`, 2},
+		{`(pair value: (_) @injection.content (#set! injection.language "json"))`, 2},
+	}
+	for _, test := range tests {
+		languages := oracleLanguages(t, root, cache, "json")
+		languages[0].Injections = test.query
+		oracleLayers, err := RunOracle(context.Background(), oracle, OracleInput{
+			Languages: languages,
+			Root:      "json",
+			Source:    src,
+		})
+		if err != nil {
+			t.Fatalf("%s: %v", test.query, err)
+		}
+		if len(oracleLayers) != test.layers {
+			t.Errorf("%s: upstream builds %d layers, not %d", test.query, len(oracleLayers), test.layers)
+		}
+		v := injectVariant{configs: goInjectConfigs(t, languages, false)}
+		layers, err := v.configs["json"].Layers(context.Background(), transit.NewParser(), []byte(src), v.lookup)
+		if err != nil {
+			t.Fatalf("%s: %v", test.query, err)
+		}
+		if want, got := describeOracleLayers(oracleLayers), describeGoLayers(layers); got != want {
+			t.Errorf("%s: the layers differ:\nupstream:\n%s\ninject:\n%s", test.query, want, got)
+		}
+	}
+}

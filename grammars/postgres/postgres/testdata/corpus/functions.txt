@@ -448,7 +448,12 @@ SELECT json_query(js, '$.a' RETURNING text WITH CONDITIONAL WRAPPER OMIT QUOTES 
             (identifier))
           (string)
           (type
-            (identifier))))
+            (identifier))
+          (keyword)
+          (keyword)
+          (keyword)
+          (keyword)
+          (keyword)))
       (function_call
         (identifier)
         (arguments
@@ -458,13 +463,15 @@ SELECT json_query(js, '$.a' RETURNING text WITH CONDITIONAL WRAPPER OMIT QUOTES 
           (number)
           (type
             (identifier))
-          (number)))
+          (number)
+          (keyword)))
       (function_call
         (identifier)
         (arguments
           (column_reference
             (identifier))
-          (string))))))
+          (string)
+          (keyword))))))
 
 ================================================================================
 Functions of XML
@@ -502,6 +509,100 @@ SELECT xmlelement(name foo, xmlattributes('x' AS bar), 'y'), xmlparse(content '<
           (identifier)
           (type
             (identifier))))
+      (function_call
+        (identifier)
+        (arguments
+          (string)
+          (column_reference
+            (identifier)))))))
+
+================================================================================
+A cast as the second argument of position
+================================================================================
+
+SELECT position('a' IN b::bytea), position(x IN 'abc'::text);
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (function_call
+        (identifier)
+        (arguments
+          (in_expression
+            (string)
+            (cast_expression
+              (column_reference
+                (identifier))
+              (type
+                (identifier))))))
+      (function_call
+        (identifier)
+        (arguments
+          (in_expression
+            (column_reference
+              (identifier))
+            (cast_expression
+              (string)
+              (type
+                (identifier)))))))))
+
+================================================================================
+FORMAT JSON and RETURNING of the functions of SQL/JSON
+================================================================================
+
+SELECT json_object('a': x FORMAT JSON, 'b' VALUE y), json(t FORMAT JSON ENCODING UTF8), json_array(SELECT a FROM t RETURNING jsonb), json_array(1, 2 RETURNING text FORMAT JSON), substring(s FROM 2 FOR 3), format('%s', x);
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (function_call
+        (identifier)
+        (arguments
+          (string)
+          (column_reference
+            (identifier))
+          (keyword)
+          (string)
+          (column_reference
+            (identifier))))
+      (function_call
+        (identifier)
+        (arguments
+          (column_reference
+            (identifier))
+          (keyword)
+          (identifier)))
+      (function_call
+        (identifier)
+        (arguments
+          (select
+            (column_reference
+              (identifier))
+            (from_clause
+              (table_reference
+                (object_reference
+                  (identifier)))))
+          (type
+            (identifier))))
+      (function_call
+        (identifier)
+        (arguments
+          (number)
+          (number)
+          (type
+            (identifier))
+          (keyword)))
+      (function_call
+        (identifier)
+        (arguments
+          (column_reference
+            (identifier))
+          (number)
+          (number)))
       (function_call
         (identifier)
         (arguments

@@ -303,6 +303,7 @@ SELECT a LIKE 'x%', a NOT ILIKE 'y%' ESCAPE '!', a SIMILAR TO '(b|c)%', a LIKE A
         (column_reference
           (identifier))
         (quantified_expression
+          (keyword)
           (array_constructor
             (string)
             (string)))))))
@@ -323,6 +324,7 @@ SELECT a = ANY (ARRAY[1, 2]), a > ALL (SELECT b FROM t), a <> SOME (SELECT 1);
           (identifier))
         (operator)
         (quantified_expression
+          (keyword)
           (array_constructor
             (number)
             (number))))
@@ -331,6 +333,7 @@ SELECT a = ANY (ARRAY[1, 2]), a > ALL (SELECT b FROM t), a <> SOME (SELECT 1);
           (identifier))
         (operator)
         (quantified_expression
+          (keyword)
           (select
             (column_reference
               (identifier))
@@ -343,6 +346,7 @@ SELECT a = ANY (ARRAY[1, 2]), a > ALL (SELECT b FROM t), a <> SOME (SELECT 1);
           (identifier))
         (operator)
         (quantified_expression
+          (keyword)
           (select
             (number)))))))
 
@@ -737,3 +741,106 @@ SELECT TRUE, FALSE, NULL;
       (boolean)
       (boolean)
       (null))))
+
+================================================================================
+An expression alone
+================================================================================
+
+a > 1 AND lower(b) = 'x'
+
+---
+
+(source_file
+  (binary_expression
+    (binary_expression
+      (column_reference
+        (identifier))
+      (operator)
+      (number))
+    (binary_expression
+      (function_call
+        (identifier)
+        (arguments
+          (column_reference
+            (identifier))))
+      (operator)
+      (string))))
+
+================================================================================
+Typed literals with type modifiers
+================================================================================
+
+SELECT interval(2) '1 day', char(20) 'x', numeric(10, 2) '1.5', f(1) || 'x';
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (typed_literal
+        (type)
+        (type_modifiers
+          (number))
+        (string))
+      (typed_literal
+        (type)
+        (type_modifiers
+          (number))
+        (string))
+      (typed_literal
+        (type)
+        (type_modifiers
+          (number)
+          (number))
+        (string))
+      (binary_expression
+        (function_call
+          (identifier)
+          (arguments
+            (number)))
+        (operator)
+        (string)))))
+
+================================================================================
+Quantifiers after arithmetic operators
+================================================================================
+
+SELECT 33 * ANY (a), 1 + ALL (SELECT b FROM t), 2 ^ SOME (c), x = all_y;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (binary_expression
+        (number)
+        (operator)
+        (quantified_expression
+          (keyword)
+          (column_reference
+            (identifier))))
+      (binary_expression
+        (number)
+        (operator)
+        (quantified_expression
+          (keyword)
+          (select
+            (column_reference
+              (identifier))
+            (from_clause
+              (table_reference
+                (object_reference
+                  (identifier)))))))
+      (binary_expression
+        (number)
+        (operator)
+        (quantified_expression
+          (keyword)
+          (column_reference
+            (identifier))))
+      (binary_expression
+        (column_reference
+          (identifier))
+        (operator)
+        (column_reference
+          (identifier))))))

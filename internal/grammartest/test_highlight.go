@@ -66,10 +66,20 @@ type Grammar struct {
 // Highlight is test_highlights.
 func Highlight(t *testing.T, language *transit.Language, fsys fs.FS, dir string, others ...Grammar) {
 	t.Helper()
+	HighlightReplacer(t, language, fsys, dir, nil, others...)
+}
+
+// HighlightReplacer is Highlight with the option WithReplacer of the
+// package inject, for a grammar package that defines a Replacer, such as
+// the package postgres. A nil replacer gives no option. The option is an
+// API that upstream does not have (D28).
+func HighlightReplacer(t *testing.T, language *transit.Language, fsys fs.FS, dir string, replacer inject.Replacer, others ...Grammar) {
+	t.Helper()
 	l, err := newLoader(Grammar{Language: language, Queries: fsys}, others)
 	if err != nil {
 		t.Fatal(err)
 	}
+	l.replacer = replacer
 	config, err := l.own.highlightConfig(&l.highlightNames)
 	switch {
 	case err != nil:
@@ -327,7 +337,11 @@ func getHighlightPositions(l *loader, config *highlightConfiguration, sourceByte
 
 	ctx := context.Background()
 	// the test reads #offset! as a consumer of transit does (D153)
-	layers, err := config.inject.Layers(ctx, l.parser, []byte(source), l.injectionConfig, inject.WithOffset())
+	opts := []inject.Option{inject.WithOffset()}
+	if l.replacer != nil {
+		opts = append(opts, inject.WithReplacer(l.replacer))
+	}
+	layers, err := config.inject.Layers(ctx, l.parser, []byte(source), l.injectionConfig, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("highlighting the source: %w", err)
 	}
@@ -383,11 +397,15 @@ type loader struct {
 	// own is the first configuration of the grammar of the package.
 	own *loaderGrammar
 	// highlightNames holds each capture name of each configuration that the
-	// loader made, as Loader holds them with use_all_highlight_names.
+	// loader made, as Loader holds them with use_all_highlight_names. A
+	// capture whose name starts with "_", such as @_op, is a highlight name
+	// too, as in tree-sitter test of the upstream tool.
 	highlightNames []string
 	// configs gives the highlight configuration of the configuration of
 	// inject of each one.
 	configs map[*inject.Config]*highlightConfiguration
+	// replacer is the replacer of HighlightReplacer, or nil.
+	replacer inject.Replacer
 }
 
 // loaderGrammar is a grammar of the loader.
@@ -501,15 +519,15 @@ func (g *loaderGrammar) highlightConfig(names *[]string) (*highlightConfiguratio
 // makeHighlightConfig reads the queries of the grammar and makes its
 // highlight configuration.
 func (g *loaderGrammar) makeHighlightConfig(names *[]string) (*highlightConfiguration, error) {
-	highlightsQuery, err := readQueries(g.queries, g.entry.Highlights, "highlights.scm")
+	highlightsQuery, highlightRanges, err := readQueries(g.queries, g.entry.Highlights, "highlights.scm")
 	if err != nil {
 		return nil, err
 	}
-	injectionsQuery, err := readQueries(g.queries, g.entry.Injections, "injections.scm")
+	injectionsQuery, injectionRanges, err := readQueries(g.queries, g.entry.Injections, "injections.scm")
 	if err != nil {
 		return nil, err
 	}
-	localsQuery, err := readQueries(g.queries, g.entry.Locals, "locals.scm")
+	localsQuery, localsRanges, err := readQueries(g.queries, g.entry.Locals, "locals.scm")
 	if err != nil {
 		return nil, err
 	}
@@ -522,8 +540,19 @@ func (g *loaderGrammar) makeHighlightConfig(names *[]string) (*highlightConfigur
 		name = g.language.Name()
 	}
 	result, err := newHighlightConfiguration(g.language, name, highlightsQuery, injectionsQuery, localsQuery)
-	if err != nil {
-		return nil, err
+	var queryErr *transit.QueryError
+	switch {
+	case errors.As(err, &queryErr) && queryErr.Kind != transit.QueryErrorLanguage:
+		e := *queryErr
+		switch {
+		case e.Offset < len(injectionsQuery):
+			return nil, includePathInQueryError(e, injectionRanges, injectionsQuery, 0)
+		case e.Offset < len(injectionsQuery)+len(localsQuery):
+			return nil, includePathInQueryError(e, localsRanges, localsQuery, len(injectionsQuery))
+		}
+		return nil, includePathInQueryError(e, highlightRanges, highlightsQuery, len(injectionsQuery)+len(localsQuery))
+	case err != nil:
+		return nil, &queryFileError{err: err}
 	}
 	for _, captureName := range result.query.CaptureNames() {
 		if !slices.Contains(*names, captureName) {
@@ -541,27 +570,85 @@ func (g *loaderGrammar) makeHighlightConfig(names *[]string) (*highlightConfigur
 // comes from queries/<other grammar>/ of the package (D84), as
 // packageQueryPath says.
 //
+// It also returns the path and the range of the text of each file in the
+// query.
+//
 // readQueries is read_queries.
-func readQueries(fsys fs.FS, paths corpus.Paths, defaultPath string) (string, error) {
+func readQueries(fsys fs.FS, paths corpus.Paths, defaultPath string) (string, []pathRange, error) {
+	var pathRanges []pathRange
 	if paths.Set {
 		var query strings.Builder
 		for _, p := range paths.Paths {
 			b, err := fs.ReadFile(fsys, packageQueryPath(p))
 			if err != nil {
-				return "", fmt.Errorf("reading the query file %s: %w", p, err)
+				return "", nil, fmt.Errorf("reading the query file %s: %w", p, err)
 			}
+			prevQueryLen := query.Len()
 			query.Write(b)
+			pathRanges = append(pathRanges, pathRange{path: p, start: prevQueryLen, end: query.Len()})
 		}
-		return query.String(), nil
+		return query.String(), pathRanges, nil
 	}
 	b, err := fs.ReadFile(fsys, path.Join("queries", defaultPath))
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return "", nil
+		return "", nil, nil
 	case err != nil:
-		return "", fmt.Errorf("reading the query file queries/%s: %w", defaultPath, err)
+		return "", nil, fmt.Errorf("reading the query file queries/%s: %w", defaultPath, err)
 	}
-	return string(b), nil
+	pathRanges = append(pathRanges, pathRange{path: defaultPath, start: 0, end: len(b)})
+	return string(b), pathRanges, nil
+}
+
+// pathRange is the path of a query file and the range of its text in the
+// query that joins the files.
+type pathRange struct {
+	path       string
+	start, end int
+}
+
+// queryFileError is an error of a query and the query file that holds it,
+// or "" when the loader does not know the file.
+//
+// queryFileError is LoaderQueryError.
+type queryFileError struct {
+	err  error
+	file string
+}
+
+// Error returns the error as upstream writes it.
+//
+// Error is the Display of LoaderQueryError.
+func (e *queryFileError) Error() string {
+	if e.file != "" {
+		return "Error in query file " + e.file + ":\n" + e.err.Error()
+	}
+	return e.err.Error()
+}
+
+// Unwrap returns the error of the query.
+func (e *queryFileError) Unwrap() error {
+	return e.err
+}
+
+// includePathInQueryError gives the error of a query the file that holds
+// it, and the offset and the row of the error in that file. ranges are the
+// ranges of the files of one section of the query, source is the text of the
+// section, and startOffset is the offset of the section in the query.
+//
+// includePathInQueryError is include_path_in_query_error.
+func includePathInQueryError(e transit.QueryError, ranges []pathRange, source string, startOffset int) error {
+	offsetWithinSection := e.Offset - startOffset
+	r := ranges[len(ranges)-1]
+	for _, candidate := range ranges {
+		if candidate.start <= offsetWithinSection && offsetWithinSection < candidate.end {
+			r = candidate
+			break
+		}
+	}
+	e.Offset = offsetWithinSection - r.start
+	e.Row = strings.Count(source[r.start:offsetWithinSection], "\n")
+	return &queryFileError{err: &e, file: r.path}
 }
 
 // packageQueryPath returns the path in a grammar package of a query file

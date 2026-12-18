@@ -995,3 +995,118 @@ ALTER POLICY p ON t TO public USING (a > 0) WITH CHECK (a < 10);
           (identifier))
         (operator)
         (number)))))
+
+================================================================================
+Operators of the grammar as values of options
+================================================================================
+
+ALTER OPERATOR = (int, int) SET (COMMUTATOR = =, NEGATOR = <>);
+ALTER OPERATOR * (int, int) SET (COMMUTATOR = *, NEGATOR = -);
+ALTER OPERATOR < (int, int) SET (COMMUTATOR = >, NEGATOR = >=);
+
+---
+
+(source_file
+  (alter_operator_statement
+    (operator_signature
+      (operator)
+      (type
+        (identifier))
+      (type
+        (identifier)))
+    (option_list
+      (option
+        (identifier)
+        (operator))
+      (option
+        (identifier)
+        (operator))))
+  (alter_operator_statement
+    (operator_signature
+      (operator)
+      (type
+        (identifier))
+      (type
+        (identifier)))
+    (option_list
+      (option
+        (identifier)
+        (operator))
+      (option
+        (identifier)
+        (operator))))
+  (alter_operator_statement
+    (operator_signature
+      (operator)
+      (type
+        (identifier))
+      (type
+        (identifier)))
+    (option_list
+      (option
+        (identifier)
+        (operator))
+      (option
+        (identifier)
+        (operator)))))
+
+================================================================================
+A body in SQL before the options
+================================================================================
+
+CREATE FUNCTION f() RETURNS int RETURN 1 LANGUAGE sql IMMUTABLE;
+CREATE PROCEDURE p() BEGIN ATOMIC INSERT INTO t VALUES (1); END LANGUAGE sql;
+
+---
+
+(source_file
+  (create_function_statement
+    (function_signature
+      (object_reference
+        (identifier))
+      (function_parameters))
+    (type
+      (identifier))
+    (number)
+    (identifier))
+  (create_function_statement
+    (function_signature
+      (object_reference
+        (identifier))
+      (function_parameters))
+    (atomic_block
+      (insert_statement
+        (object_reference
+          (identifier))
+        (values
+          (value_list
+            (number)))))
+    (identifier)))
+
+================================================================================
+Other statements in BEGIN ATOMIC
+================================================================================
+
+CREATE PROCEDURE p() LANGUAGE sql BEGIN ATOMIC CALL q(); NOTIFY c; SELECT 1; END;
+END;
+
+---
+
+(source_file
+  (create_function_statement
+    (function_signature
+      (object_reference
+        (identifier))
+      (function_parameters))
+    (identifier)
+    (atomic_block
+      (call_statement
+        (function_call
+          (identifier)
+          (arguments)))
+      (notify_statement
+        (identifier))
+      (select_statement
+        (select
+          (number)))))
+  (commit_statement))

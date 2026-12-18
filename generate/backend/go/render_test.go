@@ -177,6 +177,9 @@ func TestTests(t *testing.T) {
 		{Queries: true, Corpus: true, Highlight: true},
 		{Highlight: true, Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}, {"a", "github.com/xo/transit/grammars/typescript/a"}}},
 		{Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}}},
+		{Highlight: true, Replacer: true},
+		{Highlight: true, Replacer: true, Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}}},
+		{Replacer: true},
 	} {
 		text := Tests("json", opts)
 		formatted, err := format.Source([]byte(text))
@@ -188,6 +191,9 @@ func TestTests(t *testing.T) {
 		}
 		if got := strings.Contains(text, "func TestHighlight("); got != opts.Highlight {
 			t.Errorf("%+v: TestHighlight is there: %t", opts, got)
+		}
+		if got := strings.Contains(text, "grammartest.HighlightReplacer(t, Language(), Queries, \"testdata/highlight\", Replacer"); got != (opts.Highlight && opts.Replacer) {
+			t.Errorf("%+v: the highlight test gives Replacer: %t", opts, got)
 		}
 		if opts.Corpus && !strings.Contains(text, "\tgrammartest.Corpus(t, Language(), \"testdata/corpus\")\n") {
 			t.Errorf("%+v: the corpus test gives more than the folder of the corpus", opts)
@@ -449,5 +455,23 @@ func TestHoldsKind(t *testing.T) {
 		if got := holdsKind(sexp, kinds); got != want {
 			t.Errorf("holdsKind(%q) = %t, want %t", sexp, got, want)
 		}
+	}
+}
+
+// TestReadOptionsReplacer makes sure that the option Replacer is true only
+// when the folder of the package holds replacer.go.
+func TestReadOptionsReplacer(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	opts, err := ReadOptions(dir)
+	if err != nil || opts.Replacer {
+		t.Fatalf("ReadOptions with no replacer.go = %+v, %v", opts, err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "replacer.go"), []byte("package json\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	opts, err = ReadOptions(dir)
+	if err != nil || !opts.Replacer {
+		t.Fatalf("ReadOptions with replacer.go = %+v, %v", opts, err)
 	}
 }

@@ -623,7 +623,7 @@ type Layer struct {
 	Tree   *transit.Tree
 	Ranges []transit.Range
 	Depth  int    // 0 for the root layer
-	Text   []byte // the text that the layer parses, after the replacements
+	Text   []byte // the text that the layer parses: the Text of its parent, after the replacements
 }
 
 // StatesAt returns the parse states of the layer at offset, as
@@ -646,11 +646,13 @@ type Option func(*options)
 
 // Replacer gives the text that takes the place of the node n of a parent
 // layer in the text of the injected layer of the language name, and true,
-// or false for a node whose text stays. The text has the length of the node.
+// or false for a node whose text stays. src is the Text of the parent layer.
+// The text has the length of the node.
 type Replacer func(name string, n transit.Node, src []byte) ([]byte, bool)
 
 // WithReplacer makes Layers ask r about the nodes of the parent layer inside
-// the ranges of an injected layer, before it parses that layer.
+// the ranges of an injected layer, and about each leaf node that the ranges
+// hold in part, before it parses that layer.
 func WithReplacer(r Replacer) Option
 
 // WithOffset makes Layers read the directive #offset! on the content capture
@@ -706,11 +708,19 @@ as `:id`, is an error in a SQL grammar. So usql replaces each variable with a
 placeholder of the same length before the SQL layer is parsed, and every
 offset of the layer stays the offset of the input (D101). Layers walks the
 nodes of the parent tree inside the ranges of the layer, from the root down,
-and asks the replacer about each one. The replacer does not see the children
-of a node that it replaces. The root layer has no parent, so its text stays.
-The queries match the text of `src`, and only the parse of the layer reads
-the new text. A text whose length is not the length of its node is an error
-of `Layers`.
+and asks the replacer about each one. It also asks about each leaf node that
+the ranges hold in part, such as a string whose quotes are outside the
+ranges, and only the bytes of the replacement inside the ranges change. The
+replacer does not see the children of a node that it replaces. The root
+layer has no parent, so its text stays. A text whose length is not the
+length of its node is an error of `Layers`.
+
+An injected layer starts from the `Text` of its parent layer, and the
+replacer gets that text as `src`. So a replacement in a layer reaches the
+layers inside it, such as a placeholder of usql inside the body of a `DO`
+block. The queries match the text of `src`, and only the parse of the layer
+reads the new text. Without a replacer, the `Text` of each layer is the text
+of `Layers`, and the layers are the layers of upstream.
 
 The test module shows it with the grammar `usql` and the C grammar of
 `DerekStride/tree-sitter-sql`, and with the package `grammars/sql`, the
@@ -744,11 +754,25 @@ psql gives `TRUE` or `FALSE` for `:{?name}`, so its placeholder is `TRUE`
 with spaces after it. The name of a variable needs at least one character,
 so each placeholder fits.
 
+The package `postgres` exports a replacer too, `postgres.Replacer`. The
+injection query of `postgres` gives the text between the quotes of the body
+of a function or of a `DO` block in single quotes to another grammar, such
+as `plpgsql` (D153). Each quote in such a body is doubled, so `plpgsql`
+reads `''hi''` as two empty strings and a name. The string of the body is
+one token, and its quotes are outside the ranges of the layer. So `Layers`
+asks the replacer about it, and `postgres.Replacer` replaces each run of 2k
+quotes with k quotes and k spaces. `''hi''` becomes `' hi' `, and `''''`
+becomes two quotes and two spaces. The command `transit` and the highlight
+test of the package `postgres` use it. A consumer that also replaces the
+variables of usql calls both replacers, because `Layers` takes one.
+
 `Layer.Text` and `Layer.StatesAt` are an API that upstream does not have
-(D28, D111). `Text` is the text that the layer parses: the text of
-`Layers`, with the replacements of `WithReplacer` for that layer. It has the
-length and the offsets of the text of `Layers`. When nothing is replaced,
-it is the text of `Layers` and not a copy.
+(D28, D111). `Text` is the text that the layer parses. For the root layer,
+it is the text of `Layers`. For another layer, it is the `Text` of its
+parent layer, with the replacements of `WithReplacer` for that layer. It
+has the length and the offsets of the text of `Layers`. When nothing is
+replaced in the layer or in a layer that holds it, it is the text of
+`Layers` and not a copy.
 
 To complete in a layer, usql runs `StatesAt` on `Text` with the language of
 the layer. A layer whose ranges do not cover the whole text also needs its

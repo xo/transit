@@ -93,6 +93,37 @@ SELECT _utf8mb4'x', _latin1"y", _binary'z';
       (string))))
 
 ================================================================================
+Character set introducers with white space
+================================================================================
+
+SELECT _utf8mb4 0x41, _binary 0b01, _latin1 'x', _UTF8MB4 X'41' COLLATE utf8mb4_bin, _name FROM t;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (introduced_literal
+        (introducer)
+        (number))
+      (introduced_literal
+        (introducer)
+        (number))
+      (introduced_literal
+        (introducer)
+        (string))
+      (collate_expression
+        (introduced_literal
+          (introducer)
+          (string))
+        (identifier))
+      (column_reference
+        (identifier))
+      (from_clause
+        (table_reference
+          (identifier))))))
+
+================================================================================
 National strings
 ================================================================================
 

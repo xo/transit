@@ -22,6 +22,8 @@
 (temporal_literal
   type: _ @type.builtin)
 
+(introducer) @type.builtin
+
 (type_name) @type.builtin
 
 (type_name

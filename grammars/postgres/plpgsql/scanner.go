@@ -19,6 +19,7 @@ const (
 	sqlListLoop
 	sqlArgument
 	sqlSubscript
+	sqlCount
 	dollarQuotedString
 	errorSentinel
 )
@@ -35,6 +36,7 @@ const (
 	endUsing
 	endParen
 	endBracket
+	endFrom
 )
 
 // ends is ENDS. It holds the ends of each token of SQL.
@@ -53,6 +55,7 @@ var ends = [...]uint16{
 	sqlListLoop:  endComma | endUsing | endLoop,
 	sqlArgument:  endComma | endParen,
 	sqlSubscript: endBracket,
+	sqlCount:     endFrom,
 }
 
 // commands is COMMANDS. It holds the first words of the SQL commands that a
@@ -89,13 +92,13 @@ type word struct {
 // comment is -- to the end of the line, or /* ... */, which can hold other
 // block comments. A piece of SQL is one token, which ends where its place
 // in the grammar ends, as PostgreSQL reads it: at a semicolon, or at a word
-// such as THEN or LOOP, or at a character such as a comma, when the word or
-// the character is outside parentheses, brackets and CASE expressions. Each
-// external token of the grammar is one place, with its own ends. The
-// scanner reads past the strings, the quoted identifiers, the dollar-quoted
-// strings and the comments in the SQL, so that an end in them does not end
-// the token. A token does not end with a comment or with white space. The
-// scanner keeps no state.
+// such as THEN, LOOP or FROM, or at a character such as a comma, when the
+// word or the character is outside parentheses, brackets and CASE
+// expressions. Each external token of the grammar is one place, with its
+// own ends. The scanner reads past the strings, the quoted identifiers, the
+// dollar-quoted strings and the comments in the SQL, so that an end in them
+// does not end the token. A token does not end with a comment or with white
+// space. The scanner keeps no state.
 type scanner struct{}
 
 // newScanner is tree_sitter_plpgsql_external_scanner_create.
@@ -160,7 +163,8 @@ func (w *word) matches(s string) bool {
 func endsAt(e uint16, w *word) bool {
 	return (e&endThen != 0 && w.matches("then")) || (e&endWhen != 0 && w.matches("when")) ||
 		(e&endLoop != 0 && w.matches("loop")) || (e&endBy != 0 && w.matches("by")) ||
-		(e&endInto != 0 && w.matches("into")) || (e&endUsing != 0 && w.matches("using"))
+		(e&endInto != 0 && w.matches("into")) || (e&endUsing != 0 && w.matches("using")) ||
+		(e&endFrom != 0 && (w.matches("from") || w.matches("in")))
 }
 
 // refuses is refuses. It reports whether the token kind cannot start with
@@ -173,6 +177,10 @@ func refuses(kind int, w *word) bool {
 		return w.matches("execute")
 	case sqlRange:
 		return w.matches("reverse") || w.matches("execute")
+	case sqlCount:
+		return w.matches("next") || w.matches("prior") || w.matches("first") || w.matches("last") ||
+			w.matches("absolute") || w.matches("relative") || w.matches("all") ||
+			w.matches("forward") || w.matches("backward")
 	case sqlStatement:
 		for _, c := range commands {
 			if w.matches(c) {
@@ -293,11 +301,14 @@ func skipDollar(lexer *abi.Lexer) bool {
 
 // scanSQL is scan_sql. It reads a token of SQL of the kind kind. count is
 // the number of the parts of the token that are already read. The token
-// ends after the last part that is not a comment, before its end.
+// ends after the last part that is not a comment, before its end. A count
+// of FETCH or MOVE must end at FROM or IN, so that a name with no FROM or IN
+// after it is the cursor.
 func scanSQL(lexer *abi.Lexer, kind int, count uint) bool {
 	e := ends[kind]
 	depth := uint(0)
 	cases := uint(0)
+	ended := false
 loop:
 	for {
 		for isSpace(lexer.Lookahead) {
@@ -314,6 +325,7 @@ loop:
 			var w word
 			readWord(lexer, &w)
 			if depth == 0 && cases == 0 && endsAt(e, &w) {
+				ended = true
 				break
 			}
 			if count == 0 && refuses(kind, &w) {
@@ -411,6 +423,9 @@ loop:
 		count++
 		lexer.MarkEnd()
 	}
+	if kind == sqlCount && !ended {
+		return false
+	}
 	lexer.ResultSymbol = uint16(kind)
 	return count > 0
 }
@@ -426,7 +441,7 @@ func (*scanner) Deserialize([]byte) {}
 func (*scanner) Scan(lexer *abi.Lexer, validSymbols []bool) bool {
 	kind := -1
 	if !validSymbols[errorSentinel] {
-		for k := sqlStatement; k <= sqlSubscript; k++ {
+		for k := sqlStatement; k <= sqlCount; k++ {
 			if validSymbols[k] {
 				kind = k
 				break

@@ -4,8 +4,8 @@
 // of SQL in a body of PL/pgSQL. A comment is -- to the end of the line, or /* ... */, which can
 // hold other block comments. A piece of SQL is one token, which ends where
 // its place in the grammar ends, as PostgreSQL reads it: at a semicolon, or
-// at a word such as THEN or LOOP, or at a character such as a comma, when
-// the word or the character is outside parentheses, brackets and CASE
+// at a word such as THEN, LOOP or FROM, or at a character such as a comma,
+// when the word or the character is outside parentheses, brackets and CASE
 // expressions. Each external token of the grammar is one place, with its own
 // ends. The scanner reads past the strings, the quoted identifiers, the
 // dollar-quoted strings and the comments in the SQL, so that an end in them
@@ -34,6 +34,7 @@ enum TokenType {
   SQL_LIST_LOOP,
   SQL_ARGUMENT,
   SQL_SUBSCRIPT,
+  SQL_COUNT,
   DOLLAR_QUOTED_STRING,
   ERROR_SENTINEL,
 };
@@ -50,6 +51,7 @@ enum {
   END_USING = 1 << 7,
   END_PAREN = 1 << 8,
   END_BRACKET = 1 << 9,
+  END_FROM = 1 << 10,
 };
 
 // ENDS holds the ends of each token of SQL.
@@ -68,6 +70,7 @@ static const uint16_t ENDS[] = {
     [SQL_LIST_LOOP] = END_COMMA | END_USING | END_LOOP,
     [SQL_ARGUMENT] = END_COMMA | END_PAREN,
     [SQL_SUBSCRIPT] = END_BRACKET,
+    [SQL_COUNT] = END_FROM,
 };
 
 // COMMANDS holds the first words of the SQL commands that a body can hold.
@@ -150,7 +153,8 @@ static bool word_is(const Word *w, const char *s) {
 static bool ends_at(uint16_t ends, const Word *w) {
   return ((ends & END_THEN) && word_is(w, "then")) || ((ends & END_WHEN) && word_is(w, "when")) ||
          ((ends & END_LOOP) && word_is(w, "loop")) || ((ends & END_BY) && word_is(w, "by")) ||
-         ((ends & END_INTO) && word_is(w, "into")) || ((ends & END_USING) && word_is(w, "using"));
+         ((ends & END_INTO) && word_is(w, "into")) || ((ends & END_USING) && word_is(w, "using")) ||
+         ((ends & END_FROM) && (word_is(w, "from") || word_is(w, "in")));
 }
 
 // refuses reports whether the token kind cannot start with the word w,
@@ -163,6 +167,10 @@ static bool refuses(int kind, const Word *w) {
     return word_is(w, "execute");
   case SQL_RANGE:
     return word_is(w, "reverse") || word_is(w, "execute");
+  case SQL_COUNT:
+    return word_is(w, "next") || word_is(w, "prior") || word_is(w, "first") || word_is(w, "last") ||
+           word_is(w, "absolute") || word_is(w, "relative") || word_is(w, "all") ||
+           word_is(w, "forward") || word_is(w, "backward");
   case SQL_STATEMENT:
     for (unsigned i = 0; i < sizeof(COMMANDS) / sizeof(COMMANDS[0]); i++) {
       if (word_is(w, COMMANDS[i])) {
@@ -280,11 +288,14 @@ static bool skip_dollar(TSLexer *lexer) {
 
 // scan_sql reads a token of SQL of the kind kind. count is the number of
 // the parts of the token that are already read. The token ends after the
-// last part that is not a comment, before its end.
+// last part that is not a comment, before its end. A count of FETCH or MOVE
+// must end at FROM or IN, so that a name with no FROM or IN after it is the
+// cursor.
 static bool scan_sql(TSLexer *lexer, int kind, unsigned count) {
   uint16_t ends = ENDS[kind];
   unsigned depth = 0;
   unsigned cases = 0;
+  bool ended = false;
   for (;;) {
     while (is_space(lexer->lookahead)) {
       advance(lexer);
@@ -300,6 +311,7 @@ static bool scan_sql(TSLexer *lexer, int kind, unsigned count) {
       Word w;
       read_word(lexer, &w);
       if (depth == 0 && cases == 0 && ends_at(ends, &w)) {
+        ended = true;
         break;
       }
       if (count == 0 && refuses(kind, &w)) {
@@ -391,6 +403,9 @@ static bool scan_sql(TSLexer *lexer, int kind, unsigned count) {
     count++;
     lexer->mark_end(lexer);
   }
+  if (kind == SQL_COUNT && !ended) {
+    return false;
+  }
   lexer->result_symbol = kind;
   return count > 0;
 }
@@ -415,7 +430,7 @@ bool tree_sitter_plpgsql_external_scanner_scan(void *payload, TSLexer *lexer, co
   (void)payload;
   int kind = -1;
   if (!valid_symbols[ERROR_SENTINEL]) {
-    for (int k = SQL_STATEMENT; k <= SQL_SUBSCRIPT; k++) {
+    for (int k = SQL_STATEMENT; k <= SQL_COUNT; k++) {
       if (valid_symbols[k]) {
         kind = k;
         break;

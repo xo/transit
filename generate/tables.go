@@ -143,11 +143,11 @@ func (l ActionList) Clone() ActionList {
 	return ActionListFromSlice(l)
 }
 
-// actionListKey returns a string that is the same for two equal lists, for a
-// map key. It stands in for the Hash of ActionList. Every field of each action
-// goes in the key, and the fields that a kind does not use are zero.
-func actionListKey(list []ParseAction) string {
-	buf := make([]byte, 0, 24*len(list))
+// appendActionListKey appends to buf the key of a list: bytes that are the
+// same for two equal lists, for a map key. It stands in for the Hash of
+// ActionList. Every field of each action goes in the key, and the fields that
+// a kind does not use are zero.
+func appendActionListKey(buf []byte, list []ParseAction) []byte {
 	for _, a := range list {
 		buf = append(buf, byte(a.Kind), byte(boolWord(a.IsRepetition)))
 		buf = binary.LittleEndian.AppendUint32(buf, a.State)
@@ -156,7 +156,7 @@ func actionListKey(list []ParseAction) string {
 		buf = binary.LittleEndian.AppendUint32(buf, uint32(a.DynamicPrecedence))
 		buf = binary.LittleEndian.AppendUint16(buf, a.ProductionID)
 	}
-	return string(buf)
+	return buf
 }
 
 // ActionListID is the index of an action list in an ActionListPool. Its high
@@ -242,6 +242,9 @@ type ActionListPool struct {
 	actions      []ParseAction
 	ranges       []listRange
 	remapScratch []bool
+	// keyScratch is scratch for Intern: the key of the list that it looks
+	// up. Then a lookup does not allocate.
+	keyScratch []byte
 }
 
 // Push adds a list to the pool and returns its index.
@@ -275,14 +278,15 @@ func (p *ActionListPool) Len() int {
 // make(map[string]uint32).
 //
 // Intern is ActionListPool::intern. Upstream keys dedup with the list, and
-// the Go key is the string of actionListKey. Upstream only looks up dedup.
+// the Go key is the string of appendActionListKey. Upstream only looks up
+// dedup.
 func (p *ActionListPool) Intern(dedup map[string]uint32, list ActionList) uint32 {
-	key := actionListKey(list)
-	if index, ok := dedup[key]; ok {
+	p.keyScratch = appendActionListKey(p.keyScratch[:0], list)
+	if index, ok := dedup[string(p.keyScratch)]; ok {
 		return index
 	}
 	index := p.Push(list)
-	dedup[key] = index
+	dedup[string(p.keyScratch)] = index
 	return index
 }
 
@@ -371,6 +375,9 @@ type SymbolListPool struct {
 	// ids holds the id of every list, by its key. It is nil until the pool
 	// adds a list.
 	ids map[string]SymbolListID
+	// keyScratch is scratch for Intern: the key of the list that it looks
+	// up. Then a lookup does not allocate.
+	keyScratch []byte
 }
 
 // newSymbolListPool returns a pool with no list.
@@ -411,11 +418,11 @@ func (p *SymbolListPool) Intern(symbols []Symbol) SymbolListID {
 		p.ids = make(map[string]SymbolListID)
 		p.add("", nil)
 	}
-	key := buildParseSymbolsKey(symbols)
-	if id, ok := p.ids[key]; ok {
+	p.keyScratch = appendBuildParseSymbolsKey(p.keyScratch[:0], symbols)
+	if id, ok := p.ids[string(p.keyScratch)]; ok {
 		return id
 	}
-	return p.add(key, symbols)
+	return p.add(string(p.keyScratch), symbols)
 }
 
 // add adds a list with a key to the pool, and returns its id.

@@ -113,12 +113,14 @@ var generatorKey = sync.OnceValues(func() (string, error) {
 
 // buildMode is a build of the C runtime and the C grammars: the folder of
 // the cache that holds it, the flags of the C compiler that set its
-// optimization, and the C macros of a grammar, such as USQL_OPTIONS=1,
-// which the compiler gets as -D flags.
+// optimization, the C macros of a grammar, such as USQL_OPTIONS=1, which
+// the compiler gets as -D flags, and the ABI version of the parser.c of a
+// grammar, or 0 for generate.LanguageVersion.
 type buildMode struct {
 	folder  string
 	flags   []string
 	defines []string
+	abi     int
 }
 
 var (
@@ -128,7 +130,16 @@ var (
 	// o2Build is the build of the benchmarks, with -O2, as upstream builds a
 	// grammar (D92).
 	o2Build = buildMode{folder: "cgrammar-O2", flags: []string{"-O2"}}
+	// abi14Build is testBuild with a parser.c at ABI 14, the lowest ABI
+	// version that the generator writes and that the runtime reads.
+	abi14Build = buildMode{folder: "cgrammar-abi14", flags: []string{"-O1", "-g"}, abi: 14}
 )
+
+// sharedArgs returns the first arguments of the C compiler for a shared
+// library of the build mode.
+func sharedArgs(mode buildMode) []string {
+	return append([]string{"-shared", "-fPIC"}, mode.flags...)
+}
 
 // cc runs the C compiler in dir.
 func cc(ctx context.Context, dir string, args ...string) error {
@@ -184,7 +195,7 @@ func buildRuntime(ctx context.Context, root, cache string, mode buildMode) (stri
 		return "", fmt.Errorf("making the folder of the runtime: %w", err)
 	}
 	tmp := out + ".tmp"
-	args := append([]string{"-shared", "-fPIC"}, mode.flags...)
+	args := sharedArgs(mode)
 	args = append(args,
 		"-I", filepath.Join(root, "tree-sitter", "lib", "include"), "-I", src,
 		"lib.c", "-o", tmp)
@@ -342,16 +353,25 @@ func BuildGrammarJSON(ctx context.Context, grammarJSON []byte, scannerDir, cache
 	return out, head.Name, nil
 }
 
-// buildLibrary generates parser.c from a grammar.json at ABI 15 with the
-// generator of transit, in the folder build, and compiles it to out with the
-// headers of generate/templates and the scanners, with the flags of mode.
-// src is the folder that the scanners include from, or "".
+// buildLibrary generates parser.c from a grammar.json with the generator of
+// transit, at the ABI version of mode, in the folder build, and compiles it
+// to out with the headers of generate/templates and the scanners, with the
+// flags of mode. src is the folder that the scanners include from, or "".
 func buildLibrary(ctx context.Context, grammarJSON []byte, version *generate.SemanticVersion, build, src string, scanners []string, out string, mode buildMode) error {
-	var diagnostics []generate.Diagnostic
-	_, code, err := generate.ParserForGrammar(grammarJSON, version, generate.OptLevelMergeStates, c.Backend{}, &diagnostics)
-	if err != nil {
-		return fmt.Errorf("generating the parser: %w", err)
+	abiVersion := mode.abi
+	if abiVersion == 0 {
+		abiVersion = generate.LanguageVersion
 	}
+	var diagnostics []generate.Diagnostic
+	input, err := generate.ParseGrammar(grammarJSON, &diagnostics)
+	if err != nil {
+		return fmt.Errorf("reading the grammar: %w", err)
+	}
+	parser, err := generate.ParserForGrammarWithOpts(input, abiVersion, version, generate.OptLevelMergeStates, c.Backend{}, &diagnostics)
+	if err != nil {
+		return fmt.Errorf("generating the parser at ABI %d: %w", abiVersion, err)
+	}
+	code := parser.Code
 	headers := filepath.Join(build, "tree_sitter")
 	if err := os.MkdirAll(headers, 0o755); err != nil {
 		return fmt.Errorf("making the build folder: %w", err)
@@ -370,7 +390,7 @@ func buildLibrary(ctx context.Context, grammarJSON []byte, version *generate.Sem
 	}
 	// The headers of the build folder come first, so that the scanner gets
 	// the headers of the same version as parser.c.
-	args := append([]string{"-shared", "-fPIC"}, mode.flags...)
+	args := sharedArgs(mode)
 	for _, d := range mode.defines {
 		args = append(args, "-D"+d)
 	}

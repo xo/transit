@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/binary"
 	"fmt"
+	"hash/maphash"
 	"maps"
 	"math"
 	"slices"
@@ -256,7 +257,9 @@ func (r *reductionInfos) get(lookahead Symbol) *reductionInfo {
 //
 // terminalEntryScratch is TerminalEntryScratch. Upstream holds each slot as
 // an Option<ParseTableEntry>. Here a slot holds an entry when its bit in
-// occupied is set.
+// occupied is set. An empty slot keeps the memory of the actions of its last
+// entry, and the next entry of the slot uses it again. Upstream holds a list
+// of one action inline, with no allocation, and this gives the same effect.
 type terminalEntryScratch struct {
 	// indexer gives each token its slot in entries.
 	indexer symbolIndexer
@@ -291,6 +294,9 @@ func (s *terminalEntryScratch) getOrInsert(symbol Symbol, entry ParseTableEntry)
 	if occupied, _ := s.occupied.Get(position); !occupied {
 		s.occupied.Set(position, true)
 		s.len++
+		if len(entry.Actions) == 0 {
+			entry.Actions = s.entries[position].Actions[:0]
+		}
 		s.entries[position] = entry
 	}
 	return &s.entries[position]
@@ -322,7 +328,7 @@ func (s *terminalEntryScratch) containsKey(symbol Symbol) bool {
 func (s *terminalEntryScratch) drain(f func(Symbol, ParseTableEntry)) {
 	for position := range setBits(s.occupied.Words()) {
 		f(s.indexer.symbol(position), s.entries[position])
-		s.entries[position] = ParseTableEntry{}
+		s.entries[position] = ParseTableEntry{Actions: s.entries[position].Actions[:0]}
 	}
 	s.occupied.UnsetAll()
 	s.len = 0
@@ -344,6 +350,9 @@ type successorSets struct {
 	// pool holds empty item sets to build successors in, so that most
 	// successors do not allocate.
 	pool []*ParseItemSet
+	// taken holds the sets that takeAll returned last. The next takeAll uses
+	// its memory again.
+	taken []successorSet
 }
 
 // successorSetsMaxPooledCapacity is the capacity of the largest item set
@@ -391,13 +400,14 @@ func (s *successorSets) itemSet(symbol Symbol) *ParseItemSet {
 }
 
 // takeAll takes the sets out in symbol order, and leaves s empty for the
-// next state.
+// next state. The slice that it returns is valid until the next call, which
+// uses its memory again.
 //
 // takeAll is SuccessorSets::take_all. The symbols are distinct, so the sort
 // gives the order of sort_unstable.
 func (s *successorSets) takeAll() []successorSet {
 	slices.SortFunc(s.symbols, CompareSymbol)
-	result := make([]successorSet, 0, len(s.symbols))
+	result := slices.Grow(s.taken[:0], len(s.symbols))
 	for _, symbol := range s.symbols {
 		// INVARIANT: every symbol in symbols has a set
 		slot := &s.sets[s.indexer.index(symbol)]
@@ -405,10 +415,12 @@ func (s *successorSets) takeAll() []successorSet {
 		*slot = nil
 	}
 	s.symbols = s.symbols[:0]
+	s.taken = result
 	return result
 }
 
 // recycle takes back the sets from takeAll, to build later successors in.
+// It clears sets.
 //
 // recycle is SuccessorSets::recycle.
 func (s *successorSets) recycle(sets []successorSet) {
@@ -418,6 +430,9 @@ func (s *successorSets) recycle(sets []successorSet) {
 			s.pool = append(s.pool, set.itemSet)
 		}
 	}
+	// the memory of sets stays in taken, and it must not keep a large set
+	// alive
+	clear(sets)
 }
 
 // parseStateQueueEntry is a state that waits for its actions.
@@ -436,17 +451,18 @@ const buildParseNoProductionInfoID ProductionInfoID = math.MaxUint32
 //
 // parseTableBuilder is ParseTableBuilder. Upstream keeps the state ids in an
 // IndexMap from the item set to the id. Each id is the index of its item
-// set, so the Go form is itemSets, the keys in order, and stateIDsByItemSet,
-// which maps the Key of each item set to its id. Upstream only looks up the
-// FxHashMap coreIDsByCore and the FxHashSet actualConflicts, with one
-// exception that build explains.
+// set, so the Go form is itemSets, the sets in order, and stateIDsByItemSet,
+// which maps the Hash of each item set to its id. The builder holds each item
+// set once, in itemSets, as upstream holds it once in its map. Upstream only
+// looks up the FxHashMap coreIDsByCore and the FxHashSet actualConflicts,
+// with one exception that build explains.
 type parseTableBuilder struct {
 	itemSetBuilder            *ParseItemSetBuilder
 	syntaxGrammar             *SyntaxGrammar
 	lexicalGrammar            *LexicalGrammar
 	variableInfo              []VariableInfo
 	coreIDsByCore             map[string]uint32
-	stateIDsByItemSet         map[string]ParseStateID
+	stateIDsByItemSet         map[uint64]ParseStateID
 	itemSets                  []ParseItemSet
 	precedingSymbolsByID      [][]Symbol
 	productionInfoIDsByProdID []ProductionInfoID
@@ -463,6 +479,12 @@ type parseTableBuilder struct {
 	// state that it works on. They are interned into the table when the
 	// state is complete.
 	terminalEntries terminalEntryScratch
+	// stateIDsByItemSetMore holds the ids of the other item sets that have
+	// the hash of a set in stateIDsByItemSet. Two sets seldom have the same
+	// hash, so it is almost always empty.
+	stateIDsByItemSetMore map[uint64][]ParseStateID
+	// itemSetHash hashes the item sets for stateIDsByItemSet.
+	itemSetHash maphash.Hash
 	// symbolScratch is scratch for addActions: the terminal symbols of the
 	// current state.
 	symbolScratch []Symbol
@@ -773,7 +795,8 @@ func newParseTableBuilder(
 		lexicalGrammar:            lexicalGrammar,
 		itemSetBuilder:            itemSetBuilder,
 		variableInfo:              variableInfo,
-		stateIDsByItemSet:         make(map[string]ParseStateID),
+		stateIDsByItemSet:         make(map[uint64]ParseStateID),
+		stateIDsByItemSetMore:     make(map[uint64][]ParseStateID),
 		auxiliaryContexts:         newAuxiliarySymbolContexts(),
 		coreIDsByCore:             make(map[string]uint32),
 		productionInfoIDsByProdID: productionInfoIDs,
@@ -793,11 +816,16 @@ func newParseTableBuilder(
 // of symbols exactly when they are equal, for a map key. It stands in for
 // the Hash of Vec<Symbol>.
 func buildParseSymbolsKey(symbols []Symbol) string {
-	buf := make([]byte, 0, 8*len(symbols))
+	return string(appendBuildParseSymbolsKey(make([]byte, 0, 8*len(symbols)), symbols))
+}
+
+// appendBuildParseSymbolsKey appends the bytes of buildParseSymbolsKey to
+// buf.
+func appendBuildParseSymbolsKey(buf []byte, symbols []Symbol) []byte {
 	for _, s := range symbols {
 		buf = binary.LittleEndian.AppendUint64(buf, s.packedKey())
 	}
-	return string(buf)
+	return buf
 }
 
 // build builds the parse table, and returns it with the information about
@@ -923,13 +951,19 @@ func (b *parseTableBuilder) addParseState(
 	precedingAuxiliaryContext auxiliaryContextID,
 	itemSet *ParseItemSet,
 ) ParseStateID {
-	// Compute the key of the item set once, for both the lookup and a
-	// possible insert.
-	key := itemSet.Key()
+	// Hash the item set once, for both the lookup and a possible insert.
+	hash := itemSet.Hash(&b.itemSetHash)
 	// If an equivalent item set has already been processed, then return
 	// the existing parse state index.
-	if id, ok := b.stateIDsByItemSet[key]; ok {
-		return id
+	if id, ok := b.stateIDsByItemSet[hash]; ok {
+		if b.itemSets[id].Equal(itemSet) {
+			return id
+		}
+		for _, id := range b.stateIDsByItemSetMore[hash] {
+			if b.itemSets[id].Equal(itemSet) {
+				return id
+			}
+		}
 	}
 
 	// Otherwise, insert a new parse state and add it to the queue of
@@ -956,7 +990,11 @@ func (b *parseTableBuilder) addParseState(
 		stateID:                   stateID,
 		precedingAuxiliaryContext: precedingAuxiliaryContext,
 	})
-	b.stateIDsByItemSet[key] = stateID
+	if _, ok := b.stateIDsByItemSet[hash]; ok {
+		b.stateIDsByItemSetMore[hash] = append(b.stateIDsByItemSetMore[hash], stateID)
+	} else {
+		b.stateIDsByItemSet[hash] = stateID
+	}
 	b.itemSets = append(b.itemSets, ParseItemSet{Entries: slices.Clone(itemSet.Entries)})
 	return stateID
 }

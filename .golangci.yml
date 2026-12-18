@@ -229,9 +229,9 @@ linters:
           - unparam
       # The package comment of a grammar package is in its generated
       # parser.go, and golangci-lint skips a generated file, so revive does
-      # not see the comment when it lints scanner.go, or options.go of the
-      # usql grammar.
-      - path: grammars/.*/(scanner|options)\.go
+      # not see the comment when it lints scanner.go, options.go of the
+      # usql grammar, or replacer.go of the postgres grammar.
+      - path: grammars/.*/(scanner|options|replacer)\.go
         linters:
           - revive
         text: package-comments

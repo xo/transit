@@ -22,10 +22,11 @@
 // The grammar keeps its parse tables small. A parse state with more than 64
 // columns takes the large form, so the grammar keeps the columns of a state
 // few. Some keywords that MySQL does not reserve and that come after an
-// expression, such as END of CASE and SOUNDS of SOUNDS LIKE, are the token
-// identifier with the name of the keyword. Then the parse states after an
-// expression have the column identifier and the reserved set global, and
-// the generator can merge more of them. A rule that holds the part of a
+// expression, such as END of CASE, are the token identifier with the name
+// of the keyword. Then the parse states after an expression have the column
+// identifier and the reserved set global, and the generator can merge more
+// of them. SOUNDS and MEMBER are one token, _operator_word, as the comment
+// of the rule says. A rule that holds the part of a
 // statement after its optional parts, such as _routine_definition, gives
 // one parse state where several sets of optional parts would give one
 // each.
@@ -44,10 +45,10 @@
 // The precedences of the operators, from the lowest to the highest, as the
 // section "Operator Precedence" of the manual lists them.
 const PREC = {
-  // The precedence of the left side of SOUNDS LIKE and MEMBER OF. MySQL
-  // does not reserve SOUNDS and MEMBER, and the grammar reads them with the
-  // token identifier, so an identifier after an expression is an alias,
-  // as in SELECT a OR b c, and not the start of SOUNDS LIKE.
+  // The precedence of the left side of an identifier as the operator
+  // MEMBER, which only keeps the column identifier in each parse state
+  // after an expression. An identifier after an expression is an alias, as
+  // in SELECT a OR b c, and not the operator.
   operatorName: -1,
   assign: 1,
   or: 2,
@@ -73,7 +74,9 @@ const PREC = {
 // uses it as a keyword, because a reserved word must be a token of the
 // grammar. The rule _current_name holds the reserved words CURRENT_DATE,
 // CURRENT_TIME, CURRENT_TIMESTAMP, LOCALTIME, LOCALTIMESTAMP, UTC_DATE,
-// UTC_TIME and UTC_TIMESTAMP as one token.
+// UTC_TIME and UTC_TIMESTAMP as one token. The rule _reserved_unit holds
+// the units of an interval that MySQL reserves, such as DAY_HOUR, as one
+// token.
 const RESERVED_WORDS = [
   'ADD', 'ALL', 'ALTER', 'ANALYZE', 'AND', 'AS', 'ASC', 'BEFORE', 'BETWEEN',
   'BIGINT', 'BINARY', 'BLOB', 'BOTH', 'BY', 'CALL', 'CASCADE', 'CASE', 'CHANGE',
@@ -110,6 +113,18 @@ const RESERVED_WORDS = [
 const FUNCTION_WORDS = [
   'CHAR', 'DATABASE', 'DEFAULT', 'IF', 'INSERT', 'MOD', 'REPEAT', 'REPLACE',
   'SCHEMA', 'VALUES',
+];
+
+// The character sets of MySQL 8.4, from the section "Character Sets and
+// Collations in MySQL" of the manual. A name with an underscore before one
+// of them is an introducer.
+const CHARSETS = [
+  'armscii8', 'ascii', 'big5', 'binary', 'cp1250', 'cp1251', 'cp1256', 'cp1257',
+  'cp850', 'cp852', 'cp866', 'cp932', 'dec8', 'eucjpms', 'euckr', 'gb18030',
+  'gb2312', 'gbk', 'geostd8', 'greek', 'hebrew', 'hp8', 'keybcs2', 'koi8r',
+  'koi8u', 'latin1', 'latin2', 'latin5', 'latin7', 'macce', 'macroman', 'sjis',
+  'swe7', 'tis620', 'ucs2', 'ujis', 'utf16', 'utf16le', 'utf32', 'utf8',
+  'utf8mb3', 'utf8mb4',
 ];
 
 /**
@@ -201,10 +216,11 @@ module.exports = grammar({
   // accepts every keyword after a dot. A state takes the last set of its
   // items, so the sets go from the strictest to the least strict.
   reserved: {
-    global: $ => [...RESERVED_WORDS.map(keyword), $._current_name],
+    global: $ => [...RESERVED_WORDS.map(keyword), $._current_name, $._reserved_unit],
     function_name: $ => [
       ...RESERVED_WORDS.filter(w => !FUNCTION_WORDS.includes(w)).map(keyword),
       $._current_name,
+      $._reserved_unit,
     ],
     label: _ => [],
   },
@@ -1754,11 +1770,23 @@ module.exports = grammar({
 
     variable_assignment: $ => seq(
       choice(
-        seq(optional($._variable_scope), field('left', $.column_reference)),
+        seq(
+          optional($._variable_scope),
+          field('left', choice($.column_reference, alias($._default_variable, $.column_reference))),
+        ),
         field('left', choice($.user_variable, $.system_variable)),
       ),
       choice('=', ':='),
       field('right', choice($._expression, kw('DEFAULT'), kw('ON'), kw('ALL'), keywordName($, 'BINARY'))),
+    ),
+
+    // The first part of a structured system variable is the name of a key
+    // cache, and it can be the reserved word DEFAULT, as in SET GLOBAL
+    // default.key_buffer_size = 1.
+    _default_variable: $ => seq(
+      field('table', keywordName($, 'DEFAULT')),
+      '.',
+      field('name', $._member_name),
     ),
 
     _transaction_characteristic: _ => choice(
@@ -1966,6 +1994,7 @@ module.exports = grammar({
     _primary_expression: $ => choice(
       $._literal,
       $.temporal_literal,
+      $.introduced_literal,
       $.column_reference,
       $.function_call,
       $.user_variable,
@@ -1992,6 +2021,19 @@ module.exports = grammar({
     null: _ => kw('NULL'),
 
     // DATE, TIME and TIMESTAMP before a string give a literal of the type.
+    // A character set introducer, such as _utf8mb4, before a string or a
+    // hexadecimal or binary number with white space between them, as in
+    // _utf8mb4 0x41. The string token reads an introducer with no white
+    // space after it, as in _utf8mb4'x'. The lexer of MySQL reads a name
+    // with an underscore before the name of a character set as an
+    // introducer, so it is not a name.
+    introduced_literal: $ => seq(
+      field('charset', $.introducer),
+      field('value', choice($.string, $.number)),
+    ),
+
+    introducer: _ => token(choice(...CHARSETS.map(c => keyword(`_${c}`)))),
+
     temporal_literal: $ => prec(1, seq(
       field('type', choice(kw('DATE'), kw('TIME'), kw('TIMESTAMP'))),
       field('value', $.string),
@@ -2125,22 +2167,22 @@ module.exports = grammar({
       field('result', $._expression),
     ),
 
-    // The value of an interval is a primary expression or a signed number,
-    // as in INTERVAL -1 DAY. An expression with an operator must be in
-    // parentheses, so that each operator does not need a parse state with
-    // the units after it.
+    // The value of an interval is any expression, as in INTERVAL n + 1 DAY.
+    // Each operator needs parse states with the units after it, and they
+    // cost about 170 parse states, but none of them is large.
     interval_expression: $ => seq(
       kw('INTERVAL'),
-      field('value', choice($._primary_expression, alias($._signed_number, $.unary_expression))),
+      field('value', $._expression),
       field('unit', $._interval_unit),
     ),
 
-    // A unit of an interval is the node interval_unit. The units but YEAR
-    // are one token, so that they take one column of a parse state. YEAR is
-    // a token of its own, because it also names a type.
+    // A unit of an interval is the node interval_unit. The units that MySQL
+    // does not reserve are one token, and the units that it reserves, such
+    // as DAY_HOUR, are one token in the reserved sets. So each group takes
+    // one column of a parse state.
     _interval_unit: $ => choice(
       alias($._unit, $.interval_unit),
-      alias(keyword('YEAR'), $.interval_unit),
+      alias($._reserved_unit, $.interval_unit),
     ),
 
     _unit: _ => token(choice(
@@ -2152,6 +2194,10 @@ module.exports = grammar({
       keyword('WEEK'),
       keyword('MONTH'),
       keyword('QUARTER'),
+      keyword('YEAR'),
+    )),
+
+    _reserved_unit: _ => token(choice(
       keyword('SECOND_MICROSECOND'),
       keyword('MINUTE_MICROSECOND'),
       keyword('MINUTE_SECOND'),
@@ -2170,10 +2216,11 @@ module.exports = grammar({
       // MySQL accepts the columns with or without parentheses.
       choice(parens($._match_columns), $._match_columns),
       kw('AGAINST'),
-      // The text to search for is a primary expression, so that each
-      // operator does not need a parse state with the modes after it.
+      // The text to search for is any expression. MySQL takes an
+      // expression with no AND, OR, NOT or comparison, and the grammar
+      // reads a AND b IN BOOLEAN MODE as a AND (b IN ...), so it fails.
       parens(seq(
-        $._primary_expression,
+        $._expression,
         optional(choice(
           kws('IN', 'NATURAL', 'LANGUAGE', 'MODE'),
           kws('IN', 'NATURAL', 'LANGUAGE', 'MODE', 'WITH', 'QUERY', 'EXPANSION'),
@@ -2218,10 +2265,20 @@ module.exports = grammar({
           field('right', choice($._expression, $.quantified_subquery)),
         )),
         prec.left(PREC.compare, seq(
-          prec(PREC.operatorName, seq(
-            field('left', $._expression),
-            field('operator', alias($.identifier, 'MEMBER')),
-          )),
+          // The token _operator_word reads MEMBER. The identifier gives
+          // each parse state after an expression the column identifier and
+          // the reserved set global, so that the generator merges more of
+          // them. It costs about 1,650 parse states without it.
+          choice(
+            prec(PREC.operatorName, seq(
+              field('left', $._expression),
+              field('operator', alias($.identifier, 'MEMBER')),
+            )),
+            seq(
+              field('left', $._expression),
+              field('operator', alias($._operator_word, 'MEMBER')),
+            ),
+          ),
           optional(field('operator', kw('OF'))),
           field('right', $.parenthesized_expression),
         )),
@@ -2277,14 +2334,21 @@ module.exports = grammar({
         optional(seq(kw('ESCAPE'), field('escape', $._expression))),
       )),
       prec.left(PREC.compare, seq(
-        prec(PREC.operatorName, seq(
-          field('left', $._expression),
-          field('operator', alias($.identifier, 'SOUNDS')),
-        )),
+        field('left', $._expression),
+        field('operator', alias($._operator_word, 'SOUNDS')),
         field('operator', kw('LIKE')),
         field('right', $._expression),
       )),
     ),
+
+    // SOUNDS of SOUNDS LIKE and MEMBER of MEMBER OF are one token, so that
+    // they take one column of a parse state. MySQL does not reserve them,
+    // but its lexer reads them as keywords, so an operator before them
+    // that binds less, such as AND, ends after them, as in a AND (b SOUNDS
+    // LIKE c). The token comes only after an expression, so they are names
+    // in the other places. The grammar accepts each word in the place of
+    // the other.
+    _operator_word: _ => token(choice(keyword('SOUNDS'), keyword('MEMBER'))),
 
     collate_expression: $ => prec.left(PREC.collate, seq(
       field('value', $._expression),

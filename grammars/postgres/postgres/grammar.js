@@ -52,9 +52,10 @@ const PREC = {
 // word is in the list only when the grammar uses it as a keyword, because a
 // reserved word must be a token of the grammar. A word that PostgreSQL
 // reserves but accepts as a function name or a type name is in
-// TYPE_FUNC_NAME_WORDS.
+// TYPE_FUNC_NAME_WORDS. ANY and SOME are not in the list, because they are
+// one token of the rule quantified_expression.
 const RESERVED_WORDS = [
-  'ALL', 'ANALYSE', 'ANALYZE', 'AND', 'ANY', 'ARRAY', 'AS', 'ASC', 'ASYMMETRIC',
+  'ALL', 'ANALYSE', 'ANALYZE', 'AND', 'ARRAY', 'AS', 'ASC', 'ASYMMETRIC',
   'BOTH', 'CASE', 'CAST', 'CHECK', 'COLLATE', 'COLUMN', 'CONSTRAINT', 'CREATE',
   'CURRENT_CATALOG',
   'CURRENT_DATE', 'CURRENT_ROLE', 'CURRENT_TIME', 'CURRENT_TIMESTAMP',
@@ -62,7 +63,7 @@ const RESERVED_WORDS = [
   'ELSE', 'END', 'EXCEPT', 'FALSE', 'FETCH', 'FOR', 'FOREIGN', 'FROM', 'GRANT', 'GROUP',
   'HAVING', 'IN', 'INITIALLY', 'INTERSECT', 'INTO', 'LATERAL', 'LEADING', 'LIMIT',
   'LOCALTIME', 'LOCALTIMESTAMP', 'NOT', 'NULL', 'OFFSET', 'ON', 'ONLY', 'OR',
-  'ORDER', 'PLACING', 'PRIMARY', 'REFERENCES', 'RETURNING', 'SELECT', 'SESSION_USER', 'SOME',
+  'ORDER', 'PLACING', 'PRIMARY', 'REFERENCES', 'RETURNING', 'SELECT', 'SESSION_USER',
   'SYMMETRIC', 'SYSTEM_USER', 'TABLE', 'THEN', 'TO', 'TRAILING', 'TRUE',
   'UNION', 'UNIQUE', 'USER', 'USING', 'VARIADIC', 'WHEN', 'WHERE', 'WINDOW', 'WITH',
 ];
@@ -181,6 +182,7 @@ module.exports = grammar({
     $._function_name,
     $._primary_expression,
     $._operand,
+    $._json_behavior,
   ],
 
   conflicts: $ => [
@@ -194,12 +196,21 @@ module.exports = grammar({
     // The action of a rule in parentheses can be a list of statements or a
     // parenthesized query.
     [$.select_statement, $.parenthesized_query],
+    // A name and numbers in parentheses can be a function call or a type
+    // with modifiers before a string.
+    [$._expression, $._literal_type_modifiers],
   ],
 
   rules: {
-    source_file: $ => seq(
-      repeat(choice(seq($._statement, ';'), ';')),
-      optional($._statement),
+    // The whole input can also be one expression alone. The grammar
+    // plpgsql gives each expression of a body, such as the condition of
+    // IF, to this grammar as its whole input.
+    source_file: $ => choice(
+      seq(
+        repeat(choice(seq($._statement, ';'), ';')),
+        optional($._statement),
+      ),
+      $._expression,
     ),
 
     _statement: $ => choice(
@@ -742,7 +753,11 @@ module.exports = grammar({
     // CREATE TYPE take the same rule, with = between a name and its value.
     // The name of a storage parameter can have a prefix, as in
     // toast.autovacuum_enabled, and a value can be a qualified name, such
-    // as the name of a function.
+    // as the name of a function. A value can also be an operator, as in
+    // SET (COMMUTATOR = =) of ALTER OPERATOR, or a type, as in
+    // subtype = int4[] of CREATE TYPE. A name alone is a name and not a
+    // type. DOUBLE alone is the value double of ALIGNMENT, and the keyword
+    // DOUBLE starts the type double precision.
     option_list: $ => parens(commaSep1($.option)),
 
     option: $ => seq(
@@ -751,9 +766,10 @@ module.exports = grammar({
       optional('='),
       optional(field('value', choice(
         $._option_value,
-        $.operator,
+        $.type,
+        kw('DOUBLE'),
+        $._operator,
         $.qualified_operator,
-        '*',
         parens(commaSep1($._option_value)),
       ))),
     ),
@@ -761,7 +777,7 @@ module.exports = grammar({
     _option_value: $ => choice(
       $.string,
       $._signed_number,
-      seq($._label, optional(seq('.', $._label))),
+      prec(1, seq($._label, optional(seq('.', $._label)))),
     ),
 
     // SET has a form for each of the settings that the standard names, such
@@ -1035,8 +1051,10 @@ module.exports = grammar({
             seq(kws('USING', 'INDEX'), field('index', $._name)),
           ),
         ),
+        // EXCLUDE is not a keyword here, so that exclude can also name a
+        // column.
         seq(
-          kw('EXCLUDE'),
+          alias($.identifier, 'EXCLUDE'),
           optional(seq(kw('USING'), field('method', $._name))),
           parens(commaSep1($.exclude_element)),
           repeat($._index_parameter),
@@ -1048,11 +1066,12 @@ module.exports = grammar({
     )),
 
     // The last column of a key can take WITHOUT OVERLAPS, and the last
-    // column of a foreign key can take PERIOD.
+    // column of a foreign key can take PERIOD. PERIOD is not a keyword, so
+    // that period can also name a column.
     _key_columns: $ => alias($._key_column_list, $.column_list),
 
     _key_column_list: $ => parens(commaSep1(seq(
-      optional(kw('PERIOD')),
+      optional(alias($.identifier, 'PERIOD')),
       $._name,
       optional(kws('WITHOUT', 'OVERLAPS')),
     ))),
@@ -1451,6 +1470,13 @@ module.exports = grammar({
     // statement, but the grammar leaves that out. Each statement in it
     // would have parse states of its own, because CREATE can come after
     // it, and that costs about 50 large states.
+    // CREATE SCHEMA can create tables, sequences, triggers, views and
+    // indexes, and grant privileges, in the same statement. A view and an
+    // index come only last. Each statement in it can end with CREATE or
+    // GRANT after it, so the states after its last expression are copied.
+    // A view or an index that other statements can follow cost 64 large
+    // states. As the last statement, they cost 37 parse states and 5 large
+    // states with the others.
     create_schema_statement: $ => seq(
       kw('CREATE'),
       kw('SCHEMA'),
@@ -1459,6 +1485,16 @@ module.exports = grammar({
         seq(field('name', $._name), optional(seq(kw('AUTHORIZATION'), field('owner', $._role)))),
         seq(kw('AUTHORIZATION'), field('owner', $._role)),
       ),
+      repeat(choice(
+        $.create_table_statement,
+        $.create_sequence_statement,
+        $.create_trigger_statement,
+        $.grant_statement,
+      )),
+      optional(choice(
+        $.create_view_statement,
+        $.create_index_statement,
+      )),
     ),
 
     alter_schema_statement: $ => seq(
@@ -1792,8 +1828,7 @@ module.exports = grammar({
           seq(kw('TABLE'), $.column_definitions),
         ),
       )),
-      repeat($._function_option),
-      optional($._sql_body),
+      repeat(choice($._function_option, $._sql_body)),
     ),
 
     // A type of an argument or of a result can be SETOF a type, or the
@@ -1834,22 +1869,22 @@ module.exports = grammar({
     function_body: $ => choice($.string, $.dollar_quoted_string),
 
     // A body in SQL: RETURN and an expression, or BEGIN ATOMIC and a list
-    // of statements, each with a semicolon after it. The grammar takes the
-    // queries and the statements that change rows in the list, because END
-    // is also a statement. PostgreSQL takes the body among the options, but
-    // the grammar takes it only after them. An expression that the options
-    // can follow has parse states of its own, and that costs about 700
-    // parse states and 22 large states.
+    // of statements, each with a semicolon after it. The body comes among
+    // the options, as in RETURN 1 LANGUAGE sql. An expression that the
+    // options can follow has parse states of its own, and that costs 401
+    // parse states and 6 large states.
     _sql_body: $ => choice(
       seq(kw('RETURN'), field('return', $._expression)),
       $.atomic_block,
     ),
 
-    atomic_block: $ => seq(
+    // END is also a statement, the form of COMMIT. In BEGIN ATOMIC, END
+    // ends the block.
+    atomic_block: $ => prec(1, seq(
       kws('BEGIN', 'ATOMIC'),
-      repeat(seq(optional(choice($.select_statement, $._modifying_statement)), ';')),
+      repeat(seq(optional($._statement), ';')),
       kw('END'),
-    ),
+    )),
 
     // ALTER FUNCTION, ALTER PROCEDURE, ALTER ROUTINE and ALTER AGGREGATE.
     alter_function_statement: $ => seq(
@@ -2853,6 +2888,7 @@ module.exports = grammar({
       optional(kw('LATERAL')),
       choice(
         $.function_call,
+
         // ROWS is not a keyword here, so that rows can name a table.
         seq(
           alias($.identifier, 'ROWS'),
@@ -2877,6 +2913,39 @@ module.exports = grammar({
     )),
 
     column_definitions: $ => parens(commaSep1($.column_definition)),
+
+    // The columns of JSON_TABLE and XMLTABLE in FROM. COLUMNS is a clause of
+    // the functions of SQL/JSON, so JSON_TABLE and XMLTABLE are function
+    // calls. A column of XMLTABLE takes DEFAULT and a value only with ON
+    // EMPTY or ON ERROR after it, and its PATH is a string. DEFAULT with no
+    // ON cost 195 parse states and 35 large states, and a primary
+    // expression as the PATH cost 196 parse states and 15 large states.
+    table_function_columns: $ => parens($._table_function_column_list),
+
+    _table_function_column_list: $ => commaSep1($.table_function_column),
+
+    table_function_column: $ => prec.right(choice(
+      seq(field('name', $._name), kws('FOR', 'ORDINALITY')),
+      seq(
+        field('name', $._name),
+        field('type', $.type),
+        repeat(choice(
+          $._json_format,
+          seq(kw('PATH'), field('path', $.string)),
+          kw('EXISTS'),
+          seq(optional(kw('NOT')), kw('NULL')),
+          $._json_behavior,
+        )),
+      ),
+      seq(
+        kw('NESTED'),
+        optional(kw('PATH')),
+        field('path', $.string),
+        optional(seq(kw('AS'), field('alias', $._name))),
+        kw('COLUMNS'),
+        $.table_function_columns,
+      ),
+    )),
 
     // A join can nest to the right without parentheses, as in a JOIN b
     // JOIN c ON x ON y, so the parser keeps both readings until an ON
@@ -3076,12 +3145,18 @@ module.exports = grammar({
     // A type name before a string gives a constant of the type, such as
     // date '2026-10-31'. The name is an identifier, so interval and time
     // also name a column. The fields of an interval, such as DAY, can come
-    // after the string.
+    // after the string. Numbers in parentheses after the name give the
+    // modifiers of the type, as in interval(2) '1 day' and char(20) 'x'.
+    // Until the string comes, the parser also tries the name and the
+    // numbers as a function call.
     typed_literal: $ => prec.right(seq(
       field('type', alias($._literal_type, $.type)),
+      optional(alias($._literal_type_modifiers, $.type_modifiers)),
       field('value', $.string),
       optional($.interval_fields),
     )),
+
+    _literal_type_modifiers: $ => parens(commaSep1($.number)),
 
     _literal_type: $ => choice(
       $.identifier,
@@ -3181,9 +3256,8 @@ module.exports = grammar({
         repeat($._json_clause),
       ),
       seq(repeat1($._json_clause)),
-      // The query of json_array. A clause after it splits the parse states
-      // of each query, so the grammar leaves out RETURNING after it.
-      $._query,
+      // The query of json_array, with RETURNING after it.
+      seq($._query, optional(seq(kw('RETURNING'), $.type, optional($._json_format)))),
     ))),
 
     // The arguments of a function. Most functions take a list of
@@ -3212,21 +3286,29 @@ module.exports = grammar({
     ),
 
     _argument: $ => choice(
-      // FORMAT JSON after an argument, as in json_object('a': x FORMAT
-      // JSON), splits the parse states of each expression in two, because
-      // FORMAT starts with FOR, the keyword of substring(s FROM 2 FOR 3).
-      // So the grammar leaves it out.
       $._expression,
       $.named_argument,
       $.variadic_argument,
       seq($._expression, $._as_type),
+      // FORMAT JSON after an argument, as in json_object('a': x FORMAT
+      // JSON).
+      seq($._expression, $._json_format),
       // NAME x of xmlelement and xmlpi, and CONTENT x or DOCUMENT x of
       // xmlparse and xmlserialize. The first word is not a keyword, so
       // that name and content can also name a column.
       seq(alias($.identifier, $.keyword), $._name, optional($._as_type)),
     ),
 
-    _json_format: $ => seq(kws('FORMAT', 'JSON'), optional(seq(kw('ENCODING'), $._name))),
+    // FORMAT JSON is one token, which is the node keyword. The states after
+    // an argument take FORMAT, and they do not merge with the states where
+    // FOR can come, because FORMAT starts with FOR. As two keywords,
+    // FORMAT JSON after an argument cost 810 parse states and 12 large
+    // states. As one token, it costs 853 parse states, and 40 fewer states
+    // take the large form.
+    _json_format: $ => seq(
+      alias(token(seq(keyword('FORMAT'), /\s+/, keyword('JSON'))), $.keyword),
+      optional(seq(kw('ENCODING'), $._name)),
+    ),
 
     // AS and a type after an argument of treat, xmlserialize and the
     // functions of SQL/JSON.
@@ -3241,32 +3323,53 @@ module.exports = grammar({
     variadic_argument: $ => seq(kw('VARIADIC'), choice($._expression, $.named_argument)),
 
     // The clauses of the functions of SQL/JSON, after their arguments.
+    // COLUMNS lists the columns of JSON_TABLE in parentheses, and of
+    // XMLTABLE without them.
     _json_clause: $ => choice(
       seq(kw('RETURNING'), $.type, optional($._json_format)),
       seq(choice(kw('NULL'), kw('ABSENT')), kw('ON'), kw('NULL')),
       seq(choice(kw('WITH'), kw('WITHOUT')), kw('UNIQUE'), optional(kw('KEYS'))),
       seq(kw('PASSING'), optional(seq(kw('BY'), choice(kw('REF'), kw('VALUE')))), $._argument_list),
+      $._json_behavior,
+      seq(kw('COLUMNS'), choice(
+        $.table_function_columns,
+        alias($._table_function_column_list, $.table_function_columns),
+      )),
+    ),
+
+    // The clauses of SQL/JSON that a column of JSON_TABLE can also take.
+    // Each word that can start a clause is a column of each state after an
+    // argument, and many of these states have close to 64 columns. So KEEP
+    // and OMIT are one token, and EMPTY and ERROR are one token. Each token
+    // is the node keyword. With a keyword for each word, COLUMNS cost 86
+    // large states.
+    _json_behavior: $ => choice(
       seq(
         choice(kw('WITH'), kw('WITHOUT')),
         optional(choice(kw('CONDITIONAL'), kw('UNCONDITIONAL'))),
         optional(kw('ARRAY')),
         kw('WRAPPER'),
       ),
-      seq(choice(kw('KEEP'), kw('OMIT')), kw('QUOTES'), optional(kws('ON', 'SCALAR', 'STRING'))),
+      seq(
+        alias(token(prec(1, choice(keyword('KEEP'), keyword('OMIT')))), $.keyword),
+        kw('QUOTES'),
+        optional(kws('ON', 'SCALAR', 'STRING')),
+      ),
       seq(
         choice(
-          kw('ERROR'),
+          seq($._json_condition, optional(choice(kw('ARRAY'), kw('OBJECT')))),
           kw('NULL'),
-          seq(kw('EMPTY'), optional(choice(kw('ARRAY'), kw('OBJECT')))),
           seq(kw('DEFAULT'), $._primary_expression),
           kw('TRUE'),
           kw('FALSE'),
           kw('UNKNOWN'),
         ),
         kw('ON'),
-        choice(kw('EMPTY'), kw('ERROR')),
+        $._json_condition,
       ),
     ),
+
+    _json_condition: $ => alias(token(prec(1, choice(keyword('EMPTY'), keyword('ERROR')))), $.keyword),
 
     within_group_clause: $ => seq(
       kws('WITHIN', 'GROUP'),
@@ -3367,9 +3470,9 @@ module.exports = grammar({
       const table = [
         [PREC.or, kw('OR'), $._expression],
         [PREC.and, kw('AND'), $._expression],
-        [PREC.exponent, alias('^', $.operator), $._expression],
-        [PREC.multiply, alias($._multiplicative_operator, $.operator), $._expression],
-        [PREC.add, alias($._sign, $.operator), $._expression],
+        [PREC.exponent, alias('^', $.operator), $._operand],
+        [PREC.multiply, alias($._multiplicative_operator, $.operator), $._operand],
+        [PREC.add, alias($._sign, $.operator), $._operand],
         [PREC.like, kw('OVERLAPS'), $._expression],
         [PREC.compare, alias($._comparison_operator, $.operator), $._operand],
         [PREC.other, $._other_operator, $._operand],
@@ -3390,9 +3493,17 @@ module.exports = grammar({
     _operand: $ => choice($._expression, $.quantified_expression),
 
     // ANY, SOME or ALL after an operator compares the left side with each
-    // row of a subquery or each element of an array.
+    // row of a subquery or each element of an array. It can come after
+    // each operator, as in 33 * ANY (a). ANY and SOME are one token, which
+    // is not a keyword, and the quantifier is the node keyword. A state
+    // after an operator then has fewer columns. With a keyword for each
+    // word, 60 more states took the large form, and the quantifier after
+    // an arithmetic operator cost 60 more.
     quantified_expression: $ => seq(
-      field('quantifier', choice(kw('ANY'), kw('SOME'), kw('ALL'))),
+      field('quantifier', alias(choice(
+        token(prec(1, choice(keyword('ANY'), keyword('SOME')))),
+        keyword('ALL'),
+      ), $.keyword)),
       parens(choice($._query, $._expression)),
     ),
 
@@ -3462,10 +3573,18 @@ module.exports = grammar({
         $.function_call,
         $.typed_literal,
         $.parameter,
+        alias($._in_cast, $.cast_expression),
       )),
     )),
 
     _in_operator: _ => seq(optional(kw('NOT')), kw('IN')),
+
+    // A cast as the right side of IN, as in position(a IN b::bytea).
+    _in_cast: $ => prec.left(PREC.cast, seq(
+      field('value', choice($.string, $.column_reference, $.function_call, $.parameter)),
+      '::',
+      field('type', $.type),
+    )),
 
     list: $ => parens(commaSep1($._expression)),
 

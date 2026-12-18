@@ -49,13 +49,15 @@ var postgresScannerTexts = []string{
 // strings with and without escapes, the quoted identifiers, the parameters,
 // the dollar quotes with each kind of tag, a tag of 64 characters and one of
 // 65, the comments inside and before a token, a - and a / that start no
-// comment, words outside ASCII and words longer than 16 bytes, and texts
-// with no end.
+// comment, words outside ASCII and words longer than 16 bytes, the counts
+// of FETCH and MOVE that end at FROM or IN and the ones that do not, and
+// texts with no end.
 var plpgsqlScannerTexts = []string{
 	"select x into y from z; insert into t values (1); x := 1; comment := 2; set = 3; table.c := 4; a[1] := 5;",
 	"a > 1 then b; c when d; e loop f; 1..10 loop; g by h loop; i, j into k using l; m, n using o loop",
 	"f(a, b) then c; (a then b) then; [a, b] , c; d) e] f; g(h)) i; case when a then b end then c",
 	"next x; query y; execute z; reverse 1; key := 1; key => 2; a = b; a : b; a :: int",
+	"n + (select 1 from t) from c; -2 in c; c into x; prior from c; all in c; forward from c; backward c;",
 	"'a''b;' \"c\"\"d;\" e'x\\'y;' E'z' $1; $a$b;$a$ $$c;$$ $x $t$d;$tt$ $t$; $é$e$é$",
 	"a -- b; c\nd; a - b; -- x\n; a /* b /* c */ ; */ d; a / b; /* x */ y; /* z",
 	"-1; /2; --c\n-x; /*d*/ /x; - ; /",

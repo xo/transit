@@ -1,8 +1,7 @@
 ; The injections of the PL/pgSQL grammar. xo wrote this file with the
 ; grammar (D122). Each expression and each SQL statement in a body goes to
-; the grammar postgres. An expression alone is not a statement of SQL, so
-; the grammar postgres gives an ERROR node around it, but it still colors
-; its keywords, its names and its literals.
+; the grammar postgres. The grammar postgres reads an expression alone as
+; well as a statement, so the layer of an expression has no ERROR node.
 
 ((sql_expression) @injection.content
   (#set! injection.language "postgres"))

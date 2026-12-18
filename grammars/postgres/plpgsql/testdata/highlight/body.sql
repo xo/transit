@@ -51,6 +51,11 @@ OPEN c1(k := 1); FETCH c1 INTO row; CLOSE c1;
 --      ^ variable.parameter
 --               ^ keyword
 --                                  ^ keyword
+MOVE FORWARD 2 * quantity FROM c1;
+-- <- keyword
+--   ^ keyword
+--           ^ number
+--                        ^ keyword
 EXCEPTION WHEN division_by_zero THEN RAISE;
 -- <- keyword
 --             ^ constant

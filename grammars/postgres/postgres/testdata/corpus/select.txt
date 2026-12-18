@@ -988,3 +988,89 @@ SELECT a FROM t WHERE b IN (SELECT b FROM u) AND EXISTS (SELECT 1 FROM v WHERE v
                     (column_reference
                       (identifier)
                       (identifier))))))))))))
+
+================================================================================
+JSON_TABLE and XMLTABLE in FROM
+================================================================================
+
+SELECT jt.*, x.* FROM JSON_TABLE(js, '$.a[*]' AS p PASSING 1 AS v COLUMNS (id FOR ORDINALITY, a int PATH '$.a' DEFAULT 0 ON EMPTY, b text FORMAT JSON WITH WRAPPER KEEP QUOTES, c boolean EXISTS, NESTED PATH '$.b[*]' COLUMNS (d int)) ERROR ON ERROR) AS jt, XMLTABLE(XMLNAMESPACES('http://x' AS x), '/rows/row' PASSING BY REF data COLUMNS id int PATH '@id', name text PATH 'name' NOT NULL, n FOR ORDINALITY) AS x;
+
+---
+
+(source_file
+  (select_statement
+    (select
+      (all_columns
+        (identifier))
+      (all_columns
+        (identifier))
+      (from_clause
+        (function_table
+          (function_call
+            (identifier)
+            (arguments
+              (column_reference
+                (identifier))
+              (string)
+              (type
+                (identifier))
+              (number)
+              (type
+                (identifier))
+              (table_function_columns
+                (table_function_column
+                  (identifier))
+                (table_function_column
+                  (identifier)
+                  (type
+                    (identifier))
+                  (string)
+                  (number)
+                  (keyword))
+                (table_function_column
+                  (identifier)
+                  (type
+                    (identifier))
+                  (keyword)
+                  (keyword))
+                (table_function_column
+                  (identifier)
+                  (type
+                    (identifier)))
+                (table_function_column
+                  (string)
+                  (table_function_columns
+                    (table_function_column
+                      (identifier)
+                      (type
+                        (identifier))))))
+              (keyword)
+              (keyword)))
+          (identifier))
+        (function_table
+          (function_call
+            (identifier)
+            (arguments
+              (function_call
+                (identifier)
+                (arguments
+                  (string)
+                  (type
+                    (identifier))))
+              (string)
+              (column_reference
+                (identifier))
+              (table_function_columns
+                (table_function_column
+                  (identifier)
+                  (type
+                    (identifier))
+                  (string))
+                (table_function_column
+                  (identifier)
+                  (type
+                    (identifier))
+                  (string))
+                (table_function_column
+                  (identifier)))))
+          (identifier))))))

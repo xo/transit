@@ -1,6 +1,7 @@
 package inject_test
 
 import (
+	"bytes"
 	"context"
 	"slices"
 	"strings"
@@ -232,6 +233,111 @@ func TestLayerText(t *testing.T) {
 			if !slices.Equal(got, plain) {
 				t.Errorf("%q at %d: the states of the layer are %v, and the states of %q are %v", l.Text, offset, got, blank, plain)
 			}
+		}
+	}
+}
+
+// doubledGrammar is a small grammar of words and strings in single quotes,
+// in which two quotes stand for one quote in the string.
+const doubledGrammar = `{
+  "name": "doubled",
+  "rules": {
+    "source": {"type": "REPEAT", "content": {"type": "CHOICE", "members": [
+      {"type": "SYMBOL", "name": "word"},
+      {"type": "SYMBOL", "name": "string"}
+    ]}},
+    "word": {"type": "PATTERN", "value": "[a-z]+"},
+    "string": {"type": "PATTERN", "value": "'([^']|'')*'"}
+  },
+  "extras": [{"type": "PATTERN", "value": "\\s"}]
+}`
+
+// doubledInjections gives the text of a string, without its quotes, to the
+// grammar doubled itself.
+const doubledInjections = `((string) @injection.content
+  (#offset! @injection.content 0 1 0 -1)
+  (#set! injection.language "doubled"))`
+
+// halve replaces each run of 2k quotes inside a string of doubledGrammar
+// with k quotes and k spaces. It returns false for a string with no quote
+// inside it.
+func halve(_ string, n transit.Node, src []byte) ([]byte, bool) {
+	if n.Kind() != "string" {
+		return nil, false
+	}
+	text := src[n.StartByte():n.EndByte()]
+	if !bytes.Contains(text[1:len(text)-1], []byte("'")) {
+		return nil, false
+	}
+	out := slices.Clone(text)
+	for i := 1; i < len(text)-1; {
+		j := i
+		for j < len(text)-1 && text[j] == '\'' {
+			j++
+		}
+		if j == i {
+			i++
+			continue
+		}
+		for k := i + (j-i)/2; k < j; k++ {
+			out[k] = ' '
+		}
+		i = j
+	}
+	return out, true
+}
+
+// TestWithReplacerPart parses a string inside a string inside a string, in
+// which each quote of a string is doubled. The ranges of each injected layer
+// leave out the quotes of its string, so they hold the string node in part.
+// The replacer is asked about the node, and only the bytes inside the ranges
+// change. Each layer starts from the text of its parent layer, so the layer
+// of an inner string reads the quotes that the replacer made single for its
+// parent. LayersInput gives the same layers. Without the replacer, the text
+// of each layer is the source.
+func TestWithReplacerPart(t *testing.T) {
+	t.Parallel()
+	doubled := testConfig(t, doubledGrammar, "doubled", doubledInjections)
+	lookup := func(name string) (*inject.Config, bool) { return doubled, name == "doubled" }
+	src := []byte("say 'a ''b ''''c'''''' d'\n")
+	layers, err := doubled.Layers(context.Background(), transit.NewParser(), src, lookup, inject.WithOffset(), inject.WithReplacer(halve))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"say 'a ''b ''''c'''''' d'\n",
+		"say 'a ' b ''  c'''    d'\n",
+		"say 'a ' b '   c' '    d'\n",
+		"say 'a ' b '   c' '    d'\n",
+	}
+	if len(layers) != len(want) {
+		t.Fatalf("expected %d layers, got %d", len(want), len(layers))
+	}
+	for i, l := range layers {
+		if l.Depth != i {
+			t.Errorf("layer %d: the depth is %d", i, l.Depth)
+		}
+		if got := string(l.Text); got != want[i] {
+			t.Errorf("layer %d: the text is %q, and want %q", i, got, want[i])
+		}
+		if root := l.Tree.RootNode(); root.HasError() {
+			t.Errorf("layer %d has an error: %s", i, root)
+		}
+	}
+	chunked, err := doubled.LayersInput(context.Background(), transit.NewParser(), &chunkInput{text: src, n: 3}, lookup, inject.WithOffset(), inject.WithReplacer(halve))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := describeLayers(chunked), describeLayers(layers); got != want {
+		t.Errorf("LayersInput gives the layers:\n%s\nand Layers gives:\n%s", got, want)
+	}
+	layers, err = doubled.Layers(context.Background(), transit.NewParser(), src, lookup, inject.WithOffset())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, l := range layers {
+		if &l.Text[0] != &src[0] {
+			t.Errorf("without the replacer, the text of layer %d is not the source: %q", i, l.Text)
 		}
 	}
 }

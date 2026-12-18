@@ -921,3 +921,59 @@ ALTER TABLE sales SPLIT PARTITION sales_all INTO
         (object_reference
           (identifier))
         (partition_bound)))))
+
+================================================================================
+Columns named exclude and period
+================================================================================
+
+CREATE TABLE t (exclude int, period tsrange, EXCLUDE USING gist (period WITH &&), PRIMARY KEY (exclude, period), FOREIGN KEY (a, PERIOD period) REFERENCES u (a, PERIOD b));
+ALTER TABLE t ADD exclude int, ADD EXCLUDE (a WITH =);
+
+---
+
+(source_file
+  (create_table_statement
+    (object_reference
+      (identifier))
+    (column_definition
+      (identifier)
+      (type
+        (identifier)))
+    (column_definition
+      (identifier)
+      (type
+        (identifier)))
+    (table_constraint
+      (identifier)
+      (exclude_element
+        (index_element
+          (identifier))
+        (operator)))
+    (table_constraint
+      (column_list
+        (identifier)
+        (identifier)))
+    (table_constraint
+      (column_list
+        (identifier)
+        (identifier))
+      (references_clause
+        (object_reference
+          (identifier))
+        (column_list
+          (identifier)
+          (identifier)))))
+  (alter_table_statement
+    (object_reference
+      (identifier))
+    (add_column
+      (column_definition
+        (identifier)
+        (type
+          (identifier))))
+    (add_constraint
+      (table_constraint
+        (exclude_element
+          (index_element
+            (identifier))
+          (operator))))))

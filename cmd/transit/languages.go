@@ -91,6 +91,7 @@ import (
 	"github.com/xo/transit/grammars/yaml"
 	"github.com/xo/transit/grammars/ydb"
 	"github.com/xo/transit/grammars/zig"
+	"github.com/xo/transit/inject"
 )
 
 // The names of the highlight query and of the injection query of a grammar,
@@ -133,6 +134,9 @@ type language struct {
 	// highlight queries and of the injection queries, in the order of the
 	// tree-sitter.json of the grammar. A test makes sure of it.
 	highlights, injections []string
+	// replacer is the Replacer of the grammar package, which changes the
+	// text of a node of the grammar in a layer that the node holds, or nil.
+	replacer inject.Replacer
 }
 
 // languages holds each language, sorted by name. Each grammar package that
@@ -636,6 +640,7 @@ var languages = []*language{
 		queries:    postgres.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+		replacer:   postgres.Replacer,
 	},
 	{
 		name:         "powershell",

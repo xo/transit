@@ -445,7 +445,6 @@ CREATE TYPE box (
         (identifier)
         (identifier))
       (option
-        (identifier)
         (identifier))
       (option
         (identifier)))))
@@ -848,3 +847,114 @@ INSERT INTO t VALUES (1) ON CONFLICT (key int4_ops (fillfactor = 10)) DO NOTHING
             (option
               (identifier)
               (number))))))))
+
+================================================================================
+Types as values of options
+================================================================================
+
+CREATE TYPE r AS RANGE (subtype = int4[], subtype_diff = float8mi);
+CREATE TYPE b (INPUT = b_in, ELEMENT = double precision, LIKE = pg_catalog.int4, STORAGE = plain);
+
+---
+
+(source_file
+  (create_type_statement
+    (object_reference
+      (identifier))
+    (option_list
+      (option
+        (identifier)
+        (type
+          (identifier)))
+      (option
+        (identifier)
+        (identifier))))
+  (create_type_statement
+    (object_reference
+      (identifier))
+    (option_list
+      (option
+        (identifier)
+        (identifier))
+      (option
+        (identifier)
+        (type))
+      (option
+        (identifier)
+        (identifier)
+        (identifier))
+      (option
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Create a schema with the statements in it
+================================================================================
+
+CREATE SCHEMA hollywood
+    CREATE TABLE films (title text, release date, awards text[])
+    GRANT SELECT ON films TO public
+    CREATE VIEW winners AS SELECT title, release FROM films WHERE awards IS NOT NULL;
+CREATE SCHEMA s AUTHORIZATION joe CREATE SEQUENCE q CREATE TABLE t (a int) CREATE INDEX i ON t (a);
+
+---
+
+(source_file
+  (create_schema_statement
+    (identifier)
+    (create_table_statement
+      (object_reference
+        (identifier))
+      (column_definition
+        (identifier)
+        (type
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type
+          (identifier)))
+      (column_definition
+        (identifier)
+        (type
+          (identifier))))
+    (grant_statement
+      (privilege)
+      (object_reference
+        (identifier))
+      (identifier))
+    (create_view_statement
+      (object_reference
+        (identifier))
+      (select
+        (column_reference
+          (identifier))
+        (column_reference
+          (identifier))
+        (from_clause
+          (table_reference
+            (object_reference
+              (identifier))))
+        (where_clause
+          (is_expression
+            (column_reference
+              (identifier))
+            (null))))))
+  (create_schema_statement
+    (identifier)
+    (identifier)
+    (create_sequence_statement
+      (object_reference
+        (identifier)))
+    (create_table_statement
+      (object_reference
+        (identifier))
+      (column_definition
+        (identifier)
+        (type
+          (identifier))))
+    (create_index_statement
+      (identifier)
+      (object_reference
+        (identifier))
+      (index_element
+        (identifier)))))

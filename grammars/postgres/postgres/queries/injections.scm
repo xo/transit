@@ -8,6 +8,8 @@
 ; A body in dollar quotes gives its text. A body in single quotes gives the
 ; text between its quotes, with #offset!, which a consumer reads with the
 ; option WithOffset of the package inject. A quote in such a body is doubled.
+; The function Replacer of the package postgres makes the quotes single, with
+; the option WithReplacer of the package inject.
 
 
 ; plpgsql
