@@ -1,0 +1,181 @@
+================================================================================
+A function with parameters
+================================================================================
+
+function Get-Greeting {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Name
+    )
+    process { "Hi $Name" }
+}
+
+---
+
+(program
+  (command
+    (keyword)
+    (identifier)
+    (script_block
+      (command
+        (index
+          (command
+            (call
+              (identifier)))))
+      (command
+        (keyword)
+        (parenthesized
+          (command
+            (index
+              (command
+                (call
+                  (identifier)
+                  (command
+                    (identifier))))))
+          (command
+            (type)
+            (variable))))
+      (command
+        (keyword)
+        (script_block
+          (command
+            (string
+              (string_content)
+              (variable))))))))
+
+================================================================================
+Conditionals and loops
+================================================================================
+
+if ($a) { 1 } elseif ($b) { 2 } else { 3 }
+foreach ($i in $items) { continue }
+while ($true) { break }
+switch ($x) { 'a' { 1 } default { 2 } }
+
+---
+
+(program
+  (command
+    (keyword)
+    (parenthesized
+      (command
+        (variable)))
+    (script_block
+      (command
+        (number)))
+    (keyword)
+    (parenthesized
+      (command
+        (variable)))
+    (script_block
+      (command
+        (number)))
+    (keyword)
+    (script_block
+      (command
+        (number))))
+  (command
+    (keyword)
+    (parenthesized
+      (command
+        (variable)
+        (keyword)
+        (variable)))
+    (script_block
+      (command
+        (keyword))))
+  (command
+    (keyword)
+    (parenthesized
+      (command
+        (variable)))
+    (script_block
+      (command
+        (keyword))))
+  (command
+    (keyword)
+    (parenthesized
+      (command
+        (variable)))
+    (script_block
+      (command
+        (verbatim_string)
+        (script_block
+          (command
+            (number)))
+        (identifier)
+        (script_block
+          (command
+            (number)))))))
+
+================================================================================
+try, catch and finally
+================================================================================
+
+try { throw 'x' } catch [System.IO.IOException] { Write-Error $_ } finally { }
+
+---
+
+(program
+  (command
+    (keyword)
+    (script_block
+      (command
+        (keyword)
+        (verbatim_string)))
+    (keyword)
+    (type)
+    (script_block
+      (command
+        (identifier)
+        (variable)))
+    (keyword)
+    (script_block)))
+
+================================================================================
+A class
+================================================================================
+
+class Point {
+    [int]$X
+    Point([int]$x) { $this.X = $x }
+}
+
+---
+
+(program
+  (command
+    (keyword)
+    (identifier)
+    (script_block
+      (command
+        (type)
+        (variable))
+      (command
+        (call
+          (identifier)
+          (command
+            (type)
+            (variable)))
+        (script_block
+          (command
+            (variable)
+            (member
+              (identifier))
+            (operator)
+            (variable)))))))
+
+================================================================================
+A part of a script with a closing brace
+================================================================================
+
+    return $x
+}
+
+---
+
+(program
+  (command
+    (keyword)
+    (variable)))

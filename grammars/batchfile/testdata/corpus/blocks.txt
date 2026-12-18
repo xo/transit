@@ -1,0 +1,158 @@
+================================================================================
+if
+================================================================================
+
+if exist out.txt del out.txt
+if not defined DEBUG set DEBUG=0
+if /i "%1"=="help" goto help
+if %ERRORLEVEL% GEQ 1 exit /b 1
+if errorlevel 1 echo failed
+
+---
+
+(source_file
+  (if_command
+    (keyword)
+    (keyword)
+    (word)
+    (command
+      (word)
+      (word)))
+  (if_command
+    (keyword)
+    (keyword)
+    (keyword)
+    (word)
+    (set_command
+      (keyword)
+      (variable_name)
+      (operator)
+      (value)))
+  (if_command
+    (keyword)
+    (option)
+    (string
+      (variable))
+    (operator)
+    (string
+      (string_content))
+    (goto_command
+      (keyword)
+      (label)))
+  (if_command
+    (keyword)
+    (variable)
+    (keyword)
+    (word)
+    (command
+      (word)
+      (option)
+      (word)))
+  (if_command
+    (keyword)
+    (keyword)
+    (word)
+    (echo_command
+      (keyword)
+      (echo_text))))
+
+================================================================================
+if with blocks and else
+================================================================================
+
+if "%X%"=="" (
+  echo empty
+) else (
+  echo %X%
+)
+
+---
+
+(source_file
+  (if_command
+    (keyword)
+    (string
+      (variable))
+    (operator)
+    (string)
+    (block
+      (echo_command
+        (keyword)
+        (echo_text)))
+    (keyword)
+    (block
+      (echo_command
+        (keyword)
+        (variable)))))
+
+================================================================================
+for
+================================================================================
+
+for %%f in (*.txt) do echo %%f
+for /l %%i in (1,1,10) do (
+  echo %%i
+)
+for /f "tokens=1,2 delims=," %%a in ('type data.csv') do echo %%a %%b
+
+---
+
+(source_file
+  (for_command
+    (keyword)
+    (variable)
+    (keyword)
+    (word)
+    (keyword)
+    (echo_command
+      (keyword)
+      (variable)))
+  (for_command
+    (keyword)
+    (option)
+    (variable)
+    (keyword)
+    (word)
+    (word)
+    (word)
+    (keyword)
+    (block
+      (echo_command
+        (keyword)
+        (variable))))
+  (for_command
+    (keyword)
+    (option)
+    (string
+      (string_content))
+    (variable)
+    (keyword)
+    (string)
+    (keyword)
+    (echo_command
+      (keyword)
+      (variable)
+      (variable))))
+
+================================================================================
+A block with a redirection
+================================================================================
+
+(
+  echo a
+  echo b
+) > out.txt
+
+---
+
+(source_file
+  (block
+    (echo_command
+      (keyword)
+      (echo_text))
+    (echo_command
+      (keyword)
+      (echo_text))
+    (redirect
+      (operator)
+      (word))))

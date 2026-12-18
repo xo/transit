@@ -1,0 +1,70 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+x /* a block
+comment */ y
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb\"c // not a comment" 'x\'y' "\x41\101\u00e9" ""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+1 0x1F 017 1.5 1. .5 1e10 2.5E-3 -1 inf nan
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier)
+  (identifier))
+
+================================================================================
+Identifiers
+================================================================================
+
+foo foo.bar .foo.Bar google.protobuf.Timestamp
+
+---
+
+(source_file
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier))

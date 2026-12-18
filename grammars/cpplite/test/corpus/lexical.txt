@@ -1,0 +1,196 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+x /* a block
+comment */ y
+a \
+b
+
+---
+
+(translation_unit
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (identifier)
+  (line_continuation)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment"
+L"wide" u"16" U"32" u8"utf-8"
+"\x41\101\?"
+'x' '\n' '\'' L'w' u8'a' '\x41'
+""
+
+---
+
+(translation_unit
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string)
+  (string)
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (char)
+  (char)
+  (char)
+  (char)
+  (char)
+  (char)
+  (string))
+
+================================================================================
+Raw strings
+================================================================================
+
+R"(a\b "c")"
+R"x(a)" b)x"
+u8R"(text)" LR"--(x)--"
+R"(two
+lines)"
+
+---
+
+(translation_unit
+  (raw_string)
+  (raw_string)
+  (raw_string)
+  (raw_string)
+  (raw_string))
+
+================================================================================
+User literals
+================================================================================
+
+"abc"s u8"x"_sv 12_km 1.5_m 0x1F'FFull 'c'
+
+---
+
+(translation_unit
+  (string
+    (literal_suffix))
+  (string
+    (literal_suffix))
+  (number)
+  (number)
+  (number)
+  (char))
+
+================================================================================
+Numbers
+================================================================================
+
+42 0x1F 0X1fUL 017 0b1010 1'000'000 42u 42ULL 1.5 .5 1. 1e10 1.5e-3f
+0x1p-2 0x1.8P+3L 3.14L
+
+---
+
+(translation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a = b + c - d * e / f % g;
+a <=> b; p->*m; a.*n;
+x = cond ? a : b;
+a and b or not c;
+
+---
+
+(translation_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+Qualified names
+================================================================================
+
+std::string s;
+::global();
+a::b::c(1);
+Widget::~Widget();
+
+---
+
+(translation_unit
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (identifier)
+  (qualified_identifier
+    (call
+      (identifier)))
+  (qualified_identifier
+    (namespace_identifier)
+    (qualified_identifier
+      (namespace_identifier)
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (qualified_identifier
+    (namespace_identifier))
+  (operator)
+  (call
+    (identifier)))

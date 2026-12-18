@@ -1,0 +1,182 @@
+================================================================================
+echo off and echo text
+================================================================================
+
+@echo off
+ECHO Hello, world!
+echo.
+echo 100% done > out.txt
+
+---
+
+(source_file
+  (operator)
+  (echo_command
+    (keyword)
+    (echo_text))
+  (echo_command
+    (keyword)
+    (echo_text)
+    (echo_text))
+  (command
+    (word))
+  (echo_command
+    (keyword)
+    (echo_text)
+    (echo_text)
+    (echo_text)
+    (redirect
+      (operator)
+      (word))))
+
+================================================================================
+Comments
+================================================================================
+
+rem A comment
+REM
+:: Another comment
+echo a & rem the rest
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (echo_command
+    (keyword)
+    (echo_text))
+  (operator)
+  (comment))
+
+================================================================================
+Labels, goto and call
+================================================================================
+
+:start
+goto start
+goto :eof
+call :sub a "b c"
+call build.bat %*
+
+---
+
+(source_file
+  (label)
+  (goto_command
+    (keyword)
+    (label))
+  (goto_command
+    (keyword)
+    (label))
+  (call_command
+    (keyword)
+    (label)
+    (word)
+    (string
+      (string_content)))
+  (call_command
+    (keyword)
+    (word)
+    (variable)))
+
+================================================================================
+Commands with options and redirections
+================================================================================
+
+dir /b /s *.txt > list.txt 2>&1
+type nul >> log.txt
+sort < in.txt
+
+---
+
+(source_file
+  (command
+    (word)
+    (option)
+    (option)
+    (word)
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)))
+  (command
+    (word)
+    (word)
+    (redirect
+      (operator)
+      (word)))
+  (command
+    (word)
+    (redirect
+      (operator)
+      (word))))
+
+================================================================================
+Pipes and lists of commands
+================================================================================
+
+dir | findstr x && echo yes || echo no
+
+---
+
+(source_file
+  (command
+    (word))
+  (operator)
+  (command
+    (word)
+    (word))
+  (operator)
+  (echo_command
+    (keyword)
+    (echo_text))
+  (operator)
+  (echo_command
+    (keyword)
+    (echo_text)))
+
+================================================================================
+Escapes and lines that go on
+================================================================================
+
+echo a ^& b ^| c
+copy a.txt ^
+  b.txt
+
+---
+
+(source_file
+  (echo_command
+    (keyword)
+    (echo_text)
+    (escape)
+    (echo_text)
+    (escape)
+    (echo_text))
+  (command
+    (word)
+    (word)
+    (word)))
+
+================================================================================
+A command whose name is a variable
+================================================================================
+
+%JAVA_HOME%\bin\java -jar app.jar
+"C:\Program Files\app.exe" /q
+
+---
+
+(source_file
+  (command
+    (variable)
+    (word)
+    (word)
+    (word))
+  (command
+    (string
+      (string_content))
+    (option)))

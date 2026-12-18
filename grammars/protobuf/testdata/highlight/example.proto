@@ -1,0 +1,50 @@
+syntax = "proto3";
+// <- keyword
+//     ^ operator
+//       ^ string
+package foo.bar;
+// <- keyword.import
+//      ^ module
+option java_package = "com.example";
+// <- keyword
+//     ^ property
+
+// A person.
+// ^ comment
+message Person {
+// <- keyword.type
+//      ^ type
+  string name = 1;
+  // <- type.builtin
+  //     ^ property
+  //            ^ number
+  repeated .foo.Phone phones = 2 [deprecated = true];
+  // <- keyword.modifier
+  //       ^ type
+  //                  ^ property
+  //                              ^ property
+  //                                           ^ boolean
+  optional string message = 3;
+  //              ^ property
+  map<string, Project> projects = 4;
+  // <- keyword.type
+  //  ^ type.builtin
+  //          ^ type
+  //                   ^ property
+  enum Kind {
+    UNKNOWN = 0;
+    // <- constant
+  }
+}
+
+service Greeter {
+// <- keyword.type
+//      ^ type
+  rpc SayHello (HelloRequest) returns (stream HelloReply);
+  // <- keyword.function
+  //  ^ function
+  //            ^ type
+  //                          ^ keyword.return
+  //                                   ^ keyword.modifier
+  //                                          ^ type
+}

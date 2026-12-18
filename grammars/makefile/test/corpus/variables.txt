@@ -1,0 +1,207 @@
+================================================================================
+The operators of an assignment
+================================================================================
+
+A = 1
+B := 2
+C ::= 3
+D :::= 4
+E ?= 5
+F += 6
+G != date
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text))))
+
+================================================================================
+References and automatic variables
+================================================================================
+
+X = $(A) ${B} $C $@ $< $^ $(@D) $$HOME
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (variable_reference
+        (variable_name))
+      (variable_reference
+        (variable_name))
+      (variable_reference)
+      (automatic_variable)
+      (automatic_variable)
+      (automatic_variable)
+      (automatic_variable)
+      (text))))
+
+================================================================================
+A substitution reference
+================================================================================
+
+OBJ = $(SRC:.c=.o)
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (variable_reference
+        (variable_name)
+        (text)
+        (text)))))
+
+================================================================================
+Calls of functions
+================================================================================
+
+SRC = $(wildcard src/*.c)
+OBJ = $(patsubst %.c,%.o,$(filter-out test.c,$(SRC)))
+V = $(if $(X),yes,(no))
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (function_call
+        (function_name)
+        (argument
+          (text)))))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (function_call
+        (function_name)
+        (argument
+          (text))
+        (argument
+          (text))
+        (argument
+          (function_call
+            (function_name)
+            (argument
+              (text))
+            (argument
+              (variable_reference
+                (variable_name))))))))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (function_call
+        (function_name)
+        (argument
+          (variable_reference
+            (variable_name)))
+        (argument
+          (text))
+        (argument
+          (arguments
+            (argument
+              (text))))))))
+
+================================================================================
+A call on a line of its own
+================================================================================
+
+$(eval $(call RULE,a,b))
+$(info building)
+
+---
+
+(source_file
+  (function_call
+    (function_name)
+    (argument
+      (function_call
+        (function_name)
+        (argument
+          (text))
+        (argument
+          (text))
+        (argument
+          (text)))))
+  (function_call
+    (function_name)
+    (argument
+      (text))))
+
+================================================================================
+A comment after a value
+================================================================================
+
+CFLAGS = -O2 # optimize
+# A comment \
+  that goes on
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (comment)
+  (comment))
+
+================================================================================
+A value on lines that go on
+================================================================================
+
+SRC = a.c \
+      b.c
+
+---
+
+(source_file
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)
+      (text))))

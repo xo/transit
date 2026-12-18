@@ -1,0 +1,106 @@
+================================================================================
+Variables and comments
+================================================================================
+
+# A comment
+export DB_HOST=localhost
+DB_PORT=5432 # the port
+URL=http://example.com/#top
+EMPTY=
+app.key-name=1
+
+---
+
+(source_file
+  (comment)
+  (variable
+    (keyword)
+    (name)
+    (value))
+  (variable
+    (name)
+    (value))
+  (comment)
+  (variable
+    (name)
+    (value))
+  (variable
+    (name))
+  (variable
+    (name)
+    (value)))
+
+================================================================================
+Strings
+================================================================================
+
+RAW='no $EXPANSION and no \n here'
+QUOTED="hello ${USER:-me} and $HOME\n"
+DOLLAR="costs $"
+MULTI="line one
+line two"
+
+---
+
+(source_file
+  (variable
+    (name)
+    (value
+      (raw_string)))
+  (variable
+    (name)
+    (value
+      (string
+        (expansion)
+        (expansion)
+        (escape_sequence))))
+  (variable
+    (name)
+    (value
+      (string)))
+  (variable
+    (name)
+    (value
+      (string))))
+
+================================================================================
+Text with expansions and escapes
+================================================================================
+
+PATH=$HOME/bin:${PATH}
+WORDS=one two
+ESCAPED=a\ b
+MIXED=pre"quoted"'raw'
+
+---
+
+(source_file
+  (variable
+    (name)
+    (value
+      (expansion)
+      (expansion)))
+  (variable
+    (name)
+    (value))
+  (variable
+    (name)
+    (value
+      (escape_sequence)))
+  (variable
+    (name)
+    (value
+      (string)
+      (raw_string))))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+A=1
+---
+
+(source_file
+  (variable
+    (name)
+    (value)))

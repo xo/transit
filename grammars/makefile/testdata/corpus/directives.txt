@@ -1,0 +1,152 @@
+================================================================================
+include
+================================================================================
+
+include config.mk
+-include $(DEPS)
+sinclude local.mk
+
+---
+
+(source_file
+  (include_directive
+    (keyword)
+    (word))
+  (include_directive
+    (keyword)
+    (variable_reference
+      (variable_name)))
+  (include_directive
+    (keyword)
+    (word)))
+
+================================================================================
+export, override and unexport
+================================================================================
+
+export
+export PATH CC
+export GOFLAGS = -mod=mod
+override CFLAGS += -Wall
+unexport X
+
+---
+
+(source_file
+  (export_directive
+    (keyword))
+  (export_directive
+    (keyword)
+    (word)
+    (word))
+  (export_directive
+    (keyword)
+    (variable_assignment
+      (variable_name)
+      (operator)
+      (value
+        (text))))
+  (export_directive
+    (keyword)
+    (variable_assignment
+      (variable_name)
+      (operator)
+      (value
+        (text))))
+  (export_directive
+    (keyword)
+    (word)))
+
+================================================================================
+define
+================================================================================
+
+define RULE =
+$(1): $(2)
+	echo $$@
+endef
+
+export define EMPTY
+endef
+
+---
+
+(source_file
+  (define_directive
+    (keyword)
+    (variable_name)
+    (operator)
+    (define_body)
+    (keyword))
+  (export_directive
+    (keyword)
+    (define_directive
+      (keyword)
+      (variable_name)
+      (keyword))))
+
+================================================================================
+Conditionals
+================================================================================
+
+ifeq ($(CC),gcc)
+A = 1
+else ifneq "$(CC)" "clang"
+A = 2
+endif
+ifdef DEBUG
+	B = 3
+endif
+
+---
+
+(source_file
+  (conditional
+    (keyword)
+    (arguments
+      (argument
+        (variable_reference
+          (variable_name)))
+      (argument
+        (text))))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (conditional
+    (keyword)
+    (keyword)
+    (string)
+    (string))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (conditional
+    (keyword))
+  (conditional
+    (keyword)
+    (word))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text)))
+  (conditional
+    (keyword)))
+
+================================================================================
+vpath
+================================================================================
+
+vpath %.c src
+
+---
+
+(source_file
+  (vpath_directive
+    (keyword)
+    (word)
+    (word)))

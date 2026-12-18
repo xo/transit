@@ -1,0 +1,162 @@
+================================================================================
+A query with variables and directives
+================================================================================
+
+query Hero($episode: Episode = JEDI, $all: Boolean!) @live {
+  hero(episode: $episode) {
+    name
+    alias: friends(first: 10) @include(if: $all) {
+      name
+    }
+  }
+}
+
+---
+
+(document
+  (definition
+    (keyword)
+    (name)
+    (list
+      (variable)
+      (name)
+      (name)
+      (variable)
+      (name))
+    (directive)
+    (block
+      (name)
+      (list
+        (name)
+        (variable))
+      (block
+        (name)
+        (name)
+        (name)
+        (list
+          (name)
+          (number))
+        (directive)
+        (list
+          (name)
+          (variable))
+        (block
+          (name))))))
+
+================================================================================
+A shorthand query
+================================================================================
+
+{ me { id } }
+
+---
+
+(document
+  (block
+    (name)
+    (block
+      (name))))
+
+================================================================================
+A field with the name of a keyword
+================================================================================
+
+{ type query on input }
+
+---
+
+(document
+  (block
+    (name)
+    (name)
+    (name)
+    (name)))
+
+================================================================================
+Fragments
+================================================================================
+
+fragment Fields on Character { name }
+
+query {
+  hero {
+    ...Fields
+    ... on Droid { primaryFunction }
+    ... @skip(if: true) { id }
+  }
+}
+
+---
+
+(document
+  (definition
+    (keyword)
+    (name)
+    (keyword)
+    (name)
+    (block
+      (name)))
+  (definition
+    (keyword)
+    (block
+      (name)
+      (block
+        (spread
+          (name))
+        (spread
+          (name))
+        (block
+          (name))
+        (spread)
+        (directive)
+        (list
+          (name)
+          (name))
+        (block
+          (name))))))
+
+================================================================================
+A mutation with object and list values
+================================================================================
+
+mutation {
+  like(input: {id: 1, tags: [A, B], none: null}) { ok }
+}
+
+---
+
+(document
+  (definition
+    (keyword)
+    (block
+      (name)
+      (list
+        (name)
+        (block
+          (name)
+          (number)
+          (name)
+          (array
+            (name)
+            (name))
+          (name)
+          (name)))
+      (block
+        (name)))))
+
+================================================================================
+A subscription
+================================================================================
+
+subscription OnEvent { event { id } }
+
+---
+
+(document
+  (definition
+    (keyword)
+    (name)
+    (block
+      (name)
+      (block
+        (name)))))

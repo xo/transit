@@ -1,0 +1,280 @@
+================================================================================
+Package, imports and annotations
+================================================================================
+
+@file:JvmName("Utils")
+package com.example.app
+
+import kotlin.math.*
+import java.util.List as JList
+
+@Target(AnnotationTarget.CLASS) @Retention annotation class Marker
+
+---
+
+(source_file
+  (annotation)
+  (list
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (annotation)
+  (list
+    (element
+      (identifier)
+      (member
+        (identifier))))
+  (annotation)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+Classes
+================================================================================
+
+data class Point(val x: Int, var y: Int = 0) : Shape, Comparable<Point> {
+    override fun compareTo(other: Point): Int = x - other.x
+    companion object { const val ORIGIN = 0 }
+}
+sealed interface Result<out T>
+enum class Color { RED, GREEN }
+
+---
+
+(source_file
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)
+      (identifier))
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (identifier)
+      (keyword)
+      (block
+        (element
+          (identifier)
+          (keyword)
+          (identifier)
+          (operator)
+          (number)))))
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+Functions, generics and lambdas
+================================================================================
+
+suspend fun <T : Any> List<T>.firstOr(default: T): T? {
+    val f: (Int) -> Int = { it * 2 }
+    return filter { x -> x != null }.firstOrNull() ?: default
+}
+
+---
+
+(source_file
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (identifier))))
+  (identifier)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (identifier)
+      (operator)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (identifier)
+          (operator)
+          (null)))
+      (member
+        (call
+          (identifier)))
+      (operator)
+      (identifier))))
+
+================================================================================
+Labels and control flow
+================================================================================
+
+outer@ for (i in 0 until 10) {
+    if (i == 5) break@outer else continue@outer
+}
+list.forEach { if (it < 0) return@forEach }
+when (x) { is String -> 1; in 1..9 -> 2; else -> throw Error("bad") }
+try { run() } catch (e: Exception) { this@Outer.log(e) } finally { done() }
+
+---
+
+(source_file
+  (label_definition
+    (identifier))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (number)
+      (identifier)
+      (number)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (label)
+      (keyword)
+      (keyword)
+      (label)))
+  (identifier)
+  (member
+    (identifier))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (label)))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (number)
+      (operator)
+      (number)
+      (operator)
+      (number)
+      (keyword)
+      (operator)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier))))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (label)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))))))
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier)))))

@@ -1,0 +1,279 @@
+================================================================================
+Functions
+================================================================================
+
+local function add(a, b)
+  return a + b
+end
+
+function M.greet(name, ...)
+  print("hi " .. name)
+end
+
+function M:send(msg)
+  self.queue[#self.queue + 1] = msg
+end
+
+local f = function(x) return x * 2 end
+
+---
+
+(chunk
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (field
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (vararg))))
+  (call
+    (identifier)
+    (element
+      (string)
+      (operator)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (method
+    (call
+      (identifier)
+      (element
+        (identifier))))
+  (identifier)
+  (field
+    (identifier))
+  (array
+    (element
+      (operator)
+      (identifier)
+      (field
+        (identifier))
+      (operator)
+      (number)))
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword))
+
+================================================================================
+Tables
+================================================================================
+
+local t = {
+  name = "x",
+  [key] = 2;
+  "positional",
+  nested = { 1, 2 },
+}
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (operator)
+  (table
+    (element
+      (identifier)
+      (operator)
+      (string))
+    (element
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (number)
+      (string))
+    (element
+      (identifier)
+      (operator)
+      (table
+        (element
+          (number))
+        (element
+          (number))))))
+
+================================================================================
+Calls and methods
+================================================================================
+
+local json = require "json"
+obj:method(1).field = value
+widget:configure{ width = 10 }
+string.format("%d", n)
+io.write("x"):flush()
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (string)
+  (identifier)
+  (method
+    (call
+      (identifier)
+      (element
+        (number))))
+  (field
+    (identifier))
+  (operator)
+  (identifier)
+  (identifier)
+  (method
+    (identifier))
+  (table
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (field
+    (call
+      (identifier)
+      (element
+        (string))
+      (element
+        (identifier))))
+  (identifier)
+  (field
+    (call
+      (identifier)
+      (element
+        (string))))
+  (method
+    (call
+      (identifier))))
+
+================================================================================
+Control flow
+================================================================================
+
+for i = 1, 10 do
+  if i % 2 == 0 then
+    goto continue
+  elseif i > 8 then
+    break
+  else
+    print(i)
+  end
+  ::continue::
+end
+while x do x = nil end
+repeat n = n - 1 until n == 0
+for k, v in pairs(t) do end
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (label)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (nil)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword))
+
+================================================================================
+Attributes
+================================================================================
+
+local x <const> = 5
+local f <close> = io.open("a")
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (attribute)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (attribute)
+  (operator)
+  (identifier)
+  (field
+    (call
+      (identifier)
+      (element
+        (string)))))

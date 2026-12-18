@@ -1,0 +1,345 @@
+================================================================================
+A namespace and a using directive
+================================================================================
+
+using System.Collections.Generic;
+using static System.Math;
+namespace App.Models;
+
+---
+
+(compilation_unit
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier)))
+
+================================================================================
+A class with attributes
+================================================================================
+
+[Serializable, Obsolete("old")]
+public sealed class Point : IEquatable<Point>
+{
+    [JsonPropertyName("x")]
+    public int X { get; init; }
+    private readonly int[] items = new int[10];
+}
+
+---
+
+(compilation_unit
+  (array
+    (element
+      (identifier))
+    (element
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (array
+        (element
+          (call
+            (identifier)
+            (element
+              (string)))))
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (block
+        (element
+          (keyword)
+          (keyword)))
+      (keyword)
+      (keyword)
+      (primitive_type)
+      (array)
+      (identifier)
+      (operator)
+      (keyword)
+      (primitive_type)
+      (array
+        (element
+          (number))))))
+
+================================================================================
+A record
+================================================================================
+
+public record Person(string Name, int Age);
+
+---
+
+(compilation_unit
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (primitive_type)
+      (identifier))))
+
+================================================================================
+A method
+================================================================================
+
+public async Task<int> CountAsync(List<int> xs, int min = 0)
+{
+    var total = 0;
+    foreach (var x in xs) { if (x > min) total += x; }
+    items[0] = await Task.FromResult(total);
+    return obj?.Items[1] ?? total;
+}
+
+---
+
+(compilation_unit
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (primitive_type)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (primitive_type)
+      (operator)
+      (identifier))
+    (element
+      (primitive_type)
+      (identifier)
+      (operator)
+      (number)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (list
+        (element
+          (keyword)
+          (identifier)
+          (keyword)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (list
+            (element
+              (identifier)
+              (operator)
+              (identifier)))
+          (identifier)
+          (operator)
+          (identifier)))
+      (element_access
+        (identifier)
+        (element
+          (number)))
+      (operator)
+      (keyword)
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))))
+      (keyword)
+      (identifier)
+      (member
+        (element_access
+          (identifier)
+          (element
+            (number))))
+      (operator)
+      (identifier))))
+
+================================================================================
+A lambda and a query
+================================================================================
+
+Func<int, int> f = x => x * 2;
+var q = from x in xs where x > 0 orderby x descending select x * 2;
+var r = xs.Where(y => y is not null).Select((a, i) => a + i);
+
+---
+
+(compilation_unit
+  (identifier)
+  (operator)
+  (primitive_type)
+  (primitive_type)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (operator)
+        (identifier)
+        (keyword)
+        (keyword)
+        (null))))
+  (member
+    (call
+      (identifier)
+      (element
+        (list
+          (element
+            (identifier))
+          (element
+            (identifier)))
+        (operator)
+        (identifier)
+        (operator)
+        (identifier)))))
+
+================================================================================
+Generics
+================================================================================
+
+Dictionary<string, List<int>> map = new();
+T Max<T>(T a, T b) where T : IComparable<T> => a;
+
+---
+
+(compilation_unit
+  (identifier)
+  (operator)
+  (primitive_type)
+  (identifier)
+  (operator)
+  (primitive_type)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (list)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier))
+
+================================================================================
+Preprocessor directives
+================================================================================
+
+#nullable enable
+#region Helpers don't
+#if DEBUG && !TRACE
+#pragma warning disable CS0168
+#endif
+#endregion
+
+---
+
+(compilation_unit
+  (preproc_directive)
+  (identifier)
+  (preproc_message
+    (preproc_directive)
+    (message))
+  (preproc_directive)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (preproc_directive)
+  (identifier)
+  (identifier)
+  (identifier)
+  (preproc_directive)
+  (preproc_message
+    (preproc_directive)))
+
+================================================================================
+A part of a text
+================================================================================
+
+    x = 1;
+}
+y = 2;
+
+---
+
+(compilation_unit
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number))

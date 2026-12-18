@@ -1,0 +1,65 @@
+================================================================================
+Strings
+================================================================================
+
+"Hello, $name! `t$($user.Name)"
+'It''s $raw'
+"say ""hi"" `"x`" for $5"
+
+---
+
+(program
+  (command
+    (string
+      (string_content)
+      (variable)
+      (string_content)
+      (escape_sequence)
+      (subexpression
+        (command
+          (variable)
+          (member
+            (identifier))))))
+  (command
+    (verbatim_string))
+  (command
+    (string
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (variable))))
+
+================================================================================
+Here-strings
+================================================================================
+
+$a = @"
+Name: $Name
+Sum: $(1 + 2)
+"@
+$b = @'
+No $expansion
+'@
+
+---
+
+(program
+  (command
+    (variable)
+    (operator)
+    (here_string
+      (string_content)
+      (variable)
+      (string_content)
+      (subexpression
+        (command
+          (number)
+          (operator)
+          (number)))
+      (string_content)))
+  (command
+    (variable)
+    (operator)
+    (verbatim_here_string)))

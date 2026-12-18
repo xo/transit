@@ -1,0 +1,23 @@
+using System;
+using System.Linq;
+
+namespace Shapes;
+
+// A shape with an area.
+public interface IShape { double Area(); }
+
+[Serializable]
+public record Circle(double Radius) : IShape
+{
+    public double Area() => Math.PI * Radius * Radius;
+}
+
+public static class Program
+{
+    public static void Main(string[] args)
+    {
+        var shapes = new IShape[] { new Circle(1.5), new Circle(2) };
+        var total = shapes.Sum(s => s.Area());
+        Console.WriteLine($"total: {total:F2}, count: {shapes.Length}");
+    }
+}

@@ -1,0 +1,15 @@
+import Foundation
+
+// A shape with an area.
+protocol Shape {
+    var area: Double { get }
+}
+
+struct Circle: Shape {
+    let radius: Double
+    var area: Double { .pi * radius * radius }
+}
+
+let shapes: [Shape] = [Circle(radius: 1.5), Circle(radius: 2)]
+let total = shapes.reduce(0) { $0 + $1.area }
+print("total: \(String(format: "%.2f", total)), count: \(shapes.count)")

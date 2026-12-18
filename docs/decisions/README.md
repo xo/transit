@@ -176,3 +176,4 @@ An open question is not a decision. It goes at the end of
 | [D155](D155-xo-writes-small-grammars-for-five-languages-of-usql.md) | xo writes small grammars for five languages of usql | Decided, amends D21, D23, D106, D107, D113, D124 and D125 |
 | [D156](D156-inject-ports-two-features-of-the-highlighter.md) | inject ports two features of the highlighter | Decided, amends D72 |
 | [D157](D157-the-small-grammars-of-tier-1.md) | The small grammars of tier 1 | Decided, amends D145 and D149 |
+| [D158](D158-the-small-grammars-of-tier-2.md) | The small grammars of tier 2 | Decided |

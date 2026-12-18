@@ -1,0 +1,279 @@
+================================================================================
+Comments
+================================================================================
+
+<?php
+// a line comment
+# a hash comment
+/* a block
+   comment */
+$x = 1; // after code
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (comment)
+    (comment)
+    (comment)
+    (variable)
+    (operator)
+    (number))
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+<?php
+$a = 'it\'s # not a comment';
+$b = "tab\t \"q\" $name and {$user->name} and ${var} and $ alone { alone \d";
+$c = "multi
+line";
+$d = `ls -l`;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (string)
+    (variable)
+    (operator)
+    (string
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)
+      (variable)
+      (interpolation
+        (name)
+        (member
+          (name)))
+      (interpolation
+        (keyword)))
+    (variable)
+    (operator)
+    (string)
+    (variable)
+    (operator)
+    (string)))
+
+================================================================================
+Heredocs and nowdocs
+================================================================================
+
+<?php
+$sql = <<<SQL
+    SELECT * FROM t WHERE id = $id
+    SQL;
+$raw = <<<'EOT'
+raw $x
+EOT;
+$html = <<<"HTML"
+  <p>x</p>
+  HTML;
+$y = f(<<<EOD
+  text
+  EODX is not the end
+  EOD, 1);
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))
+    (variable)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))
+    (variable)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))
+    (variable)
+    (operator)
+    (call
+      (name)
+      (element
+        (heredoc
+          (heredoc_start)
+          (heredoc_body)
+          (heredoc_end)))
+      (element
+        (number)))))
+
+================================================================================
+A heredoc with another delimiter
+================================================================================
+
+<?php
+$z = <<<OTHER
+body
+OTHER;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (operator)
+    (operator)
+    (name)
+    (name)
+    (name)))
+
+================================================================================
+Numbers
+================================================================================
+
+<?php
+$n = [1, 1_000, 0x1F, 0b101, 0o17, 017, 1.5, 1.5e-3, .5];
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Constants
+================================================================================
+
+<?php
+$t = [true, TRUE, False, null, NULL, PHP_EOL, __DIR__];
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (array
+      (element
+        (true))
+      (element
+        (true))
+      (element
+        (false))
+      (element
+        (null))
+      (element
+        (null))
+      (element
+        (name))
+      (element
+        (name)))))
+
+================================================================================
+Casts and operators
+================================================================================
+
+<?php
+$i = (int) $v + (string)$w . ( float ) $f;
+$j = $a ?? $b ?: $c <=> $d;
+$k = !$a && $b || $c === $d && $e !== $f;
+$l = $a++ - --$b ** 2 % 3;
+$m .= $s;
+$f = fn(...$args) => $args;
+@$x;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (cast)
+    (variable)
+    (operator)
+    (cast)
+    (variable)
+    (operator)
+    (cast)
+    (variable)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (operator)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (operator)
+    (operator)
+    (variable)
+    (operator)
+    (number)
+    (operator)
+    (number)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (operator)
+        (variable)))
+    (operator)
+    (variable)
+    (operator)
+    (variable)))

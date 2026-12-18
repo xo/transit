@@ -1,0 +1,18 @@
+package shapes
+
+import kotlin.math.PI
+
+// A shape with an area.
+sealed interface Shape {
+    fun area(): Double
+}
+
+data class Circle(val radius: Double = 1.0) : Shape {
+    override fun area(): Double = PI * radius * radius
+}
+
+fun main() {
+    val shapes = listOf(Circle(1.5), Circle(2.0))
+    val total = shapes.sumOf { it.area() }
+    println("total: ${"%.2f".format(total)}, count: ${shapes.size}")
+}

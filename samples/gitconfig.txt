@@ -1,0 +1,12 @@
+# The configuration of a repository.
+[core]
+	editor = vim
+	autocrlf = false
+[remote "origin"]
+	url = git@github.com:example/shapes.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+	merge = refs/heads/main
+[pack]
+	windowMemory = 256m

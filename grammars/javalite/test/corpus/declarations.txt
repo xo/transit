@@ -1,0 +1,306 @@
+================================================================================
+A package and imports
+================================================================================
+
+package com.example.app;
+
+import java.util.List;
+import static java.util.Map.Entry;
+import java.io.*;
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member))
+
+================================================================================
+A class
+================================================================================
+
+@Deprecated(since = "9")
+public final class Point extends Shape implements Comparable<Point> {
+    private static final int MAX_SIZE = 10;
+
+    @Override
+    public int compareTo(Point other) {
+        return Integer.compare(this.x, other.x);
+    }
+}
+
+---
+
+(program
+  (annotation)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (string)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (operator)
+      (number)
+      (annotation)
+      (keyword)
+      (primitive_type)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (member
+            (call
+              (identifier)
+              (element
+                (keyword)
+                (member
+                  (identifier)))
+              (element
+                (identifier)
+                (member
+                  (identifier))))))))))
+
+================================================================================
+A record and an annotation type
+================================================================================
+
+public record Pair<A, B>(A first, B second) {}
+
+public @interface Marker {}
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (block)
+  (keyword)
+  (annotation)
+  (identifier)
+  (block))
+
+================================================================================
+Generics, lambdas and method references
+================================================================================
+
+List<Map<String, Integer>> rows = new ArrayList<>();
+rows.forEach(r -> System.out.println(r));
+names.stream().map(String::toUpperCase).toArray(String[]::new);
+Comparator<Point> c = (a, b) -> { return a.x - b.x; };
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (list)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (operator)
+        (identifier)
+        (member
+          (identifier))
+        (member
+          (call
+            (identifier)
+            (element
+              (identifier)))))))
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (method_reference
+          (identifier)))))
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (array)
+        (method_reference
+          (keyword)))))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (operator)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (member
+        (identifier)))))
+
+================================================================================
+Statements
+================================================================================
+
+outer:
+for (int i = 0; i < n; i++) {
+    switch (kind) {
+        case A -> { continue outer; }
+        default -> throw new IllegalStateException("bad");
+    }
+}
+try { run(); } catch (IOException | RuntimeException e) { } finally { }
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (primitive_type)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (operator)
+          (block
+            (element
+              (keyword)
+              (identifier)))
+          (keyword)
+          (operator)
+          (keyword)
+          (keyword)
+          (call
+            (identifier)
+            (element
+              (string)))))))
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier))))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)))
+  (block)
+  (keyword)
+  (block))
+
+================================================================================
+A part of a text
+================================================================================
+
+    x = 1;
+}
+y = 2;
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number))

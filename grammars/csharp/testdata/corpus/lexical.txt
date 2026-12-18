@@ -1,0 +1,230 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// <summary>A documentation comment.</summary>
+x /* a block
+comment */ y
+
+---
+
+(compilation_unit
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb\"c // not a comment"
+"\x41\u0041\0"
+""
+"bytes"u8
+
+---
+
+(compilation_unit
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string
+    (literal_suffix)))
+
+================================================================================
+Verbatim strings
+================================================================================
+
+@"C:\path ""quoted"""
+@"two
+lines"
+
+---
+
+(compilation_unit
+  (verbatim_string
+    (escape_sequence)
+    (escape_sequence))
+  (verbatim_string))
+
+================================================================================
+Interpolated strings
+================================================================================
+
+$"Hello {name}!"
+$"{x,5} {y:N2} {{braces}} \n"
+$@"C:\{dir}\file"
+@$"{a}"
+
+---
+
+(compilation_unit
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier))))
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier))
+      (element
+        (number)))
+    (interpolation
+      (element
+        (identifier)
+        (identifier)))
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier))))
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier)))))
+
+================================================================================
+Raw strings
+================================================================================
+
+"""
+  raw "text" and ""two""
+  """
+$"""{x} and "y" """
+$$"""{{x}}"""
+
+---
+
+(compilation_unit
+  (raw_string)
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier))))
+  (raw_string))
+
+================================================================================
+Characters
+================================================================================
+
+'x' '\n' '\'' '\u0041'
+
+---
+
+(compilation_unit
+  (char)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0b1010_1010 42u 42UL 42lu 1.5 .5f 1e10 1.5e-3 2.5m 3d 1f
+
+---
+
+(compilation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a = b + c - d * e / f % g;
+a ??= b ?? c;
+x => x * 2;
+a >>>= 1; r = 1..^2;
+p->x; o?.y;
+
+---
+
+(compilation_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (operator)
+  (number)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier)))
+
+================================================================================
+Literals and keywords
+================================================================================
+
+true false null this base
+var x = nameof(y);
+@class @if
+
+---
+
+(compilation_unit
+  (boolean)
+  (boolean)
+  (null)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (identifier))

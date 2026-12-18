@@ -1,0 +1,54 @@
+================================================================================
+Directives
+================================================================================
+
+#include <vector>
+#include "widget.hpp"
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#if __cplusplus >= 202002L
+#pragma once
+#endif
+#error stop
+
+---
+
+(translation_unit
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (list
+        (element
+          (identifier)))))
+  (preproc_directive)
+  (identifier)
+  (operator)
+  (number)
+  (preproc_directive)
+  (identifier)
+  (preproc_directive)
+  (preproc_message
+    (preproc_directive)
+    (message)))

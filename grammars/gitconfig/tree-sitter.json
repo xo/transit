@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "gitconfig",
+      "camelcase": "GitConfig",
+      "scope": "source.gitconfig",
+      "path": ".",
+      "file-types": [
+        "gitconfig",
+        ".gitconfig",
+        ".gitmodules",
+        ".tgitconfig",
+        "config.worktree"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(gitconfig|git-config|gitmodules)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of the configuration files of Git",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

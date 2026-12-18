@@ -1,0 +1,235 @@
+================================================================================
+The header of a file
+================================================================================
+
+syntax = "proto3";
+edition = "2023";
+package foo.bar;
+import public "other.proto";
+option java_package = "com.example";
+
+---
+
+(source_file
+  (keyword)
+  (string)
+  (keyword)
+  (string)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (string)
+  (keyword)
+  (identifier)
+  (string))
+
+================================================================================
+A message
+================================================================================
+
+message Person {
+  string name = 1;
+  repeated .foo.Phone phones = 2;
+  optional string message = 3;
+  map<string, Project> projects = 4;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (identifier)
+    (identifier)
+    (number)
+    (keyword)
+    (identifier)
+    (identifier)
+    (number)
+    (keyword)
+    (identifier)
+    (keyword)
+    (number)
+    (keyword)
+    (type_arguments
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (identifier)
+    (number)))
+
+================================================================================
+Options of a field
+================================================================================
+
+message M {
+  int32 id = 1 [deprecated = true, (custom).x = -1.5];
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (identifier)
+    (identifier)
+    (number)
+    (array
+      (element
+        (identifier)
+        (identifier))
+      (element
+        (list
+          (element
+            (identifier)))
+        (identifier)
+        (number)))))
+
+================================================================================
+A custom option with a message
+================================================================================
+
+option (my.opt) = { a: 1 b: "x" };
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (identifier)
+    (number)
+    (identifier)
+    (string)))
+
+================================================================================
+Reserved fields
+================================================================================
+
+message M {
+  reserved 2, 9 to 11, 15 to max;
+  reserved "foo", "bar";
+  extensions 100 to 199;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (keyword)
+    (number)
+    (number)
+    (keyword)
+    (number)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (string)
+    (string)
+    (keyword)
+    (number)
+    (keyword)
+    (number)))
+
+================================================================================
+A oneof and an enum
+================================================================================
+
+message M {
+  oneof kind {
+    string a = 1;
+  }
+  enum Kind {
+    UNKNOWN = 0;
+    OTHER = 1;
+  }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (keyword)
+    (identifier)
+    (block
+      (identifier)
+      (identifier)
+      (number))
+    (keyword)
+    (identifier)
+    (block
+      (identifier)
+      (number)
+      (identifier)
+      (number))))
+
+================================================================================
+A service
+================================================================================
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (stream HelloReply) {
+    option deprecated = true;
+  }
+  rpc Other(google.protobuf.Empty) returns (Empty);
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)))
+    (block
+      (keyword)
+      (identifier)
+      (identifier))
+    (keyword)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (identifier)))))
+
+================================================================================
+An extension
+================================================================================
+
+extend Foo {
+  optional int32 bar = 126;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (keyword)
+    (identifier)
+    (identifier)
+    (number)))

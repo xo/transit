@@ -1,0 +1,323 @@
+================================================================================
+Attributes and a struct
+================================================================================
+
+#![allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct Point<'a, T: Clone> {
+    x: i32,
+    name: &'a str,
+}
+
+---
+
+(source_file
+  (attribute
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (attribute
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier))
+        (element
+          (identifier)))))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (lifetime)
+  (identifier)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (lifetime)
+      (identifier))))
+
+================================================================================
+A function with generics
+================================================================================
+
+fn largest<T: PartialOrd>(list: &[T], mut n: usize) -> Option<&T> where T: Copy {
+    let mut best = &list[0];
+    for item in list.iter() {
+        if *item > *best { best = item; }
+    }
+    Some(best)
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (identifier))))
+    (element
+      (keyword)
+      (identifier)
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)
+      (array
+        (element
+          (number)))
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (field
+        (call
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (operator)
+          (identifier)
+          (operator)
+          (operator)
+          (identifier)
+          (block
+            (element
+              (identifier)
+              (operator)
+              (identifier)))))
+      (call
+        (identifier)
+        (element
+          (identifier))))))
+
+================================================================================
+Macros and closures
+================================================================================
+
+macro_rules! square { ($x:expr) => { $x * $x }; }
+println!("{} {}", vec![1, 2], format!("{x:?}"));
+let add = |a, b| a + b;
+let f = move || async { fetch().await? };
+
+---
+
+(source_file
+  (macro
+    (identifier))
+  (identifier)
+  (block
+    (element
+      (list
+        (element
+          (operator)
+          (identifier)
+          (identifier)))
+      (operator)
+      (block
+        (element
+          (operator)
+          (identifier)
+          (operator)
+          (operator)
+          (identifier)))))
+  (macro
+    (identifier))
+  (list
+    (element
+      (string))
+    (element
+      (macro
+        (identifier))
+      (array
+        (element
+          (number))
+        (element
+          (number))))
+    (element
+      (macro
+        (identifier))
+      (list
+        (element
+          (string)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier))
+      (field
+        (keyword))
+      (operator))))
+
+================================================================================
+Impl, trait and match
+================================================================================
+
+impl<T> Display for Wrapper<T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            Some(ref v) if v > 0 => write!(f, "{}", v),
+            None | _ => Ok(()),
+        }
+    }
+}
+trait Shape: Debug { const SIDES: u32 = 0; fn area(&self) -> f64; }
+use std::{fmt, io::{self, Read}};
+pub(crate) mod inner { pub type Id = u64; }
+
+---
+
+(source_file
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (operator)
+          (self))
+        (element
+          (identifier)
+          (operator)
+          (keyword)
+          (identifier)
+          (operator)
+          (lifetime)
+          (operator)))
+      (operator)
+      (identifier)
+      (identifier)
+      (block
+        (element
+          (keyword)
+          (self)
+          (field
+            (number))
+          (block
+            (element
+              (call
+                (identifier)
+                (element
+                  (keyword)
+                  (identifier)))
+              (keyword)
+              (identifier)
+              (operator)
+              (number)
+              (operator)
+              (macro
+                (identifier))
+              (list
+                (element
+                  (identifier))
+                (element
+                  (string))
+                (element
+                  (identifier))))
+            (element
+              (identifier)
+              (operator)
+              (identifier)
+              (operator)
+              (call
+                (identifier)
+                (element
+                  (list)))))))))
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (operator)
+          (self)))
+      (operator)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (block
+        (element
+          (self))
+        (element
+          (identifier)))))
+  (keyword)
+  (list
+    (element
+      (keyword)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier))))

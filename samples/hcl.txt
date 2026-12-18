@@ -1,0 +1,17 @@
+# A bucket for the shapes.
+variable "region" {
+  type    = string
+  default = "us-east-1"
+}
+
+resource "aws_s3_bucket" "shapes" {
+  bucket = "shapes-${var.region}"
+  tags = {
+    Name  = "shapes"
+    Count = length(var.names)
+  }
+}
+
+output "arns" {
+  value = [for b in aws_s3_bucket.shapes[*] : b.arn if b.bucket != ""]
+}

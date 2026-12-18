@@ -1,0 +1,269 @@
+================================================================================
+Imports and a struct
+================================================================================
+
+import SwiftUI
+
+struct Point: Equatable, Sendable {
+    var x: Double = 0
+    let label: String?
+    static let origin = Point(x: 0, label: nil)
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (keyword)
+      (keyword)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (number))
+        (element
+          (identifier)
+          (nil))))))
+
+================================================================================
+A class with a protocol and an extension
+================================================================================
+
+protocol Shape { func area() -> Double }
+final class Circle: Shape {
+    private(set) var radius: Double
+    init(radius r: Double) { self.radius = r }
+    override func area() -> Double { .pi * radius * radius }
+}
+extension Circle: CustomStringConvertible {
+    var description: String { get { "circle" } }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier))
+      (operator)
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (keyword)
+      (identifier)
+      (identifier)
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (identifier)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (member
+            (identifier))
+          (operator)
+          (identifier)))
+      (identifier)
+      (keyword)
+      (call
+        (identifier))
+      (operator)
+      (identifier)
+      (block
+        (element
+          (member
+            (identifier))
+          (operator)
+          (identifier)
+          (operator)
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (block
+        (element
+          (identifier)
+          (block
+            (element
+              (string))))))))
+
+================================================================================
+Generics and closures
+================================================================================
+
+func largest<T: Comparable>(_ items: [T], where ok: (T) -> Bool) async throws -> T? {
+    let sorted = items.filter { ok($0) }.sorted { a, b in a > b }
+    return sorted.first
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (array
+        (element
+          (identifier))))
+    (element
+      (keyword)
+      (identifier)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (identifier)))
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (block
+        (element
+          (call
+            (identifier)
+            (element
+              (shorthand_argument)))))
+      (member
+        (identifier))
+      (block
+        (element
+          (identifier))
+        (element
+          (identifier)
+          (keyword)
+          (identifier)
+          (operator)
+          (identifier)))
+      (keyword)
+      (identifier)
+      (member
+        (identifier)))))
+
+================================================================================
+Control flow
+================================================================================
+
+guard let v = value else { return }
+switch shape {
+case .circle(let r) where r > 0: print(r)
+default: break
+}
+for i in 0..<10 { if i % 2 == 0 { continue } }
+do { try run() } catch { print(error) }
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (block
+    (element
+      (keyword)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (member
+        (call
+          (identifier)
+          (element
+            (keyword)
+            (identifier))))
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (call
+        (identifier)
+        (element
+          (identifier)))
+      (keyword)
+      (keyword)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (number)
+      (block
+        (element
+          (keyword)))))
+  (keyword)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier))))
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier))))))

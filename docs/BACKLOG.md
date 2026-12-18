@@ -505,8 +505,8 @@ fixture, in a module with another name, such as `grammars/shell` next to
 `grammars/bash` (D145). The package `fence` maps a fence word to the name of
 a language (D146). The `parser.go` of a small grammar is at most 1 MB
 (D147). On 2026-12-18, xo wrote the package `fence` and the 15 small
-grammars of tier 1, and the command `transit` took them (D157). Tiers 2 and
-3 are not done.
+grammars of tier 1, and the command `transit` took them (D157). On the same
+day, xo wrote the 21 small grammars of tier 2 (D158). Tier 3 is not done.
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -552,25 +552,25 @@ Tier 2. These languages are common in the documents of a project:
 
 | Order | Language | Fence words | transit today |
 | --- | --- | --- | --- |
-| 17 | Rust | `rust`, `rs` | fixture `rust`, 3.4 MB |
-| 18 | Java | `java` | fixture `java`, 1.2 MB |
-| 19 | C# | `cs`, `csharp` | none |
-| 20 | C++ | `cpp`, `c++` | fixture `cpp`, 11 MB |
-| 21 | C | `c`, `h` | fixture `c`, 2.1 MB |
-| 22 | PHP | `php` | fixture `php`, 2.0 MB |
-| 23 | Ruby | `ruby`, `rb` | fixture `ruby`, 3.7 MB |
-| 24 | PowerShell | `powershell`, `ps1`, `pwsh` | none |
-| 25 | Makefile | `makefile`, `make` | none |
-| 26 | INI | `ini`, `conf`, `cfg` | none |
-| 27 | Kotlin | `kotlin`, `kt` | none |
-| 28 | Swift | `swift` | none |
-| 29 | HCL | `hcl`, `terraform`, `tf` | none |
-| 30 | GraphQL | `graphql`, `gql` | fixture `graphql`, 164 KB |
-| 31 | Nginx | `nginx` | none |
-| 32 | Protocol Buffer | `proto`, `protobuf` | none |
-| 33 | Lua | `lua` | none |
-| 34 | Batchfile | `bat`, `cmd` | none |
-| 35 | Dotenv, Git Config, Ignore List | `env`, `gitconfig`, `gitignore` | none |
+| 17 | Rust | `rust`, `rs` | xo `rustlite`, 28 KB, and fixture `rust` |
+| 18 | Java | `java` | xo `javalite`, 33 KB, and fixture `java` |
+| 19 | C# | `cs`, `csharp` | xo `csharp`, 64 KB |
+| 20 | C++ | `cpp`, `c++` | xo `cpplite`, 56 KB, and fixture `cpp` |
+| 21 | C | `c`, `h` | xo `clite`, 38 KB, and fixture `c` |
+| 22 | PHP | `php` | xo `phplite`, 52 KB, and fixture `php` |
+| 23 | Ruby | `ruby`, `rb` | xo `rubylite`, 95 KB, and fixture `ruby` |
+| 24 | PowerShell | `powershell`, `ps1`, `pwsh` | xo `powershell`, 40 KB |
+| 25 | Makefile | `makefile`, `make` | xo `makefile`, 54 KB |
+| 26 | INI | `ini`, `conf`, `cfg` | xo `ini`, 7 KB |
+| 27 | Kotlin | `kotlin`, `kt` | xo `kotlin`, 29 KB |
+| 28 | Swift | `swift` | xo `swift`, 34 KB |
+| 29 | HCL | `hcl`, `terraform`, `tf` | xo `hcl`, 36 KB |
+| 30 | GraphQL | `graphql`, `gql` | xo `graphqllite`, 18 KB, and fixture `graphql` |
+| 31 | Nginx | `nginx` | xo `nginx`, 14 KB |
+| 32 | Protocol Buffer | `proto`, `protobuf` | xo `protobuf`, 20 KB |
+| 33 | Lua | `lua` | xo `lua`, 24 KB |
+| 34 | Batchfile | `bat`, `cmd` | xo `batchfile`, 55 KB |
+| 35 | Dotenv, Git Config, Ignore List | `env`, `gitconfig`, `gitignore` | xo `dotenv`, `gitconfig` and `gitignore`, 7 to 12 KB |
 
 Tier 3. These languages are less common:
 
@@ -681,6 +681,92 @@ grammar stays under 1 MB.
   lines, and the checks of keys, values, dates and times.
 - `xml`: the structure of the declarations of a DTD, the matching of tags,
   and the exact classes of the characters of a name.
+
+### The forms that the small grammars of tier 2 leave out
+
+D147 asks for this list, as for tier 1.
+
+- `clite` and `cpplite`: a directive is not read to the end of its line, so
+  `#x` in a macro body reads as a directive. The name that `typedef` makes,
+  labels, a `//` comment that goes on after `\`, and a function name after
+  `*`. In `cpplite`, the angle brackets of a template are operators, only
+  common std types and capitalized names after `::` are types, a raw string
+  with a delimiter can end early, and `final` and `override` are keywords in
+  every place.
+- `csharp`: contextual keywords, such as the words of LINQ, are keywords in
+  every place. Generic angle brackets are operators. An attribute is found
+  only when its name starts with a capital letter. A raw string with four
+  or more quotes, `$$"""`, the XML of a doc comment, and the parameters of a
+  lambda or with a generic type.
+- `javalite`: the words of a module declaration and `when`, generic angle
+  brackets, the parts of a package name after the third, Javadoc tags, and
+  the parameters of a lambda.
+- `rustlite`: raw strings with more than 3 `#`, block comments nested more
+  than 3 deep, a float such as `1.`, statements and items, the parameters of
+  a closure and of a generic function, generic parameters as types, and
+  lowercase path segments as modules.
+- `kotlin`: statements and declarations, a number such as `.5`, extra
+  quotes before the closing `"""`, comments nested more than 3 deep, the soft
+  keywords that programs also use as names, and the first parameter of a
+  lambda with several parameters.
+- `swift`: statements and declarations, regex literals, custom operators,
+  raw strings with more than 3 `#`, interpolation and escapes in a raw
+  string, and comments nested more than 3 deep. Argument labels in a call are
+  parameters.
+- `phplite`: heredocs with a delimiter that the grammar does not know,
+  interpolation in a heredoc, `$var->prop` and `$var[0]` in a string,
+  keywords in capitals, a plain text template that does not start with `<`,
+  and `@function.method` for a method name.
+- `rubylite`: heredocs with a delimiter that the grammar does not know, two
+  heredocs on one line, interpolation in a heredoc, a regex or a percent
+  literal, nested delimiters in a percent literal, a regex after a name with
+  no parentheses, `?a` and `__END__`, hash keys in capitals, and the
+  parameters of a `def` with no parentheses.
+- `lua`: long brackets of level 5 and up, an unclosed `--[[`, `;` between
+  the fields of a table, and a function name with more than one `.` or `:`.
+- `powershell`: the structure of statements, a here-string that ends at a
+  `"@` inside a line, `*.ps1`, labels, and `$x.Name` in a string.
+- `batchfile`: the joining of the parts of an argument, `2>` in the text of
+  `echo`, a `)` in the text of `echo`, a variable with a space in its name,
+  an unclosed quote, and the command of `for /f`.
+- `makefile`: the matching of `if` and `endif`, the body of `define`, make
+  references in a recipe, `.RECIPEPREFIX`, archive members, and a target
+  with a colon in it.
+- `ini`: a comment after a value with no quotes, values over several lines,
+  and the forms of Java properties.
+- `dotenv`: the form `KEY: value`, a variable named `export`, and the parts
+  of `${X:-default}`.
+- `gitconfig`: the check of a variable name, and the meaning of include
+  paths and of `[includeIf]`.
+- `gitignore`: the trimming of trailing spaces, and a `\` at the end of a
+  line.
+- `nginx`: the names and the form of each directive, a variable inside
+  text, a regex with no `~` before it, a map key such as `~^foo`, and Lua
+  blocks.
+- `hcl`: the precedence of each operator, heredocs with a delimiter that the
+  grammar does not know, interpolation in a heredoc, provider functions, a
+  call with a space before `(`, and the JSON form of HCL.
+- `protobuf`: the structure of statements, option values in the text format
+  beyond `key: value`, and the body of a `group` field.
+- `graphqllite`: the structure of each definition, `implements A, B` with
+  commas, and an anonymous query right after a definition with no block.
+
+### A capture that starts with `_` in a highlight test
+
+A highlight query uses a capture whose name starts with `_` only for a
+predicate, such as `@_op` in `grammars/pythonlite`. The highlight test of
+`internal/grammartest` counts such a capture as a highlight, and it hides the
+color of the node in the test. The command `transit` skips such a capture.
+Find what the test tool of upstream does, and port it. From the small
+grammars of tier 2 (D158).
+
+### An injection pattern with a capture before the content
+
+The agents that wrote `phplite` and `rubylite` saw that an injection pattern
+that captures a node before `@injection.content`, such as `(heredoc_start)
+@_start`, made no layer through `inject`. A capture after the content
+worked. The cause is not known. Compare `inject` with upstream on such a
+pattern. From the small grammars of tier 2 (D158).
 
 ## The command transit
 

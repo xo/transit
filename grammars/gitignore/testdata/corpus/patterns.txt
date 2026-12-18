@@ -1,0 +1,104 @@
+================================================================================
+Comments and plain patterns
+================================================================================
+
+# A comment
+build
+file name.txt
+node_modules/
+
+---
+
+(document
+  (comment)
+  (pattern
+    (text))
+  (pattern
+    (text))
+  (pattern
+    (text)))
+
+================================================================================
+Separators and wildcards
+================================================================================
+
+/vendor
+docs/**/*.md
+**/temp
+file?.log
+a/**
+
+---
+
+(document
+  (pattern
+    (text))
+  (pattern
+    (text)
+    (wildcard)
+    (wildcard)
+    (text))
+  (pattern
+    (wildcard)
+    (text))
+  (pattern
+    (text)
+    (wildcard)
+    (text))
+  (pattern
+    (text)
+    (wildcard)))
+
+================================================================================
+Negation, brackets and escapes
+================================================================================
+
+*.log
+!important.log
+*.[oa]
+[!0-9]*.txt
+\#notcomment
+\!notnegated
+foo!bar
+[unclosed
+
+---
+
+(document
+  (pattern
+    (wildcard)
+    (text))
+  (pattern
+    (negation)
+    (text))
+  (pattern
+    (wildcard)
+    (text)
+    (bracket_expression))
+  (pattern
+    (bracket_expression)
+    (wildcard)
+    (text))
+  (pattern
+    (escape_sequence)
+    (text))
+  (pattern
+    (escape_sequence)
+    (text))
+  (pattern
+    (text))
+  (pattern
+    (text)
+    (text)))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+*.tmp
+---
+
+(document
+  (pattern
+    (wildcard)
+    (text)))

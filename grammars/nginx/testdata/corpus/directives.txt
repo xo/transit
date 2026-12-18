@@ -1,0 +1,233 @@
+================================================================================
+Directives and comments
+================================================================================
+
+# A comment
+user nginx;
+worker_processes auto; # a comment
+include /etc/nginx/conf.d/*.conf;
+
+---
+
+(config
+  (comment)
+  (directive
+    (directive_name)
+    (text))
+  (directive
+    (directive_name)
+    (text))
+  (comment)
+  (directive
+    (directive_name)
+    (text)))
+
+================================================================================
+Blocks
+================================================================================
+
+events {
+    worker_connections 1024;
+}
+http {
+    server {
+        listen 127.0.0.1:8080 default_server;
+        server_name example.com *.example.com;
+    }
+}
+
+---
+
+(config
+  (block
+    (directive_name)
+    (directive
+      (directive_name)
+      (number)))
+  (block
+    (directive_name)
+    (block
+      (directive_name)
+      (directive
+        (directive_name)
+        (text)
+        (text))
+      (directive
+        (directive_name)
+        (text)
+        (text)))))
+
+================================================================================
+Numbers with sizes and times
+================================================================================
+
+client_max_body_size 10m;
+keepalive_timeout 30s;
+proxy_read_timeout 500ms;
+expires 1d;
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name)
+    (number)))
+
+================================================================================
+Strings and variables
+================================================================================
+
+log_format main '$remote_addr - "$request" \' ${status}';
+return 200 "ok\n";
+root /var/www/$host/html;
+rewrite ^/old/(.*)$ /new/$1 permanent;
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (text)
+    (string
+      (variable)
+      (variable)
+      (escape_sequence)
+      (variable)))
+  (directive
+    (directive_name)
+    (number)
+    (string
+      (escape_sequence)))
+  (directive
+    (directive_name)
+    (text)
+    (variable)
+    (text))
+  (directive
+    (directive_name)
+    (text)
+    (text)
+    (text)
+    (text)
+    (variable)
+    (text)))
+
+================================================================================
+Locations
+================================================================================
+
+location = /exact { }
+location ^~ /static/ { }
+location ~* \.(gif|jpg)$ { access_log off; }
+location ~ "^/a b$" { }
+location / {
+    try_files $uri $uri/ =404;
+}
+
+---
+
+(config
+  (block
+    (directive_name)
+    (operator)
+    (text))
+  (block
+    (directive_name)
+    (operator)
+    (text))
+  (block
+    (directive_name)
+    (regex_match
+      (operator)
+      (regex))
+    (directive
+      (directive_name)
+      (text)))
+  (block
+    (directive_name)
+    (regex_match
+      (operator)
+      (string)))
+  (block
+    (directive_name)
+    (text)
+    (directive
+      (directive_name)
+      (variable)
+      (variable)
+      (text)
+      (text))))
+
+================================================================================
+Conditions
+================================================================================
+
+if ($request_method = POST) {
+    return 405;
+}
+if ($http_user_agent ~ MSIE) {
+    return 403;
+}
+if (!-f $request_filename) {
+    proxy_pass http://backend;
+}
+
+---
+
+(config
+  (block
+    (directive_name)
+    (variable)
+    (operator)
+    (text)
+    (directive
+      (directive_name)
+      (number)))
+  (block
+    (directive_name)
+    (variable)
+    (regex_match
+      (operator)
+      (regex))
+    (directive
+      (directive_name)
+      (number)))
+  (block
+    (directive_name)
+    (operator)
+    (variable)
+    (directive
+      (directive_name)
+      (text))))
+
+================================================================================
+A map block
+================================================================================
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+---
+
+(config
+  (block
+    (directive_name)
+    (variable)
+    (variable)
+    (directive
+      (directive_name)
+      (text))
+    (directive
+      (string)
+      (text))))

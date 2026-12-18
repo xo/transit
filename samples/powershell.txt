@@ -1,0 +1,16 @@
+# Measure the shapes in a folder.
+param(
+    [string]$Path = ".\shapes",
+    [int]$Limit = 10
+)
+
+function Get-Area([double]$Radius) {
+    return [Math]::PI * $Radius * $Radius
+}
+
+$files = Get-ChildItem -Path $Path -Filter *.txt | Select-Object -First $Limit
+foreach ($file in $files) {
+    $area = Get-Area -Radius $file.Length
+    Write-Output "$($file.Name): $area"
+}
+if ($files.Count -eq 0) { Write-Warning 'no shapes' }

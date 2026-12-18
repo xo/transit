@@ -1,0 +1,28 @@
+{
+  "grammars": [
+    {
+      "name": "hcl",
+      "camelcase": "HCL",
+      "scope": "source.hcl",
+      "path": ".",
+      "file-types": [
+        "hcl",
+        "nomad",
+        "tf",
+        "tfvars",
+        "workflow"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "injection-regex": "^(hcl|terraform|tf|tfvars|nomad)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of HCL",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

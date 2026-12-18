@@ -1,0 +1,191 @@
+================================================================================
+A rule with a recipe
+================================================================================
+
+all: main.o util.o
+	cc -o app main.o util.o
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (prerequisites
+      (word)
+      (word))
+    (recipe
+      (shell_text))))
+
+================================================================================
+Recipe prefixes and lines that go on
+================================================================================
+
+app:
+	@echo build
+	-rm -f app
+	+$(MAKE) -C sub \
+	  all
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (recipe
+      (recipe_prefix)
+      (shell_text))
+    (recipe
+      (recipe_prefix)
+      (shell_text))
+    (recipe
+      (recipe_prefix)
+      (shell_text))))
+
+================================================================================
+Order-only prerequisites and a double colon
+================================================================================
+
+out/app:: main.c | out
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (prerequisites
+      (word))
+    (prerequisites
+      (word))))
+
+================================================================================
+A pattern rule and a static pattern rule
+================================================================================
+
+%.o: %.c
+	$(CC) -c $< -o $@
+
+$(OBJ): %.o: %.c
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (prerequisites
+      (word))
+    (recipe
+      (shell_text)))
+  (rule
+    (targets
+      (variable_reference
+        (variable_name)))
+    (prerequisites
+      (word))
+    (prerequisites
+      (word))))
+
+================================================================================
+A recipe on the line of the rule
+================================================================================
+
+clean: ; rm -f *.o
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (shell_text)))
+
+================================================================================
+Special targets
+================================================================================
+
+.PHONY: all clean
+.DEFAULT_GOAL := all
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (prerequisites
+      (word)
+      (word)))
+  (variable_assignment
+    (variable_name)
+    (operator)
+    (value
+      (text))))
+
+================================================================================
+A target-specific variable
+================================================================================
+
+debug: CFLAGS += -g
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (variable_assignment
+      (variable_name)
+      (operator)
+      (value
+        (text)))))
+
+================================================================================
+A conditional between the lines of a recipe
+================================================================================
+
+app:
+ifeq ($(OS),Windows_NT)
+	del app.exe
+else
+	rm -f app
+endif
+
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (conditional
+      (keyword)
+      (arguments
+        (argument
+          (variable_reference
+            (variable_name)))
+        (argument
+          (text))))
+    (recipe
+      (shell_text))
+    (conditional
+      (keyword))
+    (recipe
+      (shell_text))
+    (conditional
+      (keyword))))
+
+================================================================================
+A rule at the end of the input
+================================================================================
+
+all: app
+---
+
+(source_file
+  (rule
+    (targets
+      (word))
+    (prerequisites
+      (word))))

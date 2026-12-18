@@ -1,0 +1,175 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// a doc comment
+//! an inner doc comment
+x /* a block
+comment */ y
+/* a /* nested /* deeper */ comment */ // here */ z
+/** a doc block */
+
+---
+
+(source_file
+  (line_comment)
+  (line_comment)
+  (line_comment)
+  (identifier)
+  (block_comment)
+  (identifier)
+  (block_comment)
+  (identifier)
+  (block_comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment"
+"x\u{1F600}\x41\
+  joined"
+b"bytes" c"c string"
+r"raw \n" r#"a "quoted" text"# br##"has "# inside"## r###"three"###
+'x' '\n' '\'' '\u{e9}' b'a' 'é'
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string)
+  (raw_string)
+  (raw_string)
+  (raw_string)
+  (raw_string)
+  (char_literal)
+  (char_literal)
+  (char_literal)
+  (char_literal)
+  (char_literal)
+  (char_literal))
+
+================================================================================
+Lifetimes and characters
+================================================================================
+
+'a 'static 'a' '_ 'outer: loop {}
+
+---
+
+(source_file
+  (lifetime)
+  (lifetime)
+  (char_literal)
+  (lifetime)
+  (lifetime)
+  (keyword)
+  (block))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 1_000u32 0xFF 0xff_u8 0o777 0b1010_1010 1.5 2.5e3f64 1e10 1E-3 7i64
+1..2 1..=9 t.0 x.0.1
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (field
+    (number))
+  (identifier)
+  (field
+    (number)))
+
+================================================================================
+Operators
+================================================================================
+
+a += b << 2; c != d && e || !f; g? as u8; h -> i => j; k ..= l; &mut m; *n
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Raw identifiers and paths
+================================================================================
+
+r#type std::io::Read Vec::<u8>::new() <T as Trait>::f
+
+---
+
+(source_file
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (call
+    (identifier))
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier))

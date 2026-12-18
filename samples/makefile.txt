@@ -1,0 +1,17 @@
+# Build the shapes.
+GO ?= go
+VERSION := $(shell git describe --tags)
+SRC = $(wildcard *.go)
+
+.PHONY: all test clean
+
+all: shapes
+
+shapes: $(SRC)
+	$(GO) build -ldflags="-X main.version=$(VERSION)" -o $@ .
+
+test:
+	@$(GO) test ./...
+
+clean:
+	$(GO) clean

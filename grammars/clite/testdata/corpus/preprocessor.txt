@@ -1,0 +1,141 @@
+================================================================================
+Includes
+================================================================================
+
+#include <stdio.h>
+#include "local.h"
+#  include <sys/types.h>
+#include HEADER
+
+---
+
+(translation_unit
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive))
+  (identifier))
+
+================================================================================
+Definitions
+================================================================================
+
+#define N 10
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define STR(x) #x
+#define CAT(a, b) a ## b
+#undef N
+
+---
+
+(translation_unit
+  (preproc_define)
+  (identifier)
+  (number)
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (list
+        (element
+          (identifier)))))
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (preproc_directive)
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (preproc_directive)
+  (identifier))
+
+================================================================================
+Conditions
+================================================================================
+
+#if defined(DEBUG) && DEBUG > 1
+#elif !defined(NDEBUG)
+#else
+#endif
+#ifdef X
+#ifndef Y
+#pragma once
+
+---
+
+(translation_unit
+  (preproc_directive)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (preproc_directive)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (preproc_directive)
+  (preproc_directive)
+  (preproc_directive)
+  (identifier)
+  (preproc_directive)
+  (identifier)
+  (preproc_directive)
+  (identifier))
+
+================================================================================
+Messages
+================================================================================
+
+#error don't build this
+#warning "old"
+#error
+
+---
+
+(translation_unit
+  (preproc_message
+    (preproc_directive)
+    (message))
+  (preproc_message
+    (preproc_directive)
+    (message))
+  (preproc_message
+    (preproc_directive)))

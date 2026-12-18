@@ -1,0 +1,151 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/** Returns the name. */
+x /* a block
+comment */ y
+
+---
+
+(program
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment"
+"\101\0"
+""
+'x' '\n' '\'' '\\'
+
+---
+
+(program
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (char)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Text blocks
+================================================================================
+
+"""
+    <p>"quoted" and ""two""</p>\n
+    end\
+    """
+
+---
+
+(program
+  (text_block
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0x1.8p3 017 0b1010 42L 1.5 1. .5f 1e10 1.5e-3d 2f
+
+---
+
+(program
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a = b + c - d * e / f % g;
+a >>>= 1; x = cond ? a : b;
+i++; --j; !k;
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Literals and keywords
+================================================================================
+
+true false null this super
+var x = new int[10];
+non-sealed class A permits B {}
+
+---
+
+(program
+  (boolean)
+  (boolean)
+  (null)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (primitive_type)
+  (array
+    (element
+      (number)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block))

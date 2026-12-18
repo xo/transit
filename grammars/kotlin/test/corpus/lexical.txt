@@ -1,0 +1,156 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+x /* a block
+comment */ y
+/* a /* nested /* deeper */ comment */ // here */ z
+/** A KDoc comment. */
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and templates
+================================================================================
+
+"a\tb\"c // not a comment \u00e9"
+"name: $name, size: ${list.size + 1}, cost: $ 5, ${"in" + "ner"}"
+"""raw "quoted" ""text"" $x ${y} \n"""
+""""quotes""""
+""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (template_variable)
+    (interpolation
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (number))
+    (interpolation
+      (string)
+      (operator)
+      (string)))
+  (string
+    (template_variable)
+    (interpolation
+      (identifier)))
+  (string)
+  (string))
+
+================================================================================
+Characters
+================================================================================
+
+'a' '\n' '\'' '\u0041' '$'
+
+---
+
+(source_file
+  (character)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 123L 7u 7uL 0xFF 0xFFu 0b1010 1.5 2.5e3 1e10 1.5f 3F 1..10 0..<n
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (operator)
+  (identifier))
+
+================================================================================
+Operators
+================================================================================
+
+a ?: b; c!!.d; e?.f; g === h; i !in j; k as? L; m::n; String::class; x++ --y
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier))
+
+================================================================================
+Names in back quotes and a script line
+================================================================================
+
+#!/usr/bin/env kotlin
+`is` `my name` _unused
+
+---
+
+(source_file
+  (shebang)
+  (identifier)
+  (identifier)
+  (identifier))

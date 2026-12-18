@@ -1,0 +1,265 @@
+================================================================================
+A namespace
+================================================================================
+
+namespace app::detail {
+using namespace std;
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier))))
+
+================================================================================
+A class
+================================================================================
+
+class Widget final : public Base {
+public:
+	Widget() = default;
+	~Widget() override;
+	virtual void draw() const = 0;
+private:
+	int size_ = 0;
+};
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier))
+      (operator)
+      (keyword)
+      (operator)
+      (call
+        (identifier))
+      (identifier)
+      (keyword)
+      (primitive_type)
+      (call
+        (identifier))
+      (keyword)
+      (operator)
+      (number)
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (operator)
+      (number))))
+
+================================================================================
+A template
+================================================================================
+
+template <typename T, class U = int>
+[[nodiscard]] constexpr auto add(T a, U b) noexcept -> decltype(a + b) {
+	return a + b;
+}
+
+std::vector<std::map<int, std::string>> v;
+
+---
+
+(translation_unit
+  (keyword)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (primitive_type)
+  (operator)
+  (attribute
+    (element
+      (identifier)))
+  (keyword)
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (member
+    (keyword))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)))
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (primitive_type)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (identifier))
+
+================================================================================
+A lambda
+================================================================================
+
+auto f = [&, this](int x) mutable { return x * 2; };
+std::sort(v.begin(), v.end(), [](auto a, auto b) { return a < b; });
+
+---
+
+(translation_unit
+  (primitive_type)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (operator))
+    (element
+      (identifier)))
+  (list
+    (element
+      (primitive_type)
+      (identifier)))
+  (keyword)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)))
+  (qualified_identifier
+    (namespace_identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (member
+          (call
+            (identifier))))
+      (element
+        (identifier)
+        (member
+          (call
+            (identifier))))
+      (element
+        (array)
+        (list
+          (element
+            (primitive_type)
+            (identifier))
+          (element
+            (primitive_type)
+            (identifier)))
+        (block
+          (element
+            (keyword)
+            (identifier)
+            (operator)
+            (identifier)))))))
+
+================================================================================
+Attributes
+================================================================================
+
+[[gnu::always_inline, deprecated("old")]] int g();
+[[maybe_unused]] int x;
+
+---
+
+(translation_unit
+  (attribute
+    (element
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier)))
+    (element
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (primitive_type)
+  (call
+    (identifier))
+  (attribute
+    (element
+      (identifier)))
+  (primitive_type)
+  (identifier))
+
+================================================================================
+A method
+================================================================================
+
+void Widget::draw() const {
+	std::cout << this->size_ << std::endl;
+	try { throw std::runtime_error("x"); } catch (...) {}
+}
+
+---
+
+(translation_unit
+  (primitive_type)
+  (qualified_identifier
+    (namespace_identifier)
+    (call
+      (identifier)))
+  (keyword)
+  (block
+    (element
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (keyword)
+      (block
+        (element
+          (keyword)
+          (qualified_identifier
+            (namespace_identifier)
+            (call
+              (identifier)
+              (element
+                (string))))))
+      (keyword)
+      (list
+        (element
+          (operator)))
+      (block))))

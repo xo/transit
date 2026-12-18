@@ -1,0 +1,352 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x = 1 # after code
+=begin
+a block comment
+=en is not the end
+=end
+y = 2
+
+---
+
+(program
+  (comment)
+  (element
+    (identifier)
+    (operator)
+    (number)
+    (comment)
+    (comment)
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Strings
+================================================================================
+
+a = "tab\t and \"quote\" # not a comment #{x + 1} and # alone"
+b = 'it\'s #{not} here'
+c = "multi
+line"
+d = `ls #{dir}`
+e = %w[a b c] + %q(single) + %Q{double} + %(plain) + %x<cmd>
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (string
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)
+      (interpolation
+        (element
+          (identifier)
+          (operator)
+          (number))))
+    (identifier)
+    (operator)
+    (string)
+    (identifier)
+    (operator)
+    (string)
+    (identifier)
+    (operator)
+    (subshell
+      (interpolation
+        (element
+          (identifier))))
+    (identifier)
+    (operator)
+    (string)
+    (operator)
+    (string)
+    (operator)
+    (string)
+    (operator)
+    (string)
+    (operator)
+    (string)))
+
+================================================================================
+Symbols and hash keys
+================================================================================
+
+s = [:name, :name?, :Name, :@ivar, :$global, :"a b", :+, :[]=, :<=>, %i[a b]]
+h = { key: 1, "str" => :value, other?: 2 }
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (array
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol))
+      (element
+        (symbol)))
+    (identifier)
+    (operator)
+    (object
+      (element
+        (hash_key)
+        (number))
+      (element
+        (string)
+        (operator)
+        (symbol))
+      (element
+        (hash_key)
+        (number)))))
+
+================================================================================
+Variables and constants
+================================================================================
+
+@ivar = @@cvar + $global + $0 + $! + $-w
+Foo::Bar::BAZ
+__FILE__
+
+---
+
+(program
+  (element
+    (instance_variable)
+    (operator)
+    (class_variable)
+    (operator)
+    (global_variable)
+    (operator)
+    (global_variable)
+    (operator)
+    (global_variable)
+    (operator)
+    (global_variable)
+    (constant)
+    (member
+      (constant))
+    (member
+      (constant))
+    (identifier)))
+
+================================================================================
+Numbers
+================================================================================
+
+n = [1, 1_000, 0x1F, 0b101, 0o17, 017, 1.5, 1.5e-3, 3r, 2i, 0d10]
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Regular expressions and division
+================================================================================
+
+a = b / c / d
+x =~ /^\d+[/]$/i
+y = x.gsub(/a b/, "")
+case s when /x/ then 1 end
+r = %r{a/b}mx
+total /= 2
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (regex
+      (regex_pattern)
+      (regex_flags))
+    (identifier)
+    (operator)
+    (identifier)
+    (member
+      (call
+        (identifier)
+        (element
+          (regex
+            (regex_pattern)))
+        (element
+          (string))))
+    (keyword)
+    (identifier)
+    (keyword)
+    (regex
+      (regex_pattern))
+    (keyword)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (regex)
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Heredocs
+================================================================================
+
+sql = <<~SQL
+  SELECT * FROM t
+  WHERE id = 1
+SQL
+text = <<-'EOS'.strip
+  raw #{x}
+  EOS
+html = <<HTML
+<p>x</p>
+HTML
+y = 1
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))
+    (identifier)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (member
+        (identifier))
+      (heredoc_body)
+      (heredoc_end))
+    (identifier)
+    (operator)
+    (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+A heredoc in a call
+================================================================================
+
+foo(<<~EOS)
+  text
+EOS
+bar(<<~EOS.strip, 1)
+  text
+EOS
+baz(x, <<~EOS) do |y|
+  text
+EOS
+end
+
+---
+
+(program
+  (element
+    (call
+      (identifier)
+      (heredoc
+        (heredoc_start)
+        (heredoc_body)
+        (heredoc_end)))
+    (call
+      (identifier)
+      (heredoc
+        (heredoc_start)
+        (member
+          (identifier))
+        (number)
+        (heredoc_body)
+        (heredoc_end)))
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (heredoc
+        (heredoc_start)
+        (identifier)
+        (identifier)
+        (heredoc_body)
+        (heredoc_end)))
+    (keyword)))
+
+================================================================================
+A heredoc with another delimiter
+================================================================================
+
+z = <<~OTHER
+  body
+OTHER
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (operator)
+    (operator)
+    (constant)
+    (identifier)
+    (constant)))

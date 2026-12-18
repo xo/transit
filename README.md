@@ -840,6 +840,32 @@ with the C runtime (D157). These are the grammars of tier 1 of the list in
 | `github.com/xo/transit/grammars/toml` | TOML | 17 KB |
 | `github.com/xo/transit/grammars/xml` | XML and SVG | 23 KB |
 
+These are the grammars of tier 2 (D158):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/rustlite` | Rust | 28 KB |
+| `github.com/xo/transit/grammars/javalite` | Java | 33 KB |
+| `github.com/xo/transit/grammars/csharp` | C# | 64 KB |
+| `github.com/xo/transit/grammars/cpplite` | C++ | 56 KB |
+| `github.com/xo/transit/grammars/clite` | C | 38 KB |
+| `github.com/xo/transit/grammars/phplite` | PHP, with the HTML around it | 52 KB |
+| `github.com/xo/transit/grammars/rubylite` | Ruby | 95 KB |
+| `github.com/xo/transit/grammars/powershell` | PowerShell | 40 KB |
+| `github.com/xo/transit/grammars/makefile` | Makefile | 54 KB |
+| `github.com/xo/transit/grammars/ini` | INI | 7 KB |
+| `github.com/xo/transit/grammars/kotlin` | Kotlin | 29 KB |
+| `github.com/xo/transit/grammars/swift` | Swift | 34 KB |
+| `github.com/xo/transit/grammars/hcl` | HCL and Terraform | 36 KB |
+| `github.com/xo/transit/grammars/graphqllite` | GraphQL | 18 KB |
+| `github.com/xo/transit/grammars/nginx` | the configuration of Nginx | 14 KB |
+| `github.com/xo/transit/grammars/protobuf` | Protocol Buffers | 20 KB |
+| `github.com/xo/transit/grammars/lua` | Lua | 24 KB |
+| `github.com/xo/transit/grammars/batchfile` | the batch files of Windows | 55 KB |
+| `github.com/xo/transit/grammars/dotenv` | `.env` files | 9 KB |
+| `github.com/xo/transit/grammars/gitconfig` | the configuration of Git | 12 KB |
+| `github.com/xo/transit/grammars/gitignore` | `.gitignore` files | 7 KB |
+
 The injection queries join them. The grammar `markdown` gives a code block
 to the language of its info string, `htmllite` gives a script to
 `javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`

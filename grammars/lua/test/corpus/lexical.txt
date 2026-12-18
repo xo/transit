@@ -1,0 +1,205 @@
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env lua
+-- a comment
+x = 1 -- after code
+--[[ a long
+comment ]] y = 2
+--[==[ a comment with ]] and ]=] in it ]==]
+--[ not a long comment
+--[==
+z = 3
+
+---
+
+(chunk
+  (hash_bang_line)
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+a = "tab\t and \"quote\" -- not a comment"
+b = 'it\'s' .. "\65\x41\u{48}\z
+   next"
+c = [[two
+lines]]
+d = [=[with ]] inside]=]
+e = [==[x]=]]==]
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence))
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string))
+
+================================================================================
+A long bracket of a high level
+================================================================================
+
+s = [=====[ text ]=====]
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (array
+    (element
+      (operator)
+      (operator)
+      (operator)
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (operator)
+      (operator))))
+
+================================================================================
+Numbers
+================================================================================
+
+n = {3, 345, 0xff, 0xBEBADA, 3.0, 3.1416, 314.16e-2, 0.31416E1, 34e1, 0x0.1E, 0xA23p-4, 0X1.921FB54442D18P+1, .5}
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (table
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Operators
+================================================================================
+
+x = a + b - c * d / e // f % g ^ h
+y = #t .. s == 1 ~= 2 <= 3 >= 4 < 5 > 6
+z = a & b | c ~ d << 1 >> 2 and not e or f
+v = ...
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (vararg))

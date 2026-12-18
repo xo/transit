@@ -1,0 +1,181 @@
+================================================================================
+A function
+================================================================================
+
+int main(int argc, char **argv) {
+	printf("%d\n", argc);
+	return 0;
+}
+
+---
+
+(translation_unit
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (primitive_type)
+      (operator)
+      (operator)
+      (identifier)))
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (string
+            (escape_sequence)))
+        (element
+          (identifier)))
+      (keyword)
+      (number))))
+
+================================================================================
+A structure
+================================================================================
+
+struct point {
+	int x, y;
+};
+
+struct point p = { .x = 1, .y = 2 };
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (member
+        (identifier))
+      (operator)
+      (number))
+    (element
+      (member
+        (identifier))
+      (operator)
+      (number))))
+
+================================================================================
+Statements
+================================================================================
+
+for (size_t i = 0; i < n; i++) {
+	if (a[i] == NULL) {
+		continue;
+	} else {
+		p->next = q.next;
+		s->f(x);
+	}
+}
+while (1) { break; }
+do { x--; } while (x);
+switch (c) { case 'a': goto done; default: break; }
+done: ;
+
+---
+
+(translation_unit
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier)))
+          (operator)
+          (identifier)))
+      (block
+        (element
+          (keyword)))
+      (keyword)
+      (block
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (identifier)
+          (member
+            (identifier))
+          (identifier)
+          (member
+            (call
+              (identifier)
+              (element
+                (identifier))))))))
+  (keyword)
+  (list
+    (element
+      (number)))
+  (block
+    (element
+      (keyword)))
+  (keyword)
+  (block
+    (element
+      (identifier)
+      (operator)))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (char)
+      (keyword)
+      (identifier)
+      (keyword)
+      (keyword)))
+  (identifier))
+
+================================================================================
+A part of a text
+================================================================================
+
+	x = 1;
+}
+y = 2;
+
+---
+
+(translation_unit
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number))

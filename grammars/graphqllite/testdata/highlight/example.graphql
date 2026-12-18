@@ -1,0 +1,69 @@
+query Hero($episode: Episode = JEDI, $all: Boolean!) @live {
+# <- keyword
+#     ^ variable
+#          ^ parameter
+#                    ^ type
+#                            ^ operator
+#                                          ^ type
+#                                                 ^ punctuation.special
+#                                                    ^ type
+  hero(episode: $episode, n: 1.5, ok: true) {
+  # <- property
+  #    ^ parameter
+  #             ^ variable
+  #                          ^ float
+  #                                   ^ boolean
+    alias: friends(first: 10, after: "x\n") {
+    # <- property
+    #      ^ property
+    #                     ^ number
+    #                                ^ string
+    #                                  ^ string.escape
+      type
+      # <- property
+      ...Fields
+      # <- punctuation.special
+      #  ^ variable
+      ... on Droid { primaryFunction }
+      #   ^ keyword
+      #      ^ type
+    }
+  }
+}
+
+fragment Fields on Character { name }
+# <- keyword
+#        ^ variable
+#               ^ keyword
+#                  ^ type
+
+"A person."
+ # <- comment
+type Person implements Node & Entity {
+# <- keyword
+#    ^ type
+#           ^ keyword
+#                      ^ type
+#                             ^ type
+  "The name."
+   # <- comment
+  name(upper: Boolean = false): String!
+  # <- property
+  #    ^ parameter
+  #           ^ type
+  #                     ^ boolean
+  #                             ^ type
+  friends: [Person!]!
+  #         ^ type
+}
+
+union SearchResult = Person | Droid
+#     ^ type
+#                    ^ type
+#                             ^ type
+directive @live repeatable on QUERY | FIELD
+# <- keyword
+#         ^ type
+#               ^ keyword
+#                             ^ type.builtin
+#                                     ^ type.builtin

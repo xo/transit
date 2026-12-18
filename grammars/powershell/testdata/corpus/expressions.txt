@@ -1,0 +1,162 @@
+================================================================================
+Variables
+================================================================================
+
+$x = $env:PATH + $script:count + ${my var} + $$ + $?
+Invoke-Thing @params
+
+---
+
+(program
+  (command
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (operator)
+    (variable))
+  (command
+    (identifier)
+    (splat)))
+
+================================================================================
+Numbers
+================================================================================
+
+1, 0x1F, 1.5e3, 10kb, 2gb, 5l, .5
+
+---
+
+(program
+  (command
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Operators with names
+================================================================================
+
+$a -eq 1 -and $b -cmatch '^x' -or -not $c
+'a,b' -split ',' -join ';'
+"{0}" -f $x
+
+---
+
+(program
+  (command
+    (variable)
+    (operator)
+    (number)
+    (operator)
+    (variable)
+    (operator)
+    (verbatim_string)
+    (operator)
+    (operator)
+    (variable))
+  (command
+    (verbatim_string)
+    (operator)
+    (verbatim_string)
+    (operator)
+    (verbatim_string))
+  (command
+    (string
+      (string_content))
+    (operator)
+    (variable)))
+
+================================================================================
+Types and members
+================================================================================
+
+[int]$n = [Math]::Round(1.5)
+$list = [System.Collections.Generic.List[string]]::new()
+$s.Trim().Length
+$o?.Name
+
+---
+
+(program
+  (command
+    (type)
+    (variable)
+    (operator)
+    (type)
+    (member
+      (call
+        (identifier)
+        (command
+          (number)))))
+  (command
+    (variable)
+    (operator)
+    (type)
+    (member
+      (call
+        (identifier))))
+  (command
+    (variable)
+    (member
+      (call
+        (identifier)))
+    (member
+      (identifier)))
+  (command
+    (variable)
+    (member
+      (identifier))))
+
+================================================================================
+Hash tables, arrays and ranges
+================================================================================
+
+$h = @{ Name = 'x'; Size = 3 }
+$a = @(1, 2, 3)
+$r = 1..10
+$h['Name']
+
+---
+
+(program
+  (command
+    (variable)
+    (operator)
+    (hash_table
+      (command
+        (identifier)
+        (operator)
+        (verbatim_string))
+      (command
+        (identifier)
+        (operator)
+        (number))))
+  (command
+    (variable)
+    (operator)
+    (array_expression
+      (command
+        (number)
+        (number)
+        (number))))
+  (command
+    (variable)
+    (operator)
+    (number)
+    (operator)
+    (number))
+  (command
+    (variable)
+    (index
+      (command
+        (verbatim_string)))))

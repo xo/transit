@@ -1,0 +1,279 @@
+================================================================================
+Traversals and splats
+================================================================================
+
+a = var.name
+b = data.aws_ami.ubuntu.id
+c = list.0
+d = list[1]
+e = list[*].id
+f = list.*.id
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (attribute_access
+      (identifier)
+      name: (identifier)))
+  (attribute
+    name: (identifier)
+    value: (attribute_access
+      (attribute_access
+        (attribute_access
+          (identifier)
+          name: (identifier))
+        name: (identifier))
+      name: (identifier)))
+  (attribute
+    name: (identifier)
+    value: (attribute_access
+      (identifier)
+      name: (number)))
+  (attribute
+    name: (identifier)
+    value: (index
+      (identifier)
+      (number)))
+  (attribute
+    name: (identifier)
+    value: (attribute_access
+      (splat
+        (identifier))
+      name: (identifier)))
+  (attribute
+    name: (identifier)
+    value: (attribute_access
+      (splat
+        (identifier))
+      name: (identifier))))
+
+================================================================================
+Operators
+================================================================================
+
+a = -1 + 2 * 3 / 4 % 5 - 6
+b = !x && y || z
+c = a == b != c
+d = a < b <= c > d >= e
+e = (1 + 2)
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (binary_operation
+      (binary_operation
+        (binary_operation
+          (binary_operation
+            (binary_operation
+              (unary_operation
+                (number))
+              (number))
+            (number))
+          (number))
+        (number))
+      (number)))
+  (attribute
+    name: (identifier)
+    value: (binary_operation
+      (binary_operation
+        (unary_operation
+          (identifier))
+        (identifier))
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (binary_operation
+      (binary_operation
+        (identifier)
+        (identifier))
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (binary_operation
+      (binary_operation
+        (binary_operation
+          (binary_operation
+            (identifier)
+            (identifier))
+          (identifier))
+        (identifier))
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (parenthesized
+      (binary_operation
+        (number)
+        (number)))))
+
+================================================================================
+Conditionals
+================================================================================
+
+a = var.enabled ? 1 : 0
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (conditional
+      (attribute_access
+        (identifier)
+        name: (identifier))
+      (number)
+      (number))))
+
+================================================================================
+Numbers
+================================================================================
+
+a = 1
+b = 1.5
+c = 1e3
+d = 2.5E-2
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (number))
+  (attribute
+    name: (identifier)
+    value: (number))
+  (attribute
+    name: (identifier)
+    value: (number))
+  (attribute
+    name: (identifier)
+    value: (number)))
+
+================================================================================
+Tuples and objects
+================================================================================
+
+a = []
+b = [1, 2, 3,]
+c = {}
+d = {
+  x = 1
+  "y" : 2,
+  (z) = 3
+}
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (tuple))
+  (attribute
+    name: (identifier)
+    value: (tuple
+      (number)
+      (number)
+      (number)))
+  (attribute
+    name: (identifier)
+    value: (object))
+  (attribute
+    name: (identifier)
+    value: (object
+      (object_element
+        key: (identifier)
+        value: (number))
+      (object_element
+        key: (string)
+        value: (number))
+      (object_element
+        key: (parenthesized
+          (identifier))
+        value: (number)))))
+
+================================================================================
+Function calls
+================================================================================
+
+a = upper("x")
+b = concat(a, b...)
+c = format("%s", x,)
+d = timestamp()
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (function_call
+      name: (identifier)
+      (string)))
+  (attribute
+    name: (identifier)
+    value: (function_call
+      name: (identifier)
+      (identifier)
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (function_call
+      name: (identifier)
+      (string)
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (function_call
+      name: (identifier))))
+
+================================================================================
+For expressions
+================================================================================
+
+a = [for s in var.list : upper(s) if s != ""]
+b = {for k, v in var.map : k => v}
+c = {for k, v in var.map : v => k... if k != ""}
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (for_tuple
+      (identifier)
+      (attribute_access
+        (identifier)
+        name: (identifier))
+      (function_call
+        name: (identifier)
+        (identifier))
+      (for_condition
+        (binary_operation
+          (identifier)
+          (string)))))
+  (attribute
+    name: (identifier)
+    value: (for_object
+      (identifier)
+      (identifier)
+      (attribute_access
+        (identifier)
+        name: (identifier))
+      (identifier)
+      (identifier)))
+  (attribute
+    name: (identifier)
+    value: (for_object
+      (identifier)
+      (identifier)
+      (attribute_access
+        (identifier)
+        name: (identifier))
+      (identifier)
+      (identifier)
+      (for_condition
+        (binary_operation
+          (identifier)
+          (string))))))

@@ -1,0 +1,26 @@
+{
+  "grammars": [
+    {
+      "name": "nginx",
+      "camelcase": "Nginx",
+      "scope": "source.nginx",
+      "path": ".",
+      "file-types": [
+        "nginx",
+        "nginxconf",
+        "vhost",
+        "nginx.conf"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(nginx|nginxconf)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of the configuration files of nginx",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

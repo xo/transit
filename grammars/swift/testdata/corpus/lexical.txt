@@ -1,0 +1,214 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// a doc comment
+x /* a block
+comment */ y
+/* a /* nested /* deeper */ comment */ // here */ z
+/** A doc block. */
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and interpolation
+================================================================================
+
+"a\tb\"c // not a comment \u{1F600}"
+"Hello, \(name)! You are \(age + 1) and \(ok ? "yes" : "no")."
+""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (interpolation
+      (element
+        (identifier)))
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (number)))
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (string)
+        (string))))
+  (string))
+
+================================================================================
+Multiline strings
+================================================================================
+
+let s = """
+    A "quoted" line, \(x)
+    a joined \
+    line\n
+    """
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (string
+    (interpolation
+      (element
+        (identifier)))
+    (escape_sequence)))
+
+================================================================================
+Raw strings
+================================================================================
+
+#"a "raw" \n string"# ##"has "# inside"## #"""
+  raw lines
+  """#
+
+---
+
+(source_file
+  (raw_string)
+  (raw_string)
+  (raw_string))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0x1p-2 0o17 0b1010 1.5 2.5e3 1e10 1...5 0..<n
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (operator)
+  (identifier))
+
+================================================================================
+Operators and optionals
+================================================================================
+
+a ?? b; c!.d; e?.f; g === h; i as? J; k as! L; try? m(); n &+ o; -> Int
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (keyword)
+  (operator)
+  (call
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Directives, attributes and key paths
+================================================================================
+
+#!/usr/bin/swift
+#if DEBUG
+@available(iOS 13, *) @MainActor func f() {}
+#elseif os(Linux)
+let k = \Person.name; let c = \.count; #selector(tap)
+#endif
+`class` $0 $1
+
+---
+
+(source_file
+  (shebang)
+  (directive)
+  (identifier)
+  (attribute)
+  (list
+    (element
+      (identifier)
+      (number))
+    (element
+      (operator)))
+  (attribute)
+  (keyword)
+  (call
+    (identifier))
+  (block)
+  (directive)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (key_path
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (key_path)
+  (member
+    (identifier))
+  (directive)
+  (list
+    (element
+      (identifier)))
+  (directive)
+  (identifier)
+  (shorthand_argument)
+  (shorthand_argument))

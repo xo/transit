@@ -1,0 +1,19 @@
+# A comment
+# <- comment
+[remote "origin"]
+# <- punctuation.bracket
+#^ type
+#       ^ string.special
+url = https://github.com/xo/transit.git
+# <- property
+#   ^ operator
+#     ^ string
+[core]
+bare = false
+#      ^ boolean
+bigFileThreshold = 512m
+#                  ^ number
+lg = "log # not a comment\t"
+#    ^ string
+#         ^ string
+#                        ^ string.escape

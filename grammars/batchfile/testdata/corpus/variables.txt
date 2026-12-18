@@ -1,0 +1,67 @@
+================================================================================
+set
+================================================================================
+
+set NAME=value
+set "PATH=%PATH%;C:\bin"
+set /a N=%N%+1
+set /p ANSWER=Continue? 
+set X="quoted"
+set
+
+---
+
+(source_file
+  (set_command
+    (keyword)
+    (variable_name)
+    (operator)
+    (value))
+  (set_command
+    (keyword)
+    (variable_name)
+    (operator)
+    (variable)
+    (value))
+  (set_command
+    (keyword)
+    (option)
+    (variable_name)
+    (operator)
+    (variable)
+    (value))
+  (set_command
+    (keyword)
+    (option)
+    (variable_name)
+    (operator)
+    (value))
+  (set_command
+    (keyword)
+    (variable_name)
+    (operator)
+    (string
+      (string_content)))
+  (set_command
+    (keyword)))
+
+================================================================================
+The forms of a variable
+================================================================================
+
+echo %1 %~1 %~dp0 %* %%i %%~fi !COUNT! %PATH:~0,5% %X:a=b%
+
+---
+
+(source_file
+  (echo_command
+    (keyword)
+    (variable)
+    (variable)
+    (variable)
+    (variable)
+    (variable)
+    (variable)
+    (variable)
+    (variable)
+    (variable)))

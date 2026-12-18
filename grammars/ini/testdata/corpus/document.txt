@@ -1,0 +1,107 @@
+================================================================================
+Comments and sections
+================================================================================
+
+; A comment
+# Another comment
+[database]
+[section "sub"]
+[]
+
+---
+
+(document
+  (comment)
+  (comment)
+  (section_header
+    (section_name))
+  (section_header
+    (section_name))
+  (section_header))
+
+================================================================================
+Settings
+================================================================================
+
+[server]
+host = example.com
+port: 8080
+path=C:\dir\file
+name = "quoted ; not a comment" ; a comment
+quote = 'single'
+empty =
+skip = ; a comment
+flag
+  indented = yes
+
+---
+
+(document
+  (section_header
+    (section_name))
+  (setting
+    (key)
+    (value))
+  (setting
+    (key)
+    (value))
+  (setting
+    (key)
+    (value))
+  (setting
+    (key)
+    (value
+      (string))
+    (comment))
+  (setting
+    (key)
+    (value
+      (string)))
+  (setting
+    (key))
+  (setting
+    (key)
+    (comment))
+  (setting
+    (key))
+  (setting
+    (key)
+    (value)))
+
+================================================================================
+Java properties
+================================================================================
+
+# A file of Java properties
+app.name=Demo
+app.title = The demo: a test
+greeting=Hello, world!
+
+---
+
+(document
+  (comment)
+  (setting
+    (key)
+    (value))
+  (setting
+    (key)
+    (value))
+  (setting
+    (key)
+    (value)))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+[a]
+b = c
+---
+
+(document
+  (section_header
+    (section_name))
+  (setting
+    (key)
+    (value)))

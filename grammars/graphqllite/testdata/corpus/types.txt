@@ -1,0 +1,133 @@
+================================================================================
+A type with a description
+================================================================================
+
+"""
+A person.
+"""
+type Person implements Node & Entity @key(fields: "id") {
+  "The name."
+  name(upper: Boolean = false): String!
+  friends: [Person!]!
+}
+
+---
+
+(document
+  (string)
+  (definition
+    (keyword)
+    (name)
+    (keyword)
+    (name)
+    (name)
+    (directive)
+    (list
+      (name)
+      (string))
+    (block
+      (string)
+      (name)
+      (list
+        (name)
+        (name)
+        (name))
+      (name)
+      (name)
+      (array
+        (name)))))
+
+================================================================================
+Extensions and scalars
+================================================================================
+
+extend type Query { me: Person }
+scalar Date
+extend scalar Date @spec(url: "x")
+
+---
+
+(document
+  (definition
+    (keyword)
+    (keyword)
+    (name)
+    (block
+      (name)
+      (name)))
+  (definition
+    (keyword)
+    (name))
+  (definition
+    (keyword)
+    (keyword)
+    (name)
+    (directive)
+    (list
+      (name)
+      (string))))
+
+================================================================================
+Unions, enums, inputs and interfaces
+================================================================================
+
+union SearchResult = Person | Droid
+enum Color { RED GREEN }
+input Filter { q: String = "a" }
+interface Node { id: ID! }
+
+---
+
+(document
+  (definition
+    (keyword)
+    (name)
+    (name)
+    (name))
+  (definition
+    (keyword)
+    (name)
+    (block
+      (name)
+      (name)))
+  (definition
+    (keyword)
+    (name)
+    (block
+      (name)
+      (name)
+      (string)))
+  (definition
+    (keyword)
+    (name)
+    (block
+      (name)
+      (name))))
+
+================================================================================
+A schema and a directive
+================================================================================
+
+schema { query: Query mutation: Mutation }
+directive @live(a: Int) repeatable on QUERY | FIELD
+
+---
+
+(document
+  (definition
+    (keyword)
+    (block
+      (name)
+      (name)
+      (name)
+      (name)))
+  (definition
+    (keyword)
+    (directive)
+    (list
+      (name)
+      (name))
+    (keyword)
+    (keyword)
+    (name)
+    (name)))

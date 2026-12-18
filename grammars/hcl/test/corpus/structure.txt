@@ -1,0 +1,128 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+// another comment
+/* a block
+comment */
+x = 1
+
+---
+
+(config_file
+  (comment)
+  (comment)
+  (comment)
+  (attribute
+    name: (identifier)
+    value: (number)))
+
+================================================================================
+Attributes
+================================================================================
+
+name = "web"
+count = 2
+enabled = true
+nothing = null
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (string))
+  (attribute
+    name: (identifier)
+    value: (number))
+  (attribute
+    name: (identifier)
+    value: (boolean))
+  (attribute
+    name: (identifier)
+    value: (null)))
+
+================================================================================
+Blocks with labels
+================================================================================
+
+resource "aws_instance" "web" {
+  ami = "ami-123"
+}
+
+locals {
+  a = 1
+}
+
+block label {}
+
+---
+
+(config_file
+  (block
+    type: (identifier)
+    label: (string)
+    label: (string)
+    (block_body
+      (attribute
+        name: (identifier)
+        value: (string))))
+  (block
+    type: (identifier)
+    (block_body
+      (attribute
+        name: (identifier)
+        value: (number))))
+  (block
+    type: (identifier)
+    label: (identifier)
+    (block_body)))
+
+================================================================================
+Nested blocks
+================================================================================
+
+job "api" {
+  group "web" {
+    task "server" {
+      driver = "docker"
+    }
+  }
+}
+
+---
+
+(config_file
+  (block
+    type: (identifier)
+    label: (string)
+    (block_body
+      (block
+        type: (identifier)
+        label: (string)
+        (block_body
+          (block
+            type: (identifier)
+            label: (string)
+            (block_body
+              (attribute
+                name: (identifier)
+                value: (string)))))))))
+
+================================================================================
+Attributes on one line in a block
+================================================================================
+
+variable "x" { default = 1 }
+
+---
+
+(config_file
+  (block
+    type: (identifier)
+    label: (string)
+    (block_body
+      (attribute
+        name: (identifier)
+        value: (number)))))

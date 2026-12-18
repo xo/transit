@@ -1,0 +1,18 @@
+-- A shape with an area.
+local Circle = {}
+Circle.__index = Circle
+
+function Circle.new(radius)
+  return setmetatable({ radius = radius or 1 }, Circle)
+end
+
+function Circle:area()
+  return math.pi * self.radius ^ 2
+end
+
+local shapes = { Circle.new(1.5), Circle.new(2) }
+local total = 0
+for _, s in ipairs(shapes) do
+  total = total + s:area()
+end
+print(string.format("total: %.2f, count: %d", total, #shapes))

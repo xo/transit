@@ -1,0 +1,291 @@
+================================================================================
+Requires and modules
+================================================================================
+
+require 'json'
+require_relative "lib/x"
+
+module Shapes
+  include Comparable
+end
+
+---
+
+(program
+  (element
+    (identifier)
+    (string)
+    (identifier)
+    (string)
+    (keyword)
+    (constant)
+    (identifier)
+    (constant)
+    (keyword)))
+
+================================================================================
+Classes and methods
+================================================================================
+
+class Point < Struct
+  attr_reader :x, :y
+
+  def initialize(x, y = 0, *rest, key: 1, **opts, &blk)
+    @x = x
+  end
+
+  def self.origin = new(0, 0)
+
+  def to_s
+    "(#{x}, #{y})"
+  end
+
+  private
+
+  def ==(other)
+    other.class == self.class && x == other&.x
+  end
+end
+
+---
+
+(program
+  (element
+    (keyword)
+    (constant)
+    (operator)
+    (constant)
+    (identifier)
+    (symbol))
+  (element
+    (symbol)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (identifier)
+        (operator)
+        (number))
+      (element
+        (operator)
+        (identifier))
+      (element
+        (hash_key)
+        (number))
+      (element
+        (operator)
+        (identifier))
+      (element
+        (operator)
+        (identifier)))
+    (instance_variable)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword)
+    (self)
+    (member
+      (identifier))
+    (operator)
+    (call
+      (identifier)
+      (element
+        (number))
+      (element
+        (number)))
+    (keyword)
+    (identifier)
+    (string
+      (interpolation
+        (element
+          (identifier)))
+      (interpolation
+        (element
+          (identifier))))
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (self)
+    (member
+      (identifier))
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (keyword)))
+
+================================================================================
+Blocks
+================================================================================
+
+items.each do |item, (k, v)|
+  puts item
+end
+items.map { |x| x * 2 }.select(&:even?)
+add = ->(a, b) { a + b }
+[1, 2].reduce(0) { |sum, n| sum + n }
+
+---
+
+(program
+  (element
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (block_parameters
+      (identifier)
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier))))
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (member
+      (identifier))
+    (object
+      (element
+        (block_parameters
+          (identifier))
+        (identifier)
+        (operator)
+        (number)))
+    (member
+      (call
+        (identifier)
+        (element
+          (operator)
+          (symbol))))
+    (identifier)
+    (operator)
+    (operator)
+    (list
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (object
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (array
+      (element
+        (number))
+      (element
+        (number)))
+    (member
+      (call
+        (identifier)
+        (element
+          (number))))
+    (object
+      (element
+        (block_parameters
+          (identifier)
+          (identifier))
+        (identifier)
+        (operator)
+        (identifier)))))
+
+================================================================================
+Control flow
+================================================================================
+
+if x > 1 && !y
+  a
+elsif x
+  b
+else
+  c
+end
+puts "yes" unless done?
+while i < 10 do i += 1 end
+begin
+  risky
+rescue ArgumentError => e
+  retry
+ensure
+  cleanup
+end
+v = x ? y : z
+return defined?(x), super, self, nil, true, false
+
+---
+
+(program
+  (element
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (operator)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (string)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (constant)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier))))
+  (element
+    (super))
+  (element
+    (self))
+  (element
+    (nil))
+  (element
+    (true))
+  (element
+    (false)))

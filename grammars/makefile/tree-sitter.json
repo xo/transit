@@ -1,0 +1,39 @@
+{
+  "grammars": [
+    {
+      "name": "makefile",
+      "camelcase": "Makefile",
+      "scope": "source.makefile",
+      "path": ".",
+      "file-types": [
+        "mak",
+        "make",
+        "makefile",
+        "mk",
+        "mkfile",
+        "BSDmakefile",
+        "GNUmakefile",
+        "Kbuild",
+        "Makefile",
+        "Makefile.am",
+        "Makefile.boot",
+        "Makefile.frag",
+        "Makefile.in",
+        "Makefile.inc",
+        "Makefile.wat",
+        "makefile.sco"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "injection-regex": "^(makefile|make|mk|mak)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of a Makefile",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+================================================================================
+Strings with escape sequences
+================================================================================
+
+a = "a\tb\"c\u00e9 # not a comment"
+b = "$${literal} %%{literal}"
+c = "100% $5"
+d = ""
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (string
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)))
+  (attribute
+    name: (identifier)
+    value: (string
+      (escape_sequence)
+      (escape_sequence)))
+  (attribute
+    name: (identifier)
+    value: (string))
+  (attribute
+    name: (identifier)
+    value: (string)))
+
+================================================================================
+Interpolations
+================================================================================
+
+a = "web-${var.env}-${count.index + 1}"
+b = "${~ x ~}"
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (string
+      (template_interpolation
+        (attribute_access
+          (identifier)
+          name: (identifier)))
+      (template_interpolation
+        (binary_operation
+          (attribute_access
+            (identifier)
+            name: (identifier))
+          (number)))))
+  (attribute
+    name: (identifier)
+    value: (string
+      (template_interpolation
+        (identifier)))))
+
+================================================================================
+Directives
+================================================================================
+
+a = "%{ if x }yes%{ else }no%{ endif }"
+b = "%{~ for k, v in m ~}${k}%{ endfor }"
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (string
+      (template_directive
+        (identifier))
+      (template_directive)
+      (template_directive)))
+  (attribute
+    name: (identifier)
+    value: (string
+      (template_directive
+        (identifier)
+        (identifier)
+        (identifier))
+      (template_interpolation
+        (identifier))
+      (template_directive))))
+
+================================================================================
+Heredocs
+================================================================================
+
+a = <<EOF
+line one ${x}
+  line two
+EOF
+b = <<-POLICY
+  {"a": 1}
+  POLICY
+c = <<EOT
+EOT
+
+---
+
+(config_file
+  (attribute
+    name: (identifier)
+    value: (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (attribute
+    name: (identifier)
+    value: (heredoc
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (attribute
+    name: (identifier)
+    value: (heredoc
+      (heredoc_start)
+      (heredoc_end))))
+
+================================================================================
+A heredoc with an unknown delimiter
+:error
+================================================================================
+
+a = <<DATA
+x
+DATA
+
+---

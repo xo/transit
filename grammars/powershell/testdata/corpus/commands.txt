@@ -1,0 +1,147 @@
+================================================================================
+A command with parameters
+================================================================================
+
+Get-ChildItem -Path C:\Windows -Filter *.dll -Recurse:$false
+
+---
+
+(program
+  (command
+    (identifier)
+    (parameter)
+    (path)
+    (parameter)
+    (operator)
+    (member
+      (identifier))
+    (parameter)
+    (variable)))
+
+================================================================================
+A pipeline
+================================================================================
+
+Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object CPU -Descending
+
+---
+
+(program
+  (command
+    (identifier))
+  (command
+    (identifier)
+    (script_block
+      (command
+        (variable)
+        (member
+          (identifier))
+        (operator)
+        (number))))
+  (command
+    (identifier)
+    (identifier)
+    (parameter)))
+
+================================================================================
+Separators
+================================================================================
+
+cd src; ls
+npm test && echo ok || echo failed
+
+---
+
+(program
+  (command
+    (identifier)
+    (identifier))
+  (command
+    (identifier))
+  (command
+    (identifier)
+    (identifier))
+  (command
+    (identifier)
+    (identifier))
+  (command
+    (identifier)
+    (identifier)))
+
+================================================================================
+The call operator, dot sourcing and redirections
+================================================================================
+
+& $exe /q 2>&1 > out.log
+. .\helpers.ps1
+
+---
+
+(program
+  (command
+    (operator)
+    (variable)
+    (path)
+    (operator)
+    (operator)
+    (identifier))
+  (command
+    (member)
+    (path)))
+
+================================================================================
+Keywords in any case
+================================================================================
+
+IF ($x) { RETURN } Else { Exit 1 }
+
+---
+
+(program
+  (command
+    (keyword)
+    (parenthesized
+      (command
+        (variable)))
+    (script_block
+      (command
+        (keyword)))
+    (keyword)
+    (script_block
+      (command
+        (keyword)
+        (number)))))
+
+================================================================================
+A line that goes on
+================================================================================
+
+Get-Item `
+  -Path x
+
+---
+
+(program
+  (command
+    (identifier)
+    (parameter)
+    (identifier)))
+
+================================================================================
+Comments
+================================================================================
+
+# A comment
+<#
+  A block comment
+#>
+ls # after
+
+---
+
+(program
+  (comment)
+  (comment)
+  (command
+    (identifier))
+  (comment))

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package shapes.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// A shape with an area.
+message Shape {
+  string name = 1;
+  double area = 2;
+  repeated string tags = 3;
+  map<string, int32> counts = 4;
+  google.protobuf.Timestamp created = 5;
+}
+
+service Shapes {
+  rpc Measure(Shape) returns (Shape);
+}

@@ -1,0 +1,136 @@
+================================================================================
+Sections and comments
+================================================================================
+
+# A comment
+; Another comment
+[core]
+[remote "origin"] # a comment
+[branch.main]
+[url "a \"b\" c"]
+
+---
+
+(config
+  (comment)
+  (comment)
+  (section_header
+    (section_name))
+  (section_header
+    (section_name)
+    (subsection_name))
+  (comment)
+  (section_header
+    (section_name))
+  (section_header
+    (section_name)
+    (subsection_name
+      (escape_sequence)
+      (escape_sequence))))
+
+================================================================================
+Variables
+================================================================================
+
+[core]
+	editor = vim
+	bare = false
+	filemode
+	bigFileThreshold = 512m
+	excludesFile = ~/.gitignore ; a comment
+[remote "origin"]
+	url = https://github.com/xo/transit.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+
+---
+
+(config
+  (section_header
+    (section_name))
+  (variable
+    (name)
+    (value))
+  (variable
+    (name)
+    (value
+      (boolean)))
+  (variable
+    (name))
+  (variable
+    (name)
+    (value
+      (integer)))
+  (variable
+    (name)
+    (value))
+  (comment)
+  (section_header
+    (section_name)
+    (subsection_name))
+  (variable
+    (name)
+    (value))
+  (variable
+    (name)
+    (value)))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+[alias]
+	lg = "log --oneline # not a comment"
+	tabs = a\tb\"c
+	both = "x" y
+
+---
+
+(config
+  (section_header
+    (section_name))
+  (variable
+    (name)
+    (value
+      (string)))
+  (variable
+    (name)
+    (value
+      (escape_sequence)
+      (escape_sequence)))
+  (variable
+    (name)
+    (value
+      (string))))
+
+================================================================================
+A line that goes on
+================================================================================
+
+[alias]
+	st = status \
+		--short
+
+---
+
+(config
+  (section_header
+    (section_name))
+  (variable
+    (name)
+    (value)))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+[a]
+	b = 1
+---
+
+(config
+  (section_header
+    (section_name))
+  (variable
+    (name)
+    (value
+      (integer))))

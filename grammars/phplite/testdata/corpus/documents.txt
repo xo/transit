@@ -1,0 +1,150 @@
+================================================================================
+A file with HTML and PHP
+================================================================================
+
+<!DOCTYPE html>
+<p>Hello <?= htmlspecialchars($name) ?></p>
+<?php if ($ok): ?>
+  <b>yes</b> # not a comment // either
+<?php endif; ?>
+<p>a < b</p>
+
+---
+
+(program
+  (text)
+  (php_block
+    (php_tag)
+    (call
+      (name)
+      (element
+        (variable)))
+    (php_end_tag))
+  (text)
+  (php_block
+    (php_tag)
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (php_end_tag))
+  (text)
+  (php_block
+    (php_tag)
+    (keyword)
+    (php_end_tag))
+  (text))
+
+================================================================================
+Code with no opening tag
+================================================================================
+
+$x = 1;
+echo "a";
+
+---
+
+(program
+  (php_block
+    (variable)
+    (operator)
+    (number)
+    (keyword)
+    (string)))
+
+================================================================================
+Code with no opening tag up to a closing tag
+================================================================================
+
+function f() { return 1; } ?>
+<p>x</p>
+
+---
+
+(program
+  (php_block
+    (keyword)
+    (call
+      (name))
+    (object
+      (element
+        (keyword)
+        (number)))
+    (php_end_tag))
+  (text))
+
+================================================================================
+A block that ends at the end of the text
+================================================================================
+
+<?php
+$x = 1;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (variable)
+    (operator)
+    (number)))
+
+================================================================================
+A comment that ends at a closing tag
+================================================================================
+
+<?php // a comment ?><b>x</b>
+<?php # another ?>
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (comment)
+    (php_end_tag))
+  (text)
+  (php_block
+    (php_tag)
+    (comment)
+    (php_end_tag))
+  (text))
+
+================================================================================
+Short tags
+================================================================================
+
+<?PHP echo 1 ?>
+<? echo 2 ?>
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (keyword)
+    (number)
+    (php_end_tag))
+  (php_block
+    (php_tag)
+    (keyword)
+    (number)
+    (php_end_tag))
+  (text))
+
+================================================================================
+A script that starts with a hash bang
+================================================================================
+
+#!/usr/bin/env php
+<?php
+echo PHP_EOL;
+
+---
+
+(program
+  (comment)
+  (php_block
+    (php_tag)
+    (keyword)
+    (name)))

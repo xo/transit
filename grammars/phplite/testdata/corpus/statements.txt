@@ -1,0 +1,320 @@
+================================================================================
+Namespaces and use
+================================================================================
+
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Foo\Bar as Baz;
+use function Foo\helper;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (keyword)
+    (list
+      (element
+        (name)
+        (operator)
+        (number)))
+    (keyword)
+    (name)
+    (name)
+    (keyword)
+    (name)
+    (name)
+    (keyword)
+    (name)
+    (keyword)
+    (keyword)
+    (name)
+    (name)))
+
+================================================================================
+Classes
+================================================================================
+
+<?php
+#[Attribute(Attribute::TARGET_CLASS)]
+final class User extends Model implements JsonSerializable
+{
+    use HasName;
+
+    public const MAX = 10;
+    private ?string $name = null;
+
+    public function __construct(private readonly int $id, string ...$rest)
+    {
+        parent::__construct();
+        $this->name = static::make($id)?->name;
+    }
+
+    public static function find(int $id): ?self
+    {
+        return new static($id);
+    }
+}
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (attribute
+      (element
+        (call
+          (name)
+          (element
+            (name)
+            (member
+              (name))))))
+    (keyword)
+    (keyword)
+    (name)
+    (keyword)
+    (name)
+    (keyword)
+    (name)
+    (object
+      (element
+        (keyword)
+        (name)
+        (keyword)
+        (keyword)
+        (name)
+        (operator)
+        (number)
+        (keyword)
+        (operator)
+        (name)
+        (variable)
+        (operator)
+        (null)
+        (keyword)
+        (keyword)
+        (call
+          (name)
+          (element
+            (keyword)
+            (keyword)
+            (name)
+            (variable))
+          (element
+            (name)
+            (operator)
+            (variable)))
+        (object
+          (element
+            (name)
+            (member
+              (call
+                (name)))
+            (variable)
+            (member
+              (name))
+            (operator)
+            (keyword)
+            (member
+              (call
+                (name)
+                (element
+                  (variable))))
+            (member
+              (name))))
+        (keyword)
+        (keyword)
+        (keyword)
+        (call
+          (name)
+          (element
+            (name)
+            (variable)))
+        (operator)
+        (name)
+        (object
+          (element
+            (keyword)
+            (keyword)
+            (keyword)
+            (list
+              (element
+                (variable)))))))))
+
+================================================================================
+Functions and closures
+================================================================================
+
+<?php
+function add(int $a, int $b = 0): int
+{
+    return $a + $b;
+}
+$f = function ($x) use ($y) { return $x * $y; };
+$g = fn($x) => $x * 2;
+echo add(1, 2), PHP_EOL;
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (keyword)
+    (call
+      (name)
+      (element
+        (name)
+        (variable))
+      (element
+        (name)
+        (variable)
+        (operator)
+        (number)))
+    (name)
+    (object
+      (element
+        (keyword)
+        (variable)
+        (operator)
+        (variable)))
+    (variable)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (object
+      (element
+        (keyword)
+        (variable)
+        (operator)
+        (variable)))
+    (variable)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (operator)
+    (variable)
+    (operator)
+    (number)
+    (keyword)
+    (call
+      (name)
+      (element
+        (number))
+      (element
+        (number)))
+    (name)))
+
+================================================================================
+Control flow
+================================================================================
+
+<?php
+foreach ($items as $key => $value) {
+    if ($value === null) {
+        continue;
+    } elseif (is_array($value)) {
+        break;
+    }
+}
+try {
+    throw new RuntimeException('x');
+} catch (Exception $e) {
+    echo $e->getMessage();
+} finally {
+    unset($x);
+}
+$r = match ($x) {
+    1, 2 => 'low',
+    default => 'high',
+};
+
+---
+
+(program
+  (php_block
+    (php_tag)
+    (keyword)
+    (list
+      (element
+        (variable)
+        (keyword)
+        (variable)
+        (operator)
+        (variable)))
+    (object
+      (element
+        (keyword)
+        (list
+          (element
+            (variable)
+            (operator)
+            (null)))
+        (object
+          (element
+            (keyword)))
+        (keyword)
+        (list
+          (element
+            (call
+              (name)
+              (element
+                (variable)))))
+        (object
+          (element
+            (keyword)))))
+    (keyword)
+    (object
+      (element
+        (keyword)
+        (keyword)
+        (call
+          (name)
+          (element
+            (string)))))
+    (keyword)
+    (list
+      (element
+        (name)
+        (variable)))
+    (object
+      (element
+        (keyword)
+        (variable)
+        (member
+          (call
+            (name)))))
+    (keyword)
+    (object
+      (element
+        (keyword)
+        (list
+          (element
+            (variable)))))
+    (variable)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (object
+      (element
+        (number))
+      (element
+        (number)
+        (operator)
+        (string))
+      (element
+        (keyword)
+        (operator)
+        (string)))))
