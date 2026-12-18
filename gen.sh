@@ -22,12 +22,13 @@ usage() {
 }
 
 # modules prints the folder and the path of each module of the repository,
-# one module on each line.
+# one module on each line, in byte order. The order of the replace
+# directives follows it, so it must not depend on the locale.
 modules() {
   find "$root" -name go.mod \
     -not -path "$root/tree-sitter/*" \
     -not -path "$root/.claude/*" \
-    -not -path "$root/.git/*" | sort | while read -r gomod; do
+    -not -path "$root/.git/*" | LC_ALL=C sort | while read -r gomod; do
     dir=$(dirname "$gomod")
     path=$(awk '$1 == "module" { print $2; exit }' "$gomod")
     echo "$dir $path"

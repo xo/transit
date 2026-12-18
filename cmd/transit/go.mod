@@ -121,9 +121,9 @@ replace github.com/xo/transit/grammars/diff => ../../grammars/diff
 
 replace github.com/xo/transit/grammars/dockerfile => ../../grammars/dockerfile
 
-replace github.com/xo/transit/grammars/dotenv => ../../grammars/dotenv
-
 replace github.com/xo/transit/grammars/dot => ../../grammars/dot
+
+replace github.com/xo/transit/grammars/dotenv => ../../grammars/dotenv
 
 replace github.com/xo/transit/grammars/duckdb => ../../grammars/duckdb
 
@@ -201,9 +201,9 @@ replace github.com/xo/transit/grammars/protobuf => ../../grammars/protobuf
 
 replace github.com/xo/transit/grammars/pythonlite => ../../grammars/pythonlite
 
-replace github.com/xo/transit/grammars/regex => ../../grammars/regex
-
 replace github.com/xo/transit/grammars/r => ../../grammars/r
+
+replace github.com/xo/transit/grammars/regex => ../../grammars/regex
 
 replace github.com/xo/transit/grammars/rubylite => ../../grammars/rubylite
 
