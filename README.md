@@ -420,6 +420,37 @@ arm64. From `v0.8.1` on, `go install` builds it too:
 go install github.com/xo/transit/cmd/transit@latest
 ```
 
+From `v0.13.0` on, Homebrew, apt and dnf install it too (D166). On macOS
+and Linux, install it from the Homebrew tap of xo:
+
+```sh
+brew install xo/xo/transit
+```
+
+On Debian and Ubuntu, install `transit` from the apt repository at
+`apt.xoxo.sh`, for amd64 and arm64. The package holds the static binary of
+a release, so it depends on nothing:
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/transit.gpg https://apt.xoxo.sh/transit.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/transit.gpg] https://apt.xoxo.sh stable main' \
+  | sudo tee /etc/apt/sources.list.d/transit.list
+sudo apt update
+sudo apt install transit
+```
+
+On RHEL, Fedora and other systems that use dnf, install `transit` from the
+RPM repository at `rpm.xoxo.sh`, for x86_64 and aarch64:
+
+```sh
+sudo curl -fsSLo /etc/yum.repos.d/transit.repo https://rpm.xoxo.sh/transit.repo
+sudo dnf install transit
+```
+
+Both repositories sign with the key whose fingerprint is
+`676217B50889051349CA59A528421EF60123BBBF`.
+
 To build it from a clone of the repository, run `go build` in the folder
 `cmd/transit`.
 
