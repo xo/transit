@@ -5,9 +5,11 @@
 // tree of the usql grammar what changed and parses again with the old tree.
 // It then finds the layers of the text with inject.Layers: the usql layer,
 // and a layer of the SQL grammar of a dialect for each statement, with a
-// placeholder for each variable (D101). It runs the highlight query of the
-// usql grammar on the usql tree and the highlight query of the SQL grammar
-// on each statement. At the end, it prints the text in the colors of a style
+// placeholder for each variable (D101). For PostgreSQL, the body of a
+// function or of a DO block is a layer of the grammar plpgsql or postgres
+// too (D153, D165). It runs the highlight query of the usql grammar on the
+// usql tree and the highlight query of the grammar of each other layer on
+// that layer. At the end, it prints the text in the colors of a style
 // of the module styles, with the escapes of a terminal of 256 or 16 colors,
 // and the time of each edit.
 //
@@ -24,12 +26,14 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +42,7 @@ import (
 	"github.com/xo/transit"
 	"github.com/xo/transit/_example/internal/dialect"
 	"github.com/xo/transit/grammars/usql"
+	"github.com/xo/transit/inject"
 	"github.com/xo/transit/styles"
 )
 
@@ -116,12 +121,13 @@ type highlighter struct {
 	parser   *transit.Parser
 	cursor   *transit.QueryCursor
 
-	// usqlQuery and sqlQuery are the highlight queries of the usql grammar
-	// and of the SQL grammar. sqlQuery is nil for a grammar that has no
-	// highlight query. The statements of such a grammar keep the highlights
-	// of the usql layer: the strings, the comments and the variables.
+	// usqlQuery is the highlight query of the usql grammar, and queries
+	// gives the highlight query of the SQL grammar and of each grammar that
+	// it embeds. A grammar that has no highlight query is not in queries.
+	// The statements of such a grammar keep the highlights of the usql
+	// layer: the strings, the comments and the variables.
 	usqlQuery *transit.Query
-	sqlQuery  *transit.Query
+	queries   map[*transit.Language]*transit.Query
 
 	src  []byte
 	tree *transit.Tree
@@ -143,11 +149,19 @@ func newHighlighter(d dialect.Dialect) (*highlighter, error) {
 		parser:    transit.NewParser(),
 		cursor:    transit.NewQueryCursor(),
 		usqlQuery: usqlQuery,
+		queries:   map[*transit.Language]*transit.Query{},
 	}
-	if source := dialect.Query(d.Queries, "highlights.scm"); source != "" {
-		if h.sqlQuery, err = transit.NewQuery(d.Language(), source); err != nil {
-			return nil, fmt.Errorf("compiling the highlight query of %s: %w", d.Name, err)
+	grammars := append([]dialect.Grammar{{Name: d.Name, Language: d.Language, Queries: d.Queries}}, d.Embedded()...)
+	for _, g := range grammars {
+		source := dialect.Query(g.Queries, "highlights.scm")
+		if source == "" {
+			continue
 		}
+		q, err := transit.NewQuery(g.Language(), source)
+		if err != nil {
+			return nil, fmt.Errorf("compiling the highlight query of %s: %w", g.Name, err)
+		}
+		h.queries[g.Language()] = q
 	}
 	return h, nil
 }
@@ -186,10 +200,13 @@ func (h *highlighter) key(ctx context.Context, src []byte) ([]string, edit, erro
 	names := make([]string, len(src))
 	h.capture(ctx, h.usqlQuery, h.tree.RootNode(), names)
 	// The root layer comes first, so the layers of the statements paint
-	// over it.
-	if h.sqlQuery != nil {
-		for _, l := range layers[1:] {
-			h.capture(ctx, h.sqlQuery, l.Tree.RootNode(), names)
+	// over it. A deeper layer is inside a layer above it, so it paints later.
+	slices.SortStableFunc(layers, func(a, b inject.Layer) int {
+		return cmp.Compare(a.Depth, b.Depth)
+	})
+	for _, l := range layers[1:] {
+		if q, ok := h.queries[l.Tree.Language()]; ok {
+			h.capture(ctx, q, l.Tree.RootNode(), names)
 		}
 	}
 	e.highlight = time.Since(start)

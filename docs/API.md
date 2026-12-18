@@ -762,9 +762,13 @@ reads `''hi''` as two empty strings and a name. The string of the body is
 one token, and its quotes are outside the ranges of the layer. So `Layers`
 asks the replacer about it, and `postgres.Replacer` replaces each run of 2k
 quotes with k quotes and k spaces. `''hi''` becomes `' hi' `, and `''''`
-becomes two quotes and two spaces. The command `transit` and the highlight
-test of the package `postgres` use it. A consumer that also replaces the
-variables of usql calls both replacers, because `Layers` takes one.
+becomes two quotes and two spaces. The command `transit`, the highlight
+tests of the packages `postgres` and `plpgsql`, and the sample programs use
+it. A consumer that also replaces the variables of usql gives each node to
+the replacer of the grammar of the node, because `Layers` takes one
+replacer. The query trims the quotes of the body with `#offset!`, so such a
+consumer also gives the option `WithOffset`. The sample programs do this in
+`_example/internal/dialect` (D165).
 
 `Layer.Text` and `Layer.StatesAt` are an API that upstream does not have
 (D28, D111). `Text` is the text that the layer parses. For the root layer,

@@ -175,10 +175,11 @@ func TestTests(t *testing.T) {
 		{},
 		{Queries: true, Corpus: true},
 		{Queries: true, Corpus: true, Highlight: true},
-		{Highlight: true, Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}, {"a", "github.com/xo/transit/grammars/typescript/a"}}},
-		{Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}}},
+		{Highlight: true, Others: []Other{{Package: "tsx", ImportPath: "github.com/xo/transit/grammars/typescript/tsx"}, {Package: "a", ImportPath: "github.com/xo/transit/grammars/typescript/a"}}},
+		{Others: []Other{{Package: "tsx", ImportPath: "github.com/xo/transit/grammars/typescript/tsx"}}},
 		{Highlight: true, Replacer: true},
-		{Highlight: true, Replacer: true, Others: []Other{{"tsx", "github.com/xo/transit/grammars/typescript/tsx"}}},
+		{Highlight: true, Replacer: true, Others: []Other{{Package: "tsx", ImportPath: "github.com/xo/transit/grammars/typescript/tsx"}}},
+		{Highlight: true, Others: []Other{{Package: "tsx", ImportPath: "github.com/xo/transit/grammars/typescript/tsx", Replacer: true}}},
 		{Replacer: true},
 	} {
 		text := Tests("json", opts)
@@ -199,7 +200,11 @@ func TestTests(t *testing.T) {
 			t.Errorf("%+v: the corpus test gives more than the folder of the corpus", opts)
 		}
 		for _, o := range opts.Others {
-			if got := strings.Contains(text, "grammartest.Grammar{Language: "+o.Package+".Language(), Queries: "+o.Package+".Queries}"); got != opts.Highlight {
+			fields := "Language: " + o.Package + ".Language(), Queries: " + o.Package + ".Queries"
+			if o.Replacer {
+				fields += ", Replacer: " + o.Package + ".Replacer"
+			}
+			if got := strings.Contains(text, "grammartest.Grammar{"+fields+"}"); got != opts.Highlight {
 				t.Errorf("%+v: the grammar %s is there: %t", opts, o.Package, got)
 			}
 			if got := strings.Contains(text, strconv.Quote(o.ImportPath)); got != opts.Highlight {
@@ -242,7 +247,7 @@ func TestReadGrammarOptions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadGrammarOptions = %+v, %v", opts, err)
 	}
-	if want := []Other{{"tsx", "example.com/two/tsx"}, {"phponly", "example.com/two/phponly"}}; !slices.Equal(opts.Others, want) {
+	if want := []Other{{Package: "tsx", ImportPath: "example.com/two/tsx"}, {Package: "phponly", ImportPath: "example.com/two/phponly"}}; !slices.Equal(opts.Others, want) {
 		t.Errorf("Others = %+v, want %+v", opts.Others, want)
 	}
 	opts, err = ReadGrammarOptions(filepath.Join(root, "one"))

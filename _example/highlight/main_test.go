@@ -78,6 +78,25 @@ func TestRunDialectColors(t *testing.T) {
 	}
 }
 
+// TestRunPostgresBody makes sure that a keyword of PL/pgSQL in the body of a
+// DO block of PostgreSQL gets the color of a keyword, and not the color of
+// a string, in dollar quotes and in single quotes (D165).
+func TestRunPostgresBody(t *testing.T) {
+	t.Parallel()
+	for _, text := range []string{
+		"do $$begin raise notice 'hi'; end$$;",
+		"do 'begin raise notice ''hi''; end';",
+	} {
+		var out bytes.Buffer
+		if err := run(context.Background(), []string{"-dialect", "postgres", "-text", text}, &out); err != nil {
+			t.Fatalf("%q: %v", text, err)
+		}
+		if want := "\x1b[38;5;81mraise"; !strings.Contains(out.String(), want) {
+			t.Errorf("%q: the output has no %q:\n%q", text, want, out.String())
+		}
+	}
+}
+
 // TestRunFlags makes sure that a dialect, a style or a depth of color that
 // the program does not know is an error.
 func TestRunFlags(t *testing.T) {

@@ -49,6 +49,10 @@ type Other struct {
 	// Package is the name of the package, and ImportPath its import path.
 	Package    string
 	ImportPath string
+	// Replacer is true when the folder of the package holds replacer.go.
+	// The highlight test then gives the Replacer of the package to the
+	// layers of its grammar.
+	Replacer bool
 }
 
 // ReadOptions reads the options of the grammar package in dir.
@@ -169,7 +173,11 @@ func readOthers(dir string) ([]Other, error) {
 				return nil, err
 			}
 		}
-		others = append(others, Other{Package: pkg, ImportPath: path.Join(modulePath, folder)})
+		others = append(others, Other{
+			Package:    pkg,
+			ImportPath: path.Join(modulePath, folder),
+			Replacer:   isFile(filepath.Join(moduleDir, folder, "replacer.go")),
+		})
 	}
 	return others, nil
 }
@@ -301,7 +309,8 @@ func PackageInDirectory(dir, outDir string, abiVersion int, generateParser bool,
 // test and the highlight test are there only when the package has a
 // corpus and a folder of highlight tests. The highlight test gives each
 // grammar of opts.Others, and it gives the function Replacer of the package
-// when opts.Replacer is true. The file holds no other data of the grammar, so
+// when opts.Replacer is true, and the function Replacer of another package
+// when its Replacer is true. The file holds no other data of the grammar, so
 // it is the same in and outside a checkout of transit (D88).
 func Tests(pkg string, opts Options) string {
 	var b strings.Builder
@@ -354,7 +363,11 @@ func TestHighlight(t *testing.T) {
 		} else {
 			b.WriteString(call + ",\n")
 			for _, o := range opts.Others {
-				b.WriteString("\t\tgrammartest.Grammar{Language: " + o.Package + ".Language(), Queries: " + o.Package + ".Queries},\n")
+				fields := "Language: " + o.Package + ".Language(), Queries: " + o.Package + ".Queries"
+				if o.Replacer {
+					fields += ", Replacer: " + o.Package + ".Replacer"
+				}
+				b.WriteString("\t\tgrammartest.Grammar{" + fields + "},\n")
 			}
 			b.WriteString("\t)\n")
 		}

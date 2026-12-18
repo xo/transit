@@ -686,7 +686,7 @@ only its scanner (D108):
 | `scanner.go` | the port of `src/scanner.c` | a person |
 | `options.go` | `Options`, the options of a dialect, and `LanguageFor`, which gives the language with a scanner that reads them | a person |
 | `testdata/options/<name>.txt` | the corpus cases that need options other than the default, which `options_test.go` runs with the options `<name>` | a person |
-| `replacer.go` | `Replacer`, a replacer of the option `WithReplacer` of the package `inject`, such as the replacer of `postgres` that makes single the doubled quotes of a body in single quotes. When the folder holds this file, the highlight test of `grammar_test.go` gives `Replacer` to `Layers` | a person |
+| `replacer.go` | `Replacer`, a replacer of the option `WithReplacer` of the package `inject`, such as the replacer of `postgres` that makes single the doubled quotes of a body in single quotes. When the folder holds this file, the highlight test of `grammar_test.go` gives `Replacer` to `Layers`, and so does the highlight test of each other package of the module, for the layers of this grammar | a person |
 | `testdata/highlight/` | the highlight tests, with their assertions in `--` comments | a person |
 
 The upstream tool, the golden harness and the corpus test use the default

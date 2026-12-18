@@ -30,7 +30,7 @@ func TestQueries(t *testing.T) {
 func TestHighlight(t *testing.T) {
 	t.Parallel()
 	grammartest.Highlight(t, Language(), Queries, "testdata/highlight",
-		grammartest.Grammar{Language: postgres.Language(), Queries: postgres.Queries},
+		grammartest.Grammar{Language: postgres.Language(), Queries: postgres.Queries, Replacer: postgres.Replacer},
 	)
 }
 

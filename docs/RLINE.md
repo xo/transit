@@ -81,7 +81,10 @@ each step, and `_example/highlight` runs them.
    each key, it edits the tree of the usql grammar and parses again with the
    old tree. It finds the layer of each SQL statement with `inject.Layers`
    and `inject.WithReplacer`, and runs the highlight query of the usql
-   grammar and of the SQL grammar of a dialect. It prints the text with the
+   grammar and of the SQL grammar of a dialect. For PostgreSQL, it also
+   gives the body of a function or of a `DO` block to `plpgsql`, with
+   `inject.WithOffset` and `postgres.Replacer`, and runs the highlight query
+   of `plpgsql` on that layer (D165). It prints the text with the
    escapes of a terminal of 256 or 16 colors, in a style of the module
    `styles`, and the time of each edit. `inject.Layers` parses each layer
    with no old tree (D72), so the time of an edit counts the parse of every

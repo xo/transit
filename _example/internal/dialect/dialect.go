@@ -20,6 +20,7 @@ import (
 	"github.com/xo/transit/grammars/duckdb"
 	"github.com/xo/transit/grammars/mysql"
 	"github.com/xo/transit/grammars/oracle"
+	"github.com/xo/transit/grammars/postgres/plpgsql"
 	"github.com/xo/transit/grammars/postgres/postgres"
 	"github.com/xo/transit/grammars/sql"
 	"github.com/xo/transit/grammars/sqlite3"
@@ -66,6 +67,36 @@ var dialects = []Dialect{
 	{"trino", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true}, trino.Language, trino.Queries, trino.Keywords},
 }
 
+// Grammar is a grammar that the SQL grammar of a dialect gives embedded code
+// to, such as the grammar plpgsql for the body of a function of PostgreSQL.
+type Grammar struct {
+	Name     string
+	Language func() *transit.Language
+	Queries  fs.FS
+}
+
+// embedding is what the SQL grammar of a dialect embeds: the grammars that
+// its injection query names, and the replacer of the SQL grammar.
+type embedding struct {
+	grammars []Grammar
+	replacer inject.Replacer
+}
+
+// embeddings gives what the SQL grammar of each dialect embeds. Only the
+// grammar postgres gives code to another grammar of the repository: the body
+// of a function or of a DO block goes to plpgsql or to postgres (D153).
+// postgres.Replacer makes single the quotes of such a body in single quotes
+// (D165). The other dialects give no code to another grammar.
+var embeddings = map[string]embedding{
+	"postgres": {[]Grammar{{"plpgsql", plpgsql.Language, plpgsql.Queries}}, postgres.Replacer},
+}
+
+// Embedded returns the grammars that the SQL grammar of d gives embedded
+// code to, or nil.
+func (d Dialect) Embedded() []Grammar {
+	return embeddings[d.Name].grammars
+}
+
 // Names returns the names of the dialects, sorted.
 func Names() []string {
 	names := make([]string, len(dialects))
@@ -94,26 +125,48 @@ func Query(fsys fs.FS, name string) string {
 	return string(b)
 }
 
-// Injector gives the layers of a text of usql: the usql layer, and a layer
-// of the SQL grammar of the dialect for each statement.
+// Injector gives the layers of a text of usql: the usql layer, a layer of
+// the SQL grammar of the dialect for each statement, and a layer for each
+// body of embedded code in a statement, such as the body of a function of
+// PostgreSQL.
 type Injector struct {
 	usql *inject.Config
-	sql  *inject.Config
+	// configs gives the configuration of each name that an injection query
+	// names: sql and the name of the dialect for the SQL grammar, and the
+	// name of each grammar that the SQL grammar embeds.
+	configs map[string]*inject.Config
+	// replacer is the replacer of the SQL grammar, or nil.
+	replacer inject.Replacer
 }
 
 // NewInjector compiles the injection query of the usql grammar with the
-// options of d. The layer of a statement gets no injections of its own, so
-// the SQL grammar gets no injection query.
+// options of d. The SQL grammar gets its injection query only when it embeds
+// a grammar of the repository, and each grammar that it embeds gets its own.
+// So the layer of a statement of any other dialect gets no injections of its
+// own.
 func NewInjector(d Dialect) (*Injector, error) {
 	u, err := inject.NewConfig(usql.LanguageFor(d.Options), "usql", Query(usql.Queries, "injections.scm"))
 	if err != nil {
 		return nil, fmt.Errorf("compiling the injection query of usql: %w", err)
 	}
-	s, err := inject.NewConfig(d.Language(), d.Name, "")
-	if err != nil {
-		return nil, fmt.Errorf("making the configuration of %s: %w", d.Name, err)
+	e := embeddings[d.Name]
+	query := ""
+	if len(e.grammars) != 0 {
+		query = Query(d.Queries, "injections.scm")
 	}
-	return &Injector{usql: u, sql: s}, nil
+	s, err := inject.NewConfig(d.Language(), d.Name, query)
+	if err != nil {
+		return nil, fmt.Errorf("compiling the injection query of %s: %w", d.Name, err)
+	}
+	configs := map[string]*inject.Config{"sql": s, d.Name: s}
+	for _, g := range e.grammars {
+		c, err := inject.NewConfig(g.Language(), g.Name, Query(g.Queries, "injections.scm"))
+		if err != nil {
+			return nil, fmt.Errorf("compiling the injection query of %s: %w", g.Name, err)
+		}
+		configs[g.Name] = c
+	}
+	return &Injector{usql: u, configs: configs, replacer: e.replacer}, nil
 }
 
 // Usql returns the language of the usql grammar with the options of the
@@ -123,19 +176,34 @@ func (i *Injector) Usql() *transit.Language {
 }
 
 // Layers parses src with the usql grammar, and parses each statement with
-// the SQL grammar of the dialect, with Placeholder. The injection query of
-// usql names the language sql for a statement, and the host maps that name
-// to its dialect. The usql grammar also names bash for a shell command, and
-// the programs skip it.
+// the SQL grammar of the dialect. The injection query of usql names the
+// language sql for a statement, and the host maps that name to its dialect.
+// The usql grammar also names bash for a shell command, and the programs
+// skip it. The replacer gives Placeholder each node of the usql layer, and
+// the replacer of the SQL grammar each node of a layer of that grammar.
 func (i *Injector) Layers(ctx context.Context, p *transit.Parser, src []byte) ([]inject.Layer, error) {
 	lookup := func(name string) (*inject.Config, bool) {
-		return i.sql, name == "sql"
+		c, ok := i.configs[name]
+		return c, ok
 	}
-	layers, err := i.usql.Layers(ctx, p, src, lookup, inject.WithReplacer(Placeholder))
+	layers, err := i.usql.Layers(ctx, p, src, lookup, inject.WithOffset(), inject.WithReplacer(i.replace))
 	if err != nil {
 		return nil, fmt.Errorf("finding the layers: %w", err)
 	}
 	return layers, nil
+}
+
+// replace is the replacer of every layer. It gives a node of the usql layer
+// to Placeholder, and a node of a layer of the SQL grammar to the replacer
+// of that grammar.
+func (i *Injector) replace(name string, n transit.Node, src []byte) ([]byte, bool) {
+	switch {
+	case n.Language() == i.usql.Language():
+		return Placeholder(name, n, src)
+	case i.replacer != nil && n.Language() == i.configs["sql"].Language():
+		return i.replacer(name, n, src)
+	}
+	return nil, false
 }
 
 // Placeholder is the inject.Replacer of a variable of usql. It gives a

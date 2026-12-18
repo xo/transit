@@ -41,6 +41,11 @@ type Grammar struct {
 	// names, such as queries/highlights.scm. It is the Queries of a grammar
 	// package.
 	Queries fs.FS
+	// Replacer is the Replacer of the grammar package, or nil when the
+	// package has none. The highlight test gives it each node of a layer of
+	// the grammar, as HighlightReplacer gives its replacer each node of a
+	// layer of the grammar of the package.
+	Replacer inject.Replacer
 }
 
 // Highlight runs the highlight test of the grammar with language and the
@@ -71,15 +76,18 @@ func Highlight(t *testing.T, language *transit.Language, fsys fs.FS, dir string,
 
 // HighlightReplacer is Highlight with the option WithReplacer of the
 // package inject, for a grammar package that defines a Replacer, such as
-// the package postgres. A nil replacer gives no option. The option is an
-// API that upstream does not have (D28).
+// the package postgres. The option gives each node to the replacer of the
+// grammar of the node: replacer for the grammar of the package, and the
+// Replacer of a grammar of others for that grammar. When no grammar has a
+// replacer, the test gives no option. The option is an API that upstream
+// does not have (D28).
 func HighlightReplacer(t *testing.T, language *transit.Language, fsys fs.FS, dir string, replacer inject.Replacer, others ...Grammar) {
 	t.Helper()
 	l, err := newLoader(Grammar{Language: language, Queries: fsys}, others)
 	if err != nil {
 		t.Fatal(err)
 	}
-	l.replacer = replacer
+	l.replacer = combineReplacers(language, replacer, others)
 	config, err := l.own.highlightConfig(&l.highlightNames)
 	switch {
 	case err != nil:
@@ -94,6 +102,31 @@ func HighlightReplacer(t *testing.T, language *transit.Language, fsys fs.FS, dir
 		}
 		checkHighlight(t, l, config, src)
 	})
+}
+
+// combineReplacers returns a replacer that gives each node to the replacer
+// of the grammar of the node: replacer for language, and the Replacer of
+// each grammar of others for its language. It returns nil when no grammar
+// has a replacer.
+func combineReplacers(language *transit.Language, replacer inject.Replacer, others []Grammar) inject.Replacer {
+	m := map[*transit.Language]inject.Replacer{}
+	for _, g := range others {
+		if g.Replacer != nil {
+			m[g.Language] = g.Replacer
+		}
+	}
+	if replacer != nil {
+		m[language] = replacer
+	}
+	if len(m) == 0 {
+		return nil
+	}
+	return func(name string, n transit.Node, src []byte) ([]byte, bool) {
+		if r, ok := m[n.Language()]; ok {
+			return r(name, n, src)
+		}
+		return nil, false
+	}
 }
 
 // checkHighlight runs the test of the file with the text src, and fails t

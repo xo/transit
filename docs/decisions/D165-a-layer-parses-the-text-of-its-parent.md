@@ -34,8 +34,14 @@ writes a `grammar_test.go` that passes the `Replacer` of the package to
 `grammartest.HighlightReplacer`. The command `transit` gives each node to
 the replacer of the grammar of that node.
 
-Two cases stay open. The sample programs in `_example` and the usql tests in
-`test/cgrammar` pass only the replacer of the placeholders of usql, so a
-quoted body in the input of usql gets no `postgres.Replacer` yet. The
-highlight test of a grammar package uses only the replacer of that package,
-so the highlight test of `plpgsql` gets no replacer from `postgres`.
+A consumer that also replaces the variables of usql gives each node to
+the replacer of the grammar of the node, because `Layers` takes one
+replacer. For PostgreSQL, the sample programs in `_example` give the
+injection query of `postgres` to the layer of a statement, give the body of
+a function or of a `DO` block to `plpgsql`, and give a node of a layer of
+`postgres` to `postgres.Replacer`. The test `TestInjectUsqlIntoPostgresBody`
+in `test/cgrammar` does the same. The highlight test of a grammar package
+also gives each node of a layer of another grammar of the module to the
+`Replacer` of that grammar, through the field `Replacer` of
+`grammartest.Grammar`. So the highlight test of `plpgsql` gives the layers
+of `postgres` to `postgres.Replacer`.
