@@ -2,6 +2,6 @@ module github.com/xo/transit/grammars/clojure
 
 go 1.27.1
 
-require github.com/xo/transit v0.11.0
+require github.com/xo/transit v0.12.0
 
 replace github.com/xo/transit => ../..
