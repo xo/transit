@@ -1,0 +1,134 @@
+================================================================================
+Commands and arguments
+================================================================================
+
+\documentclass[11pt]{article}
+\section*{Intro} \par
+\frac{a}{b} \relax {x}
+
+---
+
+(document
+  (command
+    name: (command_name)
+    (bracket_group
+      (text))
+    (curly_group
+      (text)))
+  (command
+    name: (command_name)
+    (curly_group
+      (text)))
+  (command
+    name: (command_name))
+  (command
+    name: (command_name)
+    (curly_group
+      (text))
+    (curly_group
+      (text)))
+  (command
+    name: (command_name))
+  (curly_group
+    (text)))
+
+================================================================================
+Commands with @ and commands of one character
+================================================================================
+
+\makeatletter\@ifnextchar\@ 50\% off \\[2pt] \{ \,
+
+---
+
+(document
+  (command
+    name: (command_name))
+  (command
+    name: (command_name))
+  (command
+    name: (command_name))
+  (text)
+  (command
+    name: (command_name))
+  (text)
+  (command
+    name: (command_name)
+    (bracket_group
+      (text)))
+  (command
+    name: (command_name))
+  (command
+    name: (command_name)))
+
+================================================================================
+Brackets in text
+================================================================================
+
+see [1] and \cite[p.~2]{knuth}.
+
+---
+
+(document
+  (text)
+  (bracket)
+  (text)
+  (bracket)
+  (text)
+  (command
+    name: (command_name)
+    (bracket_group
+      (text)
+      (special_character)
+      (text))
+    (curly_group
+      (text)))
+  (text))
+
+================================================================================
+Special characters and parameters
+================================================================================
+
+\newcommand{\pair}[2]{(#1,~#2)}
+a & b \\
+
+---
+
+(document
+  (command
+    name: (command_name)
+    (curly_group
+      (command
+        name: (command_name)))
+    (bracket_group
+      (text))
+    (curly_group
+      (text)
+      (parameter)
+      (text)
+      (special_character)
+      (parameter)
+      (text)))
+  (text)
+  (special_character)
+  (text)
+  (command
+    name: (command_name)))
+
+================================================================================
+Comments
+================================================================================
+
+% a comment
+text % another \section{x}
+50\% done
+
+---
+
+(document
+  (comment)
+  (text)
+  (comment)
+  (text)
+  (command
+    name: (command_name))
+  (text))

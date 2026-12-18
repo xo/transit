@@ -1,0 +1,12 @@
+### Measure a shape.
+POST https://shapes.example.com/api/measure?unit=cm HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{"name": "circle", "radius": 1.5}
+
+###
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"name": "circle", "area": 7.07}

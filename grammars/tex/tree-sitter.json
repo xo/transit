@@ -1,0 +1,37 @@
+{
+  "grammars": [
+    {
+      "name": "tex",
+      "camelcase": "TeX",
+      "scope": "text.tex.latex",
+      "path": ".",
+      "file-types": [
+        "tex",
+        "aux",
+        "bbx",
+        "cbx",
+        "cls",
+        "dtx",
+        "ins",
+        "lbx",
+        "ltx",
+        "mkii",
+        "mkiv",
+        "mkvi",
+        "sty",
+        "toc"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(tex|latex)$",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of TeX and LaTeX",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

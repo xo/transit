@@ -1,0 +1,119 @@
+================================================================================
+A request
+================================================================================
+
+GET /index.html HTTP/1.1
+Host: example.com
+Accept: */*
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (request_line
+      (method)
+      (target)
+      (version))
+    (header
+      (header_name)
+      (header_value))
+    (header
+      (header_name)
+      (header_value))))
+
+================================================================================
+A request with a body
+================================================================================
+
+POST /users HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "a"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (request_line
+      (method)
+      (target)
+      (version))
+    (header
+      (header_name)
+      (header_value))
+    (body)))
+
+================================================================================
+A response
+================================================================================
+
+HTTP/1.1 404 Not Found
+Content-Type: text/html
+Content-Length: 9
+
+<p>No</p>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (status_line
+      (version)
+      (status_code)
+      (reason))
+    (header
+      (header_name)
+      (header_value))
+    (header
+      (header_name)
+      (header_value))
+    (body)))
+
+================================================================================
+A request and its response
+================================================================================
+
+GET /a HTTP/1.1
+
+HTTP/2 200
+Empty:
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (request_line
+      (method)
+      (target)
+      (version)))
+  (message
+    (status_line
+      (version)
+      (status_code))
+    (header
+      (header_name))))
+
+================================================================================
+A body that ends at a request line
+================================================================================
+
+HTTP/1.1 200 OK
+
+# not a comment
+DELETE /a
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (status_line
+      (version)
+      (status_code)
+      (reason))
+    (body))
+  (message
+    (request_line
+      (method)
+      (target))))

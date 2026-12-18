@@ -1,0 +1,190 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x <- 1 # after code
+#' a comment of roxygen
+
+---
+
+(program
+  (comment)
+  (identifier)
+  (number)
+  (comment)
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1L 1.5 .5 1e10 2.5e-3L 0x1F 0x1FL 3i 1e-2i
+
+---
+
+(program
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+"plain" 'single' "tab\t \"quote\" # not a comment" "multi
+line" 'it\'s' "\x41\u{e9}\U0001F600"
+
+---
+
+(program
+  (string)
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Raw strings
+================================================================================
+
+r"(C:\dir\file)" R"[a "quoted" b]" r"{x}" r'(y)' r"-(a)" b)-" r"--[c]-]--"
+
+---
+
+(program
+  (string)
+  (string)
+  (string)
+  (string)
+  (string)
+  (string))
+
+================================================================================
+Constants
+================================================================================
+
+TRUE FALSE NULL NA NA_integer_ NA_real_ NA_character_ Inf NaN T F
+
+---
+
+(program
+  (true)
+  (false)
+  (null)
+  (na)
+  (na)
+  (na)
+  (na)
+  (inf)
+  (nan)
+  (identifier)
+  (identifier))
+
+================================================================================
+Names
+================================================================================
+
+x .x ..1 my.var my_var `my var` café
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier))
+
+================================================================================
+Operators
+================================================================================
+
+a <- b; c <<- d; e -> f; g ->> h; i = j
+k + l - m * n / o ^ p %% q %/% r %in% s %>% t |> u
+v == w != x < y <= z > a >= b & c && d | e || !f
+y ~ x + z; ?help; 1:10
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (number)
+  (operator)
+  (number))

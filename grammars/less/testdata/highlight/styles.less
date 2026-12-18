@@ -1,0 +1,34 @@
+@import (reference) "theme.less";
+// <- keyword
+//       ^ keyword.modifier
+//                  ^ string
+@base: 16px;
+// <- variable
+//     ^ number
+//       ^ type
+.bordered(@width: 2px) when (@mode = dark) {
+// <- punctuation.delimiter
+//^ function
+//        ^ variable
+//                     ^ keyword.conditional
+//                                 ^ operator
+  border: @width solid black;
+  // <- property
+  //      ^ variable
+}
+#header {
+// <- constant
+  .bordered(4px) !important;
+  //^ function
+  //             ^ keyword.modifier
+  &:extend(.banner all);
+  // <- tag
+  // ^ attribute
+  .@{name}-btn { width: ~"calc(100% - 1px)"; }
+  //^ punctuation.special
+  //  ^ variable
+  //                    ^ string.special
+  background-@{side}: darken(@color, 10%);
+  // <- property
+  //                  ^ function
+}

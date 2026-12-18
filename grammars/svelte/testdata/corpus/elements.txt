@@ -1,0 +1,109 @@
+================================================================================
+A component
+================================================================================
+
+<script>
+  let count = $state(0);
+</script>
+
+<button onclick={() => count++}>Clicks: {count}</button>
+
+<style>
+  button { color: red; }
+</style>
+
+---
+
+(document
+  (script_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (expression
+        (raw_text))))
+  (text)
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (style_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Script and style with lang
+================================================================================
+
+<script lang="ts" module>
+  export const a: number = 1;
+</script>
+<style lang="scss">
+.a { &:hover { color: $c; } }
+</style>
+<style lang=less>
+@c: red;
+</style>
+
+---
+
+(document
+  (script_element
+    (start_tag
+      (tag_name)
+      language: (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value)))
+      (attribute
+        (attribute_name)))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name)
+      language: (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name)
+      language: (attribute
+        (attribute_name)
+        (attribute_value)))
+    (raw_text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Comments and entities
+================================================================================
+
+<!-- a comment -->
+<p>a &amp; b &#169;</p>
+
+---
+
+(document
+  (comment)
+  (start_tag
+    (tag_name))
+  (text)
+  (entity)
+  (text)
+  (entity)
+  (end_tag
+    (tag_name)))

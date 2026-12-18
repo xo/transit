@@ -1,0 +1,102 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block
+   comment */
+a { color: red; // after a declaration
+}
+
+---
+
+(stylesheet
+  (comment)
+  (comment)
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (comment))))
+
+================================================================================
+Variables and flags
+================================================================================
+
+$base: 16px !default;
+$theme: dark !global;
+a { width: $base * 2; }
+
+---
+
+(stylesheet
+  (declaration
+    (variable)
+    (number_value
+      (unit))
+    (flag))
+  (declaration
+    (variable)
+    (plain_value)
+    (flag))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (variable)
+        (number_value)))))
+
+================================================================================
+Strings, numbers and colors
+================================================================================
+
+$font: "Helvetica", 'Arial', sans-serif;
+$sizes: 10px 1.5em -2rem 50%;
+$color: #06c;
+
+---
+
+(stylesheet
+  (declaration
+    (variable)
+    (string_value)
+    (string_value)
+    (plain_value))
+  (declaration
+    (variable)
+    (number_value
+      (unit))
+    (number_value
+      (unit))
+    (number_value
+      (unit))
+    (number_value
+      (unit)))
+  (declaration
+    (variable)
+    (color_value)))
+
+================================================================================
+A URL with no quotes
+================================================================================
+
+a { background: url(//cdn.example.com/a.png); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)))))))

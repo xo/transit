@@ -1,0 +1,165 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+x /* a block
+comment */ y
+/* a /* nested /* twice */ */ comment */ z
+/*// not a line comment */
+/** doc **/
+
+---
+
+(compilation_unit
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment"
+"""multi
+"line" string"""
+'x' '\n' 'A'
+'sym
+""
+
+---
+
+(compilation_unit
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (character)
+  (character)
+  (character)
+  (symbol)
+  (string))
+
+================================================================================
+Interpolated strings
+================================================================================
+
+s"Hello, $name! ${a + b} costs $$5\n"
+f"$x%.2f"
+raw"a\d+"
+s"""multi
+"line" $x ${y}"""
+
+---
+
+(compilation_unit
+  (interpolated_string
+    (identifier)
+    (interpolation
+      (identifier))
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (escape_sequence)
+    (escape_sequence))
+  (interpolated_string
+    (identifier)
+    (interpolation
+      (identifier)))
+  (interpolated_string
+    (identifier)
+    (escape_sequence))
+  (interpolated_string
+    (identifier)
+    (interpolation
+      (identifier))
+    (interpolation
+      (element
+        (identifier)))))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0xffL 0b1010 42L 3.14 1e10 1.5e-3 2.5f 1d .5
+
+---
+
+(compilation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Literals and operators
+================================================================================
+
+true false null
+a :: b ++ c => d <- e <: f >: g ==> h
+a /: b
+x @ y
+
+---
+
+(compilation_unit
+  (boolean)
+  (boolean)
+  (null)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Annotations and names in back quotes
+================================================================================
+
+@main @deprecated("x") @scala.annotation.tailrec
+val `type` = 1
+
+---
+
+(compilation_unit
+  (annotation)
+  (annotation)
+  (list
+    (element
+      (string)))
+  (annotation)
+  (keyword)
+  (identifier)
+  (operator)
+  (number))

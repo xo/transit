@@ -1,0 +1,152 @@
+================================================================================
+Comments
+================================================================================
+
+; NASM
+# GAS
+#
+@ ARM
+// ARM64
+/* a block
+comment */ nop
+nop # after
+nop @ after
+nop ; after
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (instruction
+    (mnemonic))
+  (instruction
+    (mnemonic))
+  (comment)
+  (instruction
+    (mnemonic))
+  (comment)
+  (instruction
+    (mnemonic))
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+dd 42, 0x1F, 0b101, 0o17, 1Fh, 0FFh, 17q, 101b, 1.5, 1e3
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number))))
+
+================================================================================
+Immediates
+================================================================================
+
+mov $1, $0x10, $-1, $'a', $msg
+mov #1, #0x10, #-4, #'a', #sym, #:lo12:sym
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate)))
+  (instruction
+    (mnemonic)
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))
+    (operand
+      (immediate))))
+
+================================================================================
+Strings
+================================================================================
+
+db "a\"b", 'c', `d\n`, 0
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (string))
+    (operand
+      (string))
+    (operand
+      (string))
+    (operand
+      (number))))
+
+================================================================================
+Registers and names
+================================================================================
+
+mov %rax, %r8d, rax, foo@PLT, @function, .L1, $, $$
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (register))
+    (operand
+      (register))
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (location_counter))
+    (operand
+      (location_counter))))

@@ -1,0 +1,687 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "mermaid",
+  "word": "identifier",
+  "rules": {
+    "diagram": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_item"
+      }
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "directive"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "node"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "arrow"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "edge_label"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "message"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "date"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "color"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "block"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "start_end"
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "STRING",
+          "value": ":::"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "other"
+        }
+      ]
+    },
+    "keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "graph"
+        },
+        {
+          "type": "STRING",
+          "value": "flowchart"
+        },
+        {
+          "type": "STRING",
+          "value": "sequenceDiagram"
+        },
+        {
+          "type": "STRING",
+          "value": "classDiagram"
+        },
+        {
+          "type": "STRING",
+          "value": "stateDiagram"
+        },
+        {
+          "type": "STRING",
+          "value": "stateDiagram-v2"
+        },
+        {
+          "type": "STRING",
+          "value": "erDiagram"
+        },
+        {
+          "type": "STRING",
+          "value": "gantt"
+        },
+        {
+          "type": "STRING",
+          "value": "pie"
+        },
+        {
+          "type": "STRING",
+          "value": "journey"
+        },
+        {
+          "type": "STRING",
+          "value": "gitGraph"
+        },
+        {
+          "type": "STRING",
+          "value": "mindmap"
+        },
+        {
+          "type": "STRING",
+          "value": "timeline"
+        },
+        {
+          "type": "STRING",
+          "value": "quadrantChart"
+        },
+        {
+          "type": "STRING",
+          "value": "requirementDiagram"
+        },
+        {
+          "type": "STRING",
+          "value": "C4Context"
+        },
+        {
+          "type": "STRING",
+          "value": "sankey-beta"
+        },
+        {
+          "type": "STRING",
+          "value": "xychart-beta"
+        },
+        {
+          "type": "STRING",
+          "value": "block-beta"
+        },
+        {
+          "type": "STRING",
+          "value": "TB"
+        },
+        {
+          "type": "STRING",
+          "value": "TD"
+        },
+        {
+          "type": "STRING",
+          "value": "BT"
+        },
+        {
+          "type": "STRING",
+          "value": "RL"
+        },
+        {
+          "type": "STRING",
+          "value": "LR"
+        },
+        {
+          "type": "STRING",
+          "value": "direction"
+        },
+        {
+          "type": "STRING",
+          "value": "subgraph"
+        },
+        {
+          "type": "STRING",
+          "value": "end"
+        },
+        {
+          "type": "STRING",
+          "value": "style"
+        },
+        {
+          "type": "STRING",
+          "value": "classDef"
+        },
+        {
+          "type": "STRING",
+          "value": "class"
+        },
+        {
+          "type": "STRING",
+          "value": "linkStyle"
+        },
+        {
+          "type": "STRING",
+          "value": "click"
+        },
+        {
+          "type": "STRING",
+          "value": "call"
+        },
+        {
+          "type": "STRING",
+          "value": "href"
+        },
+        {
+          "type": "STRING",
+          "value": "default"
+        },
+        {
+          "type": "STRING",
+          "value": "participant"
+        },
+        {
+          "type": "STRING",
+          "value": "actor"
+        },
+        {
+          "type": "STRING",
+          "value": "as"
+        },
+        {
+          "type": "STRING",
+          "value": "loop"
+        },
+        {
+          "type": "STRING",
+          "value": "alt"
+        },
+        {
+          "type": "STRING",
+          "value": "else"
+        },
+        {
+          "type": "STRING",
+          "value": "opt"
+        },
+        {
+          "type": "STRING",
+          "value": "par"
+        },
+        {
+          "type": "STRING",
+          "value": "and"
+        },
+        {
+          "type": "STRING",
+          "value": "critical"
+        },
+        {
+          "type": "STRING",
+          "value": "break"
+        },
+        {
+          "type": "STRING",
+          "value": "rect"
+        },
+        {
+          "type": "STRING",
+          "value": "note"
+        },
+        {
+          "type": "STRING",
+          "value": "Note"
+        },
+        {
+          "type": "STRING",
+          "value": "over"
+        },
+        {
+          "type": "STRING",
+          "value": "left"
+        },
+        {
+          "type": "STRING",
+          "value": "right"
+        },
+        {
+          "type": "STRING",
+          "value": "of"
+        },
+        {
+          "type": "STRING",
+          "value": "activate"
+        },
+        {
+          "type": "STRING",
+          "value": "deactivate"
+        },
+        {
+          "type": "STRING",
+          "value": "autonumber"
+        },
+        {
+          "type": "STRING",
+          "value": "create"
+        },
+        {
+          "type": "STRING",
+          "value": "destroy"
+        },
+        {
+          "type": "STRING",
+          "value": "box"
+        },
+        {
+          "type": "STRING",
+          "value": "link"
+        },
+        {
+          "type": "STRING",
+          "value": "links"
+        },
+        {
+          "type": "STRING",
+          "value": "state"
+        },
+        {
+          "type": "STRING",
+          "value": "fork"
+        },
+        {
+          "type": "STRING",
+          "value": "join"
+        },
+        {
+          "type": "STRING",
+          "value": "choice"
+        },
+        {
+          "type": "STRING",
+          "value": "title"
+        },
+        {
+          "type": "STRING",
+          "value": "dateFormat"
+        },
+        {
+          "type": "STRING",
+          "value": "axisFormat"
+        },
+        {
+          "type": "STRING",
+          "value": "tickInterval"
+        },
+        {
+          "type": "STRING",
+          "value": "excludes"
+        },
+        {
+          "type": "STRING",
+          "value": "includes"
+        },
+        {
+          "type": "STRING",
+          "value": "todayMarker"
+        },
+        {
+          "type": "STRING",
+          "value": "weekday"
+        },
+        {
+          "type": "STRING",
+          "value": "section"
+        },
+        {
+          "type": "STRING",
+          "value": "showData"
+        },
+        {
+          "type": "STRING",
+          "value": "accTitle"
+        },
+        {
+          "type": "STRING",
+          "value": "accDescr"
+        },
+        {
+          "type": "STRING",
+          "value": "commit"
+        },
+        {
+          "type": "STRING",
+          "value": "branch"
+        },
+        {
+          "type": "STRING",
+          "value": "checkout"
+        },
+        {
+          "type": "STRING",
+          "value": "switch"
+        },
+        {
+          "type": "STRING",
+          "value": "merge"
+        },
+        {
+          "type": "STRING",
+          "value": "cherry-pick"
+        },
+        {
+          "type": "STRING",
+          "value": "id"
+        },
+        {
+          "type": "STRING",
+          "value": "tag"
+        },
+        {
+          "type": "STRING",
+          "value": "type"
+        },
+        {
+          "type": "STRING",
+          "value": "order"
+        }
+      ]
+    },
+    "node": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "shape",
+          "content": {
+            "type": "SYMBOL",
+            "name": "shape"
+          }
+        }
+      ]
+    },
+    "shape": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "\\[[^\\]\\n]*\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\[\\[[^\\]\\n]*\\]\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\[\\([^)\\n]*\\)\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\[\\/[^\\]\\n]*[\\/\\\\]\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\[\\\\[^\\]\\n]*[\\/\\\\]\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\[\\\"[^\"\\n]*\\\"\\]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\([^)\\n]*\\)"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\(\\[[^\\]\\n]*\\]\\)"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\(\\([^)\\n]*\\)\\)"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\(\\(\\([^)\\n]*\\)\\)\\)"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\{[^}\\n]*\\}"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\{\\{[^}\\n]*\\}\\}"
+            },
+            {
+              "type": "PATTERN",
+              "value": ">[^\\]\\n]*\\]"
+            }
+          ]
+        }
+      }
+    },
+    "arrow": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[<ox]?--+[->ox]?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[<ox]?-\\.+-?[>ox]?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[<ox]?==+[=>ox]?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\.+->?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "~~~+"
+            },
+            {
+              "type": "PATTERN",
+              "value": "<<--?>>"
+            },
+            {
+              "type": "PATTERN",
+              "value": "--?(>>?|x|\\))"
+            },
+            {
+              "type": "PATTERN",
+              "value": "(<\\||\\*|o|<)?(--|\\.\\.)(\\|>|\\*|o|>)?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[|}][|o](--|\\.\\.)[|o][|{]"
+            }
+          ]
+        }
+      }
+    },
+    "edge_label": {
+      "type": "PATTERN",
+      "value": "\\|[^|\\n]*\\|"
+    },
+    "message": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": ":"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[ \\t]+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^\\s0-9\"][^\\n]*"
+          }
+        ]
+      }
+    },
+    "block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "start_end": {
+      "type": "STRING",
+      "value": "[*]"
+    },
+    "string": {
+      "type": "PATTERN",
+      "value": "\"[^\"\\n]*\""
+    },
+    "number": {
+      "type": "PATTERN",
+      "value": "[0-9]+(\\.[0-9]+)?[a-zA-Z%]*"
+    },
+    "date": {
+      "type": "PATTERN",
+      "value": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+    },
+    "color": {
+      "type": "PATTERN",
+      "value": "#[0-9a-fA-F]{3,8}"
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "[A-Za-z_À-￿][A-Za-z0-9_À-￿]*(-[A-Za-z0-9_À-￿]+)*"
+    },
+    "directive": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "%%\\{([^%]|%[^%])*%%"
+        }
+      }
+    },
+    "comment": {
+      "type": "PATTERN",
+      "value": "%%[^\\n]*"
+    },
+    "other": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": -1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[^\\s]"
+        }
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

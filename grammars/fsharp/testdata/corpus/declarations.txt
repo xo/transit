@@ -1,0 +1,218 @@
+================================================================================
+Modules and opens
+================================================================================
+
+module Demo.Main
+open System.IO
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (selector
+    (identifier))
+  (keyword)
+  (identifier)
+  (selector
+    (identifier)))
+
+================================================================================
+Functions
+================================================================================
+
+let rec fact (n: int64) : int64 =
+    if n <= 1L then 1L else n * fact (n - 1L)
+let add x y = x + y
+let f() = printfn "%d" 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (call
+    (identifier))
+  (operator)
+  (identifier)
+  (string)
+  (number))
+
+================================================================================
+Types and attributes
+================================================================================
+
+[<Measure>] type m
+type Shape<'T> =
+    | Circle of radius: float
+    | Rect of w: float * h: float
+type Point = { X: float; Y: float }
+[<Obsolete("old")>]
+member this.Area = 0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (array
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (type_variable)
+  (operator)
+  (operator)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (array
+    (element
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (identifier)
+  (selector
+    (identifier))
+  (operator)
+  (number))
+
+================================================================================
+Match and lambdas
+================================================================================
+
+match shape with
+| Circle r -> r
+| _ -> 0
+let xs = [ 1; 2 ] |> List.map (fun x -> x * 2)
+let arr = [| 1; 2 |]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number)
+      (number)))
+  (operator)
+  (identifier)
+  (selector
+    (identifier))
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number)
+      (number))))
+
+================================================================================
+Computation expressions
+================================================================================
+
+let work = async {
+    let! data = File.ReadAllTextAsync("a.txt") |> Async.AwaitTask
+    return! process data
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (selector
+        (call
+          (identifier)
+          (element
+            (string))))
+      (operator)
+      (identifier)
+      (selector
+        (identifier))
+      (keyword)
+      (identifier)
+      (identifier))))

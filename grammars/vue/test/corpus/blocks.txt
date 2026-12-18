@@ -1,0 +1,120 @@
+================================================================================
+A component
+================================================================================
+
+<template>
+  <div id="app" class="box">{{ message }}</div>
+</template>
+
+<script>
+export default { data() { return { message: "hi" } } }
+</script>
+
+<style>
+.box { color: red; }
+</style>
+
+---
+
+(document
+  (start_tag
+    (tag_name))
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (interpolation
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (end_tag
+    (tag_name))
+  (script_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Script and style with lang
+================================================================================
+
+<script setup lang="ts">
+const count = ref<number>(0)
+</script>
+<style scoped lang="scss">
+.a { &:hover { color: $c; } }
+</style>
+<style lang=less>
+@c: red;
+</style>
+
+---
+
+(document
+  (script_element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name))
+      language: (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name))
+      language: (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name)
+      language: (attribute
+        (attribute_name)
+        (attribute_value)))
+    (raw_text)
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Comments and entities
+================================================================================
+
+<!-- a comment -->
+<p>a &amp; b &#169;</p>
+
+---
+
+(document
+  (comment)
+  (start_tag
+    (tag_name))
+  (text)
+  (entity)
+  (text)
+  (entity)
+  (end_tag
+    (tag_name)))

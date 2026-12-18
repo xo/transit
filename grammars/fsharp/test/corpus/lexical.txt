@@ -1,0 +1,167 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// a doc comment
+x (* a block
+comment *) y
+(*) 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb\"c // not a comment"
+"bytes"B
+@"C:\temp\""x"
+"""a "quoted" text"""
+""
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (verbatim_string)
+  (triple_quoted_string)
+  (string))
+
+================================================================================
+Interpolated strings
+================================================================================
+
+$"Hello {name}, {x:N2} {{literal}}"
+$@"C:\{dir}"
+$"""{x} "quoted" """
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interpolated_string
+    (interpolation
+      (identifier))
+    (interpolation
+      (identifier)
+      (identifier)))
+  (interpolated_string
+    (interpolation
+      (identifier)))
+  (interpolated_string
+    (interpolation
+      (identifier))))
+
+================================================================================
+Characters and type variables
+================================================================================
+
+'a' '\n' '\u0041' 'b'B 'a 'T x'
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (character)
+  (character)
+  (character)
+  (character)
+  (type_variable)
+  (type_variable)
+  (identifier))
+
+================================================================================
+Numbers and units of measure
+================================================================================
+
+42 1_000 3.14 1e10 2.5E-3 0x1F 0o17 0b101
+1L 1uy 1y 1s 1us 1u 1UL 1n 1.5f 1.5m 1I
+9.8<m/s^2> 2.0<kg> 1 < 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (unit_of_measure
+    (number)
+    (measure))
+  (unit_of_measure
+    (number)
+    (measure))
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+x |> f >> g <| h :: t := 1 -> <- :> :?> <> .. (*)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (operator)
+  (operator)
+  (operator)
+  (operator)
+  (operator)
+  (operator))
+
+================================================================================
+Directives
+================================================================================
+
+#if DEBUG
+#r "nuget: FSharp.Data"
+#endif
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (directive)
+  (identifier)
+  (directive)
+  (string)
+  (directive))

@@ -1,0 +1,45 @@
+@use "sass:math";
+// <- keyword
+//   ^ string
+$base: 16px !default;
+// <- variable
+//     ^ number
+//       ^ type
+//          ^ keyword.modifier
+%button { padding: 0; }
+// <- type
+//        ^ property
+@mixin theme($color, $args...) {
+// <- keyword
+//     ^ function
+//           ^ variable
+//                        ^ operator
+  color: $color;
+  // <- property
+  //     ^ variable
+}
+.card {
+// <- punctuation.delimiter
+//^ type
+  &:hover { color: red; }
+  // <- tag
+  // ^ attribute
+  .icon-#{$name} { width: math.div($base, 2); }
+  //    ^ punctuation.special
+  //      ^ variable
+  //                      ^ module
+  //                           ^ function
+  @include theme(blue);
+  // <- keyword
+  //       ^ function
+  @extend %button;
+  //      ^ type
+}
+@each $key, $value in $map { }
+//                 ^ keyword
+@if $a == 1 { } @else if $a != 2 { }
+//     ^ operator
+//                    ^ keyword
+.box { @include reset; }
+//     ^ keyword
+//              ^ function

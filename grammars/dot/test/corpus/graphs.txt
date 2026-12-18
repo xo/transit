@@ -1,0 +1,130 @@
+================================================================================
+A directed graph
+================================================================================
+
+strict digraph G {
+  a -> b -> c;
+  b -> d
+}
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (block
+    (identifier)
+    (edgeop)
+    (identifier)
+    (edgeop)
+    (identifier)
+    (identifier)
+    (edgeop)
+    (identifier)))
+
+================================================================================
+Keywords in any case
+================================================================================
+
+Graph { NODE; Edge; SubGraph s {} }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (block)))
+
+================================================================================
+Attributes and attribute lists
+================================================================================
+
+graph {
+  rankdir=LR
+  node [shape=box, color="#ff0000"; style=filled]
+  a -- b [weight=2.5]
+}
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (attribute
+      name: (identifier)
+      value: (identifier))
+    (keyword)
+    (attribute_list
+      (attribute
+        name: (identifier)
+        value: (identifier))
+      (attribute
+        name: (identifier)
+        value: (string))
+      (attribute
+        name: (identifier)
+        value: (identifier)))
+    (identifier)
+    (edgeop)
+    (identifier)
+    (attribute_list
+      (attribute
+        name: (identifier)
+        value: (number)))))
+
+================================================================================
+Ports
+================================================================================
+
+digraph { a:p1:ne -> b:s; "x":"y" }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (identifier)
+    (port
+      (identifier)
+      (identifier))
+    (edgeop)
+    (identifier)
+    (port
+      (identifier))
+    (string)
+    (port
+      (string))))
+
+================================================================================
+Subgraphs
+================================================================================
+
+digraph {
+  subgraph cluster_0 { label="one"; a; b }
+  { rank=same; c d }
+}
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (keyword)
+    (identifier)
+    (block
+      (attribute
+        name: (identifier)
+        value: (string))
+      (identifier)
+      (identifier))
+    (block
+      (attribute
+        name: (identifier)
+        value: (identifier))
+      (identifier)
+      (identifier))))

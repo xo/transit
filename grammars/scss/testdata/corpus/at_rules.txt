@@ -1,0 +1,243 @@
+================================================================================
+@use and @forward
+================================================================================
+
+@use "sass:math";
+@use "theme" as t with ($primary: blue);
+@forward "src/list" hide list-reset;
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (string_value))
+  (at_rule
+    (at_keyword)
+    (string_value)
+    (plain_value)
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (variable)
+      (plain_value)))
+  (at_rule
+    (at_keyword)
+    (string_value)
+    (plain_value)
+    (plain_value)))
+
+================================================================================
+@mixin and @include
+================================================================================
+
+@mixin theme($color: blue, $args...) {
+  color: $color;
+  @content;
+}
+.alert { @include theme($color: red); }
+.box { @include reset; }
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (call_expression
+      (function_name)
+      (arguments
+        (variable)
+        (plain_value)
+        (variable)))
+    (block
+      (declaration
+        (property_name)
+        (variable))
+      (at_rule
+        (at_keyword))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (at_rule
+        (at_keyword)
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)
+            (plain_value))))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (at_rule
+        (at_keyword)
+        (plain_value)))))
+
+================================================================================
+@if and @else
+================================================================================
+
+@if $a == 1 {
+  a { b: c; }
+} @else if $a != 2 and $b > 0 {
+  d { e: f; }
+} @else {
+  g { h: i; }
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (variable)
+    (number_value)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))))
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (variable)
+    (number_value)
+    (plain_value)
+    (variable)
+    (number_value)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))))
+  (at_rule
+    (at_keyword)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value)))))))
+
+================================================================================
+@each, @for and @while
+================================================================================
+
+@each $key, $value in $map { .text-#{$key} { color: $value; } }
+@for $i from 1 through 3 { .m-#{$i} { margin: $i * 4px; } }
+@while $i > 0 { $i: $i - 1; }
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (variable)
+    (variable)
+    (plain_value)
+    (variable)
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name))
+          (interpolation
+            (variable)))
+        (block
+          (declaration
+            (property_name)
+            (variable))))))
+  (at_rule
+    (at_keyword)
+    (variable)
+    (plain_value)
+    (number_value)
+    (plain_value)
+    (number_value)
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name))
+          (interpolation
+            (variable)))
+        (block
+          (declaration
+            (property_name)
+            (variable)
+            (number_value
+              (unit)))))))
+  (at_rule
+    (at_keyword)
+    (variable)
+    (number_value)
+    (block
+      (declaration
+        (variable)
+        (variable)
+        (number_value)))))
+
+================================================================================
+@function and @return
+================================================================================
+
+@function double($n) {
+  @return $n * 2;
+}
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (call_expression
+      (function_name)
+      (arguments
+        (variable)))
+    (block
+      (at_rule
+        (at_keyword)
+        (variable)
+        (number_value)))))
+
+================================================================================
+At-rules of CSS
+================================================================================
+
+@media screen and (min-width: 600px) { a { color: red; } }
+@import "a", "b";
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (plain_value)
+      (number_value
+        (unit)))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))))
+  (at_rule
+    (at_keyword)
+    (string_value)
+    (string_value)))

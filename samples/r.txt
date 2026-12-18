@@ -1,0 +1,14 @@
+# Measure the shapes.
+shapes <- data.frame(
+  name = c("circle", "square"),
+  size = c(1.5, 2),
+  stringsAsFactors = FALSE
+)
+
+area <- function(name, size) {
+  if (name == "circle") pi * size^2 else size^2
+}
+
+shapes$area <- mapply(area, shapes$name, shapes$size)
+total <- sum(shapes$area)
+cat(sprintf("total: %.2f, count: %d\n", total, nrow(shapes)))

@@ -1,0 +1,14 @@
+package shapes
+
+// A shape with an area.
+sealed trait Shape:
+  def area: Double
+
+final case class Circle(radius: Double) extends Shape:
+  def area: Double = math.Pi * radius * radius
+
+object Main:
+  def main(args: Array[String]): Unit =
+    val shapes = List(Circle(1.5), Circle(2))
+    val total = shapes.map(_.area).sum
+    println(f"total: $total%.2f, count: ${shapes.size}")

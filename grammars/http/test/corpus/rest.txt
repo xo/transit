@@ -1,0 +1,94 @@
+================================================================================
+Variables and separators
+================================================================================
+
+@host = example.com
+@token=abc
+# a comment
+// another comment
+
+### Get a user
+GET https://{{host}}/users/1
+Authorization: Bearer {{token}}
+
+###
+https://example.com/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (variable_name)
+    (value))
+  (variable_declaration
+    (variable_name)
+    (value))
+  (comment)
+  (comment)
+  (separator)
+  (message
+    (request_line
+      (method)
+      (target
+        (variable
+          (variable_name))))
+    (header
+      (header_name)
+      (header_value
+        (variable
+          (variable_name)))))
+  (separator)
+  (message
+    (request_line
+      (target))))
+
+================================================================================
+Variables in a body
+================================================================================
+
+POST /users
+Content-Type: application/json
+# a comment
+
+{"name": "{{name}}", "id": {{$randomInt 1 9}}}
+###
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (request_line
+      (method)
+      (target))
+    (header
+      (header_name)
+      (header_value))
+    (comment)
+    (body
+      (variable
+        (variable_name))
+      (variable
+        (variable_name))))
+  (separator))
+
+================================================================================
+Lines of a query
+================================================================================
+
+GET /users
+    ?page=2
+    &size=10
+Accept: */*
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (message
+    (request_line
+      (method)
+      (target))
+    (query)
+    (query)
+    (header
+      (header_name)
+      (header_value))))

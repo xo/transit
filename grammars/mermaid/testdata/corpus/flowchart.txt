@@ -1,0 +1,146 @@
+================================================================================
+Nodes and shapes
+================================================================================
+
+flowchart TD
+  A[Box] B(Round) C([Stadium]) D[[Sub]] E[(Database)]
+  F((Circle)) G>Flag] H{Rhombus} I{{Hexagon}} J[/Slant/] K["Quoted [x]"]
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape))
+  (node
+    name: (identifier)
+    shape: (shape)))
+
+================================================================================
+Links and labels
+================================================================================
+
+graph LR
+  A-->B --- C -.-> D ==> E <--> F --o G --x H
+  A -->|Get money| B
+  C -- some text --> D
+  E -. dotted .-> F
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier)
+  (identifier)
+  (arrow)
+  (edge_label)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (arrow)
+  (identifier))
+
+================================================================================
+Subgraphs, classes and styles
+================================================================================
+
+flowchart TB
+  subgraph one
+    a1-->a2;
+  end
+  a1:::warm
+  classDef warm fill:#f96,stroke-width:4px
+  style a2 color:#fff
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (color)
+  (identifier)
+  (number)
+  (keyword)
+  (identifier)
+  (identifier)
+  (color))
+
+================================================================================
+Comments and directives
+================================================================================
+
+%%{init: {"theme": "forest"}}%%
+graph TD
+%% a comment
+A
+
+---
+
+(diagram
+  (directive)
+  (keyword)
+  (keyword)
+  (comment)
+  (identifier))

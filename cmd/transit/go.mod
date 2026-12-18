@@ -6,58 +6,86 @@ require (
 	github.com/xo/ox v0.8.0
 	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/transit v0.10.0
+	github.com/xo/transit/grammars/asm v0.10.0
 	github.com/xo/transit/grammars/batchfile v0.10.0
 	github.com/xo/transit/grammars/clickhouse v0.10.0
 	github.com/xo/transit/grammars/clite v0.10.0
+	github.com/xo/transit/grammars/clojure v0.10.0
+	github.com/xo/transit/grammars/cmake v0.10.0
 	github.com/xo/transit/grammars/cpplite v0.10.0
 	github.com/xo/transit/grammars/cql v0.10.0
 	github.com/xo/transit/grammars/csharp v0.10.0
 	github.com/xo/transit/grammars/css v0.10.0
+	github.com/xo/transit/grammars/csv v0.10.0
+	github.com/xo/transit/grammars/dart v0.10.0
 	github.com/xo/transit/grammars/diff v0.10.0
 	github.com/xo/transit/grammars/dockerfile v0.10.0
+	github.com/xo/transit/grammars/dot v0.10.0
 	github.com/xo/transit/grammars/dotenv v0.10.0
 	github.com/xo/transit/grammars/duckdb v0.10.0
+	github.com/xo/transit/grammars/elixir v0.10.0
 	github.com/xo/transit/grammars/embeddedtemplate v0.10.0
+	github.com/xo/transit/grammars/erlang v0.10.0
+	github.com/xo/transit/grammars/fsharp v0.10.0
 	github.com/xo/transit/grammars/gitconfig v0.10.0
 	github.com/xo/transit/grammars/gitignore v0.10.0
 	github.com/xo/transit/grammars/golite v0.10.0
 	github.com/xo/transit/grammars/graphqllite v0.10.0
+	github.com/xo/transit/grammars/groovy v0.10.0
+	github.com/xo/transit/grammars/haskell v0.10.0
 	github.com/xo/transit/grammars/hcl v0.10.0
 	github.com/xo/transit/grammars/htmllite v0.10.0
+	github.com/xo/transit/grammars/http v0.10.0
 	github.com/xo/transit/grammars/ini v0.10.0
 	github.com/xo/transit/grammars/javalite v0.10.0
 	github.com/xo/transit/grammars/javascriptlite v0.10.0
 	github.com/xo/transit/grammars/jsonlite v0.10.0
+	github.com/xo/transit/grammars/julia v0.10.0
 	github.com/xo/transit/grammars/kotlin v0.10.0
+	github.com/xo/transit/grammars/less v0.10.0
 	github.com/xo/transit/grammars/lua v0.10.0
 	github.com/xo/transit/grammars/makefile v0.10.0
 	github.com/xo/transit/grammars/markdown v0.10.0
+	github.com/xo/transit/grammars/mermaid v0.10.0
 	github.com/xo/transit/grammars/mysql v0.10.0
 	github.com/xo/transit/grammars/neo4j v0.10.0
 	github.com/xo/transit/grammars/nginx v0.10.0
+	github.com/xo/transit/grammars/nix v0.10.0
+	github.com/xo/transit/grammars/objc v0.10.0
+	github.com/xo/transit/grammars/ocaml v0.10.0
 	github.com/xo/transit/grammars/oracle v0.10.0
+	github.com/xo/transit/grammars/perl v0.10.0
 	github.com/xo/transit/grammars/phplite v0.10.0
 	github.com/xo/transit/grammars/postgres v0.10.0
 	github.com/xo/transit/grammars/powershell v0.10.0
 	github.com/xo/transit/grammars/protobuf v0.10.0
 	github.com/xo/transit/grammars/pythonlite v0.10.0
+	github.com/xo/transit/grammars/r v0.10.0
+	github.com/xo/transit/grammars/regex v0.10.0
 	github.com/xo/transit/grammars/rubylite v0.10.0
 	github.com/xo/transit/grammars/rustlite v0.10.0
+	github.com/xo/transit/grammars/scala v0.10.0
+	github.com/xo/transit/grammars/scss v0.10.0
 	github.com/xo/transit/grammars/shell v0.10.0
 	github.com/xo/transit/grammars/shellsession v0.10.0
+	github.com/xo/transit/grammars/solidity v0.10.0
 	github.com/xo/transit/grammars/sparql v0.10.0
 	github.com/xo/transit/grammars/sql v0.10.0
 	github.com/xo/transit/grammars/sqlite3 v0.10.0
 	github.com/xo/transit/grammars/sqlserver v0.10.0
 	github.com/xo/transit/grammars/surrealdb v0.10.0
+	github.com/xo/transit/grammars/svelte v0.10.0
 	github.com/xo/transit/grammars/swift v0.10.0
+	github.com/xo/transit/grammars/tex v0.10.0
 	github.com/xo/transit/grammars/toml v0.10.0
 	github.com/xo/transit/grammars/trino v0.10.0
 	github.com/xo/transit/grammars/typescriptlite v0.10.0
 	github.com/xo/transit/grammars/usql v0.10.0
+	github.com/xo/transit/grammars/vue v0.10.0
 	github.com/xo/transit/grammars/xml v0.10.0
 	github.com/xo/transit/grammars/yaml v0.10.0
 	github.com/xo/transit/grammars/ydb v0.10.0
+	github.com/xo/transit/grammars/zig v0.10.0
 	github.com/xo/transit/styles v0.10.0
 )
 
@@ -65,11 +93,17 @@ require github.com/goccy/go-yaml v1.19.2 // indirect
 
 replace github.com/xo/transit => ../..
 
+replace github.com/xo/transit/grammars/asm => ../../grammars/asm
+
 replace github.com/xo/transit/grammars/batchfile => ../../grammars/batchfile
 
 replace github.com/xo/transit/grammars/clickhouse => ../../grammars/clickhouse
 
 replace github.com/xo/transit/grammars/clite => ../../grammars/clite
+
+replace github.com/xo/transit/grammars/clojure => ../../grammars/clojure
+
+replace github.com/xo/transit/grammars/cmake => ../../grammars/cmake
 
 replace github.com/xo/transit/grammars/cpplite => ../../grammars/cpplite
 
@@ -79,15 +113,27 @@ replace github.com/xo/transit/grammars/csharp => ../../grammars/csharp
 
 replace github.com/xo/transit/grammars/css => ../../grammars/css
 
+replace github.com/xo/transit/grammars/csv => ../../grammars/csv
+
+replace github.com/xo/transit/grammars/dart => ../../grammars/dart
+
 replace github.com/xo/transit/grammars/diff => ../../grammars/diff
 
 replace github.com/xo/transit/grammars/dockerfile => ../../grammars/dockerfile
 
 replace github.com/xo/transit/grammars/dotenv => ../../grammars/dotenv
 
+replace github.com/xo/transit/grammars/dot => ../../grammars/dot
+
 replace github.com/xo/transit/grammars/duckdb => ../../grammars/duckdb
 
+replace github.com/xo/transit/grammars/elixir => ../../grammars/elixir
+
 replace github.com/xo/transit/grammars/embeddedtemplate => ../../grammars/embeddedtemplate
+
+replace github.com/xo/transit/grammars/erlang => ../../grammars/erlang
+
+replace github.com/xo/transit/grammars/fsharp => ../../grammars/fsharp
 
 replace github.com/xo/transit/grammars/gitconfig => ../../grammars/gitconfig
 
@@ -97,9 +143,15 @@ replace github.com/xo/transit/grammars/golite => ../../grammars/golite
 
 replace github.com/xo/transit/grammars/graphqllite => ../../grammars/graphqllite
 
+replace github.com/xo/transit/grammars/groovy => ../../grammars/groovy
+
+replace github.com/xo/transit/grammars/haskell => ../../grammars/haskell
+
 replace github.com/xo/transit/grammars/hcl => ../../grammars/hcl
 
 replace github.com/xo/transit/grammars/htmllite => ../../grammars/htmllite
+
+replace github.com/xo/transit/grammars/http => ../../grammars/http
 
 replace github.com/xo/transit/grammars/ini => ../../grammars/ini
 
@@ -109,7 +161,11 @@ replace github.com/xo/transit/grammars/javascriptlite => ../../grammars/javascri
 
 replace github.com/xo/transit/grammars/jsonlite => ../../grammars/jsonlite
 
+replace github.com/xo/transit/grammars/julia => ../../grammars/julia
+
 replace github.com/xo/transit/grammars/kotlin => ../../grammars/kotlin
+
+replace github.com/xo/transit/grammars/less => ../../grammars/less
 
 replace github.com/xo/transit/grammars/lua => ../../grammars/lua
 
@@ -117,13 +173,23 @@ replace github.com/xo/transit/grammars/makefile => ../../grammars/makefile
 
 replace github.com/xo/transit/grammars/markdown => ../../grammars/markdown
 
+replace github.com/xo/transit/grammars/mermaid => ../../grammars/mermaid
+
 replace github.com/xo/transit/grammars/mysql => ../../grammars/mysql
 
 replace github.com/xo/transit/grammars/neo4j => ../../grammars/neo4j
 
 replace github.com/xo/transit/grammars/nginx => ../../grammars/nginx
 
+replace github.com/xo/transit/grammars/nix => ../../grammars/nix
+
+replace github.com/xo/transit/grammars/objc => ../../grammars/objc
+
+replace github.com/xo/transit/grammars/ocaml => ../../grammars/ocaml
+
 replace github.com/xo/transit/grammars/oracle => ../../grammars/oracle
+
+replace github.com/xo/transit/grammars/perl => ../../grammars/perl
 
 replace github.com/xo/transit/grammars/phplite => ../../grammars/phplite
 
@@ -135,13 +201,23 @@ replace github.com/xo/transit/grammars/protobuf => ../../grammars/protobuf
 
 replace github.com/xo/transit/grammars/pythonlite => ../../grammars/pythonlite
 
+replace github.com/xo/transit/grammars/regex => ../../grammars/regex
+
+replace github.com/xo/transit/grammars/r => ../../grammars/r
+
 replace github.com/xo/transit/grammars/rubylite => ../../grammars/rubylite
 
 replace github.com/xo/transit/grammars/rustlite => ../../grammars/rustlite
 
+replace github.com/xo/transit/grammars/scala => ../../grammars/scala
+
+replace github.com/xo/transit/grammars/scss => ../../grammars/scss
+
 replace github.com/xo/transit/grammars/shell => ../../grammars/shell
 
 replace github.com/xo/transit/grammars/shellsession => ../../grammars/shellsession
+
+replace github.com/xo/transit/grammars/solidity => ../../grammars/solidity
 
 replace github.com/xo/transit/grammars/sparql => ../../grammars/sparql
 
@@ -153,7 +229,11 @@ replace github.com/xo/transit/grammars/sqlserver => ../../grammars/sqlserver
 
 replace github.com/xo/transit/grammars/surrealdb => ../../grammars/surrealdb
 
+replace github.com/xo/transit/grammars/svelte => ../../grammars/svelte
+
 replace github.com/xo/transit/grammars/swift => ../../grammars/swift
+
+replace github.com/xo/transit/grammars/tex => ../../grammars/tex
 
 replace github.com/xo/transit/grammars/toml => ../../grammars/toml
 
@@ -163,10 +243,14 @@ replace github.com/xo/transit/grammars/typescriptlite => ../../grammars/typescri
 
 replace github.com/xo/transit/grammars/usql => ../../grammars/usql
 
+replace github.com/xo/transit/grammars/vue => ../../grammars/vue
+
 replace github.com/xo/transit/grammars/xml => ../../grammars/xml
 
 replace github.com/xo/transit/grammars/yaml => ../../grammars/yaml
 
 replace github.com/xo/transit/grammars/ydb => ../../grammars/ydb
+
+replace github.com/xo/transit/grammars/zig => ../../grammars/zig
 
 replace github.com/xo/transit/styles => ../../styles

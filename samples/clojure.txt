@@ -1,0 +1,16 @@
+(ns shapes.core
+  (:require [clojure.string :as str]))
+
+;; A shape with an area.
+(defrecord Circle [radius])
+
+(defn area
+  "Returns the area of a circle."
+  [{:keys [radius]}]
+  (* Math/PI radius radius))
+
+(defn -main [& args]
+  (let [shapes [(->Circle 1.5) (->Circle 2)]
+        total (reduce + (map area shapes))]
+    (println (format "total: %.2f, count: %d" total (count shapes)))
+    (println (str/join ", " (map :radius shapes)))))

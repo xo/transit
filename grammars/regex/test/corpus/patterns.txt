@@ -1,0 +1,147 @@
+================================================================================
+Characters and escapes
+================================================================================
+
+ab.\.\n\x41\u00e9\cA\0
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (pattern_character)
+  (pattern_character)
+  (any_character)
+  (escape_sequence)
+  (escape_sequence)
+  (escape_sequence)
+  (escape_sequence)
+  (escape_sequence)
+  (escape_sequence))
+
+================================================================================
+Classes of characters
+================================================================================
+
+\d\W\s\p{L}\pN\P{Greek}
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (character_class_escape)
+  (character_class_escape)
+  (character_class_escape)
+  (unicode_property)
+  (unicode_property)
+  (unicode_property))
+
+================================================================================
+Sets of characters
+================================================================================
+
+[abc][^0-9][a-zA-Z_\d][[:alpha:]][-a][a-][\]\\]
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (character_class
+    (pattern_character)
+    (pattern_character)
+    (pattern_character))
+  (character_class
+    (class_range
+      (pattern_character)
+      (pattern_character)))
+  (character_class
+    (class_range
+      (pattern_character)
+      (pattern_character))
+    (class_range
+      (pattern_character)
+      (pattern_character))
+    (pattern_character)
+    (character_class_escape))
+  (character_class
+    (posix_class))
+  (character_class
+    (pattern_character))
+  (character_class
+    (class_range
+      (pattern_character)))
+  (character_class
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Quantifiers
+================================================================================
+
+a*b+c?d*?e+?f??g*+h{2}i{2,}j{2,5}?k{,3}l{x}
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (quantifier)
+  (pattern_character)
+  (pattern_character)
+  (pattern_character)
+  (pattern_character))
+
+================================================================================
+Anchors, assertions and alternation
+================================================================================
+
+^cat|dog$\b\B\A\z
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (anchor)
+  (pattern_character)
+  (pattern_character)
+  (pattern_character)
+  (alternation)
+  (pattern_character)
+  (pattern_character)
+  (pattern_character)
+  (anchor)
+  (assertion)
+  (assertion)
+  (assertion)
+  (assertion))
+
+================================================================================
+Lines
+================================================================================
+
+^a$
+b|c
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (anchor)
+  (pattern_character)
+  (anchor)
+  (pattern_character)
+  (alternation)
+  (pattern_character))

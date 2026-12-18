@@ -1,0 +1,191 @@
+================================================================================
+Nesting with the parent selector
+================================================================================
+
+.card {
+  &:hover { color: red; }
+  &__title { font-weight: bold }
+  .icon { width: 1em; }
+  > p + p { margin: 0 }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (nesting_selector)
+          (pseudo_class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (nesting_selector)
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (number_value
+              (unit)))))
+      (rule_set
+        (selectors
+          (tag_name)
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (number_value)))))))
+
+================================================================================
+Placeholders and @extend
+================================================================================
+
+%button { padding: 0; }
+.primary { @extend %button; @extend .link !optional; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (placeholder))
+    (block
+      (declaration
+        (property_name)
+        (number_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (at_rule
+        (at_keyword)
+        (placeholder))
+      (at_rule
+        (at_keyword)
+        (class_selector
+          (class_name))
+        (flag)))))
+
+================================================================================
+Interpolation
+================================================================================
+
+.icon-#{$name} { width: calc(100% - #{$gutter}); }
+#{$prop}: 1px;
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name))
+      (interpolation
+        (variable)))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (number_value
+              (unit))
+            (interpolation
+              (variable)))))))
+  (declaration
+    (interpolation
+      (variable))
+    (number_value
+      (unit))))
+
+================================================================================
+Maps and lists
+================================================================================
+
+$map: (primary: #06c, "secondary": red, nested: (a: 1));
+$list: [a, b, c];
+
+---
+
+(stylesheet
+  (declaration
+    (variable)
+    (parenthesized_value
+      (plain_value)
+      (color_value)
+      (string_value)
+      (plain_value)
+      (plain_value)
+      (parenthesized_value
+        (plain_value)
+        (number_value))))
+  (declaration
+    (variable)
+    (grid_value
+      (plain_value)
+      (plain_value)
+      (plain_value))))
+
+================================================================================
+Functions of a module
+================================================================================
+
+a { width: math.div($base, 2); color: map.get($map, primary); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (module)
+          (function_name)
+          (arguments
+            (variable)
+            (number_value))))
+      (declaration
+        (property_name)
+        (call_expression
+          (module)
+          (function_name)
+          (arguments
+            (variable)
+            (plain_value)))))))
+
+================================================================================
+A declaration with no semicolon
+================================================================================
+
+a { color: red }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))

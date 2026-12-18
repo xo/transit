@@ -1,0 +1,64 @@
+================================================================================
+Inline math
+================================================================================
+
+$a^2 + \frac{b}{c_1}$ and \(x\)
+
+---
+
+(document
+  (inline_math
+    (text)
+    (operator)
+    (text)
+    (text)
+    (command
+      name: (command_name)
+      (curly_group
+        (text))
+      (curly_group
+        (text))))
+  (text)
+  (inline_math
+    (text)))
+
+================================================================================
+Display math
+================================================================================
+
+$$x = 1$$
+\[ \left[0,1\right) \]
+
+---
+
+(document
+  (display_math
+    (text)
+    (text)
+    (text))
+  (display_math
+    (command
+      name: (command_name))
+    (text)
+    (command
+      name: (command_name))
+    (text)))
+
+================================================================================
+Text in math
+================================================================================
+
+$\text{if $x$} & y$
+
+---
+
+(document
+  (inline_math
+    (command
+      name: (command_name)
+      (curly_group
+        (text)
+        (inline_math
+          (text))))
+    (operator)
+    (text)))

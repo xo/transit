@@ -1,0 +1,209 @@
+================================================================================
+A package and imports
+================================================================================
+
+package com.example
+
+import scala.collection.mutable.{Map => MMap, _}
+import java.util.*
+
+---
+
+(compilation_unit
+  (keyword)
+  (identifier)
+  (selection
+    (identifier))
+  (keyword)
+  (identifier)
+  (selection
+    (identifier))
+  (selection
+    (identifier))
+  (selection
+    (block
+      (element
+        (identifier)
+        (operator)
+        (identifier))
+      (element
+        (identifier))))
+  (keyword)
+  (identifier)
+  (selection
+    (identifier))
+  (selection
+    (operator)))
+
+================================================================================
+A method
+================================================================================
+
+def add(a: Int, b: Int = 1): Int = a + b
+
+---
+
+(compilation_unit
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+A class with braces
+================================================================================
+
+case class Point(x: Double, y: Double) extends Shape {
+  override def area: Double = 0.0
+}
+
+---
+
+(compilation_unit
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (number))))
+
+================================================================================
+A trait with indentation
+================================================================================
+
+trait Show[A]:
+  extension (a: A) def show: String
+
+given Show[Int] with
+  def show(i: Int) = i.toString
+
+---
+
+(compilation_unit
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (operator)
+  (identifier)
+  (selection
+    (identifier)))
+
+================================================================================
+A match
+================================================================================
+
+x match
+  case Some(v) if v > 0 => v
+  case _ => 0
+end match
+
+---
+
+(compilation_unit
+  (identifier)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (keyword))
+
+================================================================================
+Generics and a for comprehension
+================================================================================
+
+def f[T <: AnyRef](xs: List[T]): Option[T] =
+  for x <- xs; if x != null yield x
+
+---
+
+(compilation_unit
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (array
+        (element
+          (identifier)))))
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (null)
+  (keyword)
+  (identifier))

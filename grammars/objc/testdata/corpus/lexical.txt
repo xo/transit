@@ -1,0 +1,133 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+x /* a block
+comment */ y
+
+---
+
+(translation_unit
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment"
+@"an Objective-C string\n"
+L"wide" u8"utf-8"
+'x' '\n' L'y'
+
+---
+
+(translation_unit
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Numbers
+================================================================================
+
+42 0x1FUL 0b1010 3.14f 1e10 .5 1'000
+
+---
+
+(translation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Literals of Objective-C
+================================================================================
+
+@[@1, @2.5, @YES, @"s"]
+@{@"key": @(x + 1)}
+@NO
+
+---
+
+(translation_unit
+  (array
+    (element
+      (boxed
+        (number)))
+    (element
+      (boxed
+        (number)))
+    (element
+      (boxed
+        (identifier)))
+    (element
+      (string)))
+  (block
+    (element
+      (string)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))))
+  (boxed
+    (identifier)))
+
+================================================================================
+Operators and members
+================================================================================
+
+a->b.c = !d && e ? f : g;
+p->f(x)
+x <<= 2;
+^(int n) { return n; }
+
+---
+
+(translation_unit
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier))))
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (list
+    (element
+      (primitive_type)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier))))

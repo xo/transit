@@ -1,0 +1,109 @@
+================================================================================
+Comments
+================================================================================
+
+# a line comment
+#[[ a bracket
+comment ]]
+#[=[ a ]] comment ]=]
+#[[ x ]] set()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (bracket_comment)
+  (bracket_comment)
+  (bracket_comment)
+  (command
+    name: (identifier)))
+
+================================================================================
+Quoted arguments
+================================================================================
+
+message("a ${b} # not a comment\n" "$<BOOL:x>" "$" "")
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (quoted_argument
+      (text)
+      (variable_reference
+        (variable))
+      (text)
+      (escape_sequence))
+    (quoted_argument
+      (generator_expression
+        (text)
+        (text)))
+    (quoted_argument)
+    (quoted_argument)))
+
+================================================================================
+Bracket arguments
+================================================================================
+
+set(a [[x]] [=[y ]] z]=] [==[ ]=] ]==] [===[ ]===] [[
+two lines]])
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (bracket_argument)
+    (bracket_argument)
+    (bracket_argument)
+    (bracket_argument)
+    (bracket_argument)))
+
+================================================================================
+References to variables
+================================================================================
+
+set(a ${b} ${c_${d}} $ENV{HOME} $CACHE{X} pre${x}post $x)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (variable_reference
+      (variable))
+    (variable_reference
+      (variable)
+      (variable_reference
+        (variable)))
+    (variable_reference
+      (variable))
+    (variable_reference
+      (variable))
+    (unquoted_argument)
+    (variable_reference
+      (variable))
+    (unquoted_argument)
+    (unquoted_argument)))
+
+================================================================================
+Escapes and lists
+================================================================================
+
+set(a a\;b x;y \$)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (escape_sequence)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument)
+    (escape_sequence)))

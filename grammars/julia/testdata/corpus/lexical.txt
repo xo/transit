@@ -1,0 +1,185 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x = 1 # after code
+#= a block
+comment =# y
+#= one #= two #= three #= four =# =# =# =# z
+
+---
+
+(source
+  (comment)
+  (identifier)
+  (number)
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 .5 1e10 1.5f0 2.5e-3 0x1F 0o17 0b101 2im
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"plain" "tab\t and \"quote\"" "a # not a comment"
+"""
+triple "quoted" ""
+"""
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string))
+
+================================================================================
+Interpolation
+================================================================================
+
+"x is $x and $(f(x) + 1) and \$ not"
+
+---
+
+(source
+  (string
+    (interpolation
+      (identifier))
+    (interpolation
+      (call
+        (identifier)
+        (element
+          (identifier)))
+      (operator)
+      (number))
+    (escape_sequence)))
+
+================================================================================
+Prefixed strings
+================================================================================
+
+r"[a-z]+\d" raw"C:\path" b"bytes" html"""<b>x</b>"""
+
+---
+
+(source
+  (prefixed_string)
+  (prefixed_string)
+  (prefixed_string)
+  (prefixed_string))
+
+================================================================================
+Commands
+================================================================================
+
+`ls -l $dir`
+
+---
+
+(source
+  (command_string))
+
+================================================================================
+Characters
+================================================================================
+
+'a' '\n' '\u00e9' '\''
+
+---
+
+(source
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Symbols and ranges
+================================================================================
+
+y = :name, x[1:end], a:b 1:2:10 c ? d : e
+
+---
+
+(source
+  (identifier)
+  (symbol)
+  (identifier)
+  (array
+    (element
+      (number)
+      (keyword)))
+  (identifier)
+  (identifier)
+  (number)
+  (number)
+  (number)
+  (identifier)
+  (identifier)
+  (identifier))
+
+================================================================================
+Adjoints
+================================================================================
+
+A' * B'' + C'D
+
+---
+
+(source
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Unicode
+================================================================================
+
+α = √2 ∈ xs ≤ β
+
+---
+
+(source
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

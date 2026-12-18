@@ -64,6 +64,6 @@ The injection queries join them to the grammars of tier 1:
 
 ## The command
 
-The command has 55 languages. A stripped binary of the command for
+The command has 54 languages. A stripped binary of the command for
 linux/amd64, built with `-trimpath -ldflags='-s -w'`, is 12,099,847 bytes.
 At v0.10.0, with the grammars of tier 1, it was 12,804,359 bytes.

@@ -1,0 +1,106 @@
+================================================================================
+Comments
+================================================================================
+
+% a comment
+%% another comment
+x. % a comment after a form
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (comment)
+  (form
+    (atom))
+  (comment))
+
+================================================================================
+Atoms, variables and macros
+================================================================================
+
+ok 'quoted atom' node@host X _ _Unused ?MODULE ??Arg
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (atom)
+    (quoted_atom)
+    (atom)
+    (variable)
+    (variable)
+    (variable)
+    (macro)
+    (macro)))
+
+================================================================================
+Strings, characters and numbers
+================================================================================
+
+"a\tb \"c\" % not a comment ~p~n" $a $\n $\x41 $  1 1_000 1.5 2.0e-3 16#FF 2#1010
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (string
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)
+      (format)
+      (format))
+    (char)
+    (char)
+    (char)
+    (char)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Records, maps and binaries
+================================================================================
+
+#point{x = 1} P#point.x #{a => 1} M#{a := 2} <<1, X:8/binary>>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (record
+      name: (atom)
+      (object
+        (element
+          (atom)
+          (operator)
+          (number))))
+    (variable)
+    (record
+      name: (atom)
+      (field))
+    (record
+      (object
+        (element
+          (atom)
+          (operator)
+          (number))))
+    (variable)
+    (record
+      (object
+        (element
+          (atom)
+          (operator)
+          (number))))
+    (binary
+      (element
+        (number))
+      (element
+        (variable)
+        (operator)
+        (number)
+        (operator)
+        (atom)))))

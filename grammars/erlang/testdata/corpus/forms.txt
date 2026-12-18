@@ -1,0 +1,145 @@
+================================================================================
+Attributes
+================================================================================
+
+-module(shapes).
+-export([area/1]).
+-spec area(number()) -> float().
+-endif.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (attribute
+      name: (call
+        name: (atom)
+        (element
+          (atom)))))
+  (form
+    (attribute
+      name: (call
+        name: (atom)
+        (element
+          (array
+            (element
+              (atom)
+              (operator)
+              (number)))))))
+  (form
+    (attribute
+      name: (atom))
+    (call
+      name: (atom)
+      (element
+        (call
+          name: (atom))))
+    (operator)
+    (call
+      name: (atom)))
+  (form
+    (attribute
+      name: (atom))))
+
+================================================================================
+A function with clauses
+================================================================================
+
+area({circle, R}) -> 3.14 * R * R;
+area({square, S}) when S > 0 -> S * S.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (call
+      name: (atom)
+      (element
+        (object
+          (element
+            (atom))
+          (element
+            (variable)))))
+    (operator)
+    (number)
+    (operator)
+    (variable)
+    (operator)
+    (variable)
+    (call
+      name: (atom)
+      (element
+        (object
+          (element
+            (atom))
+          (element
+            (variable)))))
+    (keyword)
+    (variable)
+    (operator)
+    (number)
+    (operator)
+    (variable)
+    (operator)
+    (variable)))
+
+================================================================================
+A case, a fun and a remote call
+================================================================================
+
+f(X) ->
+    F = fun(A) -> A - 1 end,
+    case lists:member(X, [1, 2]) of
+        true -> F(X);
+        false -> fun io:format/1
+    end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (form
+    (call
+      name: (atom)
+      (element
+        (variable)))
+    (operator)
+    (variable)
+    (operator)
+    (keyword)
+    (list
+      (element
+        (variable)))
+    (operator)
+    (variable)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (atom)
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (array
+          (element
+            (number))
+          (element
+            (number)))))
+    (keyword)
+    (atom)
+    (operator)
+    (variable)
+    (list
+      (element
+        (variable)))
+    (atom)
+    (operator)
+    (keyword)
+    (atom)
+    (operator)
+    (atom)
+    (operator)
+    (number)
+    (keyword)))

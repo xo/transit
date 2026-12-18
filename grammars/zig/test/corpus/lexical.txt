@@ -1,0 +1,146 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+//! a doc comment of the module
+/// a doc comment
+//// not a doc comment
+x
+
+---
+
+(source_file
+  (comment)
+  (doc_comment)
+  (doc_comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment" "\x41\u{1F600}" ""
+'x' '\n' '\x41' '\u{e9}'
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Multiline strings
+================================================================================
+
+const s =
+    \\one "line"
+    \\two // line
+;
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (multiline_string)
+  (multiline_string))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0xff_ff 0o755 0b1010 1.5 1e10 1.5e-3 0x1.8p3
+0..10 x[0..n]
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (array
+    (element
+      (number)
+      (operator)
+      (identifier))))
+
+================================================================================
+Builtins and names in quotes
+================================================================================
+
+@import("std") @as(u8, 1) @"while" @"a b"
+
+---
+
+(source_file
+  (call
+    (builtin)
+    (element
+      (string)))
+  (call
+    (builtin)
+    (element
+      (identifier))
+    (element
+      (number)))
+  (identifier)
+  (identifier))
+
+================================================================================
+Operators
+================================================================================
+
+a +% b -| c ** d ++ e << 1 <<| 2 >= 3 != 4 => p.* o.? !T ?T
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

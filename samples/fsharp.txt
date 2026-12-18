@@ -1,0 +1,20 @@
+module Shapes
+
+open System
+
+// A shape with an area.
+type Shape =
+    | Circle of radius: float
+    | Square of side: float
+
+let area shape =
+    match shape with
+    | Circle r -> Math.PI * r * r
+    | Square s -> s * s
+
+[<EntryPoint>]
+let main argv =
+    let shapes = [ Circle 1.5; Square 2.0 ]
+    let total = shapes |> List.sumBy area
+    printfn $"total: %.2f{total}, count: {List.length shapes}"
+    0

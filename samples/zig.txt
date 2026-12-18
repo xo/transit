@@ -1,0 +1,17 @@
+const std = @import("std");
+
+// A shape with an area.
+const Circle = struct {
+    radius: f64,
+
+    fn area(self: Circle) f64 {
+        return std.math.pi * self.radius * self.radius;
+    }
+};
+
+pub fn main() !void {
+    const shapes = [_]Circle{ .{ .radius = 1.5 }, .{ .radius = 2 } };
+    var total: f64 = 0;
+    for (shapes) |s| total += s.area();
+    std.debug.print("total: {d:.2}, count: {d}\n", .{ total, shapes.len });
+}

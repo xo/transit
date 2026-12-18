@@ -1,0 +1,160 @@
+================================================================================
+If blocks
+================================================================================
+
+{#if user.loggedIn}
+  <p>Hello</p>
+{:else if user.guest}
+  <p>Guest</p>
+{:else}
+  <p>Log in</p>
+{/if}
+
+---
+
+(document
+  (block_start
+    (keyword)
+    (raw_text))
+  (start_tag
+    (tag_name))
+  (text)
+  (end_tag
+    (tag_name))
+  (block_branch
+    (keyword)
+    (raw_text))
+  (start_tag
+    (tag_name))
+  (text)
+  (end_tag
+    (tag_name))
+  (block_branch
+    (keyword))
+  (start_tag
+    (tag_name))
+  (text)
+  (end_tag
+    (tag_name))
+  (block_end
+    (keyword)))
+
+================================================================================
+Each, await and key blocks
+================================================================================
+
+{#each items as item, i (item.id)}
+  <li>{i}: {item.name}</li>
+{/each}
+{#await promise}
+  waiting
+{:then value}
+  {value}
+{:catch error}
+  {error.message}
+{/await}
+{#key value}<div>{value}</div>{/key}
+
+---
+
+(document
+  (block_start
+    (keyword)
+    (raw_text))
+  (start_tag
+    (tag_name))
+  (expression
+    (raw_text))
+  (text)
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (block_end
+    (keyword))
+  (block_start
+    (keyword)
+    (raw_text))
+  (text)
+  (block_branch
+    (keyword)
+    (raw_text))
+  (expression
+    (raw_text))
+  (block_branch
+    (keyword)
+    (raw_text))
+  (expression
+    (raw_text))
+  (block_end
+    (keyword))
+  (block_start
+    (keyword)
+    (raw_text))
+  (start_tag
+    (tag_name))
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (block_end
+    (keyword)))
+
+================================================================================
+Snippets and special tags
+================================================================================
+
+{#snippet row(item)}
+  <td>{item}</td>
+{/snippet}
+{@render row(1)}
+{@html "<b>bold</b>"}
+{@const area = width * height}
+{@debug a, b}
+
+---
+
+(document
+  (block_start
+    (keyword)
+    (raw_text))
+  (start_tag
+    (tag_name))
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (block_end
+    (keyword))
+  (special_tag
+    (keyword)
+    (raw_text))
+  (special_tag
+    (keyword)
+    (raw_text))
+  (special_tag
+    (keyword)
+    (raw_text))
+  (special_tag
+    (keyword)
+    (raw_text)))
+
+================================================================================
+Expressions with braces
+================================================================================
+
+<div style={{ color: { a: 1 } }}>{fn({ a: 1 })}</div>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (expression
+        (raw_text))))
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name)))

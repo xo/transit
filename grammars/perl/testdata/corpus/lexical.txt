@@ -1,0 +1,302 @@
+================================================================================
+Comments and POD
+================================================================================
+
+# a comment
+x;
+
+=head1 NAME
+
+Foo - a module
+
+=cut
+
+y;
+
+---
+
+(source_file
+  (comment)
+  (keyword)
+  (pod)
+  (identifier))
+
+================================================================================
+Variables
+================================================================================
+
+$x $Foo::x $::x $#list $$ref @list @$ref $_ @_ $0 $1 $! $@ $/ ${^MATCH} $^W $$
+
+---
+
+(source_file
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable))
+
+================================================================================
+Hashes, subs and typeglobs
+================================================================================
+
+my %h; keys %$ref; &foo; &$code; *STDOUT; %ENV
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (identifier)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable))
+
+================================================================================
+Dereferences and subscripts
+================================================================================
+
+${ $ref } @{ $x->{list} } %{$h} $#{$a} $a[0] $h{key} $r->[0]{k} $code->(1)
+
+---
+
+(source_file
+  (deref
+    (element
+      (variable)))
+  (deref
+    (element
+      (variable)
+      (method
+        (subscript
+          (element
+            (identifier))))))
+  (deref
+    (element
+      (variable)))
+  (deref
+    (element
+      (variable)))
+  (variable)
+  (subscript
+    (element
+      (number)))
+  (variable)
+  (subscript
+    (element
+      (identifier)))
+  (variable)
+  (method
+    (array
+      (element
+        (number))))
+  (subscript
+    (element
+      (identifier)))
+  (variable)
+  (method
+    (list
+      (element
+        (number)))))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 1.5 .5 1e3 1.5E-3 0x1F 0b101 0o17 v5.36.0 1..10
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (version)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+'it\'s' "a\tb" "Hello $name, $h{k}, $a[0], ${x}, @list, $r->{k}" "cost: $" ""
+`ls -l`
+
+---
+
+(source_file
+  (string)
+  (string
+    (string_content)
+    (escape_sequence)
+    (string_content))
+  (string
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation))
+  (string
+    (string_content)
+    (string_content))
+  (string)
+  (command))
+
+================================================================================
+Quotes
+================================================================================
+
+q(a (b) c) qq{x} qw[a b c] qw (d e) q/x/ qq|y| qx!ls! q#z#
+
+---
+
+(source_file
+  (quote)
+  (quote)
+  (quote)
+  (quote)
+  (quote)
+  (quote)
+  (quote)
+  (quote))
+
+================================================================================
+Regular expressions
+================================================================================
+
+split /,/, $s;
+$x =~ m/a+/i; $x =~ m{a}x; $x !~ qr<a>;
+$x =~ s/a/b/g; $x =~ s{a}{b}e; $x =~ s{a} {b}; $x =~ tr/a-z/A-Z/; y/a/b/;
+if (/^\s*$/) { }
+split //, $s;
+
+---
+
+(source_file
+  (identifier)
+  (regex)
+  (variable)
+  (variable)
+  (operator)
+  (match)
+  (variable)
+  (operator)
+  (match)
+  (variable)
+  (operator)
+  (match)
+  (variable)
+  (operator)
+  (substitution)
+  (variable)
+  (operator)
+  (substitution)
+  (variable)
+  (operator)
+  (substitution)
+  (variable)
+  (operator)
+  (substitution)
+  (substitution)
+  (keyword)
+  (list
+    (element
+      (regex)))
+  (block)
+  (identifier)
+  (regex)
+  (variable))
+
+================================================================================
+Division and regular expressions
+================================================================================
+
+$a / $b / 2;
+$c = $a % $b & $d * $e;
+f($x) / 2;
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (number)
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (variable)
+  (call
+    (identifier)
+    (element
+      (variable)))
+  (operator)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+$a <=> $b; $a // $b; $a ** 2; $s .= "x"; $a->b; \@list; !$x; $x ? 1 : 0
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (variable)
+  (variable)
+  (operator)
+  (variable)
+  (variable)
+  (operator)
+  (number)
+  (variable)
+  (operator)
+  (string
+    (string_content))
+  (variable)
+  (method
+    (identifier))
+  (operator)
+  (variable)
+  (operator)
+  (variable)
+  (variable)
+  (operator)
+  (number)
+  (number))

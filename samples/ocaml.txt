@@ -1,0 +1,13 @@
+(* A shape with an area. *)
+type shape =
+  | Circle of float
+  | Square of float
+
+let area = function
+  | Circle r -> Float.pi *. r *. r
+  | Square s -> s *. s
+
+let () =
+  let shapes = [ Circle 1.5; Square 2.0 ] in
+  let total = List.fold_left (fun acc s -> acc +. area s) 0.0 shapes in
+  Printf.printf "total: %.2f, count: %d\n" total (List.length shapes)

@@ -1,0 +1,37 @@
+\usepackage{amsmath} % a comment
+% <- function
+%           ^ module
+%                    ^ comment
+\section{Intro}
+% <- function
+%       ^ punctuation.bracket
+%        ^ markup.heading
+\begin{itemize}
+% <- keyword
+%     ^ punctuation.bracket
+%      ^ label
+See \emph{this} and \textbf{that}, 50\% \\
+%   ^ function
+%         ^ markup.italic
+%                           ^ markup.strong
+%                                    ^ string.escape
+$x^2$ and \(y\)
+% <- punctuation.special
+%^ string.special
+% ^ operator
+%         ^ punctuation.special
+\verb|a%b| \label{sec:one} \url{https://x.org}
+% <- markup.raw
+%                 ^ markup.link.label
+%                                ^ markup.link.url
+\newcommand{\pair}[2]{#1~#2}
+%           ^ function.macro
+%                 ^ punctuation.bracket
+%                     ^ variable.parameter
+%                       ^ punctuation.special
+\begin{verbatim}raw\end{verbatim}
+% <- keyword
+%               ^ markup.raw
+%                  ^ keyword
+\end{itemize}
+% <- keyword

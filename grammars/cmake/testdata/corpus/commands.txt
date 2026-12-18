@@ -1,0 +1,132 @@
+================================================================================
+Commands
+================================================================================
+
+cmake_minimum_required(VERSION 3.20)
+project(demo LANGUAGES C CXX)
+add_executable(app main.c)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument))
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument))
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)))
+
+================================================================================
+Conditions
+================================================================================
+
+if(NOT DEFINED FOO AND (A OR B))
+  message(STATUS "yes")
+elseif(WIN32)
+else()
+endif()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument)
+    (argument_list
+      (unquoted_argument)
+      (unquoted_argument)
+      (unquoted_argument)))
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (quoted_argument
+      (text)))
+  (command
+    name: (identifier)
+    (unquoted_argument))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier)))
+
+================================================================================
+Loops, functions and macros
+================================================================================
+
+foreach(item IN LISTS SOURCES)
+endforeach()
+while(x)
+  break()
+endwhile()
+function(my_func arg1 arg2)
+  return()
+endfunction()
+macro(m)
+endmacro()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier)
+    (unquoted_argument))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (unquoted_argument))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier))
+  (command
+    name: (identifier)
+    (unquoted_argument))
+  (command
+    name: (identifier)))
+
+================================================================================
+Generator expressions
+================================================================================
+
+target_compile_options(app PRIVATE $<$<CONFIG:Debug>:-g;-O0> $<TARGET_FILE:app>)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    name: (identifier)
+    (unquoted_argument)
+    (unquoted_argument)
+    (generator_expression
+      (generator_expression
+        (text)
+        (text))
+      (text)
+      (text))
+    (generator_expression
+      (text)
+      (text))))

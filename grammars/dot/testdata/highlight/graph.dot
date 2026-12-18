@@ -1,0 +1,25 @@
+digraph G {
+// <- keyword
+//      ^ type
+  rankdir=LR;
+  // <- property
+  //     ^ operator
+  //      ^ constant
+  //        ^ punctuation.delimiter
+  subgraph cluster_0 { a -> b:n }
+  // <- keyword
+  //       ^ type
+  //                 ^ punctuation.bracket
+  //                   ^ variable
+  //                     ^ operator
+  //                         ^ punctuation.delimiter
+  //                          ^ variable.member
+  b [label="x\ny", width=1.5];
+  //^ punctuation.bracket
+  //       ^ string
+  //         ^ string.escape
+  //                     ^ number
+  c [label=<<b>bold</b>>];
+  //       ^ punctuation.bracket
+  //        ^ string.special
+}

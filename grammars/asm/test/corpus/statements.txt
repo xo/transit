@@ -1,0 +1,311 @@
+================================================================================
+NASM
+================================================================================
+
+section .data
+msg db "Hello", 0xA
+len equ $ - msg
+section .text
+global _start
+_start:
+    mov rax, 1
+    mov qword [rbp - 8], rax
+    times 510 - ($ - $$) db 0
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)
+      (string))
+    (operand
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)
+      (location_counter)
+      (operator)
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)
+      (memory
+        (identifier)
+        (operator)
+        (number)))
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (number)
+      (operator)
+      (memory
+        (location_counter)
+        (operator)
+        (location_counter))
+      (identifier)
+      (number))))
+
+================================================================================
+MASM
+================================================================================
+
+main PROC
+    mov eax, DWORD PTR [ebp + 4]
+    ret
+main ENDP
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier)
+      (identifier)
+      (memory
+        (identifier)
+        (operator)
+        (number))))
+  (instruction
+    (mnemonic))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))))
+
+================================================================================
+GNU as for x86
+================================================================================
+
+    .globl main
+    .type main, @function
+main:
+    movq $1, %rax
+    leaq msg(%rip), %rsi
+    movl 8(%rbp, %rcx, 4), %eax
+1:  jmp 1b
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (operand
+      (identifier)))
+  (directive
+    (directive_name)
+    (operand
+      (identifier))
+    (operand
+      (identifier)))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (immediate))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)
+      (memory
+        (register)))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (number)
+      (memory
+        (register)
+        (register)
+        (number)))
+    (operand
+      (register)))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (number))))
+
+================================================================================
+ARM and ARM64
+================================================================================
+
+    ldr r0, [r1, #4]!
+    push {r4, lr}
+    add x0, x1, #:lo12:sym
+    b.eq .L1
+.L1: ret
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (memory
+        (identifier)
+        (immediate))
+      (operator)))
+  (instruction
+    (mnemonic)
+    (operand
+      (list
+        (identifier)
+        (identifier))))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (immediate)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (label)
+  (instruction
+    (mnemonic)))
+
+================================================================================
+RISC-V
+================================================================================
+
+loop: addi a0, a0, -1
+    bnez a0, loop
+    sd ra, 8(sp)
+
+---
+
+(source_file
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (operator)
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (number)
+      (memory
+        (identifier)))))
+
+================================================================================
+Labels on one line
+================================================================================
+
+a: b: nop
+
+---
+
+(source_file
+  (label)
+  (label)
+  (instruction
+    (mnemonic)))
+
+================================================================================
+Macros and the preprocessor
+================================================================================
+
+#include <stdio.h>
+#define N 4
+%macro print 1
+    mov rdi, %1
+%endmacro
+.macro inc reg
+    addi \reg, \reg, 1
+.endm
+
+---
+
+(source_file
+  (preproc
+    (preproc_name)
+    (operand
+      (operator)
+      (identifier)
+      (operator)))
+  (preproc
+    (preproc_name)
+    (operand
+      (identifier)
+      (number)))
+  (preproc
+    (preproc_name)
+    (operand
+      (identifier)
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (macro_parameter)))
+  (preproc
+    (preproc_name))
+  (directive
+    (directive_name)
+    (operand
+      (identifier)
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (macro_parameter))
+    (operand
+      (macro_parameter))
+    (operand
+      (number)))
+  (directive
+    (directive_name)))

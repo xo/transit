@@ -1,0 +1,19 @@
+<template>
+  <div class="shape">
+    <input v-model.number="radius" type="number" />
+    <p v-if="area > 10" class="big">area: {{ area.toFixed(2) }}</p>
+    <p v-else>area: {{ area.toFixed(2) }}</p>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+
+// A shape with an area.
+const radius = ref(1.5)
+const area = computed(() => Math.PI * radius.value ** 2)
+</script>
+
+<style scoped>
+.big { color: red; }
+</style>

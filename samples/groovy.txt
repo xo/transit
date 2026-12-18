@@ -1,0 +1,14 @@
+package shapes
+
+// A shape with an area.
+class Circle {
+    double radius = 1.0
+
+    double area() {
+        Math.PI * radius * radius
+    }
+}
+
+def shapes = [new Circle(radius: 1.5), new Circle(radius: 2)]
+def total = shapes.sum { it.area() }
+println "total: ${String.format('%.2f', total)}, count: ${shapes.size()}"

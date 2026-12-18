@@ -1,0 +1,18 @@
+module Main where
+
+import qualified Data.Map as M
+
+-- | A shape with an area.
+data Shape = Circle Double | Square Double
+  deriving (Show, Eq)
+
+area :: Shape -> Double
+area (Circle r) = pi * r * r
+area (Square s) = s * s
+
+main :: IO ()
+main = do
+  let shapes = [Circle 1.5, Square 2]
+      names = M.fromList (zip [1 :: Int ..] shapes)
+  putStrLn ("total: " ++ show (sum (map area shapes)))
+  print (M.size names)

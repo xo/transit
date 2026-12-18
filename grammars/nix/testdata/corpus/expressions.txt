@@ -1,0 +1,187 @@
+================================================================================
+An attribute set
+================================================================================
+
+{ a = 1; b.c = "x"; "d" = 2; ${e} = 3; }
+
+---
+
+(source
+  (object
+    (element
+      (identifier)
+      (number)
+      (identifier)
+      (field
+        (identifier))
+      (string)
+      (string)
+      (number)
+      (interpolation
+        (identifier))
+      (number))))
+
+================================================================================
+A recursive set
+================================================================================
+
+rec { x = 1; y = x + 1; }
+
+---
+
+(source
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (number)
+      (identifier)
+      (identifier)
+      (operator)
+      (number))))
+
+================================================================================
+Let and in
+================================================================================
+
+let
+  a = 1;
+  inherit (pkgs) b c;
+  inherit d;
+in a + b
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (number)
+  (inherit
+    (list
+      (identifier))
+    (identifier)
+    (identifier))
+  (inherit
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Functions
+================================================================================
+
+x: x + 1
+{ a, b ? 2, ... }: a + b
+args@{ a, ... }: a
+{ a }@args: a
+
+---
+
+(source
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (object
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (number))
+    (element))
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (object
+    (element
+      (identifier))
+    (element))
+  (identifier)
+  (object
+    (element
+      (identifier)))
+  (identifier)
+  (identifier))
+
+================================================================================
+Calls
+================================================================================
+
+import ./default.nix { inherit pkgs; }
+builtins.map (x: x * 2) [ 1 2 3 ]
+
+---
+
+(source
+  (identifier)
+  (path)
+  (object
+    (element
+      (inherit
+        (identifier))))
+  (identifier)
+  (field
+    (identifier))
+  (list
+    (identifier)
+    (identifier)
+    (operator)
+    (number))
+  (array
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Selection with a default
+================================================================================
+
+a.b.c or "default"
+
+---
+
+(source
+  (identifier)
+  (field
+    (identifier))
+  (field
+    (identifier))
+  (keyword)
+  (string))
+
+================================================================================
+Conditionals
+================================================================================
+
+if a then b else c
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+With and assert
+================================================================================
+
+with pkgs; assert x != null; [ gcc ]
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (null)
+  (array
+    (identifier)))

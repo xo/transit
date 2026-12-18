@@ -1,0 +1,36 @@
+%%{init: {"theme": "forest"}}%%
+%% <- keyword.directive
+flowchart LR
+%% <- keyword
+%%        ^ constant.builtin
+  A[Start] -->|yes| B:::warm
+  %% <- variable
+  %%^ string
+  %%        ^ operator
+  %%           ^ string
+  %%                ^ variable
+  %%                 ^ punctuation.delimiter
+  %%                    ^ type
+  classDef warm fill:#f96
+  %% <- keyword
+  %%       ^ type
+  %%                ^ punctuation.delimiter
+  %%                 ^ constant
+sequenceDiagram
+%% <- keyword
+  Alice->>Bob: Hi there
+  %%   ^ operator
+  %%         ^ string
+pie title Pets
+  "Dogs" : 386
+  %% <- string
+  %%       ^ number
+gantt
+  Task :t1, 2024-01-01, 3d
+  %%   ^ punctuation.delimiter
+  %%        ^ string.special
+  %%                    ^ number
+stateDiagram-v2
+%% <- keyword
+  [*] --> S1
+  %% <- constant.builtin

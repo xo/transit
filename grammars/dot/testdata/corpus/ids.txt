@@ -1,0 +1,96 @@
+================================================================================
+Numbers
+================================================================================
+
+graph { 1 -2 .5 3. -0.75 }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Strings
+================================================================================
+
+graph { "a \"b\" // c" "line \
+two" + "three" }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (string
+      (escape_sequence)
+      (escape_sequence))
+    (string
+      (escape_sequence))
+    (string)))
+
+================================================================================
+HTML strings
+================================================================================
+
+graph { a [label=<<table><tr><td>x<br/></td></tr></table>>]; b [label=<plain>] }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (identifier)
+    (attribute_list
+      (attribute
+        name: (identifier)
+        value: (html_string
+          (html))))
+    (identifier)
+    (attribute_list
+      (attribute
+        name: (identifier)
+        value: (html_string
+          (html))))))
+
+================================================================================
+Names with letters that are not ASCII
+================================================================================
+
+graph { café -> naïve_1 }
+
+---
+
+(source_file
+  (keyword)
+  (block
+    (identifier)
+    (edgeop)
+    (identifier)))
+
+================================================================================
+Comments
+================================================================================
+
+# 1 "graph.dot"
+/* a
+   b */
+graph { // c
+  a # not at the start of a line
+}
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (keyword)
+  (block
+    (comment)
+    (identifier)
+    (comment)))

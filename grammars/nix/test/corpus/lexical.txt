@@ -1,0 +1,179 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x # after code
+/* a block
+   comment */ y
+/* stars ** inside */
+
+---
+
+(source
+  (comment)
+  (identifier)
+  (comment)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+1 42 1.5 .5 1.5e3
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+"plain" "tab\t \"quote\" \${not} # not a comment" "a $ b" "multi
+line"
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string))
+
+================================================================================
+Interpolation
+================================================================================
+
+"x is ${x} and ${f "y"}"
+
+---
+
+(source
+  (string
+    (interpolation
+      (identifier))
+    (interpolation
+      (identifier)
+      (string))))
+
+================================================================================
+Indented strings
+================================================================================
+
+''
+  line ${name}
+  ''$ and ''' and ''\n and ' alone
+''
+
+---
+
+(source
+  (indented_string
+    (interpolation
+      (identifier))
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Paths
+================================================================================
+
+./a.nix ../b /etc/c ~/d e/f.nix <nixpkgs> <nixpkgs/lib>
+
+---
+
+(source
+  (path)
+  (path)
+  (path)
+  (path)
+  (path)
+  (path)
+  (path))
+
+================================================================================
+URIs
+================================================================================
+
+https://example.com/a.tar.gz?x=1 github:NixOS/nixpkgs
+
+---
+
+(source
+  (uri)
+  (uri))
+
+================================================================================
+Constants
+================================================================================
+
+true false null
+
+---
+
+(source
+  (true)
+  (false)
+  (null))
+
+================================================================================
+Operators
+================================================================================
+
+a + b - c * d / e ++ f // g == h != i < j <= k > l >= m && n || !o -> p
+a ? b
+a |> b
+
+---
+
+(source
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier))

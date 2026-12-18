@@ -1,0 +1,213 @@
+================================================================================
+A module
+================================================================================
+
+module M
+using LinearAlgebra: norm
+import Base.show
+export area, Point
+end
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (field
+    (identifier))
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword))
+
+================================================================================
+Types
+================================================================================
+
+abstract type Shape end
+primitive type Byte 8 end
+mutable struct Point{T<:Real} <: Shape
+    x::T
+end
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword))
+
+================================================================================
+A function
+================================================================================
+
+function area(p::Point; scale=1.0)::Float64
+    return p.x * scale
+end
+
+---
+
+(source
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (number)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (field
+    (identifier))
+  (operator)
+  (identifier)
+  (keyword))
+
+================================================================================
+A short function and a lambda
+================================================================================
+
+f(x) = x^2
+g = (x, y) -> x + y
+
+---
+
+(source
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Broadcasting
+================================================================================
+
+v .+= f.(x) .* 2
+
+---
+
+(source
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (number))
+
+================================================================================
+Macros
+================================================================================
+
+@time @inbounds for i in eachindex(v)
+    v[i] += 1
+end
+@. y = x + 1
+
+---
+
+(source
+  (macro)
+  (macro)
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (operator)
+  (number)
+  (keyword)
+  (macro)
+  (identifier)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Control flow
+================================================================================
+
+if x > 0 && y isa Int
+    1
+elseif x < 0
+    2
+else
+    try error("e") catch err finally end
+end
+while true break end
+
+---
+
+(source
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (number)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (true)
+  (keyword)
+  (keyword))

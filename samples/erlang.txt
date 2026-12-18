@@ -1,0 +1,14 @@
+-module(shapes).
+-export([area/1, main/0]).
+
+%% A shape with an area.
+-record(circle, {radius = 1.0 :: float()}).
+
+-spec area(#circle{}) -> float().
+area(#circle{radius = R}) ->
+    math:pi() * R * R.
+
+main() ->
+    Shapes = [#circle{radius = 1.5}, #circle{radius = 2.0}],
+    Total = lists:sum([area(S) || S <- Shapes]),
+    io:format("total: ~.2f, count: ~p~n", [Total, length(Shapes)]).

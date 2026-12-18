@@ -1,0 +1,30 @@
+{
+  "grammars": [
+    {
+      "name": "asm",
+      "camelcase": "Asm",
+      "scope": "source.assembly",
+      "path": ".",
+      "file-types": [
+        "asm",
+        "a51",
+        "i",
+        "inc",
+        "nas",
+        "nasm",
+        "s",
+        "ms"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(asm|assembly|nasm|s|gas)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of assembly language",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

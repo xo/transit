@@ -1,0 +1,124 @@
+================================================================================
+Environments
+================================================================================
+
+\begin{itemize}
+  \item One
+\end{itemize}
+\begin {tabular}{ll} a & b \end{tabular}
+
+---
+
+(document
+  (begin
+    name: (environment_name))
+  (command
+    name: (command_name))
+  (text)
+  (end
+    name: (environment_name))
+  (begin
+    name: (environment_name)
+    (curly_group
+      (text)))
+  (text)
+  (special_character)
+  (text)
+  (end
+    name: (environment_name)))
+
+================================================================================
+An environment that does not close
+================================================================================
+
+\begin{figure*}[htbp]
+\end{table}
+
+---
+
+(document
+  (begin
+    name: (environment_name)
+    (bracket_group
+      (text)))
+  (end
+    name: (environment_name)))
+
+================================================================================
+Verbatim environments
+================================================================================
+
+\begin{verbatim}
+\section{not} % not a comment
+\end{itemize}
+\end{verbatim}
+\begin{lstlisting}[language=C]
+x = $y;
+\end{lstlisting}
+\begin{Verbatim}\end{Verbatim}
+
+---
+
+(document
+  (verbatim_environment
+    (begin)
+    (verbatim)
+    (end))
+  (lstlisting_environment
+    (begin
+      (bracket_group
+        (text)))
+    (verbatim)
+    (end))
+  (fancy_verbatim_environment
+    (begin)
+    (end)))
+
+================================================================================
+A minted environment
+================================================================================
+
+\begin{minted}{python}
+print("hi")
+\end{minted}
+
+---
+
+(document
+  (minted_environment
+    (begin
+      (curly_group
+        (text)))
+    (verbatim)
+    (end)))
+
+================================================================================
+A comment environment
+================================================================================
+
+\begin{comment}
+hidden \foo
+\end{comment}
+
+---
+
+(document
+  (comment_environment
+    (begin)
+    (comment)
+    (end)))
+
+================================================================================
+Inline verbatim
+================================================================================
+
+\verb|\foo%| \verb*+x+ \lstinline!a b! \verbatim
+
+---
+
+(document
+  (inline_verbatim)
+  (inline_verbatim)
+  (inline_verbatim)
+  (command
+    name: (command_name)))

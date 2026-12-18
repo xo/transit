@@ -1,0 +1,279 @@
+================================================================================
+Modules
+================================================================================
+
+#!/usr/bin/perl
+use strict;
+use warnings;
+use POSIX qw(floor ceil);
+package Foo::Bar;
+require Exporter;
+
+---
+
+(source_file
+  (comment)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (quote)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+Subs
+================================================================================
+
+sub greet {
+    my ($self, %args) = @_;
+    return "Hello, $args{name}";
+}
+sub max($$) { return $_[0] > $_[1] ? $_[0] : $_[1] }
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (variable))
+        (element
+          (variable)))
+      (operator)
+      (variable)
+      (keyword)
+      (string
+        (string_content)
+        (interpolation))))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (variable)))
+  (block
+    (element
+      (keyword)
+      (variable)
+      (subscript
+        (element
+          (number)))
+      (operator)
+      (variable)
+      (subscript
+        (element
+          (number)))
+      (operator)
+      (variable)
+      (subscript
+        (element
+          (number)))
+      (variable)
+      (subscript
+        (element
+          (number))))))
+
+================================================================================
+Hashes and lists
+================================================================================
+
+my %h = (name => 'x', count => 2);
+my @a = (1, 2, 3);
+my $r = { a => [1, 2], b => { c => 3 } };
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (string))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (variable)
+  (operator)
+  (list
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number)))
+  (keyword)
+  (variable)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (number))
+        (element
+          (number))))
+    (element
+      (identifier)
+      (operator)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number))))))
+
+================================================================================
+Method calls
+================================================================================
+
+my $obj = Foo::Bar->new(a => 1);
+$obj->run;
+$obj->{list}->[0];
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (operator)
+  (identifier)
+  (method
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (operator)
+        (number))))
+  (variable)
+  (method
+    (identifier))
+  (variable)
+  (method
+    (subscript
+      (element
+        (identifier))))
+  (method
+    (array
+      (element
+        (number)))))
+
+================================================================================
+Control flow
+================================================================================
+
+foreach my $item (@list) {
+    next unless defined $item;
+    last if $item eq 'end';
+}
+while (my $line = <STDIN>) { chomp $line; }
+print "yes" if $a == 1 and not $b;
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (variable)
+  (list
+    (element
+      (variable)))
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (variable)
+      (keyword)
+      (keyword)
+      (variable)
+      (keyword)
+      (string)))
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (variable)
+      (operator)
+      (readline)))
+  (block
+    (element
+      (identifier)
+      (variable)))
+  (identifier)
+  (string
+    (string_content))
+  (keyword)
+  (variable)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (variable))
+
+================================================================================
+Heredocs
+================================================================================
+
+print <<EOF;
+Hello $name
+EOF
+my $sql = <<'SQL';
+SELECT 1;
+SQL
+print <<~"END";
+    indented
+    END
+
+---
+
+(source_file
+  (identifier)
+  (heredoc
+    (heredoc_start)
+    (heredoc_rest)
+    (heredoc_body)
+    (heredoc_end))
+  (keyword)
+  (variable)
+  (operator)
+  (heredoc
+    (heredoc_start)
+    (heredoc_rest)
+    (heredoc_body)
+    (heredoc_end))
+  (identifier)
+  (heredoc
+    (heredoc_start)
+    (heredoc_rest)
+    (heredoc_body)
+    (heredoc_end)))
+
+================================================================================
+Data section
+================================================================================
+
+print "x";
+__END__
+some data
+# not a comment
+
+---
+
+(source_file
+  (identifier)
+  (string
+    (string_content))
+  (data_section))

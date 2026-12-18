@@ -1,0 +1,137 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+x /* a block
+comment */ y
+/* a /* nested /* twice */ */ comment */ z
+/// a documentation comment
+/** an old documentation comment */
+
+---
+
+(program
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (documentation_comment)
+  (documentation_comment))
+
+================================================================================
+Strings
+================================================================================
+
+'a\tb\'c // not a comment'
+"Hello, $name! ${a + b} costs \$5 and \u{1F600}"
+'''multi
+'line' $x'''
+"""multi ${x}
+"line" """
+"cost: $ 5"
+''
+
+---
+
+(program
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (interpolation
+      (identifier))
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (interpolation
+      (identifier)))
+  (string
+    (interpolation
+      (element
+        (identifier))))
+  (string)
+  (string))
+
+================================================================================
+Raw strings
+================================================================================
+
+r'\d+$x' r"\w" r'''multi
+line''' r"""a "b" c"""
+
+---
+
+(program
+  (raw_string)
+  (raw_string)
+  (raw_string)
+  (raw_string))
+
+================================================================================
+Numbers and symbols
+================================================================================
+
+42 1_000 0xFF 3.14 1e10 1.5e-3 .5
+#name #a.b
+
+---
+
+(program
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (symbol)
+  (symbol))
+
+================================================================================
+Literals and operators
+================================================================================
+
+true false null this super
+a ?? b ??= c ~/ d ... e ...? f => g
+a?.b..c?..d
+x is! T
+
+---
+
+(program
+  (boolean)
+  (boolean)
+  (null)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier))

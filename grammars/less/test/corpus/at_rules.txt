@@ -1,0 +1,82 @@
+================================================================================
+@import with options
+================================================================================
+
+@import (reference, optional) "foo.less";
+@import "a" screen;
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (parenthesized_value
+      (plain_value)
+      (plain_value))
+    (string_value))
+  (at_rule
+    (at_keyword)
+    (string_value)
+    (plain_value)))
+
+================================================================================
+At-rules of CSS
+================================================================================
+
+@media screen and (min-width: @tablet) { a { color: red; } }
+@plugin "my-plugin";
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (plain_value)
+      (variable))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))))
+  (at_rule
+    (at_keyword)
+    (string_value)))
+
+================================================================================
+each with a block
+================================================================================
+
+@selectors: blue, green;
+each(@selectors, {
+  .sel-@{value} { a: b; }
+});
+
+---
+
+(stylesheet
+  (declaration
+    (variable)
+    (plain_value)
+    (plain_value))
+  (call_statement
+    (call_expression
+      (function_name)
+      (arguments
+        (variable)
+        (block
+          (rule_set
+            (selectors
+              (class_selector
+                (class_name))
+              (interpolation
+                (variable)))
+            (block
+              (declaration
+                (property_name)
+                (plain_value)))))))))

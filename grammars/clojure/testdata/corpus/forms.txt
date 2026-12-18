@@ -1,0 +1,236 @@
+================================================================================
+Collections
+================================================================================
+
+(1 2) [1 2] {:a 1, :b 2} #{1 2}
+
+---
+
+(source
+  (list
+    (number)
+    (number))
+  (vector
+    (number)
+    (number))
+  (map
+    (keyword)
+    (number)
+    (keyword)
+    (number))
+  (set
+    (number)
+    (number)))
+
+================================================================================
+A namespace
+================================================================================
+
+(ns my.app
+  (:require [clojure.string :as str])
+  (:import (java.util Date)))
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (keyword)
+      (vector
+        (symbol)
+        (keyword)
+        (symbol)))
+    (list
+      (keyword)
+      (list
+        (symbol)
+        (symbol)))))
+
+================================================================================
+A function
+================================================================================
+
+(defn ^:private greet
+  "Says hello."
+  [name & {:keys [x] :or {x 1}}]
+  (println (str "Hello, " name)))
+
+---
+
+(source
+  (list
+    (special_form)
+    (metadata
+      (keyword))
+    (symbol)
+    (string)
+    (vector
+      (symbol)
+      (symbol)
+      (map
+        (keyword)
+        (vector
+          (symbol))
+        (keyword)
+        (map
+          (symbol)
+          (number))))
+    (list
+      (symbol)
+      (list
+        (symbol)
+        (string)
+        (symbol)))))
+
+================================================================================
+Reader macros
+================================================================================
+
+'a `(b ~c ~@d) @e #'f ^:m g ^{:doc "x"} h #^String i
+
+---
+
+(source
+  (quote
+    (symbol))
+  (syntax_quote
+    (list
+      (symbol)
+      (unquote
+        (symbol))
+      (unquote_splicing
+        (symbol))))
+  (deref
+    (symbol))
+  (var_quote
+    (symbol))
+  (metadata
+    (keyword))
+  (symbol)
+  (metadata
+    (map
+      (keyword)
+      (string)))
+  (symbol)
+  (metadata
+    (symbol))
+  (symbol))
+
+================================================================================
+A function literal
+================================================================================
+
+#(+ % %2 %&)
+
+---
+
+(source
+  (anonymous_function
+    (symbol)
+    (symbol)
+    (symbol)
+    (symbol)))
+
+================================================================================
+Discard
+================================================================================
+
+#_(ignored) a #_ #_ b c d
+
+---
+
+(source
+  (discard
+    (list
+      (symbol)))
+  (symbol)
+  (discard
+    (discard
+      (symbol)))
+  (symbol)
+  (symbol))
+
+================================================================================
+Reader conditionals
+================================================================================
+
+#?(:clj 1 :cljs 2) [#?@(:clj [1 2])]
+
+---
+
+(source
+  (reader_conditional
+    (keyword)
+    (number)
+    (keyword)
+    (number))
+  (vector
+    (reader_conditional
+      (keyword)
+      (vector
+        (number)
+        (number)))))
+
+================================================================================
+Tagged literals and namespaced maps
+================================================================================
+
+#inst "2024-01-01" #uuid "00000000-0000-0000-0000-000000000000" #:user{:a 1} #::{:b 2}
+
+---
+
+(source
+  (tagged_literal
+    (tag)
+    (string))
+  (tagged_literal
+    (tag)
+    (string))
+  (map
+    (keyword)
+    (number))
+  (map
+    (keyword)
+    (number)))
+
+================================================================================
+Special forms
+================================================================================
+
+(let [x 1] (if x (do x) (recur)))
+(try (throw (ex-info "e" {})) (catch Exception e e) (finally nil))
+
+---
+
+(source
+  (list
+    (special_form)
+    (vector
+      (symbol)
+      (number))
+    (list
+      (special_form)
+      (symbol)
+      (list
+        (special_form)
+        (symbol))
+      (list
+        (special_form))))
+  (list
+    (special_form)
+    (list
+      (special_form)
+      (list
+        (symbol)
+        (string)
+        (map)))
+    (list
+      (special_form)
+      (symbol)
+      (symbol)
+      (symbol))
+    (list
+      (special_form)
+      (nil))))

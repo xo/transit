@@ -1,0 +1,139 @@
+================================================================================
+Comments
+================================================================================
+
+(* a comment *)
+x (* a comment (* nested (* twice *) *) with a*(b) *) y
+(** a comment of the documentation **)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb \"c\" (* not a comment *)" "\065\x41\o101\u{1F600}"
+{|raw "text"|} {id|a|b|id} {sql|SELECT 1|sql}
+'a' '\n' '\'' 'a x' 'b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (quoted_string)
+  (quoted_string)
+  (quoted_string)
+  (char)
+  (char)
+  (char)
+  (type_variable)
+  (identifier)
+  (type_variable))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 2e10 3. 0xFF 0o17 0b1010 10l 10L 10n 0x1p-3 true false
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (boolean)
+  (boolean))
+
+================================================================================
+Names, labels and operators
+================================================================================
+
+List.map Map.Make List.(x) `Red ~f ?x ~x:1 a |> b @@ c := !d <> e
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (constructor))
+  (qualified
+    (module))
+  (list
+    (element
+      (identifier)))
+  (tag)
+  (label)
+  (label)
+  (label)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Attributes and extensions
+================================================================================
+
+let%lwt x = [%ext 1] [@inline] [@@deriving show, eq]
+[%%version 1]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (extension
+    name: (attribute_name)
+    (element
+      (number)))
+  (attribute
+    name: (attribute_name))
+  (attribute
+    name: (attribute_name)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (extension
+    name: (attribute_name)
+    (element
+      (number))))

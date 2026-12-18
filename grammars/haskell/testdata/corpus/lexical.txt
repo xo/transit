@@ -1,0 +1,106 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+x --> y -- another comment
+{- a block {- nested {- twice -} -} comment -}
+{-# INLINE f #-}
+{-| a comment of Haddock -}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (identifier)
+  (comment)
+  (comment)
+  (pragma)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb \"c\" -- not a comment" "\x41\SOH\^A\&"
+'a' '\n' '\'' x' f'' 'Just ''Maybe
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (char)
+  (char)
+  (char)
+  (identifier)
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 2e10 3.0e-2 0xFF 0o17 0b1010
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Names and operators
+================================================================================
+
+Data.Map.lookup M.Map M.! x `div` y `M.member` z
+a <$> b >>= c . d :: e -> f => g
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (constructor))
+  (qualified
+    (module)
+    (operator))
+  (identifier)
+  (infix)
+  (identifier)
+  (infix)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

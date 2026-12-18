@@ -1,0 +1,310 @@
+================================================================================
+Preprocessor directives
+================================================================================
+
+#import <Foundation/Foundation.h>
+#include "point.h"
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#if TARGET_OS_IPHONE
+#endif
+@import UIKit;
+
+---
+
+(translation_unit
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_directive)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))
+      (list
+        (element
+          (identifier)))))
+  (preproc_directive)
+  (identifier)
+  (preproc_directive)
+  (keyword)
+  (identifier))
+
+================================================================================
+An interface
+================================================================================
+
+@class Shape;
+
+@interface Point : NSObject <NSCopying>
+@property (nonatomic, assign) double x;
+@property (nonatomic, copy, nullable) NSString *name;
+- (instancetype)initWithX:(double)x y:(double)y;
++ (Point *)origin;
+@end
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (primitive_type)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (list
+    (element
+      (primitive_type)))
+  (identifier)
+  (identifier)
+  (list
+    (element
+      (primitive_type)))
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)))
+  (identifier)
+  (keyword))
+
+================================================================================
+An implementation
+================================================================================
+
+@implementation Point
+@synthesize name = _name;
+
+- (instancetype)initWithX:(double)x y:(double)y {
+    self = [super init];
+    if (self != nil) {
+        _x = x;
+        [self setName:@"p" withY:y];
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"n" object:nil];
+    }
+    return self;
+}
+@end
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (list
+    (element
+      (primitive_type)))
+  (identifier)
+  (identifier)
+  (list
+    (element
+      (primitive_type)))
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (identifier)
+          (identifier)))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (block
+        (element
+          (identifier)
+          (operator)
+          (identifier)
+          (array
+            (element
+              (identifier)
+              (identifier)
+              (string)
+              (identifier)
+              (identifier)))
+          (array
+            (element
+              (array
+                (element
+                  (identifier)
+                  (identifier)))
+              (identifier)
+              (string)
+              (identifier)
+              (identifier)))))
+      (keyword)
+      (identifier)))
+  (keyword))
+
+================================================================================
+Blocks, selectors and exceptions
+================================================================================
+
+void (^block)(int) = ^(int n) { NSLog(@"%d", n); };
+SEL s = @selector(initWithX:y:);
+for (id item in items) { if (item == nil) break; }
+@try { @throw e; } @catch (NSException *e) { } @finally { }
+@autoreleasepool { run(); }
+
+---
+
+(translation_unit
+  (primitive_type)
+  (list
+    (element
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (primitive_type)))
+  (operator)
+  (operator)
+  (list
+    (element
+      (primitive_type)
+      (identifier)))
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (string))
+        (element
+          (identifier)))))
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (keyword)))
+  (keyword)
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (block)
+  (keyword)
+  (block)
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier)))))
+
+================================================================================
+A struct and an enum of C
+================================================================================
+
+typedef struct { int x, y; } Pair;
+enum Color { Red, Green = 2 };
+static const unsigned long kMax = 10UL;
+
+---
+
+(translation_unit
+  (keyword)
+  (keyword)
+  (block
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (keyword)
+  (primitive_type)
+  (primitive_type)
+  (identifier)
+  (operator)
+  (number))

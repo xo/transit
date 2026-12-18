@@ -1,0 +1,125 @@
+================================================================================
+A type and a function
+================================================================================
+
+type 'a tree = Leaf | Node of 'a tree * 'a
+
+let rec size = function
+  | Leaf -> 0
+  | Node (l, _, r) -> size l + 1 + size r;;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (type_variable)
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (keyword)
+  (type_variable)
+  (identifier)
+  (operator)
+  (type_variable)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (constructor)
+  (operator)
+  (number)
+  (operator)
+  (constructor)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier))
+
+================================================================================
+A module and a signature
+================================================================================
+
+module type S = sig
+  val f : int -> int
+end
+
+module M : S = struct
+  let f x = x * 2
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword))
+
+================================================================================
+A record and an array
+================================================================================
+
+let p = { x = 1.; y = 2. } in [| p.x; p.y |]
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (array
+    (element
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator))))

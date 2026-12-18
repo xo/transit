@@ -1,0 +1,113 @@
+================================================================================
+Groups
+================================================================================
+
+(a)(?:b)(?=c)(?!d)(?<=e)(?<!f)(?>g)(?|h)
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character))
+  (group
+    (pattern_character)))
+
+================================================================================
+Named groups
+================================================================================
+
+(?<year>\d{4})(?P<month>\d\d)(?'day'\d+)
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (group
+    (group_name)
+    (character_class_escape)
+    (quantifier))
+  (group
+    (group_name)
+    (character_class_escape)
+    (character_class_escape))
+  (group
+    (group_name)
+    (character_class_escape)
+    (quantifier)))
+
+================================================================================
+Nested groups
+================================================================================
+
+((a|b)+(?:c(d))*)
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (group
+    (group
+      (pattern_character)
+      (alternation)
+      (pattern_character))
+    (quantifier)
+    (group
+      (pattern_character)
+      (group
+        (pattern_character)))
+    (quantifier)))
+
+================================================================================
+Backreferences
+================================================================================
+
+\1\12\k<year>\k'day'\k{n}\g1\g-1\g{2}(?P=month)
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (backreference)
+  (backreference)
+  (backreference
+    (group_name))
+  (backreference
+    (group_name))
+  (backreference
+    (group_name))
+  (backreference)
+  (backreference)
+  (backreference)
+  (backreference
+    (group_name)))
+
+================================================================================
+Flags and comments
+================================================================================
+
+(?i)(?im-sx)(?-i)(?s:a.b)(?# a comment)
+
+--------------------------------------------------------------------------------
+
+(pattern
+  (flags_group
+    (flags))
+  (flags_group
+    (flags))
+  (flags_group
+    (flags))
+  (flags_group
+    (flags)
+    (pattern_character)
+    (any_character)
+    (pattern_character))
+  (comment))

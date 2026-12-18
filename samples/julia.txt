@@ -1,0 +1,16 @@
+# A shape with an area.
+abstract type Shape end
+
+struct Circle <: Shape
+    radius::Float64
+end
+
+area(c::Circle) = π * c.radius^2
+
+function main()
+    shapes = [Circle(1.5), Circle(2.0)]
+    total = sum(area, shapes)
+    println("total: $(round(total, digits=2)), count: $(length(shapes))")
+end
+
+main()

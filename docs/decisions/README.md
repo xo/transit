@@ -177,3 +177,4 @@ An open question is not a decision. It goes at the end of
 | [D156](D156-inject-ports-two-features-of-the-highlighter.md) | inject ports two features of the highlighter | Decided, amends D72 |
 | [D157](D157-the-small-grammars-of-tier-1.md) | The small grammars of tier 1 | Decided, amends D145 and D149 |
 | [D158](D158-the-small-grammars-of-tier-2.md) | The small grammars of tier 2 | Decided |
+| [D159](D159-the-small-grammars-of-tier-3.md) | The small grammars of tier 3 | Decided |

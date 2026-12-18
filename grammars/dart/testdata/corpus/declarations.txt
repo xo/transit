@@ -1,0 +1,319 @@
+================================================================================
+A library and imports
+================================================================================
+
+library my_lib;
+
+import 'dart:math';
+import 'package:flutter/material.dart' as m show Widget hide State;
+part 'src/a.dart';
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (identifier)
+  (string)
+  (identifier)
+  (string)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (string))
+
+================================================================================
+A class
+================================================================================
+
+@immutable
+class Point extends Shape with Mixin implements Comparable<Point> {
+  final double x, y;
+  const Point(this.x, this.y);
+  factory Point.origin() => const Point(0, 0);
+  double get length => sqrt(x * x + y * y);
+  @override
+  String toString() => 'Point($x, $y)';
+}
+
+---
+
+(program
+  (annotation)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (keyword)
+          (member
+            (identifier)))
+        (element
+          (keyword)
+          (member
+            (identifier))))
+      (identifier)
+      (identifier)
+      (member
+        (call
+          (identifier)))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (number))
+        (element
+          (number)))
+      (identifier)
+      (identifier)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (operator)
+          (identifier)
+          (operator)
+          (identifier)
+          (operator)
+          (identifier)))
+      (annotation)
+      (identifier)
+      (call
+        (identifier))
+      (string
+        (interpolation
+          (identifier))
+        (interpolation
+          (identifier))))))
+
+================================================================================
+A function with generics
+================================================================================
+
+Future<List<int>> load(String path, {required int limit, bool? strict}) async {
+  final items = <int>[for (var i = 0; i < limit; i++) i];
+  final map = <String, int>{'a': 1, "b": 2};
+  return items..sort();
+}
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (block
+        (element
+          (identifier)
+          (identifier)
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (identifier)))))
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)
+      (operator)
+      (array
+        (element
+          (keyword)
+          (list
+            (element
+              (keyword)
+              (identifier)
+              (operator)
+              (number)
+              (identifier)
+              (operator)
+              (identifier)
+              (identifier)
+              (operator)))
+          (identifier)))
+      (keyword)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (block
+        (element
+          (string)
+          (number))
+        (element
+          (string)
+          (number)))
+      (keyword)
+      (identifier)
+      (member
+        (call
+          (identifier))))))
+
+================================================================================
+Statements
+================================================================================
+
+void main() {
+  switch (x) {
+    case 1:
+      break;
+    default:
+      return;
+  }
+  try {
+    await f();
+  } on FormatException catch (e, s) {
+    rethrow;
+  } finally {
+    print('done');
+  }
+  while (true) { continue; }
+  assert(x != null, 'x is null');
+}
+
+---
+
+(program
+  (keyword)
+  (call
+    (identifier))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (number)
+          (keyword)
+          (keyword)
+          (keyword)))
+      (keyword)
+      (block
+        (element
+          (identifier)
+          (call
+            (identifier))))
+      (identifier)
+      (identifier)
+      (keyword)
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (block
+        (element
+          (keyword)))
+      (keyword)
+      (block
+        (element
+          (call
+            (identifier)
+            (element
+              (string)))))
+      (keyword)
+      (list
+        (element
+          (boolean)))
+      (block
+        (element
+          (keyword)))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (null))
+        (element
+          (string))))))
+
+================================================================================
+Classes of Dart 3
+================================================================================
+
+sealed class Shape {}
+base mixin M on Shape {}
+extension StringX on String { int get size => length; }
+enum Color { red, green, blue }
+typedef IntList = List<int>;
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (identifier)
+  (block)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (block)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator))

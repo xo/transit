@@ -506,7 +506,8 @@ fixture, in a module with another name, such as `grammars/shell` next to
 a language (D146). The `parser.go` of a small grammar is at most 1 MB
 (D147). On 2026-12-18, xo wrote the package `fence` and the 15 small
 grammars of tier 1, and the command `transit` took them (D157). On the same
-day, xo wrote the 21 small grammars of tier 2 (D158). Tier 3 is not done.
+day, xo wrote the 21 small grammars of tier 2 (D158) and the 28 small
+grammars of tier 3 (D159). Tier 4 is not done.
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -576,26 +577,26 @@ Tier 3. These languages are less common:
 
 | Order | Language | Fence words | transit today |
 | --- | --- | --- | --- |
-| 36 | Dart | `dart` | none |
-| 37 | R | `r` | none |
-| 38 | Scala | `scala` | none |
-| 39 | CMake | `cmake` | none |
-| 40 | Mermaid | `mermaid` | none |
-| 41 | TeX | `latex`, `tex` | none |
-| 42 | Perl | `perl`, `pl` | none |
-| 43 | Elixir | `elixir`, `ex` | none |
-| 44 | Groovy and Gradle | `groovy`, `gradle` | none |
-| 45 | HTTP | `http` | none |
-| 46 | Regular Expression | `regex` | none |
-| 47 | CSV | `csv`, `tsv` | none |
-| 48 | SCSS, Less | `scss`, `less` | none |
-| 49 | Vue, Svelte | `vue`, `svelte` | none |
-| 50 | Solidity | `solidity`, `sol` | none |
-| 51 | Haskell | `haskell`, `hs` | none |
-| 52 | Graphviz (DOT) | `dot`, `gv` | none |
-| 53 | Objective-C | `objc` | none |
-| 54 | Zig, Nix, OCaml, Erlang, F#, Clojure, Julia | the names | none |
-| 55 | Assembly | `asm`, `nasm` | none |
+| 36 | Dart | `dart` | xo `dart`, 44 KB |
+| 37 | R | `r` | xo `r`, 24 KB |
+| 38 | Scala | `scala` | xo `scala`, 38 KB |
+| 39 | CMake | `cmake` | xo `cmake`, 21 KB |
+| 40 | Mermaid | `mermaid` | xo `mermaid`, 36 KB |
+| 41 | TeX | `latex`, `tex` | xo `tex`, 49 KB |
+| 42 | Perl | `perl`, `pl` | xo `perl`, 154 KB |
+| 43 | Elixir | `elixir`, `ex` | xo `elixir`, 40 KB |
+| 44 | Groovy and Gradle | `groovy`, `gradle` | xo `groovy`, 43 KB |
+| 45 | HTTP | `http` | xo `http`, 25 KB |
+| 46 | Regular Expression | `regex` | xo `regex`, 19 KB |
+| 47 | CSV | `csv`, `tsv` | xo `csv`, 8 KB |
+| 48 | SCSS, Less | `scss`, `less` | xo `scss`, 31 KB, and `less`, 41 KB |
+| 49 | Vue, Svelte | `vue`, `svelte` | xo `vue`, 23 KB, and `svelte`, 27 KB |
+| 50 | Solidity | `solidity`, `sol` | xo `solidity`, 38 KB |
+| 51 | Haskell | `haskell`, `hs` | xo `haskell`, 26 KB |
+| 52 | Graphviz (DOT) | `dot`, `gv` | xo `dot`, 15 KB |
+| 53 | Objective-C | `objc` | xo `objc`, 43 KB |
+| 54 | Zig, Nix, OCaml, Erlang, F#, Clojure, Julia | the names | xo `zig`, `nix`, `ocaml`, `erlang`, `fsharp`, `clojure` and `julia`, 22 to 53 KB |
+| 55 | Assembly | `asm`, `nasm` | xo `asm`, 16 KB |
 
 Tier 4 holds the other languages of `languages.yml` that have a
 `tm_scope`. Add one when a consumer asks for it.
@@ -750,6 +751,83 @@ D147 asks for this list, as for tier 1.
   beyond `key: value`, and the body of a `group` field.
 - `graphqllite`: the structure of each definition, `implements A, B` with
   commas, and an anonymous query right after a definition with no block.
+
+### The forms that the small grammars of tier 3 leave out
+
+D147 asks for this list, as for tier 1 and tier 2.
+
+- `scss`: nested properties such as `font: { family: x }`, interpolation
+  inside a string, module variables such as `config.$x`, a property name
+  with an interpolation in it, and the indented syntax of Sass. `@else if`
+  reads as `@else` and the word `if`.
+- `less`: interpolation inside a string and in a selector such as
+  `.a-@{x}-b`, `%()` and JavaScript in backquotes, an at-rule whose prelude
+  starts with a colon, a mixin call with no semicolon, and `@detached();`,
+  which reads as an at-rule.
+- `vue`: `lang` on `<template>`, custom blocks such as `<i18n>`, an
+  interpolation that holds `}}`, and TypeScript in the expressions of a
+  template, which always go to `javascriptlite`.
+- `svelte`: braces nested more than two deep or inside a string, and
+  TypeScript in the expressions of the markup. `{#if}` is not matched with
+  `{/if}`.
+- `scala`: comments nested more than three deep, XML literals, the quotes
+  and splices of Scala 3, and the type of a generic call such as
+  `f[T](x)`. The soft keywords, such as `open`, are keywords in every place.
+- `groovy`: a slashy string over several lines, substitution in a slashy
+  string, `non-sealed`, `!in` and `!instanceof`, and a command call whose
+  argument is not a string, a number, a closure or `name:`.
+- `dart`: generic angle brackets, which are operators, nested doc
+  comments, and the built-in identifiers such as `get` and `on`, which are
+  keywords in every place.
+- `objc`: a directive is not read to the end of its line, the `#` and `##`
+  of a macro, Objective-C++, and the `^` of a block, which is an operator.
+- `haskell`: the layout rule, Template Haskell splices, quasi-quotes,
+  string gaps, MagicHash, and a comment opener next to a brace, such as
+  `{{-`.
+- `ocaml`: the ids of `{id|...|id}` are not compared, `{%ext|...|}`, a
+  string inside a comment, and the form `let%ext`.
+- `elixir`: `x::binary`, quoted keys such as `"a": 1`, operator atoms such
+  as `:+`, interpolation inside a sigil, and delimiters nested more than one
+  deep.
+- `erlang`: the triple-quoted strings and the sigils of OTP 27.
+- `clojure`: the form of each special form, and the forms inside `#_`,
+  which keep their colors.
+- `julia`: the blocks and their `end`, an operator next to another, such as
+  `x=-1`, interpolation in a prefixed string such as `r"..."`, and `$` in a
+  command string.
+- `r`: the end of an expression, `[[`, raw strings with three or more
+  dashes, and formulas.
+- `nix`: a path with `${...}` in it, and a string key such as `"d" = 1`.
+- `zig`: the parameters of a capture `|x, y|`, the placeholders of a format
+  string, and `x:u32` with no space, which reads as a label.
+- `solidity`: Yul beyond `let`, `:=` and `leave`, the tags of NatSpec, the
+  escapes of hex and Unicode strings, and `type X is ...`.
+- `asm`: the instruction set of each machine, MASM `@@` labels, `1b` and
+  `1f`, and `!` comments.
+- `perl`: the rest of the line after the start of a heredoc, which is one
+  token, heredocs with a delimiter that the grammar does not know,
+  interpolation in `qq`, a heredoc and a regex, `?pat?`, formats, `try`,
+  `class` and the file tests such as `-e`. `CONST / 2` reads a regex.
+- `tex`: the matching of `\begin` and `\end`, math environments such as
+  `equation`, the optional argument of a command in math, catcodes, the
+  parameters of `\def`, and the language of `lstlisting`.
+- `mermaid`: the syntax of each kind of diagram, front matter, and the
+  indentation of a mindmap and a timeline.
+- `dot`: the structure of statements, a string joined with `+`, and HTML
+  strings nested more than six deep.
+- `csv`: a TSV row that holds a comma, a trailing empty field, and the
+  header row, which is not marked. A first value that starts with `#` reads
+  as a comment.
+- `cmake`: the matching of `if` and `endif`, an unquoted argument such as
+  `a${b}c` as one node, and brackets with four or more `=`.
+- `http`: a line of a body that starts with `HTTP/` or with a method,
+  comments inside a body, file references such as `< ./file`, multipart
+  parts and HTTP/2 pseudo-headers.
+- `regex`: alternation as a node, `\Q...\E`, the comments of `(?x)`,
+  recursion such as `(?1)`, nested sets, and `]` as the first character of
+  a set.
+- `fsharp`: nested `(* *)` comments, `$$"""` strings, the float `1.`,
+  indentation, and the structure of each declaration.
 
 ### A capture that starts with `_` in a highlight test
 

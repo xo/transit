@@ -1,0 +1,16 @@
+#!/usr/bin/perl
+use strict;
+use warnings;
+
+# Measure the shapes in a file.
+my %area = (circle => 0, square => 0);
+my $pi = 3.14159;
+
+while (my $line = <STDIN>) {
+    chomp $line;
+    next if $line =~ /^\s*#/;
+    my ($kind, $size) = split /,/, $line;
+    $area{$kind} += $kind eq 'circle' ? $pi * $size ** 2 : $size ** 2;
+}
+
+printf "%s: %.2f\n", $_, $area{$_} for sort keys %area;

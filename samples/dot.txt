@@ -1,0 +1,15 @@
+// The kinds of shapes.
+digraph shapes {
+  rankdir = LR;
+  node [shape = box, style = filled, fillcolor = "#eeeeee"];
+
+  shape -> circle;
+  shape -> polygon [label = "has sides"];
+  polygon -> square;
+  polygon -> triangle;
+
+  subgraph cluster_round {
+    label = "round";
+    circle;
+  }
+}

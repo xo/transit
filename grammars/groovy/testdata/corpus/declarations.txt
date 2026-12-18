@@ -1,0 +1,299 @@
+================================================================================
+A package and imports
+================================================================================
+
+package com.example
+
+import groovy.transform.CompileStatic
+import static java.lang.Math.*
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (operator)))
+
+================================================================================
+A class
+================================================================================
+
+@CompileStatic
+class Point implements Serializable {
+    private double x = 0, y = 0
+    static Point of(double x, double y) { new Point(x: x, y: y) }
+}
+
+---
+
+(source_file
+  (annotation)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (closure
+    (element
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (identifier)
+      (operator)
+      (number)
+      (keyword)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (primitive_type)
+          (identifier))
+        (element
+          (primitive_type)
+          (identifier)))
+      (closure
+        (element
+          (keyword)
+          (call
+            (identifier)
+            (element
+              (identifier)
+              (identifier))
+            (element
+              (identifier)
+              (identifier))))))))
+
+================================================================================
+A method with a closure
+================================================================================
+
+def total(List<Integer> xs) {
+    xs.findAll { it > 0 }.collect { n -> n * 2 }.sum()
+}
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)))
+  (closure
+    (element
+      (identifier)
+      (member
+        (identifier))
+      (closure
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (member
+        (identifier))
+      (closure
+        (element
+          (identifier)
+          (identifier)
+          (operator)
+          (number)))
+      (member
+        (call
+          (identifier))))))
+
+================================================================================
+A Gradle script
+================================================================================
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+}
+apply plugin: 'idea'
+dependencies {
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+}
+tasks.register('hello') {
+    doLast { println "Hello from ${project.name}" }
+}
+
+---
+
+(source_file
+  (identifier)
+  (closure
+    (element
+      (identifier)
+      (string)
+      (identifier)
+      (string)
+      (identifier)
+      (string)))
+  (identifier)
+  (identifier)
+  (string)
+  (identifier)
+  (closure
+    (element
+      (identifier)
+      (string)
+      (call
+        (identifier)
+        (element
+          (call
+            (identifier)
+            (element
+              (gstring)))))))
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (closure
+    (element
+      (identifier)
+      (closure
+        (element
+          (identifier)
+          (gstring
+            (interpolation
+              (element
+                (identifier)
+                (member
+                  (identifier))))))))))
+
+================================================================================
+A Jenkinsfile
+================================================================================
+
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps { sh './gradlew build' }
+        }
+    }
+}
+
+---
+
+(source_file
+  (identifier)
+  (closure
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (closure
+        (element
+          (call
+            (identifier)
+            (element
+              (string)))
+          (closure
+            (element
+              (identifier)
+              (closure
+                (element
+                  (identifier)
+                  (string))))))))))
+
+================================================================================
+A switch and a loop
+================================================================================
+
+switch (x) {
+    case 1: println 'one'; break
+    case ~/a.*/: break
+    default: return
+}
+for (i in 0..<10) { if (i % 2 == 0) continue }
+while (true) { break }
+try { f() } catch (IOException e) { throw e } finally { }
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (closure
+    (element
+      (keyword)
+      (number)
+      (identifier)
+      (string)
+      (keyword)
+      (keyword)
+      (operator)
+      (slashy_string)
+      (keyword)
+      (keyword)
+      (keyword)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (number)
+      (operator)
+      (number)))
+  (closure
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)
+          (operator)
+          (number)))
+      (keyword)))
+  (keyword)
+  (list
+    (element
+      (boolean)))
+  (closure
+    (element
+      (keyword)))
+  (keyword)
+  (closure
+    (element
+      (call
+        (identifier))))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (closure
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (closure))

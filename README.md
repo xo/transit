@@ -866,6 +866,39 @@ These are the grammars of tier 2 (D158):
 | `github.com/xo/transit/grammars/gitconfig` | the configuration of Git | 12 KB |
 | `github.com/xo/transit/grammars/gitignore` | `.gitignore` files | 7 KB |
 
+These are the grammars of tier 3 (D159):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/dart` | Dart | 44 KB |
+| `github.com/xo/transit/grammars/r` | R | 24 KB |
+| `github.com/xo/transit/grammars/scala` | Scala | 38 KB |
+| `github.com/xo/transit/grammars/cmake` | CMake | 21 KB |
+| `github.com/xo/transit/grammars/mermaid` | Mermaid | 36 KB |
+| `github.com/xo/transit/grammars/tex` | TeX and LaTeX | 49 KB |
+| `github.com/xo/transit/grammars/perl` | Perl | 154 KB |
+| `github.com/xo/transit/grammars/elixir` | Elixir | 40 KB |
+| `github.com/xo/transit/grammars/groovy` | Groovy and Gradle | 43 KB |
+| `github.com/xo/transit/grammars/http` | HTTP requests and responses | 25 KB |
+| `github.com/xo/transit/grammars/regex` | regular expressions | 19 KB |
+| `github.com/xo/transit/grammars/csv` | CSV and TSV | 8 KB |
+| `github.com/xo/transit/grammars/scss` | SCSS | 31 KB |
+| `github.com/xo/transit/grammars/less` | Less | 41 KB |
+| `github.com/xo/transit/grammars/vue` | Vue, with its scripts and styles | 23 KB |
+| `github.com/xo/transit/grammars/svelte` | Svelte, with its scripts and styles | 27 KB |
+| `github.com/xo/transit/grammars/solidity` | Solidity | 38 KB |
+| `github.com/xo/transit/grammars/haskell` | Haskell | 26 KB |
+| `github.com/xo/transit/grammars/dot` | Graphviz (DOT) | 15 KB |
+| `github.com/xo/transit/grammars/objc` | Objective-C | 43 KB |
+| `github.com/xo/transit/grammars/zig` | Zig | 28 KB |
+| `github.com/xo/transit/grammars/nix` | Nix | 22 KB |
+| `github.com/xo/transit/grammars/ocaml` | OCaml | 33 KB |
+| `github.com/xo/transit/grammars/erlang` | Erlang | 32 KB |
+| `github.com/xo/transit/grammars/fsharp` | F# | 53 KB |
+| `github.com/xo/transit/grammars/clojure` | Clojure and edn | 37 KB |
+| `github.com/xo/transit/grammars/julia` | Julia | 34 KB |
+| `github.com/xo/transit/grammars/asm` | assembly | 16 KB |
+
 The injection queries join them. The grammar `markdown` gives a code block
 to the language of its info string, `htmllite` gives a script to
 `javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`

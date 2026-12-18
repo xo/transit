@@ -1,0 +1,292 @@
+================================================================================
+Nesting with the parent selector
+================================================================================
+
+.card {
+  &:hover { color: red; }
+  &-title { font-weight: bold }
+  .icon { width: 1em; }
+  > p + p { margin: 0 }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (nesting_selector)
+          (pseudo_class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (nesting_selector)
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (number_value
+              (unit)))))
+      (rule_set
+        (selectors
+          (tag_name)
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (number_value)))))))
+
+================================================================================
+Interpolation
+================================================================================
+
+.@{name}-btn { @{property}: red; background-@{side}: blue; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (interpolation
+          (variable)))
+      (tag_name))
+    (block
+      (declaration
+        (interpolation
+          (variable))
+        (plain_value))
+      (declaration
+        (property_name)
+        (interpolation
+          (variable))
+        (plain_value)))))
+
+================================================================================
+Mixins
+================================================================================
+
+.bordered(@width: 2px; @style: solid) {
+  border: @width @style black;
+}
+#header {
+  .bordered(4px; dashed);
+  .rounded;
+  #ns > .mixin() !important;
+  &:extend(.banner all);
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)
+        (arguments
+          (variable)
+          (number_value
+            (unit))
+          (variable)
+          (plain_value))))
+    (block
+      (declaration
+        (property_name)
+        (variable)
+        (variable)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (id_selector))
+    (block
+      (mixin_call
+        (selectors
+          (class_selector
+            (class_name)
+            (arguments
+              (number_value
+                (unit))
+              (plain_value)))))
+      (mixin_call
+        (selectors
+          (class_selector
+            (class_name))))
+      (mixin_call
+        (selectors
+          (id_selector)
+          (class_selector
+            (class_name)
+            (arguments)))
+        (important))
+      (mixin_call
+        (selectors
+          (nesting_selector)
+          (pseudo_class_selector
+            (class_name)
+            (arguments
+              (class_selector
+                (class_name))
+              (tag_name))))))))
+
+================================================================================
+Guards
+================================================================================
+
+.mixin(@a) when (lightness(@a) >= 50%) and (@mode = dark) {
+  background-color: black;
+}
+.mixin(@a) when not (@a > 0), (default()) { color: @a }
+button when (@my-option = true) { color: white; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)
+        (arguments
+          (variable))))
+    (guard
+      (parenthesized_value
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)))
+        (number_value
+          (unit)))
+      (parenthesized_value
+        (variable)
+        (plain_value)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)
+        (arguments
+          (variable))))
+    (guard
+      (parenthesized_value
+        (variable)
+        (number_value))
+      (parenthesized_value
+        (call_expression
+          (function_name)
+          (arguments))))
+    (block
+      (declaration
+        (property_name)
+        (variable))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (guard
+      (parenthesized_value
+        (variable)
+        (plain_value)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+================================================================================
+Operations and functions
+================================================================================
+
+@a: (@base + 5) * 2;
+b { color: darken(@color, 10%); width: percentage(0.5); }
+
+---
+
+(stylesheet
+  (declaration
+    (variable)
+    (parenthesized_value
+      (variable)
+      (number_value))
+    (number_value))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (variable)
+            (number_value
+              (unit)))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (number_value)))))))
+
+================================================================================
+Detached rulesets and merged properties
+================================================================================
+
+@detached: { background: red; };
+.top { @detached(); transform+: scale(2); }
+
+---
+
+(stylesheet
+  (detached_ruleset
+    (variable)
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (at_rule
+        (at_keyword)
+        (parenthesized_value))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (number_value)))))))
+
+================================================================================
+A declaration with no semicolon
+================================================================================
+
+a { color: red }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))

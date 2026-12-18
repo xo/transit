@@ -1,0 +1,148 @@
+================================================================================
+Comments
+================================================================================
+
+; a comment
+;; another one
+#!/usr/bin/env bb
+x ; after a form
+
+---
+
+(source
+  (comment)
+  (comment)
+  (comment)
+  (symbol)
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+1 -2 +3 1.5 -1.5e10 1e-3 1/2 0xFF 2r101 1N 1.5M ##Inf ##-Inf ##NaN
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+"plain" "a\tb\n\"c\"" "\u00e9" "multi
+line"
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string))
+
+================================================================================
+Characters
+================================================================================
+
+\a \newline \space \u0041 \o101 \( \\
+
+---
+
+(source
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Regular expressions
+================================================================================
+
+#"[a-z]+\d" #"a\"b"
+
+---
+
+(source
+  (regex)
+  (regex))
+
+================================================================================
+Keywords
+================================================================================
+
+x :a :user/name ::local ::alias/name :a.b/c-d?
+
+---
+
+(source
+  (symbol)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Symbols
+================================================================================
+
+foo foo-bar foo? set! *dynamic* a.b/c + - -> ->> . .method Foo. & %1 x' define
+
+---
+
+(source
+  (symbol)
+  (symbol)
+  (symbol)
+  (special_form)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (special_form)
+  (special_form)
+  (special_form)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol))
+
+================================================================================
+Nil and booleans
+================================================================================
+
+nil true false nil? truer
+
+---
+
+(source
+  (nil)
+  (boolean)
+  (boolean)
+  (symbol)
+  (symbol))

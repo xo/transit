@@ -1,0 +1,968 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "tex",
+  "rules": {
+    "document": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_item"
+      }
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_common"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "text"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bracket"
+        }
+      ]
+    },
+    "_common": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "command"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "begin"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "end"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "comment_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "verbatim_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "verbatim_star_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "fancy_verbatim_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "lstlisting_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "minted_environment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "inline_verbatim"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "curly_group"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "inline_math"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "display_math"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "special_character"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parameter"
+        }
+      ]
+    },
+    "command": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "command_name"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "_argument": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_immediate_curly_group"
+          },
+          "named": true,
+          "value": "curly_group"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_immediate_bracket_group"
+          },
+          "named": true,
+          "value": "bracket_group"
+        }
+      ]
+    },
+    "command_name": {
+      "type": "PATTERN",
+      "value": "\\\\([a-zA-Z@]+\\*?|[^a-zA-Z@])"
+    },
+    "begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "command",
+          "content": {
+            "type": "STRING",
+            "value": "\\begin"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "environment_name"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "end": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "command",
+          "content": {
+            "type": "STRING",
+            "value": "\\end"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "environment_name"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "environment_name": {
+      "type": "PATTERN",
+      "value": "[a-zA-Z0-9@*:._-]+"
+    },
+    "comment_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\begin{comment}"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\c]|c([^\\\\o]|o([^\\\\m]|m([^\\\\m]|m([^\\\\e]|e([^\\\\n]|n([^\\\\t]|t[^\\\\\\}]))))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "comment"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{comment}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "verbatim_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_verbatim_begin"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\v]|v([^\\\\e]|e([^\\\\r]|r([^\\\\b]|b([^\\\\a]|a([^\\\\t]|t([^\\\\i]|i([^\\\\m]|m[^\\\\\\}])))))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "verbatim"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{verbatim}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "verbatim_star_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_verbatim_star_begin"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\v]|v([^\\\\e]|e([^\\\\r]|r([^\\\\b]|b([^\\\\a]|a([^\\\\t]|t([^\\\\i]|i([^\\\\m]|m([^\\\\\\*]|\\*[^\\\\\\}]))))))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "verbatim"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{verbatim*}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "fancy_verbatim_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_fancy_verbatim_begin"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\V]|V([^\\\\e]|e([^\\\\r]|r([^\\\\b]|b([^\\\\a]|a([^\\\\t]|t([^\\\\i]|i([^\\\\m]|m[^\\\\\\}])))))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "verbatim"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{Verbatim}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "lstlisting_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_lstlisting_begin"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\l]|l([^\\\\s]|s([^\\\\t]|t([^\\\\l]|l([^\\\\i]|i([^\\\\s]|s([^\\\\t]|t([^\\\\i]|i([^\\\\n]|n([^\\\\g]|g[^\\\\\\}])))))))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "verbatim"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{lstlisting}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "minted_environment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_minted_begin"
+          },
+          "named": true,
+          "value": "begin"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "TOKEN",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "([^\\\\]|\\\\+([^\\\\e]|e([^\\\\n]|n([^\\\\d]|d([^\\\\\\{]|\\{([^\\\\m]|m([^\\\\i]|i([^\\\\n]|n([^\\\\t]|t([^\\\\e]|e([^\\\\d]|d[^\\\\\\}])))))))))))+"
+                }
+              },
+              "named": true,
+              "value": "verbatim"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "\\end{minted}"
+          },
+          "named": true,
+          "value": "end"
+        }
+      ]
+    },
+    "_verbatim_begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\begin{verbatim}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "_verbatim_star_begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\begin{verbatim*}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "_fancy_verbatim_begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\begin{Verbatim}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "_lstlisting_begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\begin{lstlisting}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "_minted_begin": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\begin{minted}"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_argument"
+          }
+        }
+      ]
+    },
+    "inline_verbatim": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\\\(verb\\*?|lstinline)"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "\\|[^\\|\\n]*\\|"
+              },
+              {
+                "type": "PATTERN",
+                "value": "![^!\\n]*!"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\+[^\\+\\n]*\\+"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\/[^\\/\\n]*\\/"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\"[^\"\\n]*\""
+              },
+              {
+                "type": "PATTERN",
+                "value": "'[^'\\n]*'"
+              },
+              {
+                "type": "PATTERN",
+                "value": "=[^=\\n]*="
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\-[^\\-\\n]*\\-"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\.[^\\.\\n]*\\."
+              },
+              {
+                "type": "PATTERN",
+                "value": ":[^:\\n]*:"
+              },
+              {
+                "type": "PATTERN",
+                "value": ";[^;\\n]*;"
+              },
+              {
+                "type": "PATTERN",
+                "value": ",[^,\\n]*,"
+              },
+              {
+                "type": "PATTERN",
+                "value": "~[^~\\n]*~"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\^[^\\^\\n]*\\^"
+              },
+              {
+                "type": "PATTERN",
+                "value": "@[^@\\n]*@"
+              },
+              {
+                "type": "PATTERN",
+                "value": "#[^#\\n]*#"
+              },
+              {
+                "type": "PATTERN",
+                "value": "`[^`\\n]*`"
+              },
+              {
+                "type": "PATTERN",
+                "value": "\\?[^\\?\\n]*\\?"
+              },
+              {
+                "type": "PATTERN",
+                "value": "<[^<\\n]*<"
+              },
+              {
+                "type": "PATTERN",
+                "value": ">[^>\\n]*>"
+              },
+              {
+                "type": "PATTERN",
+                "value": "&[^&\\n]*&"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "curly_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "_immediate_curly_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "PREC",
+            "value": 1,
+            "content": {
+              "type": "STRING",
+              "value": "{"
+            }
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "_immediate_bracket_group": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "PREC",
+            "value": 1,
+            "content": {
+              "type": "STRING",
+              "value": "["
+            }
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_common"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_bracket_text"
+                },
+                "named": true,
+                "value": "text"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "inline_math": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "$"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_math_item"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "$"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "\\("
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_math_item"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "\\)"
+            }
+          ]
+        }
+      ]
+    },
+    "display_math": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "$$"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_math_item"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "$$"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "\\["
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_math_item"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "\\]"
+            }
+          ]
+        }
+      ]
+    },
+    "_math_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_math_command"
+          },
+          "named": true,
+          "value": "command"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "curly_group"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parameter"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "^"
+              },
+              {
+                "type": "STRING",
+                "value": "_"
+              },
+              {
+                "type": "STRING",
+                "value": "&"
+              }
+            ]
+          },
+          "named": true,
+          "value": "operator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_math_text"
+          },
+          "named": true,
+          "value": "text"
+        }
+      ]
+    },
+    "_math_command": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "command_name"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_immediate_curly_group"
+            },
+            "named": true,
+            "value": "curly_group"
+          }
+        }
+      ]
+    },
+    "special_character": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "&"
+        },
+        {
+          "type": "STRING",
+          "value": "~"
+        }
+      ]
+    },
+    "parameter": {
+      "type": "PATTERN",
+      "value": "#[0-9#]"
+    },
+    "bracket": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "text": {
+      "type": "PATTERN",
+      "value": "[^\\\\{}$%\\s&~#\\[\\]]+"
+    },
+    "_bracket_text": {
+      "type": "PATTERN",
+      "value": "[^\\\\{}$%\\s&~#\\]]+"
+    },
+    "_math_text": {
+      "type": "PATTERN",
+      "value": "[^\\\\{}$%\\s&#^_]+"
+    },
+    "comment": {
+      "type": "PATTERN",
+      "value": "%[^\\n]*"
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

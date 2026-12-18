@@ -1,0 +1,128 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// a NatSpec comment
+//// not a NatSpec comment
+/* a block
+comment */ x /**/ y
+/** a NatSpec
+ * block */
+z
+
+---
+
+(source_unit
+  (comment)
+  (doc_comment)
+  (comment)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (doc_comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb\"c // not a comment" 'it\'s' "\x41\u00e9" ""
+hex"00ff" hex'DEAD_BEEF' unicode"Hello 😃" unicode'a\n'
+
+---
+
+(source_unit
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (hex_string)
+  (hex_string)
+  (unicode_string)
+  (unicode_string))
+
+================================================================================
+Numbers and units
+================================================================================
+
+42 1_000 1.5 .5 2e10 1e-3 0xFF 0x5B38Da6a701c568545dCfcB03FcB875f56beddC4
+1 ether 5 gwei 100 wei 2 days 3 weeks 60 seconds
+
+---
+
+(source_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (unit)
+  (number)
+  (unit)
+  (number)
+  (unit)
+  (number)
+  (unit)
+  (number)
+  (unit)
+  (number)
+  (unit))
+
+================================================================================
+Operators
+================================================================================
+
+a ** b >>> c != d => e += f && !g ? h : i
+
+---
+
+(source_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier))
+
+================================================================================
+Pragmas
+================================================================================
+
+pragma solidity ^0.8.20;
+pragma solidity >=0.8.0 <0.9.0;
+pragma abicoder v2;
+
+---
+
+(source_unit
+  (pragma
+    (identifier)
+    (version))
+  (pragma
+    (identifier)
+    (version))
+  (pragma
+    (identifier)
+    (version)))

@@ -1,0 +1,112 @@
+================================================================================
+A module and imports
+================================================================================
+
+module Main (main) where
+import qualified Data.Map as M
+import Data.List (sortBy, foldl')
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (constructor)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (qualified
+    (module)
+    (constructor))
+  (identifier)
+  (constructor)
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+A data type and a function
+================================================================================
+
+data Shape = Circle Double | Rect { w :: Double }
+  deriving (Show)
+
+area :: Shape -> Double
+area (Circle r) = pi * r ^ 2
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (constructor)
+  (operator)
+  (constructor)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (constructor)))
+  (keyword)
+  (list
+    (element
+      (constructor)))
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (identifier)
+  (list
+    (element
+      (constructor)
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+A do block with let and where
+================================================================================
+
+main = do
+  let xs = [1 .. 10]
+  print xs
+  where f = \x -> x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (operator)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number)
+      (operator)
+      (number)))
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

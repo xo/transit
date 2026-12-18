@@ -1,0 +1,265 @@
+================================================================================
+Imports and constants
+================================================================================
+
+const std = @import("std");
+pub const max_len: usize = 64;
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (call
+    (builtin)
+    (element
+      (string)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Functions
+================================================================================
+
+pub fn add(a: u32, b: u32) !u32 {
+    return a + b;
+}
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (operator)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier))))
+
+================================================================================
+Structs, enums and unions
+================================================================================
+
+const Point = struct {
+    x: i32,
+    y: i32 = 0,
+
+    pub fn len(self: Point) f64 {
+        return @sqrt(self.x);
+    }
+};
+const Color = enum(u8) { red, green };
+const Value = union(enum) { int: i64, none };
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (block
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (keyword)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (identifier)
+      (block
+        (element
+          (keyword)
+          (call
+            (builtin)
+            (element
+              (identifier)
+              (selector
+                (identifier))))))))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (keyword)))
+  (block
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+Error sets and errors
+================================================================================
+
+const E = error{ OutOfMemory, Bad };
+fn f() E!void {
+    return error.Bad;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (selector
+        (identifier)))))
+
+================================================================================
+Labels
+================================================================================
+
+const v = blk: {
+    break :blk 1;
+};
+outer: while (i < n) : (i += 1) {
+    for (items) |item| {
+        if (item) continue :outer;
+    }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (labeled
+    (label)
+    (block
+      (element
+        (keyword)
+        (label)
+        (number))))
+  (labeled
+    (label)
+    (keyword))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (identifier)
+      (operator)
+      (block
+        (element
+          (keyword)
+          (list
+            (element
+              (identifier)))
+          (keyword)
+          (label))))))
+
+================================================================================
+Anonymous structs and tests
+================================================================================
+
+test "point" {
+    const p: Point = .{ .x = 1, .y = 2 };
+    try std.testing.expectEqual(p.x, 1);
+}
+
+---
+
+(source_file
+  (keyword)
+  (string)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (selector
+        (block
+          (element
+            (selector
+              (identifier))
+            (operator)
+            (number))
+          (element
+            (selector
+              (identifier))
+            (operator)
+            (number))))
+      (keyword)
+      (identifier)
+      (selector
+        (identifier))
+      (selector
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (selector
+              (identifier)))
+          (element
+            (number)))))))

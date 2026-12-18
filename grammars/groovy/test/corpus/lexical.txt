@@ -1,0 +1,182 @@
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env groovy
+// a line comment
+x /* a block
+comment */ y
+/** doc */
+
+---
+
+(source_file
+  (shebang)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+'a\tb\'c // not a comment'
+'''multi
+'line' string'''
+"Hello, $name! ${a + b} and $user.name."
+"""multi ${x}
+"line" $y"""
+"cost: $ 5"
+''
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (gstring
+    (interpolation
+      (identifier))
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (interpolation
+      (identifier)))
+  (gstring
+    (interpolation
+      (element
+        (identifier)))
+    (interpolation
+      (identifier)))
+  (gstring)
+  (string))
+
+================================================================================
+Slashy strings and division
+================================================================================
+
+def re = ~/[a-z]+\/x/
+def half = total / 2 / count
+assert s ==~ /a.c/
+f(/x/, a[0] / b)
+def d = $/dollar /slashy/ \d+/$
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (slashy_string)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (slashy_string)
+  (call
+    (identifier)
+    (element
+      (slashy_string))
+    (element
+      (identifier)
+      (array
+        (element
+          (number)))
+      (operator)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (dollar_slashy_string))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0b1010 42L 3.14 1e10 1.5e-3 2.5f 1d 10G 1.5G
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Literals and operators
+================================================================================
+
+true false null this super
+a ?: b <=> c =~ d ==~ e ?. f *. g .& h
+a?.b*.c.&d.@e
+0..<10 a << b >>> c
+x -> y
+int i
+
+---
+
+(source_file
+  (boolean)
+  (boolean)
+  (null)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (primitive_type)
+  (identifier))

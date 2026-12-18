@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice A register of shapes.
+contract Shapes {
+    struct Shape {
+        string name;
+        uint256 area;
+    }
+
+    mapping(address => Shape[]) public shapes;
+    event Added(address indexed owner, string name);
+
+    function add(string calldata name, uint256 area) external {
+        require(area > 0, "no area");
+        shapes[msg.sender].push(Shape(name, area));
+        emit Added(msg.sender, name);
+    }
+}

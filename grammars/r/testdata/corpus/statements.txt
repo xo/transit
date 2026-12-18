@@ -1,0 +1,194 @@
+================================================================================
+A function
+================================================================================
+
+add <- function(x, y = 2, ...) {
+  x + y
+}
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (number))
+    (element
+      (identifier)))
+  (object
+    (identifier)
+    (operator)
+    (identifier)))
+
+================================================================================
+A lambda
+================================================================================
+
+sq <- \(n) n^2
+
+---
+
+(program
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Calls with names
+================================================================================
+
+lm(y ~ x, data = df, na.action = na.omit)
+
+---
+
+(program
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier))))
+
+================================================================================
+Namespaces
+================================================================================
+
+stats::sd(x) + pkg:::hidden
+
+---
+
+(program
+  (namespace
+    (identifier)
+    (call
+      (identifier)
+      (element
+        (identifier))))
+  (operator)
+  (namespace
+    (identifier)
+    (identifier)))
+
+================================================================================
+Fields, slots and indexes
+================================================================================
+
+df$name[[1]]@slot[2, ]
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (array
+    (element
+      (array
+        (element
+          (number)))))
+  (identifier)
+  (array
+    (element
+      (number))))
+
+================================================================================
+Control flow
+================================================================================
+
+if (x > 0) {
+  "positive"
+} else if (x < 0) {
+  "negative"
+} else {
+  "zero"
+}
+for (i in seq_len(10)) next
+while (TRUE) break
+repeat {
+  return(invisible(NULL))
+}
+
+---
+
+(program
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (object
+    (string))
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (object
+    (string))
+  (keyword)
+  (object
+    (string))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (true)))
+  (keyword)
+  (keyword)
+  (object
+    (keyword)
+    (list
+      (element
+        (call
+          (identifier)
+          (element
+            (null)))))))
+
+================================================================================
+A pipe
+================================================================================
+
+mtcars |>
+  subset(cyl == 4) |>
+  nrow()
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (operator)
+  (call
+    (identifier)))

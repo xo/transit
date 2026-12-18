@@ -1,0 +1,22 @@
+#import <Foundation/Foundation.h>
+
+// A shape with an area.
+@interface Circle : NSObject
+@property (nonatomic) double radius;
+- (double)area;
+@end
+
+@implementation Circle
+- (double)area {
+    return M_PI * self.radius * self.radius;
+}
+@end
+
+int main(int argc, const char *argv[]) {
+    @autoreleasepool {
+        Circle *c = [[Circle alloc] init];
+        c.radius = 1.5;
+        NSLog(@"area: %.2f", [c area]);
+    }
+    return 0;
+}

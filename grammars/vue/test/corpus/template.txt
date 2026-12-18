@@ -1,0 +1,137 @@
+================================================================================
+Directives
+================================================================================
+
+<li v-for="item in items" :key="item.id" v-if="item.visible">{{ item.name }}</li>
+<button @click.prevent="go(1)" v-on:keyup.enter="submit">Go</button>
+<input v-model.trim="text" v-bind:[attr]="value" disabled>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (interpolation
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (directive_modifiers
+        (directive_modifier))
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (directive_modifiers
+        (directive_modifier))
+      (quoted_attribute_value
+        (attribute_value))))
+  (text)
+  (end_tag
+    (tag_name))
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_modifiers
+        (directive_modifier))
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name))))
+
+================================================================================
+Slots
+================================================================================
+
+<MyList #item="{ item }" v-slot:header>
+  <template #default>text</template>
+</MyList>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)))
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)))
+  (text)
+  (end_tag
+    (tag_name))
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Interpolations in text
+================================================================================
+
+<p>Hello {{ user.name }}, you have {{ count > 1 ? count : "no" }} {items}.</p>
+
+---
+
+(document
+  (start_tag
+    (tag_name))
+  (text)
+  (interpolation
+    (raw_text))
+  (text)
+  (interpolation
+    (raw_text))
+  (text)
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Self-closing tags
+================================================================================
+
+<MyComponent :size="2" />
+<br/>
+
+---
+
+(document
+  (self_closing_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (quoted_attribute_value
+        (attribute_value))))
+  (self_closing_tag
+    (tag_name)))

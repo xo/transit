@@ -1,0 +1,109 @@
+================================================================================
+Attributes with expressions
+================================================================================
+
+<img src={url} alt="a {name} photo" {width} {...props} />
+<input disabled value=plain>
+
+---
+
+(document
+  (self_closing_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (expression
+        (raw_text)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)
+        (expression
+          (raw_text))
+        (attribute_value)))
+    (expression
+      (raw_text))
+    (expression
+      (raw_text)))
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name))
+    (attribute
+      (attribute_name)
+      (attribute_value))))
+
+================================================================================
+Directives
+================================================================================
+
+<input bind:value={name} on:input|preventDefault={go} class:active use:tooltip={text}>
+<div transition:fade|local in:fly={{ y: 200 }} style:color="red"></div>
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (expression
+        (raw_text)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (directive_modifiers
+        (directive_modifier))
+      (expression
+        (raw_text)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (expression
+        (raw_text))))
+  (start_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (directive_modifiers
+        (directive_modifier)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (expression
+        (raw_text)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (quoted_attribute_value
+        (attribute_value))))
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Special elements
+================================================================================
+
+<svelte:head><title>{title}</title></svelte:head>
+<Component.Child />
+
+---
+
+(document
+  (start_tag
+    (tag_name))
+  (start_tag
+    (tag_name))
+  (expression
+    (raw_text))
+  (end_tag
+    (tag_name))
+  (end_tag
+    (tag_name))
+  (self_closing_tag
+    (tag_name)))

@@ -1,0 +1,106 @@
+================================================================================
+A module and a function
+================================================================================
+
+defmodule Math do
+  @doc "Adds."
+  def add(a, b) when is_integer(a), do: a + b
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (module)
+  (keyword)
+  (attribute)
+  (string)
+  (identifier)
+  (call
+    name: (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    name: (identifier)
+    (element
+      (identifier)))
+  (key)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword))
+
+================================================================================
+Calls, captures and anonymous functions
+================================================================================
+
+Enum.map(list, &(&1 * 2)) |> Enum.filter(fn x -> x > 0 end)
+f.(1)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module)
+  (dot
+    (call
+      name: (identifier)
+      (element
+        (identifier))
+      (element
+        (operator)
+        (list
+          (element
+            (operator)
+            (number)
+            (operator)
+            (number))))))
+  (operator)
+  (module)
+  (dot
+    (call
+      name: (identifier)
+      (element
+        (keyword)
+        (identifier)
+        (operator)
+        (identifier)
+        (operator)
+        (number)
+        (keyword))))
+  (identifier)
+  (dot
+    (list
+      (element
+        (number)))))
+
+================================================================================
+Maps, structs and binaries
+================================================================================
+
+%{a: 1, "b" => 2} %User{name: "x"} <<1, 2>>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (operator)
+  (object
+    (element
+      (key)
+      (number))
+    (element
+      (string)
+      (operator)
+      (number)))
+  (operator)
+  (module)
+  (object
+    (element
+      (key)
+      (string)))
+  (operator)
+  (number)
+  (number)
+  (operator))

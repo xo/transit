@@ -1,0 +1,202 @@
+================================================================================
+A sequence diagram
+================================================================================
+
+sequenceDiagram
+  participant A as Alice
+  Alice->>John: Hello John, how're you?
+  John-->>Alice: Great!
+  Note right of John: Rational thoughts
+  loop Every minute
+    John-)Alice: Ping
+  end
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (message)
+  (identifier)
+  (arrow)
+  (identifier)
+  (message)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (message)
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (arrow)
+  (identifier)
+  (message)
+  (keyword))
+
+================================================================================
+A class diagram
+================================================================================
+
+classDiagram
+  Animal <|-- Duck
+  Animal : +int age
+  class Duck{
+    +swim()
+  }
+
+---
+
+(diagram
+  (keyword)
+  (identifier)
+  (arrow)
+  (identifier)
+  (identifier)
+  (message)
+  (keyword)
+  (identifier)
+  (block
+    (other)
+    (node
+      name: (identifier)
+      shape: (shape))))
+
+================================================================================
+A state diagram
+================================================================================
+
+stateDiagram-v2
+  [*] --> Still
+  Still --> [*] : done
+
+---
+
+(diagram
+  (keyword)
+  (start_end)
+  (arrow)
+  (identifier)
+  (identifier)
+  (arrow)
+  (start_end)
+  (message))
+
+================================================================================
+An entity relationship diagram
+================================================================================
+
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  CUSTOMER {
+    string name
+  }
+
+---
+
+(diagram
+  (keyword)
+  (identifier)
+  (arrow)
+  (identifier)
+  (message)
+  (identifier)
+  (block
+    (identifier)
+    (identifier)))
+
+================================================================================
+A Gantt chart
+================================================================================
+
+gantt
+  dateFormat YYYY-MM-DD
+  section Work
+  Task one :done, t1, 2014-01-06, 3d
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (date)
+  (number))
+
+================================================================================
+A pie chart and a journey
+================================================================================
+
+pie title Pets
+  "Dogs" : 386
+journey
+  Make tea: 5: Me
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (identifier)
+  (string)
+  (number)
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (message))
+
+================================================================================
+A git graph
+================================================================================
+
+gitGraph
+  commit id: "a"
+  branch develop
+  cherry-pick id:"a"
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (keyword)
+  (string)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (string))
+
+================================================================================
+Characters that no token reads
+================================================================================
+
+graph TD
+  A --> B } & 'x
+
+---
+
+(diagram
+  (keyword)
+  (keyword)
+  (identifier)
+  (arrow)
+  (identifier)
+  (other)
+  (other)
+  (other)
+  (identifier))

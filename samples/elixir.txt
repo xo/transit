@@ -1,0 +1,17 @@
+defmodule Shapes do
+  @moduledoc "Measure the shapes."
+
+  # A shape with an area.
+  defstruct radius: 1.0
+
+  def area(%Shapes{radius: r}), do: :math.pi() * r * r
+
+  def total(shapes) do
+    shapes
+    |> Enum.map(&area/1)
+    |> Enum.sum()
+  end
+end
+
+shapes = [%Shapes{radius: 1.5}, %Shapes{radius: 2}]
+IO.puts("total: #{Float.round(Shapes.total(shapes), 2)}, count: #{length(shapes)}")

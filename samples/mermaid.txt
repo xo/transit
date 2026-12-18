@@ -1,0 +1,8 @@
+%% The kinds of shapes.
+flowchart LR
+    shape[Shape] --> circle((Circle))
+    shape --> polygon{Polygon}
+    polygon -->|four sides| square[Square]
+    polygon -->|three sides| triangle[Triangle]
+    classDef round fill:#eee,stroke:#333
+    class circle round

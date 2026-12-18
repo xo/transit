@@ -1,0 +1,19 @@
+// The colors of the shapes.
+@use "sass:math";
+
+$primary: #3366cc;
+$radius: 4px;
+
+@mixin rounded($r: $radius) {
+  border-radius: $r;
+}
+
+.shape {
+  color: darken($primary, 10%);
+  width: math.div(100%, 3);
+  @include rounded(8px);
+
+  &:hover {
+    color: $primary;
+  }
+}

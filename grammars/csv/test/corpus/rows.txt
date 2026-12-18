@@ -1,0 +1,181 @@
+================================================================================
+Rows of CSV
+================================================================================
+
+id,name,price
+1,"Widget, large",9.99
+2,Gadget,-1e3
+
+---
+
+(document
+  (row
+    (field
+      (text))
+    (field
+      (text))
+    (field
+      (text)))
+  (row
+    (field
+      (number))
+    (field
+      (string))
+    (field
+      (number)))
+  (row
+    (field
+      (number))
+    (field
+      (text))
+    (field
+      (number))))
+
+================================================================================
+Empty fields
+================================================================================
+
+,a,,b,
+,,
+
+---
+
+(document
+  (row
+    (field)
+    (field
+      (text))
+    (field)
+    (field
+      (text)))
+  (row
+    (field)
+    (field)))
+
+================================================================================
+Quoted strings with quotes and line breaks
+================================================================================
+
+"say ""hi""","two
+lines",""
+
+---
+
+(document
+  (row
+    (field
+      (string
+        (escape_sequence)
+        (escape_sequence)))
+    (field
+      (string))
+    (field
+      (string))))
+
+================================================================================
+Numbers and booleans
+================================================================================
+
+ 42 ,TRUE,false,.5,+7.,0x1F,12abc
+
+---
+
+(document
+  (row
+    (field
+      (number))
+    (field
+      (boolean))
+    (field
+      (boolean))
+    (field
+      (number))
+    (field
+      (number))
+    (field
+      (text))
+    (field
+      (text))))
+
+================================================================================
+A quote inside text
+================================================================================
+
+5'11",ab"c
+d
+
+---
+
+(document
+  (row
+    (field
+      (text))
+    (field
+      (text)))
+  (row
+    (field
+      (text))))
+
+================================================================================
+Rows of TSV
+================================================================================
+
+name	age	city
+Ann	31	Oslo, Norway
+
+---
+
+(document
+  (row
+    (field
+      (text))
+    (field
+      (text))
+    (field
+      (text)))
+  (row
+    (field
+      (text))
+    (field
+      (number))
+    (field
+      (text))
+    (field
+      (text))))
+
+================================================================================
+Comments and empty lines
+================================================================================
+
+# a comment, with a comma
+
+a,b
+#x,y
+
+---
+
+(document
+  (comment)
+  (row
+    (field
+      (text))
+    (field
+      (text)))
+  (comment))
+
+================================================================================
+Text after a quoted string
+================================================================================
+
+"a"b",c
+
+---
+
+(document
+  (row
+    (field
+      (string))
+    (field
+      (text))
+    (field
+      (text))))

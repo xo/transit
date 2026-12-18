@@ -1,0 +1,315 @@
+================================================================================
+Imports
+================================================================================
+
+import "./A.sol";
+import {B, C as D} from "./B.sol";
+import * as E from "./E.sol";
+
+---
+
+(source_unit
+  (keyword)
+  (string)
+  (keyword)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (keyword)
+      (identifier)))
+  (keyword)
+  (string)
+  (keyword)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string))
+
+================================================================================
+Contracts
+================================================================================
+
+abstract contract Token is ERC20, Ownable {
+    mapping(address => uint256) public balances;
+    address payable public owner;
+    uint256 constant FEE = 1 ether;
+}
+interface IToken {
+    function totalSupply() external view returns (uint256);
+}
+library Math {
+    function max(uint a, uint b) internal pure returns (uint) {
+        return a >= b ? a : b;
+    }
+}
+
+---
+
+(source_unit
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (keyword)
+      (identifier)
+      (identifier)
+      (keyword)
+      (keyword)
+      (identifier)
+      (identifier)
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (unit)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier))
+      (keyword)
+      (keyword)
+      (keyword)
+      (list
+        (element
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier))
+        (element
+          (identifier)
+          (identifier)))
+      (keyword)
+      (keyword)
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (operator)
+          (identifier)
+          (operator)
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Events, errors and modifiers
+================================================================================
+
+event Transfer(address indexed from, address indexed to, uint256 value);
+error Unauthorized(address caller);
+modifier onlyOwner() {
+    require(msg.sender == owner, "not owner");
+    _;
+}
+
+---
+
+(source_unit
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (keyword)
+      (keyword))
+    (element
+      (identifier)
+      (keyword)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (call
+    (identifier))
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (selector
+            (identifier))
+          (operator)
+          (identifier))
+        (element
+          (string)))
+      (identifier))))
+
+================================================================================
+Functions
+================================================================================
+
+function transfer(address to, uint256 amount) external returns (bool) {
+    if (balances[msg.sender] < amount) revert Unauthorized(msg.sender);
+    emit Transfer(msg.sender, to, amount);
+    (bool ok, ) = to.call{value: amount}("");
+    return true;
+}
+
+---
+
+(source_unit
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier)
+              (selector
+                (identifier))))
+          (operator)
+          (identifier)))
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (selector
+            (identifier))))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (selector
+            (identifier)))
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (list
+        (element
+          (identifier)
+          (identifier)))
+      (operator)
+      (identifier)
+      (selector
+        (identifier))
+      (block
+        (element
+          (identifier)
+          (identifier)))
+      (list
+        (element
+          (string)))
+      (keyword)
+      (identifier))))
+
+================================================================================
+Structs and enums
+================================================================================
+
+struct Order {
+    uint256 id;
+    address[] buyers;
+}
+enum State { Open, Closed }
+
+---
+
+(source_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (array)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+Assembly
+================================================================================
+
+assembly ("memory-safe") {
+    let x := mload(0x40)
+    if iszero(x) { revert(0, 0) }
+}
+
+---
+
+(source_unit
+  (keyword)
+  (list
+    (element
+      (string)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (number)))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)))
+      (block
+        (element
+          (call
+            (identifier)
+            (element
+              (number))
+            (element
+              (number))))))))
