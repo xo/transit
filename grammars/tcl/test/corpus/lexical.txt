@@ -1,0 +1,82 @@
+================================================================================
+Comments
+================================================================================
+
+# A comment.
+puts hi ;# a comment after a command
+
+---
+
+(source_file
+  (comment)
+  (command
+    (word)
+    (word))
+  (comment))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+puts "Hello, $name\n"
+puts a\ b
+puts #not-a-comment
+
+---
+
+(source_file
+  (command
+    (word)
+    (string
+      (string_content)
+      (variable)
+      (escape_sequence)))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word)))
+
+================================================================================
+Variables
+================================================================================
+
+puts $x $::env(HOME) $a($i) ${odd name}
+
+---
+
+(source_file
+  (command
+    (word)
+    (variable)
+    (variable
+      (index
+        (word)))
+    (variable
+      (index
+        (variable)))
+    (variable)))
+
+================================================================================
+Numbers
+================================================================================
+
+set n [expr {0x1F + 1.5e3 + 42}]
+
+---
+
+(source_file
+  (command
+    (word)
+    (word)
+    (command_substitution
+      (command
+        (word)
+        (braced_word
+          (command
+            (number)
+            (word)
+            (number)
+            (word)
+            (number)))))))

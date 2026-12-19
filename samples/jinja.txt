@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{# A list of the users that are active. #}
+{% block content %}
+  <h1>{{ title|upper }}</h1>
+  <ul>
+  {%- for user in users if user.active %}
+    <li class="{{ loop.cycle('odd', 'even') }}">
+      {{ user.name|default("anonymous")|e }} ({{ user.posts|length }})
+    </li>
+  {%- else %}
+    <li>No users.</li>
+  {%- endfor %}
+  </ul>
+  {% if page is defined and page > 1 %}
+    <a href="?page={{ page - 1 }}">Back</a>
+  {% endif %}
+{% endblock %}

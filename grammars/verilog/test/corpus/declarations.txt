@@ -1,0 +1,126 @@
+================================================================================
+A module of Verilog
+================================================================================
+
+module counter #(parameter W = 8) (
+  input wire clk,
+  output reg [W-1:0] q
+);
+  always @(posedge clk) begin : count
+    q <= q + 1'b1;
+  end
+endmodule
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)))
+  (list
+    (element
+      (keyword)
+      (keyword)
+      (identifier))
+    (element
+      (keyword)
+      (keyword)
+      (array
+        (element
+          (identifier)
+          (operator)
+          (number)
+          (number)))
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword))
+
+================================================================================
+An instance
+================================================================================
+
+counter #(.W(4)) u0 (.clk(clk), .q(), .*);
+
+---
+
+(source_file
+  (identifier)
+  (list
+    (element
+      (member
+        (call
+          name: (identifier)
+          (element
+            (number))))))
+  (identifier)
+  (list
+    (element
+      (member
+        (call
+          name: (identifier)
+          (element
+            (identifier)))))
+    (element
+      (member
+        (call
+          name: (identifier))))
+    (element
+      (operator))))
+
+================================================================================
+A class of SystemVerilog
+================================================================================
+
+class Packet extends Base;
+  rand logic [7:0] data;
+  function void show();
+    $display("%h", this.data);
+  endfunction
+endclass : Packet
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (array
+    (element
+      (number)
+      (number)))
+  (identifier)
+  (keyword)
+  (keyword)
+  (call
+    name: (identifier))
+  (call
+    name: (system_name)
+    (element
+      (string))
+    (element
+      (keyword)
+      (member
+        (identifier))))
+  (keyword)
+  (keyword)
+  (identifier))

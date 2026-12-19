@@ -1,0 +1,39 @@
+<ul class="people">
+  {{#each people as |person i|}}
+{{! ^ punctuation.special }}
+{{!  ^ keyword.repeat }}
+{{!       ^ variable }}
+{{!              ^ keyword }}
+{{!                  ^ variable.parameter }}
+    <li>{{i}}: {{person.firstName}} {{format-name person.lastName}}</li>
+{{!              ^ variable }}
+{{!                     ^ variable.member }}
+{{!                                   ^ function.call }}
+  {{else}}
+{{! ^ keyword }}
+    {{> empty-list reason="none"}}
+{{!   ^ punctuation.special }}
+{{!     ^ module }}
+{{!                ^ variable.parameter }}
+{{!                      ^ operator }}
+{{!                       ^ string }}
+  {{/each}}
+{{! ^ punctuation.special }}
+{{!  ^ keyword.repeat }}
+</ul>
+{{#if (eq user.role "admin")}}
+{{!^ keyword.conditional }}
+{{!    ^ function.call }}
+{{{user.bio}}}
+{{! <- punctuation.special }}
+{{!     ^ variable.member }}
+{{/if}}
+{{#list items}}{{@index}}{{../title}}{{this}}{{/list}}
+{{!^ function }}
+{{!              ^ variable.builtin }}
+{{!                        ^ variable.builtin }}
+{{!                                    ^ variable.builtin }}
+{{#each tags}}{{.}}{{/each}}
+{{!             ^ variable.builtin }}
+{{! a comment }}
+{{! <- comment }}

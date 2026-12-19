@@ -1,0 +1,22 @@
+include "shared.thrift"
+
+namespace go tutorial
+
+/** The operations of the calculator. */
+enum Operation {
+  ADD = 1,
+  SUBTRACT = 2,
+}
+
+struct Work {
+  1: i32 num1 = 0,
+  2: required i32 num2,
+  3: Operation op,
+  4: optional string comment,
+}
+
+service Calculator extends shared.SharedService {
+  void ping(),
+  i32 calculate(1: i32 logid, 2: Work w) throws (1: InvalidOperation ouch),
+  oneway void zip(),
+}

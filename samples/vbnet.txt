@@ -1,0 +1,25 @@
+Imports System.Collections.Generic
+
+' A shape with an area.
+Public Class Circle
+    Public Property Radius As Double
+
+    Public Sub New(radius As Double)
+        Me.Radius = radius
+    End Sub
+
+    Public Function Area() As Double
+        Return Math.PI * Radius ^ 2
+    End Function
+End Class
+
+Module Program
+    Sub Main()
+        Dim shapes As New List(Of Circle) From {New Circle(1.5), New Circle(2)}
+        Dim total = 0.0
+        For Each s In shapes
+            total += s.Area()
+        Next
+        Console.WriteLine($"total: {total:F2}, count: {shapes.Count}")
+    End Sub
+End Module

@@ -1,0 +1,174 @@
+================================================================================
+Collections
+================================================================================
+
+(1 2) #(a b) #2A((1 2) (3 4)) #S(point :x 1) #C(1 2) ()
+
+---
+
+(source
+  (list
+    (number)
+    (number))
+  (vector
+    (symbol)
+    (symbol))
+  (vector
+    (list
+      (number)
+      (number))
+    (list
+      (number)
+      (number)))
+  (vector
+    (symbol)
+    (keyword)
+    (number))
+  (vector
+    (number)
+    (number))
+  (list))
+
+================================================================================
+A function
+================================================================================
+
+(defun square (x)
+  "Returns the square of X."
+  (* x x))
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (symbol))
+    (string)
+    (list
+      (symbol)
+      (symbol)
+      (symbol))))
+
+================================================================================
+Reader macros
+================================================================================
+
+'a `(b ,c ,@d) #'car #.(+ 1 2) #+sbcl (sb-ext:quit) #-(or a b) x
+
+---
+
+(source
+  (quote
+    (symbol))
+  (quasiquote
+    (list
+      (symbol)
+      (unquote
+        (symbol))
+      (unquote
+        (symbol))))
+  (function
+    (symbol))
+  (read_eval
+    (list
+      (symbol)
+      (number)
+      (number)))
+  (feature
+    (symbol))
+  (list
+    (symbol))
+  (feature
+    (list
+      (special_form)
+      (symbol)
+      (symbol)))
+  (symbol))
+
+================================================================================
+A package and a class
+================================================================================
+
+(defpackage :my-app
+  (:use :cl)
+  (:export #:main))
+(in-package :my-app)
+(defclass point ()
+  ((x :initarg :x :accessor point-x)))
+
+---
+
+(source
+  (list
+    (special_form)
+    (keyword)
+    (list
+      (keyword)
+      (keyword))
+    (list
+      (keyword)
+      (keyword)))
+  (list
+    (special_form)
+    (keyword))
+  (list
+    (special_form)
+    (symbol)
+    (list)
+    (list
+      (list
+        (symbol)
+        (keyword)
+        (keyword)
+        (keyword)
+        (symbol)))))
+
+================================================================================
+Upper case
+================================================================================
+
+(DEFUN F (X) (IF (NULL X) NIL T))
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (symbol))
+    (list
+      (special_form)
+      (list
+        (symbol)
+        (symbol))
+      (nil)
+      (t))))
+
+================================================================================
+A loop
+================================================================================
+
+(loop for i from 1 to 10
+      when (evenp i)
+        collect i)
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (symbol)
+    (symbol)
+    (number)
+    (symbol)
+    (number)
+    (special_form)
+    (list
+      (symbol)
+      (symbol))
+    (symbol)
+    (symbol)))

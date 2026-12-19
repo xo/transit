@@ -1,0 +1,77 @@
+================================================================================
+Comments
+================================================================================
+
+# A comment.
+echo hi # a comment after a command
+
+---
+
+(program
+  (comment)
+  (command
+    (word)
+    (word))
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+echo "Hello, $name\n" 'it\'s' "$(date)"
+echo a\ b \n
+
+---
+
+(program
+  (command
+    (word)
+    (string
+      (string_content)
+      (variable)
+      (string_content))
+    (raw_string)
+    (string
+      (command_substitution
+        (command
+          (word)))))
+  (command
+    (word)
+    (word)
+    (escape_sequence)))
+
+================================================================================
+Variables
+================================================================================
+
+echo $PATH $argv[1] $argv[2..-1] $$var
+
+---
+
+(program
+  (command
+    (word)
+    (variable)
+    (variable
+      (index
+        (word)))
+    (variable
+      (index
+        (word)))
+    (variable)))
+
+================================================================================
+Options and numbers
+================================================================================
+
+ls -la --color=auto /tmp 42
+
+---
+
+(program
+  (command
+    (word)
+    (option)
+    (option)
+    (word)
+    (number)))

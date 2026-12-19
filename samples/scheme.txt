@@ -1,0 +1,20 @@
+#lang racket/base
+
+;; A shape with an area.
+(struct circle (radius) #:transparent)
+
+(define (area c)
+  (* 3.14159 (circle-radius c) (circle-radius c)))
+
+(define shapes (list (circle 1.5) (circle 2)))
+
+(define (total-area lst)
+  (let loop ([lst lst] [sum 0])
+    (if (null? lst)
+        sum
+        (loop (cdr lst) (+ sum (area (car lst)))))))
+
+(printf "total: ~a, count: ~a\n"
+        (total-area shapes)
+        (length shapes))
+(for-each (lambda (s) (displayln (circle-radius s))) shapes)

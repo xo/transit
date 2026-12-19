@@ -1,0 +1,130 @@
+================================================================================
+Comments
+================================================================================
+
+% a comment
+x = 1; % after code
+# an Octave comment
+%{
+a block
+comment
+%}
+%% A section
+y = x + ...  more on the next line
+    2;
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (comment)
+  (number))
+
+================================================================================
+Strings and transposes
+================================================================================
+
+a = 'it''s';
+b = "say ""hi""";
+c = [a' b'];
+d = x';
+e = f(x)'';
+g = A.' * B;
+disp('done')
+h = [a 'x'];
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (matrix
+    (element
+      (postfix
+        (identifier))
+      (postfix
+        (identifier))))
+  (identifier)
+  (operator)
+  (postfix
+    (identifier))
+  (identifier)
+  (operator)
+  (postfix
+    (postfix
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (identifier)
+  (operator)
+  (postfix
+    (identifier))
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (identifier)
+  (operator)
+  (matrix
+    (element
+      (identifier)
+      (string))))
+
+================================================================================
+Numbers and booleans
+================================================================================
+
+a = 42;
+b = 3.14e-2;
+c = .5;
+d = 0xFF;
+e = 2i + 1j;
+f = true && ~false;
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (boolean)
+  (operator)
+  (operator)
+  (boolean))
+

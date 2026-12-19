@@ -1,0 +1,61 @@
+================================================================================
+Comments and strings
+================================================================================
+
+# a comment
+"a\tb # not a comment" 'it\'s' b"x" r"\d+" """two
+lines""" '''a ' b'''
+
+---
+
+(module
+  (comment)
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string)
+  (string)
+  (string))
+
+================================================================================
+Numbers and literals
+================================================================================
+
+1 2.5 .5 1e3 0x1F 0o17 True False None
+
+---
+
+(module
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (true)
+  (false)
+  (none))
+
+================================================================================
+Operators
+================================================================================
+
+a += b // 2 ** 3 != c and not d
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier))

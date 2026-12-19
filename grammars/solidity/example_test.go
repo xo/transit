@@ -32,8 +32,8 @@ import * as E from "./E.sol";
 		log.Fatal(err)
 	}
 	fmt.Println(tree.RootNode())
-	walk := func(name string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path.Ext(name) != ".scm" {
+	walk := func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".scm" {
 			return err
 		}
 		text, err := fs.ReadFile(solidity.Queries, name)

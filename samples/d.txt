@@ -1,0 +1,21 @@
+import std.algorithm : map, sum;
+import std.math : PI;
+import std.stdio;
+
+/// A shape with an area.
+struct Circle
+{
+    double radius;
+
+    double area() const @safe pure
+    {
+        return PI * radius * radius;
+    }
+}
+
+void main()
+{
+    auto shapes = [Circle(1.5), Circle(2)];
+    double total = shapes.map!(s => s.area).sum;
+    writefln("total: %.2f, count: %d", total, shapes.length);
+}

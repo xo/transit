@@ -1,0 +1,81 @@
+================================================================================
+Comments
+================================================================================
+
+# A comment.
+{ print } # a comment after a rule
+
+---
+
+(program
+  (comment)
+  (block
+    (keyword))
+  (comment))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+{ print "a\tb", 42, 1.5e3, .5, 0x1F }
+
+---
+
+(program
+  (block
+    (keyword)
+    (string
+      (escape_sequence))
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Regular expressions and division
+================================================================================
+
+/^[a-z]+\/x$/ { n = $1 / 2 / 3 }
+$2 ~ /[/]/ && !/^#/ { x /= 2 }
+
+---
+
+(program
+  (regex)
+  (block
+    (identifier)
+    (operator)
+    (field)
+    (operator)
+    (number)
+    (operator)
+    (number))
+  (field)
+  (operator)
+  (regex)
+  (operator)
+  (operator)
+  (regex)
+  (block
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+Fields
+================================================================================
+
+{ print $0, $NF, $(i + 1) }
+
+---
+
+(program
+  (block
+    (keyword)
+    (field)
+    (field)
+    (operator)
+    (parenthesized
+      (identifier)
+      (operator)
+      (number))))

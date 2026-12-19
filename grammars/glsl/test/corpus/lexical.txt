@@ -1,0 +1,105 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block
+   comment */
+x
+
+---
+
+(translation_unit
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+42 7u 0xFFu 017 1.0 .5 1. 1e3 2.5e-3f 1.0lf 3f
+
+---
+
+(translation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings
+================================================================================
+
+#include "common.glsl"
+debugPrintfEXT("x = %f\n", x);
+
+---
+
+(translation_unit
+  (preproc_directive)
+  (string)
+  (call
+    name: (identifier)
+    (element
+      (string
+        (escape_sequence)))
+    (element
+      (identifier))))
+
+================================================================================
+Preprocessor directives
+================================================================================
+
+#version 450 core
+#extension GL_ARB_separate_shader_objects : enable
+#define PI 3.14159
+#define SQ(x) ((x) * (x))
+#ifdef GL_ES
+precision mediump float;
+#endif
+#error no support
+
+---
+
+(translation_unit
+  (preproc_directive)
+  (number)
+  (identifier)
+  (preproc_directive)
+  (identifier)
+  (identifier)
+  (preproc_define)
+  (identifier)
+  (number)
+  (preproc_define)
+  (call
+    name: (identifier)
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))))
+  (preproc_directive)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (preproc_directive)
+  (preproc_message
+    (preproc_directive)
+    (message)))

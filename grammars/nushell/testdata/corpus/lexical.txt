@@ -1,0 +1,83 @@
+================================================================================
+Comments
+================================================================================
+
+# A comment.
+ls # a comment after a command
+
+---
+
+(source_file
+  (comment)
+  (command
+    (word))
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+print "a\tb" 'raw' `back tick` r#'it's'#
+print $"Hello, ($name)!"
+
+---
+
+(source_file
+  (command
+    (word)
+    (string
+      (string_content)
+      (escape_sequence)
+      (string_content))
+    (raw_string)
+    (backtick_string)
+    (raw_string))
+  (command
+    (word)
+    (interpolation
+      (string_content)
+      (parenthesized
+        (command
+          (variable)))
+      (string_content))))
+
+================================================================================
+Numbers
+================================================================================
+
+[1 2.5 0x1F 10kb 5sec 1..10]
+
+---
+
+(source_file
+  (command
+    (list
+      (command
+        (number)
+        (number)
+        (number)
+        (number)
+        (number)
+        (number)
+        (operator)
+        (number)))))
+
+================================================================================
+Variables and cell paths
+================================================================================
+
+$env.PATH | first
+$record.items.0?
+
+---
+
+(source_file
+  (command
+    (variable)
+    (member))
+  (command
+    (word))
+  (command
+    (variable)
+    (member)
+    (member)))

@@ -1,0 +1,20 @@
+use v6.d;
+
+#| A shape with an area.
+class Circle {
+    has Num $.radius is required;
+
+    method area(--> Num) {
+        pi * $!radius ** 2;
+    }
+}
+
+sub MAIN(Int :$precision = 2) {
+    my @shapes = Circle.new(radius => 1.5e0), Circle.new(radius => 2e0);
+    my $total = [+] @shapes.map(*.area);
+    say "total: { $total.round(0.01) }, count: { @shapes.elems }";
+    for @shapes -> $s {
+        next unless $s.radius > 1;
+        put $s.radius ~~ /^\d+/ ?? 'whole' !! 'part';
+    }
+}

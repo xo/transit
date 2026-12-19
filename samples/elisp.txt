@@ -1,0 +1,25 @@
+;;; shapes.el --- Shapes with an area  -*- lexical-binding: t -*-
+
+(require 'cl-lib)
+
+(defcustom shapes-precision 2
+  "The number of digits after the point."
+  :type 'integer
+  :group 'shapes)
+
+(cl-defstruct circle radius)
+
+(defun shapes-area (c)
+  "Return the area of the circle C."
+  (* float-pi (circle-radius c) (circle-radius c)))
+
+(defun shapes-report ()
+  "Show the total area of some circles."
+  (interactive)
+  (let* ((shapes (list (make-circle :radius 1.5) (make-circle :radius 2)))
+         (total (apply #'+ (mapcar #'shapes-area shapes))))
+    (message "total: %.*f, count: %d" shapes-precision total (length shapes))))
+
+(global-set-key (kbd "C-c s") #'shapes-report)
+
+(provide 'shapes)

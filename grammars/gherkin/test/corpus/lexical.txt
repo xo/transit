@@ -1,0 +1,55 @@
+================================================================================
+Comments and tags
+================================================================================
+
+# language: en
+@smoke @wip
+@slow # a comment
+
+---
+
+(source_file
+  (comment)
+  (tags
+    (tag)
+    (tag))
+  (tags
+    (tag)
+    (comment)))
+
+================================================================================
+Strings, numbers and placeholders
+================================================================================
+
+Given I have "12 apples" and 3.5 kg
+When I add <count> to "a \"quoted\" name"
+Then I see -2 # items
+
+---
+
+(source_file
+  (step
+    (keyword)
+    (text
+      (string)
+      (number)))
+  (step
+    (keyword)
+    (text
+      (placeholder)
+      (string)))
+  (step
+    (keyword)
+    (text
+      (number))))
+
+================================================================================
+Punctuation that starts no token
+================================================================================
+
+A line with < and " and ` and a | b.
+
+---
+
+(source_file
+  (description))

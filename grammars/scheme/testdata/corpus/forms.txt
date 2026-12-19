@@ -1,0 +1,189 @@
+================================================================================
+Collections
+================================================================================
+
+(1 2) [a b] {c d} #(1 2) #u8(1 2) #hash((a . 1)) #s(point 1 2)
+
+---
+
+(source
+  (list
+    (number)
+    (number))
+  (list
+    (symbol)
+    (symbol))
+  (list
+    (symbol)
+    (symbol))
+  (vector
+    (number)
+    (number))
+  (vector
+    (number)
+    (number))
+  (vector
+    (list
+      (symbol)
+      (symbol)
+      (number)))
+  (vector
+    (symbol)
+    (number)
+    (number)))
+
+================================================================================
+A definition
+================================================================================
+
+(define (square x)
+  (* x x))
+
+---
+
+(source
+  (list
+    (special_form)
+    (list
+      (symbol)
+      (symbol))
+    (list
+      (symbol)
+      (symbol)
+      (symbol))))
+
+================================================================================
+A named let
+================================================================================
+
+(let loop ([i 0] [acc '()])
+  (if (< i 10)
+      (loop (+ i 1) (cons i acc))
+      (reverse acc)))
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (list
+        (symbol)
+        (number))
+      (list
+        (symbol)
+        (quote
+          (list))))
+    (list
+      (special_form)
+      (list
+        (symbol)
+        (symbol)
+        (number))
+      (list
+        (symbol)
+        (list
+          (symbol)
+          (symbol)
+          (number))
+        (list
+          (symbol)
+          (symbol)
+          (symbol)))
+      (list
+        (symbol)
+        (symbol)))))
+
+================================================================================
+Abbreviations
+================================================================================
+
+'a `(b ,c ,@d) #'e #`(f #,g #,@h)
+
+---
+
+(source
+  (quote
+    (symbol))
+  (quasiquote
+    (list
+      (symbol)
+      (unquote
+        (symbol))
+      (unquote
+        (symbol))))
+  (syntax
+    (symbol))
+  (syntax
+    (list
+      (symbol)
+      (syntax
+        (symbol))
+      (syntax
+        (symbol)))))
+
+================================================================================
+A library
+================================================================================
+
+(define-library (my lib)
+  (import (scheme base))
+  (export square))
+
+---
+
+(source
+  (list
+    (special_form)
+    (list
+      (symbol)
+      (symbol))
+    (list
+      (special_form)
+      (list
+        (symbol)
+        (symbol)))
+    (list
+      (special_form)
+      (symbol))))
+
+================================================================================
+A Racket module
+================================================================================
+
+#lang racket
+(provide greet)
+(define (greet name #:greeting [greeting "Hello"])
+  (printf "~a, ~a!\n" greeting name))
+(struct point (x y) #:transparent)
+
+---
+
+(source
+  (directive)
+  (list
+    (special_form)
+    (symbol))
+  (list
+    (special_form)
+    (list
+      (symbol)
+      (symbol)
+      (keyword)
+      (list
+        (symbol)
+        (string)))
+    (list
+      (symbol)
+      (string
+        (escape_sequence))
+      (symbol)
+      (symbol)))
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (symbol)
+      (symbol))
+    (keyword)))

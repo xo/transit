@@ -1,0 +1,153 @@
+================================================================================
+Comments
+================================================================================
+
+% a comment
+/* a block
+   comment */
+a. % after a clause
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (clause
+    (atom)
+    (end))
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+x(1, -2, 1.5, 1.0e10, 0xFF, 0o17, 0b101, 16'FF, 0'a, 0' , 1_000).
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (number))
+      (element
+        (operator)
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))
+    (end)))
+
+================================================================================
+Strings and atoms
+================================================================================
+
+x("plain", "a\"b\n", "it""s", `codes`, 'Quoted atom', 'it''s', [], {}).
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (string))
+      (element
+        (string
+          (escape_sequence)
+          (escape_sequence)))
+      (element
+        (string))
+      (element
+        (string))
+      (element
+        (atom))
+      (element
+        (atom))
+      (element
+        (list))
+      (element
+        (braces)))
+    (end)))
+
+================================================================================
+Variables
+================================================================================
+
+x(X, _, _Name, Rest, camelCase).
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (variable))
+      (element
+        (variable))
+      (element
+        (variable))
+      (element
+        (atom)))
+    (end)))
+
+================================================================================
+Operators
+================================================================================
+
+x :- a, b ; c -> d ; \+ e, X = Y, X \== Y, X =.. L, X is 1 + 2 * 3 mod 4, !.
+
+---
+
+(source_file
+  (clause
+    (atom)
+    (operator)
+    (atom)
+    (atom)
+    (operator)
+    (atom)
+    (operator)
+    (atom)
+    (operator)
+    (operator)
+    (atom)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (operator)
+    (variable)
+    (variable)
+    (atom)
+    (number)
+    (operator)
+    (number)
+    (operator)
+    (number)
+    (atom)
+    (number)
+    (operator)
+    (end)))

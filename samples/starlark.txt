@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# A library of shared code.
+cc_library(
+    name = "greet",
+    srcs = ["greet.cc"],
+    hdrs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+def greeting_binary(name, deps = [], **kwargs):
+    """Makes a binary that prints a greeting."""
+    if not deps:
+        fail("deps must not be empty")
+    cc_binary(
+        name = name,
+        srcs = ["main.cc"],
+        deps = deps + [":greet"],
+        **kwargs
+    )
+
+greeting_binary(name = "hello", deps = [":greet"])

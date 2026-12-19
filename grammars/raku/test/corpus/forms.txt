@@ -1,0 +1,235 @@
+================================================================================
+A subroutine
+================================================================================
+
+sub greet(Str $name, :$greeting = 'Hello') {
+    say "$greeting, $name!";
+}
+
+---
+
+(source_file
+  (keyword)
+  (call
+    name: (identifier)
+    (element
+      (identifier)
+      (variable))
+    (element
+      (variable)
+      (operator)
+      (string)))
+  (block
+    (element
+      (identifier)
+      (string
+        (interpolation)
+        (string_content)
+        (interpolation)
+        (string_content)))))
+
+================================================================================
+A class
+================================================================================
+
+class Point is export {
+    has $.x = 0;
+    has $!secret;
+    method distance(Point $other --> Num) {
+        sqrt(($.x - $other.x) ** 2);
+    }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (variable)
+      (operator)
+      (number)
+      (keyword)
+      (variable)
+      (keyword)
+      (call
+        name: (identifier)
+        (element
+          (identifier)
+          (variable)
+          (operator)
+          (identifier)))
+      (block
+        (element
+          (call
+            name: (identifier)
+            (element
+              (list
+                (element
+                  (variable)
+                  (operator)
+                  (variable)
+                  (method
+                    (identifier))))
+              (operator)
+              (number))))))))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+for 1..10 -> $i {
+    next if $i %% 2;
+    say $i;
+}
+if $x < 3 { say 'small' } elsif $x > 9 { say 'big' } else { }
+
+---
+
+(source_file
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (variable)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (variable)
+      (operator)
+      (number)
+      (identifier)
+      (variable)))
+  (keyword)
+  (variable)
+  (operator)
+  (number)
+  (block
+    (element
+      (identifier)
+      (string)))
+  (keyword)
+  (variable)
+  (operator)
+  (number)
+  (block
+    (element
+      (identifier)
+      (string)))
+  (keyword)
+  (block))
+
+================================================================================
+Hashes and subscripts
+================================================================================
+
+my %h = name => 'x', count => 2;
+say %h<name>, %h{'count'}, @a[0];
+my $m = $x % 3;
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (operator)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (variable)
+  (subscript
+    (words))
+  (variable)
+  (subscript
+    (element
+      (string)))
+  (variable)
+  (subscript
+    (element
+      (number)))
+  (keyword)
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (number))
+
+================================================================================
+Methods
+================================================================================
+
+@list.map(*.uc).grep({ .chars > 1 }).say;
+$obj.^name.say;
+
+---
+
+(source_file
+  (variable)
+  (method
+    (call
+      name: (identifier)
+      (element
+        (operator)
+        (method
+          (identifier)))))
+  (method
+    (call
+      name: (identifier)
+      (element
+        (block
+          (element
+            (method
+              (identifier))
+            (operator)
+            (number))))))
+  (method
+    (identifier))
+  (variable)
+  (method
+    (identifier))
+  (method
+    (identifier)))
+
+================================================================================
+A grammar
+================================================================================
+
+use v6.d;
+grammar G {
+    token TOP { <word>+ }
+    rule pair { <key> '=' <value> }
+}
+
+---
+
+(source_file
+  (keyword)
+  (version)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (words)
+          (operator)))
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (words)
+          (string)
+          (operator)
+          (identifier)
+          (operator))))))

@@ -1,0 +1,125 @@
+================================================================================
+BEGIN and END
+================================================================================
+
+BEGIN { FS = ":"; OFS = "\t" }
+END { printf "%d lines\n", NR }
+
+---
+
+(program
+  (keyword)
+  (block
+    (identifier)
+    (operator)
+    (string)
+    (identifier)
+    (operator)
+    (string
+      (escape_sequence)))
+  (keyword)
+  (block
+    (keyword)
+    (string
+      (escape_sequence))
+    (identifier)))
+
+================================================================================
+Functions
+================================================================================
+
+function max(a, b) {
+    return a > b ? a : b
+}
+
+---
+
+(program
+  (keyword)
+  (call
+    (identifier)
+    (identifier)
+    (identifier))
+  (block
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)))
+
+================================================================================
+Statements
+================================================================================
+
+NR > 1 {
+    for (i = 1; i <= NF; i++) sum[$i] += length($i)
+    if ($1 in seen) next
+    else delete seen[$1]
+    while ((getline line < "file") > 0) n++
+}
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (number)
+  (block
+    (keyword)
+    (parenthesized
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator))
+    (identifier)
+    (array
+      (field))
+    (operator)
+    (call
+      (identifier)
+      (field))
+    (keyword)
+    (parenthesized
+      (field)
+      (keyword)
+      (identifier))
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (array
+      (field))
+    (keyword)
+    (parenthesized
+      (parenthesized
+        (keyword)
+        (identifier)
+        (operator)
+        (string))
+      (operator)
+      (number))
+    (identifier)
+    (operator)))
+
+================================================================================
+Patterns with ranges
+================================================================================
+
+/start/, /end/ { print | "sort -u" }
+
+---
+
+(program
+  (regex)
+  (regex)
+  (block
+    (keyword)
+    (operator)
+    (string)))

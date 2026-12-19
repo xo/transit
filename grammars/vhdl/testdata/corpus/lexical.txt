@@ -1,0 +1,83 @@
+================================================================================
+Comments
+================================================================================
+
+-- a line comment
+/* a block
+   comment */
+x
+
+---
+
+(design_file
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a ""b"" -- not a comment" x"FF" B"1010" 8UX"0F" '0' 'Z' '''
+
+---
+
+(design_file
+  (string)
+  (bit_string)
+  (bit_string)
+  (bit_string)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 1.5 2.0e-3 16#FF# 2#1010_1010# 10 ns
+
+---
+
+(design_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier))
+
+================================================================================
+Attributes and qualified expressions
+================================================================================
+
+clk'event s'length unsigned'("01")
+
+---
+
+(design_file
+  (identifier)
+  (attribute)
+  (identifier)
+  (attribute)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (string))))
+
+================================================================================
+Keywords in any case
+================================================================================
+
+ENTITY Entity entity \extended name\
+
+---
+
+(design_file
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier))

@@ -1,0 +1,22 @@
+import gleam/float
+import gleam/int
+import gleam/io
+import gleam/list
+
+/// A shape with an area.
+pub type Circle {
+  Circle(radius: Float)
+}
+
+pub fn area(circle: Circle) -> Float {
+  3.14159 *. circle.radius *. circle.radius
+}
+
+pub fn main() {
+  let shapes = [Circle(radius: 1.5), Circle(radius: 2.0)]
+  let total = shapes |> list.map(area) |> float.sum
+  io.println(
+    "total: " <> float.to_string(total)
+    <> ", count: " <> int.to_string(list.length(shapes)),
+  )
+}

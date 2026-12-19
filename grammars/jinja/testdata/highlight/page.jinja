@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{# <- punctuation.special #}
+{# ^ keyword.import #}
+{#         ^ string #}
+{% block content %}
+{# ^ keyword #}
+{#       ^ label #}
+{%- for user in users if user.active -%}
+{#  ^ keyword.repeat #}
+{#      ^ variable #}
+{#           ^ keyword.operator #}
+{#                    ^ keyword.conditional #}
+{#                            ^ variable.member #}
+{#                                   ^ punctuation.special #}
+  <li>{{ loop.index }}: {{ user.name|default("none")|e }}</li>
+{#       ^ variable.builtin #}
+{#                                   ^ function #}
+{#                                           ^ string #}
+{%- endfor %}
+{% if x is not none and y %}{% endif %}
+{#      ^ keyword.operator #}
+{#             ^ constant.builtin #}
+{# a comment #}
+{# <- comment #}
+{% macro input(name, value="") -%}
+{#       ^ function #}
+{#             ^ variable #}
+{%- endmacro %}
+{{ input("q", size=1.5) }}
+{# ^ function.call #}
+{#                 ^ number #}
+{% load static %}
+{# ^ keyword #}
+{% if x is defined %}{% endif %}
+{#         ^ function #}
+{% raw %}{{ x }}{% endraw %}
+{# <- string.special #}
+{% endblock %}

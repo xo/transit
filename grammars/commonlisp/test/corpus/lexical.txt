@@ -1,0 +1,132 @@
+================================================================================
+Comments
+================================================================================
+
+; a comment
+;;; a header
+#| a block
+   comment |#
+x ; after a form
+
+---
+
+(source
+  (comment)
+  (comment)
+  (comment)
+  (symbol)
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+1 -2 +3 1. 2/3 1.5 .5 1.5d0 1e10 -1.0f-3 #xFF #b101 #o17 #36rZZ
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+"plain" "a\"b\\c" "multi
+line" #p"/tmp/a.lisp"
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (pathname))
+
+================================================================================
+Characters
+================================================================================
+
+#\a #\Space #\Newline #\( #\\ #\A
+
+---
+
+(source
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Keywords, nil and t
+================================================================================
+
+:key :other-key #:uninterned nil NIL t T nil-p tea
+
+---
+
+(source
+  (keyword)
+  (keyword)
+  (keyword)
+  (nil)
+  (nil)
+  (t)
+  (t)
+  (symbol)
+  (symbol))
+
+================================================================================
+Symbols
+================================================================================
+
+foo foo-bar *special* +constant+ cl:car pkg::sym |two words| 1+ 1- / <= defun-foo
+
+---
+
+(source
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol))
+
+================================================================================
+Bit vectors and labels
+================================================================================
+
+#*1011 #1=(a . #1#)
+
+---
+
+(source
+  (bit_vector)
+  (label)
+  (list
+    (symbol)
+    (symbol)
+    (label)))

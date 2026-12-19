@@ -1,0 +1,118 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block
+   comment */
+x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a\"b // not a comment\n" "\101\x41" ""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 4'b1010 8'hFF 32'sd5 'b0 16'hxz_?0 8 'h 1F 1.5 2.0e-3 10ns 1step '0 '1 'x
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Names, system tasks and directives
+================================================================================
+
+`timescale 1ns/1ps
+`define WIDTH 8
+`ifdef SIM
+$display("%d", `WIDTH);
+`endif
+\bus+index a$b
+
+---
+
+(source_file
+  (directive)
+  (number)
+  (operator)
+  (number)
+  (define)
+  (identifier)
+  (number)
+  (directive)
+  (identifier)
+  (call
+    name: (system_name)
+    (element
+      (string))
+    (element
+      (directive)))
+  (directive)
+  (identifier)
+  (identifier))
+
+================================================================================
+Casts and patterns
+================================================================================
+
+x = int'(y);
+s = '{a: 1, default: 0};
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (number))
+    (element
+      (keyword)
+      (number))))

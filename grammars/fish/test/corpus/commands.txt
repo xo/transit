@@ -1,0 +1,165 @@
+================================================================================
+Functions
+================================================================================
+
+function greet --description 'Say hello' --argument name
+    echo "Hello, $name"
+end
+
+---
+
+(program
+  (command
+    (word)
+    (word)
+    (option)
+    (raw_string)
+    (option)
+    (word))
+  (command
+    (word)
+    (string
+      (string_content)
+      (variable)))
+  (command
+    (word)))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+if test (count $argv) -gt 0; and set -q HOME
+    echo yes
+else if not test -d $dir
+    return 1
+end
+for f in *.txt
+    echo $f
+end
+while true; break; end
+
+---
+
+(program
+  (command
+    (word)
+    (word)
+    (command_substitution
+      (command
+        (word)
+        (variable)))
+    (option)
+    (number))
+  (command
+    (word)
+    (word)
+    (option)
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word)
+    (word)
+    (word)
+    (option)
+    (variable))
+  (command
+    (word)
+    (number))
+  (command
+    (word))
+  (command
+    (word)
+    (word)
+    (word)
+    (word))
+  (command
+    (word)
+    (variable))
+  (command
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word))
+  (command
+    (word)))
+
+================================================================================
+Switch
+================================================================================
+
+switch $os
+    case Linux
+        echo linux
+    case '*'
+        echo other
+end
+
+---
+
+(program
+  (command
+    (word)
+    (variable))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (raw_string))
+  (command
+    (word)
+    (word))
+  (command
+    (word)))
+
+================================================================================
+Pipes and redirections
+================================================================================
+
+cat file.txt | grep foo > out.txt 2>&1
+make && echo done || echo failed &
+set -gx PATH $HOME/bin $PATH
+echo {a,b}.txt
+
+---
+
+(program
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word)
+    (redirect
+      (operator)
+      (word))
+    (redirect
+      (operator)))
+  (command
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (option)
+    (word)
+    (variable)
+    (word)
+    (variable))
+  (command
+    (word)
+    (brace_expansion
+      (word))
+    (word)))

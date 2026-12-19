@@ -1,0 +1,146 @@
+================================================================================
+Inputs, outputs and uniforms
+================================================================================
+
+layout(location = 0) in vec3 aPos;
+out vec4 FragColor;
+uniform sampler2D tex;
+
+---
+
+(translation_unit
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier))
+
+================================================================================
+A uniform block and a struct
+================================================================================
+
+layout(std140, binding = 0) uniform Matrices {
+    mat4 projection;
+    mat4 view;
+} ubo;
+
+struct Light {
+    vec3 position;
+    float intensity[4];
+};
+
+---
+
+(translation_unit
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (array
+        (element
+          (number))))))
+
+================================================================================
+A function
+================================================================================
+
+void main() {
+    vec4 c = texture(tex, uv).rgba;
+    if (c.a < 0.1) discard;
+    for (int i = 0; i < 4; ++i) {
+        c.rgb += lights[i].color;
+    }
+    gl_Position = vec4(aPos, 1.0);
+}
+
+---
+
+(translation_unit
+  (identifier)
+  (call
+    name: (identifier))
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (call
+        name: (identifier)
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (member
+        (identifier))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (number)))
+      (keyword)
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (identifier)
+          (operator)
+          (number)
+          (identifier)
+          (operator)
+          (number)
+          (operator)
+          (identifier)))
+      (block
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (identifier)
+          (array
+            (element
+              (identifier)))
+          (member
+            (identifier))))
+      (identifier)
+      (operator)
+      (call
+        name: (identifier)
+        (element
+          (identifier))
+        (element
+          (number))))))

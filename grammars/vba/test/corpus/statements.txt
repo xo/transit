@@ -1,0 +1,216 @@
+================================================================================
+A procedure
+================================================================================
+
+Public Sub Greet(ByVal name As String, Optional ByRef count As Long = 1)
+    Dim i As Long
+    For i = 1 To count
+        MsgBox "Hello, " & name
+    Next i
+End Sub
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)
+      (keyword)
+      (keyword))
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (keyword)
+      (keyword)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (identifier)
+  (string)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword))
+
+================================================================================
+A function and error handling
+================================================================================
+
+Private Function SafeDivide(a As Double, b As Double) As Variant
+    On Error GoTo Handler
+    SafeDivide = a / b
+    Exit Function
+Handler:
+    SafeDivide = CVErr(xlErrDiv0)
+    Resume Next
+End Function
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (keyword)
+      (keyword))
+    (element
+      (identifier)
+      (keyword)
+      (keyword)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+A type and control flow
+================================================================================
+
+Type Point
+    X As Long
+    Y As Long
+End Type
+
+Select Case n
+    Case 1 To 5
+        r = "low"
+    Case Is > 5
+        r = "high"
+    Case Else
+        r = "none"
+End Select
+
+Do While n > 0
+    n = n - 1
+Loop
+
+With ws.Range("A1:B2")
+    .Font.Bold = True
+End With
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (number)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (operator)
+  (boolean)
+  (keyword)
+  (keyword))
+
+================================================================================
+Files
+================================================================================
+
+Open path For Output As #1
+Print #1, "line"
+Close #1
+
+---
+
+(source_file
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (file_number)
+  (identifier)
+  (file_number)
+  (string)
+  (identifier)
+  (file_number))
+

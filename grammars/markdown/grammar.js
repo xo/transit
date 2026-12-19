@@ -148,10 +148,12 @@ module.exports = grammar({
     setext_h1_underline: _ => token(prec(1, /\r?\n[ \t]*=+[ \t]*\r?\n/)),
     setext_h2_underline: _ => token(prec(1, /\r?\n[ \t]*-+[ \t]*\r?\n/)),
 
+    // The upstream tool reads {3,} as exactly three, so each pattern is
+    // three items and then any number of them.
     thematic_break: _ => token(prec(1, choice(
-      /(\*[ \t]*){3,}/,
-      /(-[ \t]*){3,}/,
-      /(_[ \t]*){3,}/,
+      /(\*[ \t]*){3}(\*[ \t]*)*/,
+      /(-[ \t]*){3}(-[ \t]*)*/,
+      /(_[ \t]*){3}(_[ \t]*)*/,
     ))),
 
     list_item: $ => prec.right(seq(

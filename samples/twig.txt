@@ -1,0 +1,17 @@
+{% extends "base.html.twig" %}
+
+{# A list of the products that are on sale. #}
+{% block content %}
+  <h1>{{ title|upper }}</h1>
+  {% set sale = products|filter(p => p.discount > 0) %}
+  <ul>
+  {%- for product in sale %}
+    <li class="{{ loop.index is odd ? 'odd' : 'even' }}">
+      {{ product.name ~ " #{product.code}" }}: {{ product.price|number_format(2) }}
+    </li>
+  {%- else %}
+    <li>No products.</li>
+  {%- endfor %}
+  </ul>
+  {{ include("footer.html.twig", {year: "now"|date("Y")}) }}
+{% endblock %}

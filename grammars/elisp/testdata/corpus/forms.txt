@@ -1,0 +1,147 @@
+================================================================================
+Collections
+================================================================================
+
+(1 2) [a b] #s(hash-table data (a 1)) ()
+
+---
+
+(source
+  (list
+    (number)
+    (number))
+  (vector
+    (symbol)
+    (symbol))
+  (vector
+    (symbol)
+    (symbol)
+    (list
+      (symbol)
+      (number)))
+  (list))
+
+================================================================================
+A function
+================================================================================
+
+(defun my-square (x)
+  "Return the square of X."
+  (interactive "nNumber: ")
+  (* x x))
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (symbol))
+    (string)
+    (list
+      (special_form)
+      (string))
+    (list
+      (symbol)
+      (symbol)
+      (symbol))))
+
+================================================================================
+Reader macros
+================================================================================
+
+'a `(b ,c ,@d) #'car
+
+---
+
+(source
+  (quote
+    (symbol))
+  (quasiquote
+    (list
+      (symbol)
+      (unquote
+        (symbol))
+      (unquote
+        (symbol))))
+  (function
+    (symbol)))
+
+================================================================================
+Variables and a mode
+================================================================================
+
+(defvar my-count 0
+  "A count.")
+(defcustom my-flag t
+  "A flag."
+  :type 'boolean
+  :group 'my)
+(define-minor-mode my-mode
+  "A mode."
+  :lighter " My")
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (number)
+    (string))
+  (list
+    (special_form)
+    (symbol)
+    (t)
+    (string)
+    (keyword)
+    (quote
+      (symbol))
+    (keyword)
+    (quote
+      (symbol)))
+  (list
+    (special_form)
+    (symbol)
+    (string)
+    (keyword)
+    (string)))
+
+================================================================================
+A configuration
+================================================================================
+
+(use-package magit
+  :bind ("C-x g" . magit-status))
+(with-eval-after-load 'org
+  (setq org-log-done 'time))
+(global-set-key (kbd "C-c a") #'org-agenda)
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (keyword)
+    (list
+      (string)
+      (symbol)
+      (symbol)))
+  (list
+    (special_form)
+    (quote
+      (symbol))
+    (list
+      (special_form)
+      (symbol)
+      (quote
+        (symbol))))
+  (list
+    (symbol)
+    (list
+      (symbol)
+      (string))
+    (function
+      (symbol))))

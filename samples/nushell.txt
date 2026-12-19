@@ -1,0 +1,19 @@
+# List the largest files of a folder.
+def largest [dir: path = ".", --count (-c): int = 5] {
+    ls $dir
+    | where type == file
+    | sort-by size --reverse
+    | first $count
+    | each {|f| {name: ($f.name | path basename), size: $f.size} }
+}
+
+let total = (ls | get size | math sum)
+print $"Total: ($total)"
+
+for row in (largest ~/src -c 3) {
+    if $row.size > 1mb {
+        print $"($row.name) is large"
+    } else {
+        print $row.name
+    }
+}

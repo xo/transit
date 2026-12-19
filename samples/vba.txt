@@ -1,0 +1,22 @@
+Attribute VB_Name = "Shapes"
+Option Explicit
+
+' A shape with an area.
+Private Type Circle
+    Radius As Double
+End Type
+
+Public Function Area(ByRef c As Circle) As Double
+    Area = 3.14159 * c.Radius ^ 2
+End Function
+
+Public Sub Report()
+    Dim shapes(1) As Circle, total As Double, i As Long
+    shapes(0).Radius = 1.5
+    shapes(1).Radius = 2
+    For i = LBound(shapes) To UBound(shapes)
+        total = total + Area(shapes(i))
+    Next i
+    Debug.Print "total: " & Format(total, "0.00"); ", count: "; i
+    MsgBox "Done", vbInformation
+End Sub

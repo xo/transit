@@ -1,0 +1,19 @@
+" Trim the spaces at the end of each line before a write.
+if exists('g:loaded_trim') | finish | endif
+let g:loaded_trim = 1
+
+function! s:Trim(start, end) abort
+  let l:view = winsaveview()
+  execute a:start . ',' . a:end . 's/\s\+$//e'
+  call winrestview(l:view)
+  return v:true
+endfunction
+
+augroup trim
+  autocmd!
+  autocmd BufWritePre *.go,*.py call s:Trim(1, line('$'))
+augroup END
+
+set number tabstop=4 shiftwidth=4
+nnoremap <silent> <leader>t :call <SID>Trim(1, line('$'))<CR>
+command! -range=% Trim call s:Trim(<line1>, <line2>)

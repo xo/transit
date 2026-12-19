@@ -1,0 +1,770 @@
+[
+  {
+    "type": "boolean",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "call",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "element",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "constant",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "element",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "call",
+          "named": true
+        },
+        {
+          "type": "constant",
+          "named": true
+        },
+        {
+          "type": "date",
+          "named": true
+        },
+        {
+          "type": "directive",
+          "named": true
+        },
+        {
+          "type": "file_number",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword",
+          "named": true
+        },
+        {
+          "type": "list",
+          "named": true
+        },
+        {
+          "type": "member",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "keyword",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "element",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "member",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "call",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "call",
+          "named": true
+        },
+        {
+          "type": "constant",
+          "named": true
+        },
+        {
+          "type": "date",
+          "named": true
+        },
+        {
+          "type": "directive",
+          "named": true
+        },
+        {
+          "type": "file_number",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword",
+          "named": true
+        },
+        {
+          "type": "list",
+          "named": true
+        },
+        {
+          "type": "member",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "!",
+    "named": false
+  },
+  {
+    "type": "(",
+    "named": false
+  },
+  {
+    "type": ")",
+    "named": false
+  },
+  {
+    "type": ",",
+    "named": false
+  },
+  {
+    "type": ".",
+    "named": false
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": ";",
+    "named": false
+  },
+  {
+    "type": "Alias",
+    "named": false
+  },
+  {
+    "type": "And",
+    "named": false
+  },
+  {
+    "type": "Any",
+    "named": false
+  },
+  {
+    "type": "As",
+    "named": false
+  },
+  {
+    "type": "Attribute",
+    "named": false
+  },
+  {
+    "type": "Base",
+    "named": false
+  },
+  {
+    "type": "Boolean",
+    "named": false
+  },
+  {
+    "type": "ByRef",
+    "named": false
+  },
+  {
+    "type": "ByVal",
+    "named": false
+  },
+  {
+    "type": "Byte",
+    "named": false
+  },
+  {
+    "type": "CBool",
+    "named": false
+  },
+  {
+    "type": "CByte",
+    "named": false
+  },
+  {
+    "type": "CCur",
+    "named": false
+  },
+  {
+    "type": "CDate",
+    "named": false
+  },
+  {
+    "type": "CDbl",
+    "named": false
+  },
+  {
+    "type": "CDec",
+    "named": false
+  },
+  {
+    "type": "CInt",
+    "named": false
+  },
+  {
+    "type": "CLng",
+    "named": false
+  },
+  {
+    "type": "CLngLng",
+    "named": false
+  },
+  {
+    "type": "CLngPtr",
+    "named": false
+  },
+  {
+    "type": "CSng",
+    "named": false
+  },
+  {
+    "type": "CStr",
+    "named": false
+  },
+  {
+    "type": "CVErr",
+    "named": false
+  },
+  {
+    "type": "CVar",
+    "named": false
+  },
+  {
+    "type": "Call",
+    "named": false
+  },
+  {
+    "type": "Case",
+    "named": false
+  },
+  {
+    "type": "Compare",
+    "named": false
+  },
+  {
+    "type": "Const",
+    "named": false
+  },
+  {
+    "type": "Currency",
+    "named": false
+  },
+  {
+    "type": "Date",
+    "named": false
+  },
+  {
+    "type": "Declare",
+    "named": false
+  },
+  {
+    "type": "DefBool",
+    "named": false
+  },
+  {
+    "type": "DefByte",
+    "named": false
+  },
+  {
+    "type": "DefCur",
+    "named": false
+  },
+  {
+    "type": "DefDate",
+    "named": false
+  },
+  {
+    "type": "DefDbl",
+    "named": false
+  },
+  {
+    "type": "DefInt",
+    "named": false
+  },
+  {
+    "type": "DefLng",
+    "named": false
+  },
+  {
+    "type": "DefLngLng",
+    "named": false
+  },
+  {
+    "type": "DefLngPtr",
+    "named": false
+  },
+  {
+    "type": "DefObj",
+    "named": false
+  },
+  {
+    "type": "DefSng",
+    "named": false
+  },
+  {
+    "type": "DefStr",
+    "named": false
+  },
+  {
+    "type": "DefVar",
+    "named": false
+  },
+  {
+    "type": "Dim",
+    "named": false
+  },
+  {
+    "type": "Do",
+    "named": false
+  },
+  {
+    "type": "Double",
+    "named": false
+  },
+  {
+    "type": "Each",
+    "named": false
+  },
+  {
+    "type": "Else",
+    "named": false
+  },
+  {
+    "type": "ElseIf",
+    "named": false
+  },
+  {
+    "type": "Empty",
+    "named": false
+  },
+  {
+    "type": "End",
+    "named": false
+  },
+  {
+    "type": "EndIf",
+    "named": false
+  },
+  {
+    "type": "Enum",
+    "named": false
+  },
+  {
+    "type": "Eqv",
+    "named": false
+  },
+  {
+    "type": "Erase",
+    "named": false
+  },
+  {
+    "type": "Error",
+    "named": false
+  },
+  {
+    "type": "Event",
+    "named": false
+  },
+  {
+    "type": "Exit",
+    "named": false
+  },
+  {
+    "type": "Explicit",
+    "named": false
+  },
+  {
+    "type": "False",
+    "named": false
+  },
+  {
+    "type": "For",
+    "named": false
+  },
+  {
+    "type": "Friend",
+    "named": false
+  },
+  {
+    "type": "Function",
+    "named": false
+  },
+  {
+    "type": "Get",
+    "named": false
+  },
+  {
+    "type": "Global",
+    "named": false
+  },
+  {
+    "type": "GoSub",
+    "named": false
+  },
+  {
+    "type": "GoTo",
+    "named": false
+  },
+  {
+    "type": "If",
+    "named": false
+  },
+  {
+    "type": "Imp",
+    "named": false
+  },
+  {
+    "type": "Implements",
+    "named": false
+  },
+  {
+    "type": "In",
+    "named": false
+  },
+  {
+    "type": "Integer",
+    "named": false
+  },
+  {
+    "type": "Is",
+    "named": false
+  },
+  {
+    "type": "Let",
+    "named": false
+  },
+  {
+    "type": "Lib",
+    "named": false
+  },
+  {
+    "type": "Like",
+    "named": false
+  },
+  {
+    "type": "Long",
+    "named": false
+  },
+  {
+    "type": "LongLong",
+    "named": false
+  },
+  {
+    "type": "LongPtr",
+    "named": false
+  },
+  {
+    "type": "Loop",
+    "named": false
+  },
+  {
+    "type": "Me",
+    "named": false
+  },
+  {
+    "type": "Mod",
+    "named": false
+  },
+  {
+    "type": "Module",
+    "named": false
+  },
+  {
+    "type": "New",
+    "named": false
+  },
+  {
+    "type": "Next",
+    "named": false
+  },
+  {
+    "type": "Not",
+    "named": false
+  },
+  {
+    "type": "Nothing",
+    "named": false
+  },
+  {
+    "type": "Null",
+    "named": false
+  },
+  {
+    "type": "Object",
+    "named": false
+  },
+  {
+    "type": "On",
+    "named": false
+  },
+  {
+    "type": "Option",
+    "named": false
+  },
+  {
+    "type": "Optional",
+    "named": false
+  },
+  {
+    "type": "Or",
+    "named": false
+  },
+  {
+    "type": "ParamArray",
+    "named": false
+  },
+  {
+    "type": "Preserve",
+    "named": false
+  },
+  {
+    "type": "Private",
+    "named": false
+  },
+  {
+    "type": "Property",
+    "named": false
+  },
+  {
+    "type": "PtrSafe",
+    "named": false
+  },
+  {
+    "type": "Public",
+    "named": false
+  },
+  {
+    "type": "RaiseEvent",
+    "named": false
+  },
+  {
+    "type": "ReDim",
+    "named": false
+  },
+  {
+    "type": "Resume",
+    "named": false
+  },
+  {
+    "type": "Return",
+    "named": false
+  },
+  {
+    "type": "Select",
+    "named": false
+  },
+  {
+    "type": "Set",
+    "named": false
+  },
+  {
+    "type": "Single",
+    "named": false
+  },
+  {
+    "type": "Static",
+    "named": false
+  },
+  {
+    "type": "Step",
+    "named": false
+  },
+  {
+    "type": "Stop",
+    "named": false
+  },
+  {
+    "type": "String",
+    "named": false
+  },
+  {
+    "type": "Sub",
+    "named": false
+  },
+  {
+    "type": "Then",
+    "named": false
+  },
+  {
+    "type": "To",
+    "named": false
+  },
+  {
+    "type": "True",
+    "named": false
+  },
+  {
+    "type": "Type",
+    "named": false
+  },
+  {
+    "type": "TypeOf",
+    "named": false
+  },
+  {
+    "type": "Until",
+    "named": false
+  },
+  {
+    "type": "Variant",
+    "named": false
+  },
+  {
+    "type": "Wend",
+    "named": false
+  },
+  {
+    "type": "While",
+    "named": false
+  },
+  {
+    "type": "With",
+    "named": false
+  },
+  {
+    "type": "WithEvents",
+    "named": false
+  },
+  {
+    "type": "Xor",
+    "named": false
+  },
+  {
+    "type": "comment",
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "date",
+    "named": true
+  },
+  {
+    "type": "directive",
+    "named": true
+  },
+  {
+    "type": "file_number",
+    "named": true
+  },
+  {
+    "type": "identifier",
+    "named": true
+  },
+  {
+    "type": "line_continuation",
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "number",
+    "named": true
+  },
+  {
+    "type": "operator",
+    "named": true
+  },
+  {
+    "type": "string",
+    "named": true
+  }
+]

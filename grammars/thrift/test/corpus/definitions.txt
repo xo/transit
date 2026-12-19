@@ -1,0 +1,167 @@
+================================================================================
+Headers
+================================================================================
+
+include "shared.thrift"
+cpp_include "<map>"
+namespace go tutorial
+namespace * tutorial.api
+
+---
+
+(source_file
+  (keyword)
+  (string)
+  (keyword)
+  (string)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+Constants and type definitions
+================================================================================
+
+typedef i32 MyInteger
+const i32 INT32CONSTANT = 9853
+const map<string, string> MAPCONSTANT = {'hello': 'world'}
+const list<i32> L = [1, 2]
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (keyword)
+  (identifier)
+  (type_arguments
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (block
+    (string)
+    (string))
+  (keyword)
+  (identifier)
+  (type_arguments
+    (element
+      (identifier)))
+  (identifier)
+  (array
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+An enum and a struct
+================================================================================
+
+enum Operation {
+  ADD = 1,
+  SUBTRACT = 2
+}
+
+struct Work {
+  1: i32 num1 = 0,
+  2: optional string comment;
+  3: required list<Operation> ops
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (identifier)
+    (number)
+    (identifier)
+    (number))
+  (keyword)
+  (identifier)
+  (block
+    (number)
+    (identifier)
+    (identifier)
+    (number)
+    (number)
+    (keyword)
+    (identifier)
+    (identifier)
+    (number)
+    (keyword)
+    (identifier)
+    (type_arguments
+      (element
+        (identifier)))
+    (identifier)))
+
+================================================================================
+A service
+================================================================================
+
+service Calculator extends shared.SharedService {
+  void ping(),
+  i32 calculate(1: i32 logid, 2: Work w) throws (1: InvalidOperation ouch),
+  oneway void zip()
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (keyword)
+    (call
+      name: (identifier))
+    (identifier)
+    (call
+      name: (identifier)
+      (element
+        (number)
+        (identifier)
+        (identifier))
+      (element
+        (number)
+        (identifier)
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (number)
+        (identifier)
+        (identifier)))
+    (keyword)
+    (keyword)
+    (call
+      name: (identifier))))
+
+================================================================================
+Annotations
+================================================================================
+
+typedef string Id (go.type = "ID")
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (string))))

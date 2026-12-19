@@ -16,8 +16,8 @@ import (
 // number of its patterns.
 func ExampleLanguage() {
 	language := batchfile.Language()
-	walk := func(name string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path.Ext(name) != ".scm" {
+	walk := func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".scm" {
 			return err
 		}
 		text, err := fs.ReadFile(batchfile.Queries, name)

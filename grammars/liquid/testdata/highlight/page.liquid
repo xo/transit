@@ -1,0 +1,36 @@
+{%- assign first-name = customer.first_name | capitalize %}
+{%# <- punctuation.special %}
+{%# ^ keyword %}
+{%#        ^ variable %}
+{%#                   ^ operator %}
+{%#                              ^ variable.member %}
+{%#                                           ^ function %}
+<h1>{{ product.title | upcase }}</h1>
+{%#    ^ variable %}
+{%#            ^ variable.member %}
+{%#                  ^ punctuation.delimiter %}
+{% for item in collection.products limit: 2 reversed %}
+{%#^ keyword.repeat %}
+{%#         ^ keyword.operator %}
+{%#                                ^ keyword %}
+{%#                                       ^ number %}
+  {{ forloop.index }}
+{%#  ^ variable.builtin %}
+{% endfor %}
+{% if user.name == "x" and cart.items.size > 0 %}{% endif %}
+{%#^ keyword.conditional %}
+{%#                ^ string %}
+{%#                    ^ keyword.operator %}
+{% unless items == empty %}{% endunless %}
+{%#^ keyword.conditional %}
+{%#                ^ constant.builtin %}
+{% render "card", title: true %}
+{%#^ keyword.import %}
+{%#               ^ variable.parameter %}
+{%#                      ^ boolean %}
+{% section 'header' %}
+{%#^ keyword %}
+{% comment %}a note{% endcomment %}
+{%# <- comment %}
+{% raw %}{{ x }}{% endraw %}
+{%# <- string.special %}

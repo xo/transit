@@ -134,8 +134,8 @@ func Example(dir, pkg string, language *transit.Language, nodeTypes []transit.No
 		output = append(output, c.tree)
 	}
 	if len(queries) != 0 {
-		b.printf(`	walk := func(name string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path.Ext(name) != ".scm" {
+		b.printf(`	walk := func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".scm" {
 			return err
 		}
 		text, err := fs.ReadFile(%[1]s.Queries, name)

@@ -1,0 +1,13 @@
+# A shape with an area.
+class Circle
+  constructor: (@radius = 1) ->
+
+  area: -> Math.PI * @radius * @radius
+
+total = (shapes) ->
+  shapes
+    .map (s) -> s.area()
+    .reduce ((a, b) -> a + b), 0
+
+shapes = [new Circle(1.5), new Circle(2)]
+console.log "total: #{total(shapes).toFixed 2}, count: #{shapes.length}"

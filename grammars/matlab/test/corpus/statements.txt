@@ -1,0 +1,296 @@
+================================================================================
+A function
+================================================================================
+
+function [m, s] = stats(x, varargin)
+  m = mean(x);
+  s = std(x);
+end
+
+---
+
+(source_file
+  (keyword)
+  (matrix
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword))
+
+================================================================================
+Control flow
+================================================================================
+
+for k = 1:numel(v)
+  if v(k) > 0
+    continue;
+  elseif v(k) == 0
+    break;
+  else
+    v(end) = [];
+  end
+end
+switch mode
+  case {'a', 'b'}
+    fprintf("%d\n", k);
+  otherwise
+    error('bad mode');
+end
+try
+  x = load(path);
+catch err
+  disp(err.message);
+end
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)))
+  (operator)
+  (matrix)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (cell
+    (element
+      (string))
+    (element
+      (string)))
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (field
+        (identifier))))
+  (keyword))
+
+================================================================================
+Structs, cells and handles
+================================================================================
+
+s.name = 'x';
+s.data(3) = 1;
+s.(field) = 2;
+c = {1, 'two'; [3 4], {}};
+f = @(x) x.^2 + 1;
+g = @sin;
+r = cellfun(@numel, c);
+
+---
+
+(source_file
+  (identifier)
+  (field
+    (identifier))
+  (operator)
+  (string)
+  (identifier)
+  (field
+    (call
+      (identifier)
+      (element
+        (number))))
+  (operator)
+  (number)
+  (identifier)
+  (field
+    (list
+      (element
+        (identifier))))
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (cell
+    (element
+      (number))
+    (element
+      (string)
+      (matrix
+        (element
+          (number)
+          (number))))
+    (element
+      (cell)))
+  (identifier)
+  (operator)
+  (function_handle
+    (list
+      (element
+        (identifier))))
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (function_handle
+    (identifier))
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (function_handle
+        (identifier)))
+    (element
+      (identifier))))
+
+================================================================================
+A class
+================================================================================
+
+classdef Account < handle
+  properties
+    Balance = 0
+  end
+  methods
+    function obj = deposit(obj, amount)
+      obj.Balance = obj.Balance + amount;
+    end
+  end
+end
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (field
+    (identifier))
+  (operator)
+  (identifier)
+  (field
+    (identifier))
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Octave keywords
+================================================================================
+
+function r = twice(x)
+  r = 2 * x;
+endfunction
+do
+  n++;
+until n > 5
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (number))
+

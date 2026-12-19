@@ -1,0 +1,64 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/* a comment */
+/* a comment that does not close
+a
+  color: red // a comment
+
+---
+
+(stylesheet
+  (comment)
+  (comment)
+  (comment)
+  (selectors
+    (tag_name))
+  (declaration
+    (property_name)
+    (plain_value))
+  (comment))
+
+================================================================================
+Values
+================================================================================
+
+a
+  width: calc(100% - 10px)
+  color: #fff
+  font: 12px/1.5 "Helvetica", sans-serif !important
+  background: url(//example.com/a.png)
+
+---
+
+(stylesheet
+  (selectors
+    (tag_name))
+  (declaration
+    (property_name)
+    (call_expression
+      (function_name)
+      (arguments
+        (number_value
+          (unit))
+        (number_value
+          (unit)))))
+  (declaration
+    (property_name)
+    (color_value))
+  (declaration
+    (property_name)
+    (number_value
+      (unit))
+    (number_value)
+    (string_value)
+    (plain_value)
+    (important))
+  (declaration
+    (property_name)
+    (call_expression
+      (function_name)
+      (arguments
+        (plain_value)))))

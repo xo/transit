@@ -1,0 +1,142 @@
+================================================================================
+Blocks
+================================================================================
+
+{{#if author}}
+  <h1>{{firstName}} {{lastName}}</h1>
+{{else if editor}}
+  <h1>{{editor.name}}</h1>
+{{else}}
+  <h1>Unknown</h1>
+{{/if}}
+
+---
+
+(template
+  (block_start
+    (path
+      (identifier))
+    (path
+      (identifier)))
+  (text)
+  (mustache
+    (path
+      (identifier)))
+  (mustache
+    (path
+      (identifier)))
+  (text)
+  (mustache
+    (keyword)
+    (path
+      (identifier))
+    (path
+      (identifier)))
+  (text)
+  (mustache
+    (path
+      (identifier)
+      (identifier)))
+  (text)
+  (mustache
+    (keyword))
+  (text)
+  (block_end
+    (path
+      (identifier))))
+
+================================================================================
+Loops, block parameters and inverted sections
+================================================================================
+
+{{~#each items as |item index|~}}
+  <li>{{index}}: {{{item.html}}}</li>
+{{~/each~}}
+{{^items}}none{{/items}}
+
+---
+
+(template
+  (block_start
+    (path
+      (identifier))
+    (path
+      (identifier))
+    (block_params
+      (keyword)
+      (identifier)
+      (identifier)))
+  (text)
+  (mustache
+    (path
+      (identifier)))
+  (text)
+  (mustache
+    (path
+      (identifier)
+      (identifier)))
+  (text)
+  (block_end
+    (path
+      (identifier)))
+  (block_start
+    (path
+      (identifier)))
+  (text)
+  (block_end
+    (path
+      (identifier))))
+
+================================================================================
+Helpers, hashes and partials
+================================================================================
+
+{{link "Home" href=(concat "/" page.slug) class="nav"}}
+{{> header title="Hi"}}
+{{#> layout}}body{{/layout}}
+{{#*inline "sidebar"}}x{{/inline}}
+{{&raw}}
+
+---
+
+(template
+  (mustache
+    (path
+      (identifier))
+    (string)
+    (pair
+      (key)
+      (subexpression
+        (path
+          (identifier))
+        (string)
+        (path
+          (identifier)
+          (identifier))))
+    (pair
+      (key)
+      (string)))
+  (partial
+    (path
+      (identifier))
+    (pair
+      (key)
+      (string)))
+  (block_start
+    (path
+      (identifier)))
+  (text)
+  (block_end
+    (path
+      (identifier)))
+  (block_start
+    (path
+      (identifier))
+    (string))
+  (text)
+  (block_end
+    (path
+      (identifier)))
+  (mustache
+    (path
+      (identifier))))

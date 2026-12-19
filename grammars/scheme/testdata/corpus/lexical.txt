@@ -1,0 +1,149 @@
+================================================================================
+Comments
+================================================================================
+
+; a comment
+;; another one
+#| a block
+   comment |#
+x ; after a form
+#;(ignored form) y
+
+---
+
+(source
+  (comment)
+  (comment)
+  (comment)
+  (symbol)
+  (comment)
+  (datum_comment
+    (list
+      (symbol)
+      (symbol)))
+  (symbol))
+
+================================================================================
+Directives
+================================================================================
+
+#lang racket/base
+#!r6rs
+
+---
+
+(source
+  (directive)
+  (directive))
+
+================================================================================
+Numbers
+================================================================================
+
+1 -2 +3 1.5 -1.5e10 .5 1/2 1+2i #xFF #b101 #e1.5 +inf.0 -nan.0
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+"plain" "a\tb\n\"c\"" "\x41;" #"bytes" "multi
+line"
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string))
+
+================================================================================
+Characters
+================================================================================
+
+#\a #\space #\newline #\x41 #\( #\\
+
+---
+
+(source
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Booleans and keywords
+================================================================================
+
+#t #f #true #false #:key #:other-key
+
+---
+
+(source
+  (boolean)
+  (boolean)
+  (boolean)
+  (boolean)
+  (keyword)
+  (keyword))
+
+================================================================================
+Regular expressions
+================================================================================
+
+#rx"a+" #px"\\d+" #rx#"b"
+
+---
+
+(source
+  (regex)
+  (regex)
+  (regex))
+
+================================================================================
+Symbols
+================================================================================
+
+foo foo-bar null? set-car! ... + - -> <=? |two words| a.b define-foo λ
+
+---
+
+(source
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (special_form))

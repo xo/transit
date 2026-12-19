@@ -1,0 +1,25 @@
+module shapes
+  implicit none
+  ! A shape with an area.
+  type :: circle
+    real :: radius = 0.0
+  end type circle
+contains
+  pure function area(c) result(a)
+    type(circle), intent(in) :: c
+    real :: a
+    a = 3.14159 * c%radius**2
+  end function area
+end module shapes
+
+program main
+  use shapes
+  type(circle) :: s(2)
+  integer :: i
+  real :: total = 0.0
+  s = [circle(1.5), circle(2.0)]
+  do i = 1, size(s)
+    total = total + area(s(i))
+  end do
+  print '(A, F0.2, A, I0)', 'total: ', total, ', count: ', size(s)
+end program main

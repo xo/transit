@@ -1,0 +1,191 @@
+================================================================================
+Comments
+================================================================================
+
+' a comment
+x = 1 ' after code
+REM a remark
+Rem
+Remove(x)
+a = b + _
+    c
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (comment)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (line_continuation)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+s = "say ""hi"""
+c = "a"c
+t = $"x = {x}, {{y}} {total:C2}"
+u = $"{a.Name} and {f(1, 2)}"
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (interpolated_string
+    (interpolation
+      (identifier))
+    (escape_sequence)
+    (escape_sequence)
+    (interpolation
+      (identifier)
+      (format)))
+  (identifier)
+  (operator)
+  (interpolated_string
+    (interpolation
+      (identifier)
+      (member
+        (identifier)))
+    (interpolation
+      (call
+        (identifier)
+        (element
+          (number))
+        (element
+          (number))))))
+
+================================================================================
+Numbers and dates
+================================================================================
+
+a = 42
+b = 1_000_000L
+c = &HFF
+d = &B1010
+e = 3.14D
+f = 1.5E-3
+g = #1/2/2024#
+h = True Or False
+i = Nothing
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (date)
+  (identifier)
+  (operator)
+  (boolean)
+  (keyword)
+  (boolean)
+  (identifier)
+  (operator)
+  (nothing))
+
+================================================================================
+Directives
+================================================================================
+
+#Region "Helpers"
+#If DEBUG Then
+Const Level = 1
+#Else
+Const Level = 0
+#End If
+#End Region
+
+---
+
+(source_file
+  (directive)
+  (string)
+  (directive)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (directive)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (directive)
+  (directive))
+
+================================================================================
+Names
+================================================================================
+
+Dim [End] As Integer
+Dim name$ = Left$(s, 2)
+x = obj?.Value
+y = rs!Field
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (identifier)))
+

@@ -1,0 +1,25 @@
+program Shapes;
+
+uses SysUtils;
+
+type
+  { A shape with an area. }
+  TCircle = class
+    Radius: Double;
+    function Area: Double;
+  end;
+
+function TCircle.Area: Double;
+begin
+  Result := Pi * Sqr(Radius);
+end;
+
+var
+  C: TCircle;
+  Total: Double = 0;
+begin
+  C := TCircle.Create;
+  C.Radius := 1.5;
+  Total := Total + C.Area;
+  WriteLn(Format('total: %.2f, count: %d', [Total, 1]));
+end.

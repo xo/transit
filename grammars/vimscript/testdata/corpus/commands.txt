@@ -1,0 +1,157 @@
+================================================================================
+Functions
+================================================================================
+
+function! s:Greet(name) abort
+  return 'Hello, ' . a:name
+endfunction
+
+---
+
+(source_file
+  (command
+    (keyword)
+    (call
+      (scoped_identifier)
+      (identifier))
+    (identifier))
+  (command
+    (command_name)
+    (literal_string)
+    (operator)
+    (scoped_identifier))
+  (command
+    (command_name)))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+if exists('g:loaded') | finish | endif
+for i in range(3)
+  call add(l, i * 2)
+endfor
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (call
+      (identifier)
+      (literal_string)))
+  (command
+    (command_name))
+  (command
+    (command_name))
+  (command
+    (command_name)
+    (identifier)
+    (identifier)
+    (call
+      (identifier)
+      (number)))
+  (command
+    (command_name)
+    (call
+      (identifier)
+      (identifier)
+      (identifier)
+      (operator)
+      (number)))
+  (command
+    (command_name)))
+
+================================================================================
+Mappings and settings
+================================================================================
+
+nnoremap <silent> <leader>f :call Format()<CR>
+set number tabstop=4
+autocmd BufWritePre *.go call go#fmt()
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (key)
+    (key)
+    (identifier)
+    (identifier)
+    (call
+      (identifier))
+    (key))
+  (command
+    (command_name)
+    (identifier)
+    (identifier)
+    (operator)
+    (number))
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (operator)
+    (identifier)
+    (identifier)
+    (call
+      (identifier))))
+
+================================================================================
+Ranges
+================================================================================
+
+:%s/foo/bar/g
+1,5d
+
+---
+
+(source_file
+  (command
+    (range)
+    (command_name)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier))
+  (command
+    (range)
+    (command_name)))
+
+================================================================================
+Dictionaries and lambdas
+================================================================================
+
+let d = {'a': 1, 'b': {x -> x + 1}}
+echo d.a ==# 'x' ? 1 : 0
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (dictionary
+      (literal_string)
+      (number)
+      (literal_string)
+      (dictionary
+        (identifier)
+        (operator)
+        (identifier)
+        (operator)
+        (number))))
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (literal_string)
+    (operator)
+    (number)
+    (number)))

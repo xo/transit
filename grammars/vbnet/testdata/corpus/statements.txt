@@ -1,0 +1,308 @@
+================================================================================
+Imports and a module
+================================================================================
+
+Imports System
+Imports System.Collections.Generic
+
+Module Program
+    Sub Main(args As String())
+        Console.WriteLine("Hello")
+    End Sub
+End Module
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (keyword)
+      (keyword)
+      (list)))
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+A class
+================================================================================
+
+Public Class Person
+    Inherits Base
+    Implements IComparable(Of Person)
+
+    Private ReadOnly _name As String
+
+    Public Sub New(name As String)
+        _name = name
+    End Sub
+
+    Public Property Age As Integer
+
+    Public Overrides Function ToString() As String
+        Return $"{_name} ({Age})"
+    End Function
+End Class
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (keyword)))
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier))
+  (keyword)
+  (keyword)
+  (keyword)
+  (interpolated_string
+    (interpolation
+      (identifier))
+    (interpolation
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Control flow
+================================================================================
+
+For i As Integer = 1 To 10 Step 2
+    If i Mod 2 = 0 AndAlso i > 4 Then
+        Continue For
+    ElseIf i = 3 Then
+        Exit For
+    Else
+        Total += i
+    End If
+Next
+
+Select Case x
+    Case 1, 2
+        y = "low"
+    Case Else
+        y = "high"
+End Select
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (operator)
+  (number)
+  (keyword)
+  (number)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (number)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword))
+
+================================================================================
+Generics, lambdas and collections
+================================================================================
+
+Dim items As New List(Of String) From {"a", "b"}
+Dim found = items.Where(Function(s) s.Length > 1).ToList()
+Dim map = New Dictionary(Of String, Integer)()
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (keyword)))
+  (keyword)
+  (object
+    (element
+      (string))
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (keyword))
+  (list
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (number)))
+  (member
+    (call
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (keyword))
+    (element
+      (keyword)))
+  (list))
+
+================================================================================
+Exceptions and Using
+================================================================================
+
+Try
+    Using reader = New StreamReader(path)
+        Await reader.ReadToEndAsync()
+    End Using
+Catch ex As IOException When ex.HResult <> 0
+    Throw
+Finally
+    Cleanup()
+End Try
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (call
+    (identifier))
+  (keyword)
+  (keyword))
+

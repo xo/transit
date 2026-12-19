@@ -1,0 +1,21 @@
+# Count the lines of each file that the command line names.
+proc count_lines {path {skip_blank 1}} {
+    set fh [open $path r]
+    set n 0
+    while {[gets $fh line] >= 0} {
+        if {$skip_blank && [string trim $line] eq ""} {
+            continue
+        }
+        incr n
+    }
+    close $fh
+    return $n
+}
+
+foreach path $argv {
+    if {[catch {count_lines $path} n]} {
+        puts stderr "error: $path: $n"
+    } else {
+        puts [format "%6d %s" $n $path]
+    }
+}

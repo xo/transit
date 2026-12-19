@@ -1,0 +1,86 @@
+================================================================================
+Comments
+================================================================================
+
+{{! a comment }}
+{{!-- a comment with }} in it --}}
+{{~!-- a comment
+  on two lines --~}}
+x
+
+---
+
+(template
+  (comment)
+  (comment)
+  (comment)
+  (text))
+
+================================================================================
+Literals
+================================================================================
+
+{{format "a\"b" 'c' 1.5 -2 true null}}
+
+---
+
+(template
+  (mustache
+    (path
+      (identifier))
+    (string)
+    (string)
+    (number)
+    (number)
+    (path
+      (identifier))
+    (path
+      (identifier))))
+
+================================================================================
+Text, braces and escapes
+================================================================================
+
+<p class="a">{ not a tag } \{{not a tag}}</p>
+{{x}}
+
+---
+
+(template
+  (text)
+  (mustache
+    (path
+      (identifier))))
+
+================================================================================
+Paths and data
+================================================================================
+
+{{person.name}} {{../title}} {{this/name}} {{[first name]}} {{.}} {{@root.user.id}} {{@index}}
+
+---
+
+(template
+  (mustache
+    (path
+      (identifier)
+      (identifier)))
+  (mustache
+    (path
+      (parent)
+      (identifier)))
+  (mustache
+    (path
+      (identifier)
+      (identifier)))
+  (mustache
+    (path
+      (identifier)))
+  (mustache
+    (path))
+  (mustache
+    (data
+      (identifier)
+      (identifier)))
+  (mustache
+    (data)))

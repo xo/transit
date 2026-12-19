@@ -1,0 +1,26 @@
+@use "sass:math"
+
+// The colors and the sizes of the theme.
+$primary: #3366cc !default
+$base: 16px
+
+=button($color: $primary)
+  padding: math.div($base, 2) $base
+  border: 1px solid darken($color, 10%)
+  color: white
+
+nav ul, .menu > li
+  margin: 0
+  list-style: none
+  &:hover
+    color: $primary
+
+.btn
+  +button
+  @extend %rounded
+  &.large
+    font-size: $base * 1.5
+
+@media screen and (max-width: 600px)
+  .btn
+    width: 100%

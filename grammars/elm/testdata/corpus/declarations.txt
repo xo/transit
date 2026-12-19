@@ -1,0 +1,111 @@
+================================================================================
+A module, imports and a type
+================================================================================
+
+module Main exposing (main, Msg(..))
+
+import Html.Attributes as Attr exposing (class)
+
+type alias Model = { count : Int }
+
+type Msg
+    = Increment
+    | Reset
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (constructor)
+      (list
+        (element
+          (operator)))))
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (keyword)
+  (constructor)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (constructor)))
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor))
+
+================================================================================
+A function with a case and a let
+================================================================================
+
+update : Msg -> Model -> Model
+update msg model =
+    case msg of
+        Increment ->
+            let
+                n = model.count + 1
+            in
+            { model | count = n }
+
+        _ ->
+            List.map .name []
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (constructor)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (accessor)
+  (operator)
+  (number)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (accessor)
+  (array))

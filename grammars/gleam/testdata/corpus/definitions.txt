@@ -1,0 +1,117 @@
+================================================================================
+Imports
+================================================================================
+
+import gleam/io
+import gleam/option.{type Option, Some}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (selector
+    (block
+      (element
+        (keyword)
+        (type_name))
+      (element
+        (type_name)))))
+
+================================================================================
+Functions
+================================================================================
+
+pub fn add(a: Int, b: Int) -> Int {
+  a + b
+}
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (type_name))
+    (element
+      (identifier)
+      (type_name)))
+  (operator)
+  (type_name)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (identifier))))
+
+================================================================================
+Types and case
+================================================================================
+
+@external(erlang, "m", "f")
+pub type Shape {
+  Circle(radius: Float)
+}
+
+let t = #(1, "a")
+case x {
+  [first, ..] -> first |> io.println
+  _ -> todo
+}
+
+---
+
+(source_file
+  (attribute)
+  (list
+    (element
+      (identifier))
+    (element
+      (string))
+    (element
+      (string)))
+  (keyword)
+  (keyword)
+  (type_name)
+  (block
+    (element
+      (call
+        (type_name)
+        (element
+          (identifier)
+          (type_name)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (tuple
+    (element
+      (number))
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (array
+        (element
+          (identifier))
+        (element
+          (operator)))
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (selector
+        (identifier))
+      (discard)
+      (operator)
+      (keyword))))

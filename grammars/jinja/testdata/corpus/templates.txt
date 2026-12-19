@@ -1,0 +1,207 @@
+================================================================================
+A template with blocks
+================================================================================
+
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ title|upper }}</h1>
+{% endblock %}
+
+---
+
+(template
+  (statement
+    (keyword)
+    (string))
+  (statement
+    (keyword)
+    (identifier))
+  (text)
+  (expression
+    (identifier)
+    (filter
+      (identifier)))
+  (text)
+  (statement
+    (keyword)))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+{%- for user in users if user.active -%}
+  <li>{{ loop.index }}: {{ user.name|default("none")|e }}</li>
+{%- else -%}
+  <li>none</li>
+{%- endfor %}
+{% if x is not none and y %}yes{% elif z %}no{% endif %}
+
+---
+
+(template
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (attribute
+      (identifier)))
+  (text)
+  (expression
+    (identifier)
+    (attribute
+      (identifier)))
+  (text)
+  (expression
+    (identifier)
+    (attribute
+      (identifier))
+    (filter
+      (call
+        (identifier)
+        (element
+          (string))))
+    (filter
+      (identifier)))
+  (text)
+  (statement
+    (keyword))
+  (text)
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (text)
+  (statement
+    (keyword)
+    (identifier))
+  (text)
+  (statement
+    (keyword)))
+
+================================================================================
+Macros, calls and literals
+================================================================================
+
+{% macro input(name, value="", type="text") -%}
+  <input type="{{ type }}" name="{{ name }}">
+{%- endmacro %}
+{% set items = [1, 2] + [3] %}{% set d = {"a": 1, "b": (2, 3)} %}
+{{ input("q", type="search") }}{{ obj.method(1).attr }}
+
+---
+
+(template
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (identifier)
+        (operator)
+        (string))
+      (element
+        (identifier)
+        (operator)
+        (string))))
+  (text)
+  (expression
+    (identifier))
+  (text)
+  (expression
+    (identifier))
+  (text)
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (array
+      (element
+        (number))
+      (element
+        (number)))
+    (operator)
+    (array
+      (element
+        (number))))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (dict
+      (element
+        (string)
+        (number))
+      (element
+        (string)
+        (list
+          (element
+            (number))
+          (element
+            (number))))))
+  (expression
+    (call
+      (identifier)
+      (element
+        (string))
+      (element
+        (identifier)
+        (operator)
+        (string))))
+  (expression
+    (identifier)
+    (attribute
+      (call
+        (identifier)
+        (element
+          (number))))
+    (attribute
+      (identifier))))
+
+================================================================================
+Tags of Django
+================================================================================
+
+{% load static %}
+<img src="{% static 'logo.png' %}" alt="{{ value|default:"none" }}">
+{% url 'detail' pk=item.pk as link %}
+
+---
+
+(template
+  (statement
+    (identifier)
+    (identifier))
+  (text)
+  (statement
+    (identifier)
+    (string))
+  (text)
+  (expression
+    (identifier)
+    (filter
+      (identifier))
+    (string))
+  (text)
+  (statement
+    (identifier)
+    (string)
+    (identifier)
+    (operator)
+    (identifier)
+    (attribute
+      (identifier))
+    (keyword)
+    (identifier)))

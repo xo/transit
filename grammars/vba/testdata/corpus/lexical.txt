@@ -1,0 +1,163 @@
+================================================================================
+Comments
+================================================================================
+
+' a comment
+x = 1 ' after code
+Rem a remark
+Remove x
+a = b + _
+    c
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (line_continuation)
+  (identifier))
+
+================================================================================
+Literals
+================================================================================
+
+s = "say ""hi"""
+a = 42&
+b = &HFF
+c = 1.5#
+d = #1/2/2024#
+e = True Or False
+Set f = Nothing
+g = Null
+h = Empty
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (date)
+  (identifier)
+  (operator)
+  (boolean)
+  (keyword)
+  (boolean)
+  (keyword)
+  (identifier)
+  (operator)
+  (constant)
+  (identifier)
+  (operator)
+  (constant)
+  (identifier)
+  (operator)
+  (constant))
+
+================================================================================
+Directives and attributes
+================================================================================
+
+Attribute VB_Name = "Module1"
+Option Explicit
+#If VBA7 Then
+Declare PtrSafe Function GetTickCount Lib "kernel32" () As Long
+#Else
+Declare Function GetTickCount Lib "kernel32" () As Long
+#End If
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (directive)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (list)
+  (keyword)
+  (keyword)
+  (directive)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (list)
+  (keyword)
+  (keyword)
+  (directive))
+
+================================================================================
+Names and members
+================================================================================
+
+Dim name$
+name$ = Left$(s, 2)
+v = rs!Field
+Range("A1").Value = [B2]
+Debug.Print v; name
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (call
+    (identifier)
+    (element
+      (string)))
+  (member
+    (identifier))
+  (operator)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (identifier))
+

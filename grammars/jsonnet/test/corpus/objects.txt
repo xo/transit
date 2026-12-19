@@ -1,0 +1,105 @@
+================================================================================
+An object with fields and a local
+================================================================================
+
+local lib = import 'lib.libsonnet';
+{
+  name: 'x',
+  hidden:: 1,
+  shown::: 2,
+  extra+: { a: 1 },
+  f(x, y=1):: x + y,
+  [k]: v for k in ['a']
+}
+
+---
+
+(document
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (string)
+  (object
+    (element
+      (identifier)
+      (string))
+    (element
+      (identifier)
+      (number))
+    (element
+      (identifier)
+      (number))
+    (element
+      (identifier)
+      (object
+        (element
+          (identifier)
+          (number))))
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (array
+        (element
+          (identifier)))
+      (identifier)
+      (keyword)
+      (identifier)
+      (keyword)
+      (array
+        (element
+          (string))))))
+
+================================================================================
+Functions, calls and conditions
+================================================================================
+
+local f = function(a, b) if a > b then std.max(a, b) else error 'no';
+f(1, 2).x
+
+---
+
+(document
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (selector
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (identifier))))
+  (keyword)
+  (keyword)
+  (string)
+  (call
+    (identifier)
+    (element
+      (number))
+    (element
+      (number)))
+  (selector
+    (identifier)))

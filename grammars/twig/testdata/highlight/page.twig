@@ -1,0 +1,43 @@
+{% extends "base.html.twig" %}
+{# <- punctuation.special #}
+{# ^ keyword.import #}
+{#         ^ string #}
+{% block content %}
+{# ^ keyword #}
+{#       ^ label #}
+{%- for user in users|filter(u => u.active) -%}
+{#  ^ keyword.repeat #}
+{#      ^ variable #}
+{#           ^ keyword.operator #}
+{#                    ^ function #}
+{#                             ^ operator #}
+{#                                  ^ variable.member #}
+  <li>{{ loop.index }}: {{ user?.name ?? "none" }}</li>
+{#       ^ variable.builtin #}
+{#                             ^ punctuation.delimiter #}
+{#                                    ^ operator #}
+{%~ endfor %}
+{#  ^ keyword.repeat #}
+{% if x is not null and y starts with "a" %}{% endif %}
+{# ^ keyword.conditional #}
+{#      ^ keyword.operator #}
+{#             ^ constant.builtin #}
+{#                        ^ keyword.operator #}
+{# a comment #}
+{# <- comment #}
+{% macro input(name, value = "") %}
+{#       ^ function #}
+{#             ^ variable #}
+{% endmacro %}
+{{ forms.input("q", type: "search", n: 1.5) }}
+{#       ^ function.method.call #}
+{#                                     ^ number #}
+{% set h = {a: 1, "b": "x#{y}\n"} %}
+{#          ^ property #}
+{#                       ^ punctuation.special #}
+{#                           ^ string.escape #}
+{% if x is defined %}{% endif %}
+{#         ^ function #}
+{% verbatim %}{{ x }}{% endverbatim %}
+{# <- string.special #}
+{% endblock %}

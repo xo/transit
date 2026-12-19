@@ -1,0 +1,165 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+say 1; #`(an embedded comment) say 2;
+#| A comment of a declaration.
+sub f { }
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (identifier)
+  (identifier)
+  (number)
+  (comment)
+  (identifier)
+  (number)
+  (comment)
+  (keyword)
+  (identifier)
+  (block))
+
+================================================================================
+Pod
+================================================================================
+
+=begin pod
+Some text.
+=end pod
+=head1 A title
+say 1;
+
+---
+
+(source_file
+  (pod)
+  (pod)
+  (identifier)
+  (number))
+
+================================================================================
+Numbers and versions
+================================================================================
+
+1, 1_000, 1.5, 1e10, .5, 0xFF, 0b101, 0o17, 3i, v6.d
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (version))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+'single', "Hello, $name! @list[] %h{'a'} $obj.name() {$x + 1}\n", 「corner」
+
+---
+
+(source_file
+  (string)
+  (string
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (string_content)
+    (interpolation)
+    (escape_sequence))
+  (string))
+
+================================================================================
+Quotes and words
+================================================================================
+
+my @a = <a b c>;
+my @b = qw/a b/;
+my $c = q:to(EOT);
+my $d = Q[raw];
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (operator)
+  (words)
+  (keyword)
+  (variable)
+  (operator)
+  (quote)
+  (keyword)
+  (variable)
+  (operator)
+  (quote)
+  (keyword)
+  (variable)
+  (operator)
+  (quote))
+
+================================================================================
+Regular expressions
+================================================================================
+
+$s ~~ /\d+/;
+$s ~~ m:i/hello/;
+my $r = rx{ a+ };
+$s ~~ s:g/a/b/;
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (regex)
+  (variable)
+  (operator)
+  (match)
+  (keyword)
+  (variable)
+  (operator)
+  (match)
+  (variable)
+  (operator)
+  (substitution))
+
+================================================================================
+Variables
+================================================================================
+
+$x, @a, %h, &f, $.attr, $!priv, $*OUT, $^a, $0, $/, $_, @_, $<name>, %*ENV
+
+---
+
+(source_file
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable))

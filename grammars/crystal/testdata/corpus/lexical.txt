@@ -1,0 +1,117 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x = 1 # after code
+
+---
+
+(program
+  (comment)
+  (element
+    (identifier)
+    (operator)
+    (number))
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+a = "tab\t # not a comment #{x + 1}"
+b = %w(a b) + %q(single)
+c = `ls #{dir}`
+d = 'x' + '\n'
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (string
+      (escape_sequence)
+      (interpolation
+        (element
+          (identifier)
+          (operator)
+          (number))))
+    (identifier)
+    (operator)
+    (string)
+    (operator)
+    (string)
+    (identifier)
+    (operator)
+    (command
+      (interpolation
+        (element
+          (identifier))))
+    (identifier)
+    (operator)
+    (character)
+    (operator)
+    (character)))
+
+================================================================================
+Symbols, keys and numbers
+================================================================================
+
+t = {name: "x", id: :sym}
+n = [1_i64, 2u8, 1.5f32, 0xFF, 1e10]
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (object
+      (element
+        (hash_key)
+        (string))
+      (element
+        (hash_key)
+        (symbol)))
+    (identifier)
+    (operator)
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Regular expressions and division
+================================================================================
+
+a = b / c
+d = /x[\/]y/i
+e = x =~ %r(a+)
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (regex
+      pattern: (regex_pattern)
+      flags: (regex_flags))
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (regex)))

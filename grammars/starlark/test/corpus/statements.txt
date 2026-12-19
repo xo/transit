@@ -1,0 +1,97 @@
+================================================================================
+A load and a rule of Bazel
+================================================================================
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "lib",
+    srcs = glob(["*.cc"]),
+    deps = [":base"],
+)
+
+---
+
+(module
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (string)))
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (string))
+    (element
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (array
+            (element
+              (string))))))
+    (element
+      (identifier)
+      (array
+        (element
+          (string))))))
+
+================================================================================
+A function with a loop and a condition
+================================================================================
+
+def _impl(ctx, *args, **kwargs):
+    out = {}
+    for k, v in ctx.attr.items():
+        if v:
+            out[k] = v
+        elif k == "x":
+            pass
+    return struct(out = out)
+
+---
+
+(module
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (operator)
+      (identifier))
+    (element
+      (operator)
+      (identifier)))
+  (identifier)
+  (object)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (attribute
+    (identifier))
+  (attribute
+    (call
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))))

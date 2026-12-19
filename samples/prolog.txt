@@ -1,0 +1,21 @@
+:- module(shapes, [total_area/2]).
+:- use_module(library(lists)).
+
+% A shape with an area.
+area(circle(R), A) :- A is pi * R * R.
+area(square(S), A) :- A is S * S.
+
+shapes([circle(1.5), circle(2), square(3)]).
+
+total_area([], 0).
+total_area([S|Rest], Total) :-
+    area(S, A),
+    total_area(Rest, Sum),
+    Total is A + Sum.
+
+main :-
+    shapes(Shapes),
+    total_area(Shapes, Total),
+    length(Shapes, Count),
+    format("total: ~2f, count: ~d~n", [Total, Count]),
+    forall(member(S, Shapes), (print(S), nl)).

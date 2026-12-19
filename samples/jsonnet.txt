@@ -1,0 +1,22 @@
+// A deployment of a web service.
+local replicas = 3;
+local labels(name) = { app: name, tier: 'web' };
+
+{
+  apiVersion: 'apps/v1',
+  kind: 'Deployment',
+  metadata: {
+    name: 'web',
+    labels: labels('web'),
+  },
+  spec: {
+    replicas: replicas,
+    template+: {
+      containers: [
+        { name: c, image: 'nginx:%s' % std.extVar('tag') }
+        for c in ['web', 'proxy']
+      ],
+    },
+  },
+  hidden:: if replicas > 1 then 'many' else 'one',
+}

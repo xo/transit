@@ -930,10 +930,51 @@ These are the grammars of tier 3 (D159):
 | `github.com/xo/transit/grammars/julia` | Julia | 34 KB |
 | `github.com/xo/transit/grammars/asm` | assembly | 16 KB |
 
+These are the grammars of the first batch of tier 4 (D167):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/coffeescript` | CoffeeScript | 43 KB |
+| `github.com/xo/transit/grammars/crystal` | Crystal | 56 KB |
+| `github.com/xo/transit/grammars/nim` | Nim | 31 KB |
+| `github.com/xo/transit/grammars/d` | D | 42 KB |
+| `github.com/xo/transit/grammars/gleam` | Gleam | 20 KB |
+| `github.com/xo/transit/grammars/vbnet` | Visual Basic .NET | 67 KB |
+| `github.com/xo/transit/grammars/vba` | VBA | 42 KB |
+| `github.com/xo/transit/grammars/pascal` | Pascal and Delphi | 36 KB |
+| `github.com/xo/transit/grammars/fortran` | Fortran, in the fixed form and the free form | 51 KB |
+| `github.com/xo/transit/grammars/matlab` | MATLAB and Octave | 26 KB |
+| `github.com/xo/transit/grammars/scheme` | Scheme and Racket | 34 KB |
+| `github.com/xo/transit/grammars/commonlisp` | Common Lisp | 65 KB |
+| `github.com/xo/transit/grammars/elisp` | Emacs Lisp | 40 KB |
+| `github.com/xo/transit/grammars/prolog` | Prolog | 16 KB |
+| `github.com/xo/transit/grammars/raku` | Raku | 56 KB |
+| `github.com/xo/transit/grammars/vimscript` | Vim script | 20 KB |
+| `github.com/xo/transit/grammars/fish` | fish | 19 KB |
+| `github.com/xo/transit/grammars/nushell` | Nushell | 20 KB |
+| `github.com/xo/transit/grammars/awk` | Awk | 19 KB |
+| `github.com/xo/transit/grammars/tcl` | Tcl | 16 KB |
+| `github.com/xo/transit/grammars/glsl` | GLSL | 33 KB |
+| `github.com/xo/transit/grammars/verilog` | Verilog and SystemVerilog | 75 KB |
+| `github.com/xo/transit/grammars/vhdl` | VHDL | 41 KB |
+| `github.com/xo/transit/grammars/thrift` | Thrift | 20 KB |
+| `github.com/xo/transit/grammars/prisma` | Prisma | 17 KB |
+| `github.com/xo/transit/grammars/jinja` | Jinja, with the HTML around it | 30 KB |
+| `github.com/xo/transit/grammars/handlebars` | Handlebars, with the HTML around it | 19 KB |
+| `github.com/xo/transit/grammars/liquid` | Liquid, with the HTML around it | 20 KB |
+| `github.com/xo/transit/grammars/twig` | Twig, with the HTML around it | 35 KB |
+| `github.com/xo/transit/grammars/sass` | Sass | 31 KB |
+| `github.com/xo/transit/grammars/gherkin` | Gherkin | 25 KB |
+| `github.com/xo/transit/grammars/jsonnet` | Jsonnet | 21 KB |
+| `github.com/xo/transit/grammars/starlark` | Starlark and Bazel | 31 KB |
+| `github.com/xo/transit/grammars/rst` | reStructuredText | 36 KB |
+| `github.com/xo/transit/grammars/elm` | Elm | 22 KB |
+
 The injection queries join them. The grammar `markdown` gives a code block
 to the language of its info string, `htmllite` gives a script to
 `javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`
-give their commands to `shell`.
+give their commands to `shell`. `jinja`, `handlebars`, `liquid` and `twig`
+give the text between their tags to `htmllite`.
 
 The package `github.com/xo/transit/fence` maps the word of a code block,
 such as `sh`, `yml`, `rust,ignore` or `{.python}`, to the name of its

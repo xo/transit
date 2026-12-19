@@ -1,0 +1,82 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+# a hash comment
+/* a block
+   comment */
+x
+
+---
+
+(document
+  (comment)
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a\tb\"c // not a comment" 'it\'s' "\u00e9"
+@"C:\dir ""q""" @'a''b'
+
+---
+
+(document
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string))
+
+================================================================================
+Text blocks
+================================================================================
+
+|||
+  a | b || c
+  # not a comment
+|||
+|||-
+  no newline
+|||
+
+---
+
+(document
+  (text_block)
+  (text_block))
+
+================================================================================
+Literals and operators
+================================================================================
+
+1 2.5 1e3 true false null self super $ a && !b || c != d
+
+---
+
+(document
+  (number)
+  (number)
+  (number)
+  (true)
+  (false)
+  (null)
+  (self)
+  (super)
+  (dollar)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

@@ -1,0 +1,154 @@
+================================================================================
+Comments of the free form
+================================================================================
+
+! a comment
+x = 1 ! after code
+#include "defs.h"
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (preproc))
+
+================================================================================
+Comments of the fixed form
+================================================================================
+
+C     A COMMENT
+c-----------------------------------
+* another comment
+      X = A +
+     *    B
+      CALL FOO(A,
+     &         B)
+      c = 1
+      call bar
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (continuation)
+      (identifier)))
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier))
+
+================================================================================
+A comment of the fixed form on the first line
+================================================================================
+C     FIRST LINE
+      PROGRAM MAIN
+      END
+
+---
+
+(source_file
+  (comment)
+  (keyword)
+  (identifier)
+  (keyword))
+
+================================================================================
+Strings
+================================================================================
+
+s = 'it''s'
+t = "say ""hi"""
+u = 'a' // "b"
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (operator)
+  (string))
+
+================================================================================
+Numbers and logicals
+================================================================================
+
+a = 42
+b = 3.14
+c = 1.5d0
+d = 2.0_dp
+e = .5e-3
+f = 1.
+g = Z'FF'
+h = .true. .and. .not. .false.
+i = (x .eq. y) .or. (x /= y)
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (boolean)
+  (operator)
+  (operator)
+  (boolean)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier))))
+

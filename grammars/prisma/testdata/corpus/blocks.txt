@@ -1,0 +1,154 @@
+================================================================================
+A data source and a generator
+================================================================================
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (line
+      (identifier)
+      (string))
+    (line
+      (identifier)
+      (call
+        name: (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (identifier)
+  (block
+    (line
+      (identifier)
+      (string))))
+
+================================================================================
+A model
+================================================================================
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String?
+  tags      String[]
+  author    User     @relation(fields: [authorId], references: [id])
+  type      String
+
+  @@index([title])
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (line
+      (identifier)
+      (identifier)
+      (attribute
+        name: (attribute_name))
+      (attribute
+        name: (attribute_name)
+        (element
+          (call
+            name: (identifier)))))
+    (line
+      (identifier)
+      (identifier))
+    (line
+      (identifier)
+      (identifier)
+      (array))
+    (line
+      (identifier)
+      (identifier)
+      (attribute
+        name: (attribute_name)
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier))))
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier))))))
+    (line
+      (keyword)
+      (identifier))
+    (line
+      (attribute
+        name: (attribute_name)
+        (element
+          (array
+            (element
+              (identifier))))))))
+
+================================================================================
+An enum
+================================================================================
+
+enum Role {
+  USER
+  ADMIN @map("admin")
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (line
+      (identifier))
+    (line
+      (identifier)
+      (attribute
+        name: (attribute_name)
+        (element
+          (string))))))
+
+================================================================================
+Arguments on more than one line
+================================================================================
+
+model A {
+  b B @relation(
+    fields: [bId],
+    references: [id]
+  )
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (line
+      (identifier)
+      (identifier)
+      (attribute
+        name: (attribute_name)
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier))))
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier))))))))

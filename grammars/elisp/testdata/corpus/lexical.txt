@@ -1,0 +1,131 @@
+================================================================================
+Comments
+================================================================================
+
+; a comment
+;;; my-file.el --- A header  -*- lexical-binding: t -*-
+x ; after a form
+
+---
+
+(source
+  (comment)
+  (comment)
+  (symbol)
+  (comment))
+
+================================================================================
+Numbers
+================================================================================
+
+1 -2 +3 1. 1.5 .5 1e10 1.0e+INF 0.0e+NaN #xFF #b101 #o17 #24r1k
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings and escapes
+================================================================================
+
+"plain" "a\"b\\c\n" "\x41\ " "\C-a" "multi
+line"
+
+---
+
+(source
+  (string)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string))
+
+================================================================================
+Characters
+================================================================================
+
+?a ?A ?\n ?\( ?\C-x ?\M-\C-a ?\^I ?\x41 ?\N{SNOWMAN}
+
+---
+
+(source
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Keywords, nil and t
+================================================================================
+
+:key :other-key nil t nil-p tab
+
+---
+
+(source
+  (keyword)
+  (keyword)
+  (nil)
+  (t)
+  (symbol)
+  (symbol))
+
+================================================================================
+Symbols
+================================================================================
+
+foo foo-bar my-mode-map foo? set-car! 1+ 1- / <= \,x defun-foo
+
+---
+
+(source
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol))
+
+================================================================================
+Labels
+================================================================================
+
+#1=(a . #1#)
+
+---
+
+(source
+  (label)
+  (list
+    (symbol)
+    (symbol)
+    (label)))

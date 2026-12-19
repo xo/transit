@@ -1,0 +1,89 @@
+================================================================================
+Imports and functions
+================================================================================
+
+import std.stdio;
+
+int add(int a, int b) @safe pure {
+    return a + b;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (primitive_type)
+      (identifier)))
+  (attribute)
+  (keyword)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier))))
+
+================================================================================
+Classes and templates
+================================================================================
+
+class Point : Shape {
+    private double x;
+    this(double x) { this.x = x; }
+}
+auto s = to!string(42);
+foreach (i; 0 .. 10) writeln(i);
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (keyword)
+      (list
+        (element
+          (primitive_type)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (member
+            (identifier))
+          (operator)
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (primitive_type)
+  (list
+    (element
+      (number)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (number)
+      (operator)
+      (number)))
+  (call
+    (identifier)
+    (element
+      (identifier))))

@@ -1,0 +1,130 @@
+================================================================================
+Procedures
+================================================================================
+
+proc greet {name {greeting "Hello"}} {
+    return "$greeting, $name"
+}
+
+---
+
+(source_file
+  (command
+    (keyword)
+    (word)
+    (braced_word
+      (command
+        (word)
+        (braced_word
+          (command
+            (word)
+            (string
+              (string_content))))))
+    (braced_word
+      (command
+        (word)
+        (string
+          (variable)
+          (string_content)
+          (variable))))))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+if {$x > 1} {
+    puts big
+} elseif {$x == 1} {
+    puts one
+} else {
+    puts small
+}
+foreach item $list {
+    incr count
+}
+
+---
+
+(source_file
+  (command
+    (word)
+    (braced_word
+      (command
+        (variable)
+        (word)
+        (number)))
+    (braced_word
+      (command
+        (word)
+        (word)))
+    (word)
+    (braced_word
+      (command
+        (variable)
+        (word)
+        (number)))
+    (braced_word
+      (command
+        (word)
+        (word)))
+    (word)
+    (braced_word
+      (command
+        (word)
+        (word))))
+  (command
+    (word)
+    (word)
+    (variable)
+    (braced_word
+      (command
+        (word)
+        (word)))))
+
+================================================================================
+Command substitution
+================================================================================
+
+set len [string length [lindex $argv 0]]
+
+---
+
+(source_file
+  (command
+    (word)
+    (word)
+    (command_substitution
+      (command
+        (word)
+        (word)
+        (command_substitution
+          (command
+            (word)
+            (variable)
+            (number)))))))
+
+================================================================================
+Namespaces and expansion
+================================================================================
+
+namespace eval ::util {
+    variable count 0
+}
+list {*}$args
+
+---
+
+(source_file
+  (command
+    (word)
+    (word)
+    (word)
+    (braced_word
+      (command
+        (word)
+        (word)
+        (number))))
+  (command
+    (word)
+    (expand)
+    (variable)))

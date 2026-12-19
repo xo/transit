@@ -1,0 +1,21 @@
+# language: en
+@checkout
+Feature: Checkout
+  A customer pays for the items in the cart.
+
+  Background:
+    Given the store has "apples" in stock
+
+  Scenario Outline: Pay for <count> items
+    Given I have <count> items in the cart
+    When I pay with a "credit card"
+    Then the total is <total>
+    And I get a receipt:
+      """json
+      { "status": "paid" }
+      """
+
+    Examples:
+      | count | total |
+      | 1     | 2.50  |
+      | 3     | 7.50  |

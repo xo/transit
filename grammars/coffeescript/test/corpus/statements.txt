@@ -1,0 +1,123 @@
+================================================================================
+Functions and calls
+================================================================================
+
+square = (x) -> x * x
+greet = (name = "you") =>
+  console.log "hi #{name}"
+@save(item)?.then -> done()
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (list
+      (element
+        (identifier)))
+    (arrow)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (string)))
+    (arrow)
+    (identifier)
+    (member
+      (identifier))
+    (string
+      (interpolation
+        (element
+          (identifier))))
+    (call
+      (property)
+      (element
+        (identifier)))
+    (member
+      (identifier))
+    (arrow)
+    (call
+      (identifier))))
+
+================================================================================
+Classes and objects
+================================================================================
+
+class Animal extends Base
+  constructor: (@name) ->
+  move: (meters = 5) ->
+    super meters
+Animal::speak = -> "..."
+config = {debug: yes, level: 2}
+
+---
+
+(program
+  (element
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (key)
+    (list
+      (element
+        (property)))
+    (arrow)
+    (key)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (number)))
+    (arrow)
+    (keyword)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (operator)
+    (arrow)
+    (string)
+    (identifier)
+    (operator)
+    (object
+      (element
+        (key)
+        (identifier))
+      (element
+        (key)
+        (number)))))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+for own key, value of obj when value?
+  print key unless key is "x"
+
+---
+
+(program
+  (element
+    (keyword)
+    (keyword)
+    (identifier))
+  (element
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (string)))

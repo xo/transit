@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D166 record the answers and the other choices of
+came. The decisions D1 to D167 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -74,7 +74,8 @@ After phase 5, xo wrote more grammars in this repository: `postgres` and
 one (D155). On 2026-12-18, xo wrote the package `fence` (D146) and 15 small
 grammars for the code blocks of Markdown, tier 1 of the list in
 `docs/BACKLOG.md` (D145, D157). On the same day, xo wrote the 21 small
-grammars of tier 2 (D158) and the 28 small grammars of tier 3 (D159).
+grammars of tier 2 (D158) and the 28 small grammars of tier 3 (D159). On
+2026-12-19, xo wrote 35 small grammars, the first batch of tier 4 (D167).
 `README.md` lists each grammar package.
 
 Phase 6 ports the upstream commits after the base commit, in order (D116).

@@ -1,0 +1,17 @@
+# Show the size of each file of a folder.
+function sizes --argument dir
+    if test -z "$dir"
+        set dir .
+    end
+    for f in $dir/*
+        if test -f $f
+            set -l bytes (stat -c %s $f)
+            printf '%8d %s\n' $bytes (basename $f)
+        else if test -d $f
+            echo "$f/ is a folder"
+        end
+    end | sort -n
+end
+
+set -gx PATH $HOME/bin $PATH
+sizes ~/src; and echo done; or echo "failed: $status"

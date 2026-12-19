@@ -1,0 +1,1487 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "commonlisp",
+  "rules": {
+    "source": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_form"
+      }
+    },
+    "_form": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "special_form"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "symbol"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "character"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pathname"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bit_vector"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nil"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "t"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "vector"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "quote"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "quasiquote"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unquote"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "read_eval"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "feature"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "label"
+        }
+      ]
+    },
+    "list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_form"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "vector": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "#([0-9]*[aA]|[sScC])?\\("
+          },
+          "named": false,
+          "value": "#("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_form"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "quote": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "'"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "quasiquote": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "`"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "unquote": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "STRING",
+              "value": ",@"
+            },
+            {
+              "type": "STRING",
+              "value": ",."
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "function": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#'"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "read_eval": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "feature": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "#+"
+            },
+            {
+              "type": "STRING",
+              "value": "#-"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_form"
+        }
+      ]
+    },
+    "label": {
+      "type": "PATTERN",
+      "value": "#[0-9]+[=#]"
+    },
+    "special_form": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "and"
+        },
+        {
+          "type": "STRING",
+          "value": "assert"
+        },
+        {
+          "type": "STRING",
+          "value": "block"
+        },
+        {
+          "type": "STRING",
+          "value": "case"
+        },
+        {
+          "type": "STRING",
+          "value": "catch"
+        },
+        {
+          "type": "STRING",
+          "value": "ccase"
+        },
+        {
+          "type": "STRING",
+          "value": "check-type"
+        },
+        {
+          "type": "STRING",
+          "value": "cond"
+        },
+        {
+          "type": "STRING",
+          "value": "ctypecase"
+        },
+        {
+          "type": "STRING",
+          "value": "declaim"
+        },
+        {
+          "type": "STRING",
+          "value": "declare"
+        },
+        {
+          "type": "STRING",
+          "value": "defclass"
+        },
+        {
+          "type": "STRING",
+          "value": "defconstant"
+        },
+        {
+          "type": "STRING",
+          "value": "defgeneric"
+        },
+        {
+          "type": "STRING",
+          "value": "define-condition"
+        },
+        {
+          "type": "STRING",
+          "value": "define-modify-macro"
+        },
+        {
+          "type": "STRING",
+          "value": "define-symbol-macro"
+        },
+        {
+          "type": "STRING",
+          "value": "defmacro"
+        },
+        {
+          "type": "STRING",
+          "value": "defmethod"
+        },
+        {
+          "type": "STRING",
+          "value": "defpackage"
+        },
+        {
+          "type": "STRING",
+          "value": "defparameter"
+        },
+        {
+          "type": "STRING",
+          "value": "defsetf"
+        },
+        {
+          "type": "STRING",
+          "value": "defstruct"
+        },
+        {
+          "type": "STRING",
+          "value": "deftype"
+        },
+        {
+          "type": "STRING",
+          "value": "defun"
+        },
+        {
+          "type": "STRING",
+          "value": "defvar"
+        },
+        {
+          "type": "STRING",
+          "value": "destructuring-bind"
+        },
+        {
+          "type": "STRING",
+          "value": "do"
+        },
+        {
+          "type": "STRING",
+          "value": "do*"
+        },
+        {
+          "type": "STRING",
+          "value": "dolist"
+        },
+        {
+          "type": "STRING",
+          "value": "dotimes"
+        },
+        {
+          "type": "STRING",
+          "value": "ecase"
+        },
+        {
+          "type": "STRING",
+          "value": "etypecase"
+        },
+        {
+          "type": "STRING",
+          "value": "eval-when"
+        },
+        {
+          "type": "STRING",
+          "value": "flet"
+        },
+        {
+          "type": "STRING",
+          "value": "function"
+        },
+        {
+          "type": "STRING",
+          "value": "go"
+        },
+        {
+          "type": "STRING",
+          "value": "handler-bind"
+        },
+        {
+          "type": "STRING",
+          "value": "handler-case"
+        },
+        {
+          "type": "STRING",
+          "value": "if"
+        },
+        {
+          "type": "STRING",
+          "value": "ignore-errors"
+        },
+        {
+          "type": "STRING",
+          "value": "in-package"
+        },
+        {
+          "type": "STRING",
+          "value": "labels"
+        },
+        {
+          "type": "STRING",
+          "value": "lambda"
+        },
+        {
+          "type": "STRING",
+          "value": "let"
+        },
+        {
+          "type": "STRING",
+          "value": "let*"
+        },
+        {
+          "type": "STRING",
+          "value": "locally"
+        },
+        {
+          "type": "STRING",
+          "value": "loop"
+        },
+        {
+          "type": "STRING",
+          "value": "macrolet"
+        },
+        {
+          "type": "STRING",
+          "value": "multiple-value-bind"
+        },
+        {
+          "type": "STRING",
+          "value": "multiple-value-call"
+        },
+        {
+          "type": "STRING",
+          "value": "multiple-value-prog1"
+        },
+        {
+          "type": "STRING",
+          "value": "or"
+        },
+        {
+          "type": "STRING",
+          "value": "prog1"
+        },
+        {
+          "type": "STRING",
+          "value": "prog2"
+        },
+        {
+          "type": "STRING",
+          "value": "progn"
+        },
+        {
+          "type": "STRING",
+          "value": "progv"
+        },
+        {
+          "type": "STRING",
+          "value": "psetf"
+        },
+        {
+          "type": "STRING",
+          "value": "psetq"
+        },
+        {
+          "type": "STRING",
+          "value": "quote"
+        },
+        {
+          "type": "STRING",
+          "value": "restart-case"
+        },
+        {
+          "type": "STRING",
+          "value": "return"
+        },
+        {
+          "type": "STRING",
+          "value": "return-from"
+        },
+        {
+          "type": "STRING",
+          "value": "setf"
+        },
+        {
+          "type": "STRING",
+          "value": "setq"
+        },
+        {
+          "type": "STRING",
+          "value": "symbol-macrolet"
+        },
+        {
+          "type": "STRING",
+          "value": "tagbody"
+        },
+        {
+          "type": "STRING",
+          "value": "the"
+        },
+        {
+          "type": "STRING",
+          "value": "throw"
+        },
+        {
+          "type": "STRING",
+          "value": "typecase"
+        },
+        {
+          "type": "STRING",
+          "value": "unless"
+        },
+        {
+          "type": "STRING",
+          "value": "unwind-protect"
+        },
+        {
+          "type": "STRING",
+          "value": "when"
+        },
+        {
+          "type": "STRING",
+          "value": "with-open-file"
+        },
+        {
+          "type": "STRING",
+          "value": "with-output-to-string"
+        },
+        {
+          "type": "STRING",
+          "value": "with-slots"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "AND"
+          },
+          "named": false,
+          "value": "and"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "ASSERT"
+          },
+          "named": false,
+          "value": "assert"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "BLOCK"
+          },
+          "named": false,
+          "value": "block"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "CASE"
+          },
+          "named": false,
+          "value": "case"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "CATCH"
+          },
+          "named": false,
+          "value": "catch"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "CCASE"
+          },
+          "named": false,
+          "value": "ccase"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "CHECK-TYPE"
+          },
+          "named": false,
+          "value": "check-type"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "COND"
+          },
+          "named": false,
+          "value": "cond"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "CTYPECASE"
+          },
+          "named": false,
+          "value": "ctypecase"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DECLAIM"
+          },
+          "named": false,
+          "value": "declaim"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DECLARE"
+          },
+          "named": false,
+          "value": "declare"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFCLASS"
+          },
+          "named": false,
+          "value": "defclass"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFCONSTANT"
+          },
+          "named": false,
+          "value": "defconstant"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFGENERIC"
+          },
+          "named": false,
+          "value": "defgeneric"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFINE-CONDITION"
+          },
+          "named": false,
+          "value": "define-condition"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFINE-MODIFY-MACRO"
+          },
+          "named": false,
+          "value": "define-modify-macro"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFINE-SYMBOL-MACRO"
+          },
+          "named": false,
+          "value": "define-symbol-macro"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFMACRO"
+          },
+          "named": false,
+          "value": "defmacro"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFMETHOD"
+          },
+          "named": false,
+          "value": "defmethod"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFPACKAGE"
+          },
+          "named": false,
+          "value": "defpackage"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFPARAMETER"
+          },
+          "named": false,
+          "value": "defparameter"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFSETF"
+          },
+          "named": false,
+          "value": "defsetf"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFSTRUCT"
+          },
+          "named": false,
+          "value": "defstruct"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFTYPE"
+          },
+          "named": false,
+          "value": "deftype"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFUN"
+          },
+          "named": false,
+          "value": "defun"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DEFVAR"
+          },
+          "named": false,
+          "value": "defvar"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DESTRUCTURING-BIND"
+          },
+          "named": false,
+          "value": "destructuring-bind"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DO"
+          },
+          "named": false,
+          "value": "do"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DO*"
+          },
+          "named": false,
+          "value": "do*"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DOLIST"
+          },
+          "named": false,
+          "value": "dolist"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "DOTIMES"
+          },
+          "named": false,
+          "value": "dotimes"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "ECASE"
+          },
+          "named": false,
+          "value": "ecase"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "ETYPECASE"
+          },
+          "named": false,
+          "value": "etypecase"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "EVAL-WHEN"
+          },
+          "named": false,
+          "value": "eval-when"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "FLET"
+          },
+          "named": false,
+          "value": "flet"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "FUNCTION"
+          },
+          "named": false,
+          "value": "function"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "GO"
+          },
+          "named": false,
+          "value": "go"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "HANDLER-BIND"
+          },
+          "named": false,
+          "value": "handler-bind"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "HANDLER-CASE"
+          },
+          "named": false,
+          "value": "handler-case"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "IF"
+          },
+          "named": false,
+          "value": "if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "IGNORE-ERRORS"
+          },
+          "named": false,
+          "value": "ignore-errors"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "IN-PACKAGE"
+          },
+          "named": false,
+          "value": "in-package"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LABELS"
+          },
+          "named": false,
+          "value": "labels"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LAMBDA"
+          },
+          "named": false,
+          "value": "lambda"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LET"
+          },
+          "named": false,
+          "value": "let"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LET*"
+          },
+          "named": false,
+          "value": "let*"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LOCALLY"
+          },
+          "named": false,
+          "value": "locally"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "LOOP"
+          },
+          "named": false,
+          "value": "loop"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "MACROLET"
+          },
+          "named": false,
+          "value": "macrolet"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "MULTIPLE-VALUE-BIND"
+          },
+          "named": false,
+          "value": "multiple-value-bind"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "MULTIPLE-VALUE-CALL"
+          },
+          "named": false,
+          "value": "multiple-value-call"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "MULTIPLE-VALUE-PROG1"
+          },
+          "named": false,
+          "value": "multiple-value-prog1"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "OR"
+          },
+          "named": false,
+          "value": "or"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PROG1"
+          },
+          "named": false,
+          "value": "prog1"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PROG2"
+          },
+          "named": false,
+          "value": "prog2"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PROGN"
+          },
+          "named": false,
+          "value": "progn"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PROGV"
+          },
+          "named": false,
+          "value": "progv"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PSETF"
+          },
+          "named": false,
+          "value": "psetf"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "PSETQ"
+          },
+          "named": false,
+          "value": "psetq"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "QUOTE"
+          },
+          "named": false,
+          "value": "quote"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "RESTART-CASE"
+          },
+          "named": false,
+          "value": "restart-case"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "RETURN"
+          },
+          "named": false,
+          "value": "return"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "RETURN-FROM"
+          },
+          "named": false,
+          "value": "return-from"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "SETF"
+          },
+          "named": false,
+          "value": "setf"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "SETQ"
+          },
+          "named": false,
+          "value": "setq"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "SYMBOL-MACROLET"
+          },
+          "named": false,
+          "value": "symbol-macrolet"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "TAGBODY"
+          },
+          "named": false,
+          "value": "tagbody"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "THE"
+          },
+          "named": false,
+          "value": "the"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "THROW"
+          },
+          "named": false,
+          "value": "throw"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "TYPECASE"
+          },
+          "named": false,
+          "value": "typecase"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "UNLESS"
+          },
+          "named": false,
+          "value": "unless"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "UNWIND-PROTECT"
+          },
+          "named": false,
+          "value": "unwind-protect"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "WHEN"
+          },
+          "named": false,
+          "value": "when"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "WITH-OPEN-FILE"
+          },
+          "named": false,
+          "value": "with-open-file"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "WITH-OUTPUT-TO-STRING"
+          },
+          "named": false,
+          "value": "with-output-to-string"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "WITH-SLOTS"
+          },
+          "named": false,
+          "value": "with-slots"
+        }
+      ]
+    },
+    "nil": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "nil"
+        },
+        {
+          "type": "STRING",
+          "value": "NIL"
+        }
+      ]
+    },
+    "t": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "t"
+        },
+        {
+          "type": "STRING",
+          "value": "T"
+        }
+      ]
+    },
+    "number": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[+-]?[0-9]+\\.?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[+-]?[0-9]+\\/[0-9]+"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[+-]?([0-9]+\\.[0-9]*|\\.[0-9]+)([eEsSfFdDlL][+-]?[0-9]+)?"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[+-]?[0-9]+[eEsSfFdDlL][+-]?[0-9]+"
+            },
+            {
+              "type": "PATTERN",
+              "value": "#([xXbBoO]|[0-9]+[rR])[+-]?[0-9a-zA-Z\\/]+"
+            }
+          ]
+        }
+      }
+    },
+    "keyword": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "#?:"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^\\s()\"';`,|]*"
+          }
+        ]
+      }
+    },
+    "string": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\""
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "IMMEDIATE_TOKEN",
+                "content": {
+                  "type": "PREC",
+                  "value": 1,
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "[^\"\\\\]+"
+                  }
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "escape_sequence"
+              }
+            ]
+          }
+        },
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "\""
+          }
+        }
+      ]
+    },
+    "escape_sequence": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "\\\\[\\s\\S]"
+        }
+      }
+    },
+    "pathname": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "#[pP]\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "([^\"\\\\]|\\\\[\\s\\S])*"
+          },
+          {
+            "type": "STRING",
+            "value": "\""
+          }
+        ]
+      }
+    },
+    "bit_vector": {
+      "type": "PATTERN",
+      "value": "#\\*[01]*"
+    },
+    "character": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "#\\"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[a-zA-Z][a-zA-Z0-9_-]*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^\\s]"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "symbol": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[^\\s()\"';`,|#:0-9]"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^\\s()\"';`,|]*"
+              }
+            ]
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\|[^|]*\\|"
+          },
+          {
+            "type": "PREC",
+            "value": 2,
+            "content": {
+              "type": "PATTERN",
+              "value": "1[+-]"
+            }
+          }
+        ]
+      }
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": ";[^\\n]*"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "#|"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^|]*\\|+([^|#][^|]*\\|+)*"
+              },
+              {
+                "type": "STRING",
+                "value": "#"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

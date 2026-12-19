@@ -1,0 +1,18 @@
+# Count the words of each user in a log, and print the top ten.
+BEGIN {
+    FS = ":"
+    total = 0
+}
+
+/^#/ { next }
+
+NF >= 2 {
+    words = split($2, parts, / +/)
+    count[$1] += words
+    total += words
+}
+
+END {
+    for (user in count)
+        printf "%-12s %6d %5.1f%%\n", user, count[user], 100 * count[user] / total | "sort -k2 -nr | head"
+}

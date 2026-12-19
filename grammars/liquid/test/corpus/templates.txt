@@ -1,0 +1,171 @@
+================================================================================
+Objects and filters
+================================================================================
+
+<h1>{{ product.title | upcase }}</h1>
+{{ product.price | money_with_currency }}
+{{- page.tags[0] | default: "none" | escape -}}
+
+---
+
+(template
+  (text)
+  (object
+    (identifier)
+    (attribute
+      (identifier))
+    (filter
+      (identifier)))
+  (text)
+  (object
+    (identifier)
+    (attribute
+      (identifier))
+    (filter
+      (identifier)))
+  (object
+    (identifier)
+    (attribute
+      (identifier))
+    (index
+      (number))
+    (filter
+      (identifier))
+    (string)
+    (filter
+      (identifier))))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+{% for item in collection.products limit: 2 reversed %}
+  {{ forloop.index }}
+{% else %}
+  none
+{% endfor %}
+{% if user.name == "x" and cart.items.size > 0 %}yes{% elsif x contains "a" %}no{% endif %}
+{% case color %}{% when "red", "blue" %}warm{% endcase %}
+{% for i in (1..5) %}{{ i }}{% endfor %}
+
+---
+
+(template
+  (tag
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (attribute
+      (identifier))
+    (keyword)
+    (number)
+    (keyword))
+  (object
+    (identifier)
+    (attribute
+      (identifier)))
+  (tag
+    (keyword))
+  (text)
+  (tag
+    (keyword))
+  (tag
+    (keyword)
+    (identifier)
+    (attribute
+      (identifier))
+    (operator)
+    (string)
+    (keyword)
+    (identifier)
+    (attribute
+      (identifier))
+    (attribute
+      (identifier))
+    (operator)
+    (number))
+  (text)
+  (tag
+    (keyword)
+    (identifier)
+    (keyword)
+    (string))
+  (text)
+  (tag
+    (keyword))
+  (tag
+    (keyword)
+    (identifier))
+  (tag
+    (keyword)
+    (string)
+    (string))
+  (text)
+  (tag
+    (keyword))
+  (tag
+    (keyword)
+    (identifier)
+    (keyword)
+    (range
+      (number)
+      (operator)
+      (number)))
+  (object
+    (identifier))
+  (tag
+    (keyword)))
+
+================================================================================
+Variables and other tags
+================================================================================
+
+{% assign first-name = customer.first_name | capitalize %}
+{% capture greeting %}Hello{% endcapture %}
+{% render "card", product: product, title: "x" %}
+{%- liquid
+  assign n = 1
+  echo n | plus: 1
+-%}
+{% section 'header' %}
+
+---
+
+(template
+  (tag
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (attribute
+      (identifier))
+    (filter
+      (identifier)))
+  (tag
+    (keyword)
+    (identifier))
+  (text)
+  (tag
+    (keyword))
+  (tag
+    (keyword)
+    (string)
+    (identifier)
+    (identifier)
+    (identifier)
+    (string))
+  (tag
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (filter
+      (identifier))
+    (number))
+  (tag
+    (identifier)
+    (string)))

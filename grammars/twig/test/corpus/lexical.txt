@@ -1,0 +1,71 @@
+================================================================================
+Comments
+================================================================================
+
+{# a comment #}
+{#- a comment
+    on two lines -#}
+x
+
+---
+
+(template
+  (comment)
+  (comment)
+  (text))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+{{ "a\"b #{name|upper} #" ~ 'c' }} {{ 1 + 2.5 * 1e3 - 4 }}
+
+---
+
+(template
+  (expression
+    (string
+      (escape_sequence)
+      (interpolation
+        (identifier)
+        (filter
+          (identifier))))
+    (operator)
+    (string))
+  (expression
+    (number)
+    (operator)
+    (number)
+    (operator)
+    (number)
+    (operator)
+    (number)))
+
+================================================================================
+Text and braces
+================================================================================
+
+<p class="a">{ not a tag }</p>
+{{ x }}
+
+---
+
+(template
+  (text)
+  (expression
+    (identifier)))
+
+================================================================================
+Verbatim blocks
+================================================================================
+
+{% verbatim %}{{ not read }}{% endverbatim %}
+{%~ verbatim -%}
+  {{ x }}
+{%- endverbatim ~%}
+
+---
+
+(template
+  (verbatim_block)
+  (verbatim_block))

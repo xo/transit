@@ -632,7 +632,7 @@ Each one follows these rules, in addition to the rest of this document:
    parse states, and each `parser.go` is 36 to 68 KB. Each package adds
    about 70 KB to a binary, beside the runtime.
    The small grammars for the code blocks of Markdown follow the same
-   rules (D145, D157, D158, D159). Each one reads a text as a flat list of
+   rules (D145, D157, D158, D159, D167). Each one reads a text as a flat list of
    items, or as a list of lines, and its `parser.go` is 7 to 154 KB. A test
    of the root module makes sure that each one stays at most 1 MB (D147).
    In such a flat grammar, the time to compile a query pattern depends on
@@ -641,8 +641,14 @@ Each one follows these rules, in addition to the rest of this document:
    `pythonlite`. In `groovy`, a pattern with the parent node `source_file`
    took up to 200 ms, and the same pattern with no parent took 5 ms. A
    pattern with one keyword in it took 340 ms, and the same pattern with a
-   list of two keywords took 5 ms. Measure the time of `TestQueries`, and if
-   it is long, time each pattern on its own.
+   list of two keywords took 5 ms. In `raku`, the pattern
+   `("->" . (variable) @variable.parameter)` with no parent took 9 s, and
+   with the parent `source_file` or `element` it took about 20 ms. Measure
+   the time of `TestQueries`, and if it is long, time each pattern on its
+   own.
+   The upstream tool reads a pattern with `{n,}` in a token as exactly n
+   items, and transit ports the fault (D167). So such a grammar writes
+   `{n}` and then `*`, as the thematic break of `markdown` does.
    The highlighter colors a node with the first pattern that captures it.
    A later pattern that captures the same node can lose its other captures
    too. So capture a name and its parameters in one pattern, and test each
@@ -663,7 +669,7 @@ external scanner. `grammars/trino` is laid out as `grammars/sqlite3`,
 because the Trino grammar needs no external scanner either, and so are
 `grammars/sql` and the small grammars of D155 in `grammars/cql`,
 `grammars/neo4j`, `grammars/oracle`, `grammars/surrealdb` and
-`grammars/ydb`, and the small grammars of D157, D158 and D159, such as
+`grammars/ydb`, and the small grammars of D157, D158, D159 and D167, such as
 `grammars/shell` and `grammars/pythonlite`. `grammars/duckdb` and
 `grammars/clickhouse` are laid out as `grammars/mysql`. `grammars/postgres`
 holds the grammars `postgres` and `plpgsql` in the folders of their

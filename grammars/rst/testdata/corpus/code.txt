@@ -1,0 +1,107 @@
+================================================================================
+A code block with options
+================================================================================
+
+.. code-block:: python
+   :linenos:
+   :caption: An example
+
+   def f(x):
+
+       return x
+
+After the code.
+
+---
+
+(document
+  (code_block
+    (directive_name)
+    (language)
+    (option)
+    (option)
+    (content))
+  (paragraph))
+
+================================================================================
+The directives code and sourcecode
+================================================================================
+
+.. code:: sh
+
+  echo hi
+.. sourcecode:: go
+    fmt.Println(1)
+
+---
+
+(document
+  (code_block
+    (directive_name)
+    (language)
+    (content))
+  (code_block
+    (directive_name)
+    (language)
+    (content)))
+
+================================================================================
+A code block with no language and no content
+================================================================================
+
+.. code-block::
+
+Text.
+
+---
+
+(document
+  (code_block
+    (directive_name)
+    (content))
+  (paragraph))
+
+================================================================================
+A literal block
+================================================================================
+
+An example::
+
+    $ make
+    *not emphasis*
+
+::
+
+    another
+
+Text.
+
+---
+
+(document
+  (literal_block
+    (paragraph)
+    (content))
+  (literal_block
+    (content))
+  (paragraph))
+
+================================================================================
+An indented code block
+================================================================================
+
+.. note::
+
+   .. code-block:: json
+
+      {"a": 1}
+
+---
+
+(document
+  (directive
+    (directive_name))
+  (code_block
+    (directive_name)
+    (language)
+    (content)))

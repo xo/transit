@@ -1,0 +1,115 @@
+================================================================================
+Comments and directives
+================================================================================
+
+{ a comment }
+(* another
+   comment *)
+// a line comment
+{$mode objfpc}{$H+}
+(*$R+*)
+x := 1; { after code }
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (directive)
+  (directive)
+  (directive)
+  (identifier)
+  (operator)
+  (number)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+s := 'it''s';
+t := 'line'#13#10'next';
+c := #65;
+e := '';
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string))
+
+================================================================================
+Numbers and constants
+================================================================================
+
+a := 42;
+b := 3.14e-2;
+c := $FF;
+d := %1010;
+e := &17;
+f := True or False;
+p := nil;
+r := 1..10;
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (boolean)
+  (keyword)
+  (boolean)
+  (identifier)
+  (operator)
+  (nil)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Escaped names
+================================================================================
+
+&type := 1;
+&begin.x := 2;
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (number))
+

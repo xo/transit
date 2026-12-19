@@ -1,0 +1,83 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+## a doc comment
+#[ a block
+   comment ]#
+##[ a doc
+    block ]##
+#
+x
+
+---
+
+(source_file
+  (comment)
+  (doc_comment)
+  (comment)
+  (doc_comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c # not a comment" r"C:\path" """triple "quoted" text"""
+fmt"x = {x}" 'a' '\n'
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string)
+  (identifier)
+  (string)
+  (character)
+  (character))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 0xFF 0o755 0b1010 1.5 1e10 1'i32 1u8 1.5'f32
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a .. b ..< c $x a |> b `+`
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier))

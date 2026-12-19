@@ -1,0 +1,17 @@
+{{!-- A list of the people of a team. --}}
+<div class="team">
+  <h1>{{title}}</h1>
+  {{#if people}}
+    <ul>
+    {{#each people as |person index|}}
+      <li class="{{#if person.active}}active{{/if}}">
+        {{index}}: {{person.firstName}} {{person.lastName}}
+        {{{person.bio}}}
+        {{link "Profile" href=(concat "/people/" person.id)}}
+      </li>
+    {{/each}}
+    </ul>
+  {{else}}
+    {{> empty-list reason="No people."}}
+  {{/if}}
+</div>

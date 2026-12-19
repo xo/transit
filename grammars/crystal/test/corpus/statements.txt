@@ -1,0 +1,141 @@
+================================================================================
+Classes and methods
+================================================================================
+
+class Point < Shape
+  getter x : Int32
+
+  def initialize(@x : Int32, y : String? = nil) : Nil
+    @x = x
+  end
+end
+
+---
+
+(program
+  (element
+    (keyword)
+    (constant)
+    (operator)
+    (constant)
+    (identifier)
+    (identifier)
+    (constant)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (instance_variable)
+        (constant))
+      (element
+        (identifier)
+        (constant)
+        (operator)
+        (nil)))
+    (constant)
+    (instance_variable)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword)))
+
+================================================================================
+Blocks and types
+================================================================================
+
+[1, 2].map { |x| x * 2 }.each do |y|
+  puts y
+end
+x : Array(String) | Nil = nil
+names.map(&.upcase)
+
+---
+
+(program
+  (element
+    (array
+      (element
+        (number))
+      (element
+        (number)))
+    (member
+      (identifier))
+    (object
+      (element
+        (block_parameters
+          (identifier))
+        (identifier)
+        (operator)
+        (number)))
+    (member
+      (identifier))
+    (keyword)
+    (block_parameters
+      (identifier))
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (call
+      (constant)
+      (element
+        (constant)))
+    (operator)
+    (constant)
+    (operator)
+    (nil)
+    (identifier)
+    (member
+      (call
+        (identifier)
+        (element
+          (member
+            (identifier)))))))
+
+================================================================================
+Macros and annotations
+================================================================================
+
+@[Link("m")]
+lib LibM
+  fun cos(x : Float64) : Float64
+end
+{% if flag?(:linux) %}
+  {{ name.id }}
+{% end %}
+
+---
+
+(program
+  (element
+    (annotation
+      (element
+        (call
+          (constant)
+          (element
+            (string)))))
+    (keyword)
+    (constant)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (constant)))
+    (constant)
+    (keyword)
+    (macro_tag
+      (element
+        (keyword)
+        (call
+          (identifier)
+          (element
+            (symbol)))))
+    (macro_expression
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (macro_tag
+      (element
+        (keyword)))))

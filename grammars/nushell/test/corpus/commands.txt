@@ -1,0 +1,188 @@
+================================================================================
+Definitions
+================================================================================
+
+def greet [name: string, --loud (-l)] {
+    let msg = $"Hello, ($name)"
+    if $loud { $msg | str upcase } else { $msg }
+}
+
+---
+
+(source_file
+  (command
+    (keyword)
+    (word)
+    (list
+      (command
+        (key)
+        (word)
+        (flag)
+        (parenthesized
+          (command
+            (flag)))))
+    (block
+      (command
+        (word)
+        (word)
+        (operator)
+        (interpolation
+          (string_content)
+          (parenthesized
+            (command
+              (variable)))))
+      (command
+        (word)
+        (variable)
+        (block
+          (command
+            (variable))
+          (command
+            (word)
+            (word)))
+        (word)
+        (block
+          (command
+            (variable)))))))
+
+================================================================================
+Pipelines
+================================================================================
+
+ls | where size > 10kb | sort-by name | first 3
+open data.json | get items | each {|it| $it.name }
+
+---
+
+(source_file
+  (command
+    (word))
+  (command
+    (word)
+    (word)
+    (operator)
+    (number))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (number))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (word))
+  (command
+    (word)
+    (block
+      (command
+        (word))
+      (command
+        (variable)
+        (member)))))
+
+================================================================================
+Records and lists
+================================================================================
+
+let user = {name: "Ann", age: 30}
+mut xs = [1, 2, 3]
+$xs = ($xs | append 4)
+
+---
+
+(source_file
+  (command
+    (word)
+    (word)
+    (operator)
+    (block
+      (command
+        (key)
+        (string
+          (string_content))
+        (key)
+        (number))))
+  (command
+    (word)
+    (word)
+    (operator)
+    (list
+      (command
+        (number)
+        (number)
+        (number))))
+  (command
+    (variable)
+    (operator)
+    (parenthesized
+      (command
+        (variable))
+      (command
+        (word)
+        (number)))))
+
+================================================================================
+Loops and matches
+================================================================================
+
+for x in 1..3 { print $x }
+match $x {
+    1 => "one",
+    _ => "many"
+}
+
+---
+
+(source_file
+  (command
+    (word)
+    (word)
+    (word)
+    (number)
+    (operator)
+    (number)
+    (block
+      (command
+        (word)
+        (variable))))
+  (command
+    (word)
+    (variable)
+    (block
+      (command
+        (number)
+        (operator)
+        (string
+          (string_content)))
+      (command
+        (word)
+        (operator)
+        (string
+          (string_content))))))
+
+================================================================================
+Redirections and paths
+================================================================================
+
+cargo build o+e> build.log
+source ./env.nu
+cd ~/src
+
+---
+
+(source_file
+  (command
+    (word)
+    (word))
+  (redirection)
+  (command
+    (word))
+  (command
+    (word)
+    (path))
+  (command
+    (word)
+    (path)))

@@ -1,0 +1,296 @@
+================================================================================
+A program of the free form
+================================================================================
+
+program hello
+  use iso_fortran_env, only: dp => real64
+  implicit none
+  integer :: i
+  real(dp), allocatable :: x(:)
+  allocate(x(10))
+  do i = 1, 10
+    x(i) = sqrt(real(i, dp))
+  end do
+  print *, "sum:", sum(x)
+end program hello
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (operator)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (operator)))
+  (keyword)
+  (list
+    (element
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (number)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier)))))
+  (keyword)
+  (keyword)
+  (keyword)
+  (operator)
+  (string)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+A module with a type
+================================================================================
+
+module shapes
+  implicit none
+  type :: point
+    real :: x = 0.0, y = 0.0
+  end type point
+contains
+  pure function norm(p) result(r)
+    type(point), intent(in) :: p
+    real :: r
+    r = sqrt(p%x**2 + p%y**2)
+  end function norm
+end module shapes
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (operator)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (keyword)))
+  (operator)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (component
+        (identifier))
+      (operator)
+      (number)
+      (operator)
+      (identifier)
+      (component
+        (identifier))
+      (operator)
+      (number)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+A subroutine of the fixed form
+================================================================================
+
+      SUBROUTINE SWAP(A, B)
+      REAL A, B, T
+      T = A
+      A = B
+      B = T
+      IF (A .GT. B) GO TO 10
+   10 CONTINUE
+      RETURN
+      END
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (number)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Arrays and control flow
+================================================================================
+
+v = [1, 2, 3]
+w = (/ 4, 5, 6 /)
+select case (n)
+case (1:5)
+  write(*, '(A)') 'low'
+case default
+  call report(n)
+end select
+if (all(v > 0)) then
+  stop
+end if
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number)))
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (number)
+      (operator)
+      (number)))
+  (keyword)
+  (list
+    (element
+      (operator))
+    (element
+      (string)))
+  (string)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (operator)
+          (number)))))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+

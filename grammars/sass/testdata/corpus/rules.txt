@@ -1,0 +1,140 @@
+================================================================================
+Selectors and nesting
+================================================================================
+
+nav ul, .menu > li
+  margin: 0
+  &:hover
+    color: red
+  a[href^="http"]::after
+    content: "x"
+#main,
+  %button
+  display: block
+
+---
+
+(stylesheet
+  (selectors
+    (tag_name)
+    (tag_name)
+    (class_selector
+      (class_name))
+    (tag_name))
+  (declaration
+    (property_name)
+    (number_value))
+  (selectors
+    (nesting_selector)
+    (pseudo_class_selector
+      (class_name)))
+  (declaration
+    (property_name)
+    (plain_value))
+  (selectors
+    (tag_name)
+    (attribute_selector
+      (attribute_name)
+      (string_value))
+    (pseudo_element_selector
+      (tag_name)))
+  (declaration
+    (property_name)
+    (string_value))
+  (selectors
+    (id_selector)
+    (placeholder))
+  (declaration
+    (property_name)
+    (plain_value)))
+
+================================================================================
+Variables, mixins and at-rules
+================================================================================
+
+@use "sass:math"
+$base: 16px !default
+=button($color: blue)
+  border: 1px solid $color
+.btn
+  +button(red)
+  @include reset
+  @extend %button
+  width: math.div($base, 2)
+@each $name in a, b
+  .icon-#{$name}
+    content: $name
+@media screen and (min-width: 600px)
+  a
+    color: blue
+
+---
+
+(stylesheet
+  (at_rule
+    (at_keyword)
+    (string_value))
+  (declaration
+    (variable)
+    (number_value
+      (unit))
+    (flag))
+  (at_rule
+    (mixin)
+    (parenthesized_value
+      (variable)
+      (plain_value)))
+  (declaration
+    (property_name)
+    (number_value
+      (unit))
+    (plain_value)
+    (variable))
+  (selectors
+    (class_selector
+      (class_name)))
+  (at_rule
+    (mixin)
+    (parenthesized_value
+      (plain_value)))
+  (at_rule
+    (at_keyword)
+    (plain_value))
+  (at_rule
+    (at_keyword)
+    (placeholder))
+  (declaration
+    (property_name)
+    (call_expression
+      (module)
+      (function_name)
+      (arguments
+        (variable)
+        (number_value))))
+  (at_rule
+    (at_keyword)
+    (variable)
+    (plain_value)
+    (plain_value)
+    (plain_value))
+  (selectors
+    (class_selector
+      (class_name))
+    (interpolation
+      (variable)))
+  (declaration
+    (property_name)
+    (variable))
+  (at_rule
+    (at_keyword)
+    (plain_value)
+    (plain_value)
+    (parenthesized_value
+      (plain_value)
+      (number_value
+        (unit))))
+  (selectors
+    (tag_name))
+  (declaration
+    (property_name)
+    (plain_value)))

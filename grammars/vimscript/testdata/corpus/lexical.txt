@@ -1,0 +1,118 @@
+================================================================================
+Comments
+================================================================================
+
+" A comment.
+let x = 1 " a comment after a command
+
+---
+
+(source_file
+  (comment)
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (number)
+    (comment)))
+
+================================================================================
+Strings
+================================================================================
+
+let a = "a\tb"
+let b = 'it''s'
+echo "open
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (string))
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (literal_string))
+  (command
+    (command_name)
+    (comment)))
+
+================================================================================
+Numbers
+================================================================================
+
+let n = [10, 0x1F, 0o17, 0b101, 1.5e3]
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (list
+      (number)
+      (number)
+      (number)
+      (number)
+      (number))))
+
+================================================================================
+Variables
+================================================================================
+
+let g:name = s:x . a:000 . v:true
+let &tabstop = 4
+let &l:shiftwidth = &sw
+let @a = $HOME
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (scoped_identifier)
+    (operator)
+    (scoped_identifier)
+    (operator)
+    (scoped_identifier)
+    (operator)
+    (scoped_identifier))
+  (command
+    (command_name)
+    (option)
+    (operator)
+    (number))
+  (command
+    (command_name)
+    (option)
+    (operator)
+    (option))
+  (command
+    (command_name)
+    (register)
+    (operator)
+    (environment_variable)))
+
+================================================================================
+Line continuation
+================================================================================
+
+let list = [
+      \ 1,
+      \ 2]
+
+---
+
+(source_file
+  (command
+    (command_name)
+    (identifier)
+    (operator)
+    (list
+      (number)
+      (number))))

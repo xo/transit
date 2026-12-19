@@ -1,0 +1,54 @@
+/// The database.
+// <- comment.documentation
+datasource db {
+// <- keyword
+//         ^ type
+  provider = "postgresql"
+  // <- property
+  //       ^ operator
+  //         ^ string
+  url      = env("DATABASE_URL")
+  //         ^ function.call
+}
+
+// A user of the blog.
+// <- comment
+model User {
+// <- keyword.type
+//    ^ type
+  id      Int      @id @default(autoincrement())
+  // <- property
+  //      ^ type.builtin
+  //               ^ attribute
+  //                            ^ function.call
+  email   String?  @unique
+  //            ^ operator
+  posts   Post[]
+  //      ^ type
+  //          ^ punctuation.bracket
+  type    Role     @default(USER)
+  // <- property
+  //      ^ type
+  //                        ^ constant
+  ratio   Float    @default(0.5)
+  //                        ^ number
+  active  Boolean  @default(true)
+  //                        ^ boolean
+  author  User     @relation(fields: [authorId], references: [id])
+  //                         ^ variable.parameter
+  //                                  ^ variable
+  //                                             ^ variable.parameter
+
+  @@map("users")
+  // <- attribute
+}
+
+enum Role {
+// <- keyword.type
+//   ^ type
+  USER
+  // <- constant
+  ADMIN  @map("admin")
+  // <- constant
+  //     ^ attribute
+}

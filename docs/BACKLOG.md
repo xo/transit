@@ -399,7 +399,8 @@ a language (D146). The `parser.go` of a small grammar is at most 1 MB
 (D147). On 2026-12-18, xo wrote the package `fence` and the 15 small
 grammars of tier 1, and the command `transit` took them (D157). On the same
 day, xo wrote the 21 small grammars of tier 2 (D158) and the 28 small
-grammars of tier 3 (D159). Tier 4 is not done.
+grammars of tier 3 (D159). On 2026-12-19, xo wrote the 35 small grammars
+of the first batch of tier 4 (D167). The rest of tier 4 is not done.
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -491,7 +492,47 @@ Tier 3. These languages are less common:
 | 55 | Assembly | `asm`, `nasm` | xo `asm`, 16 KB |
 
 Tier 4 holds the other languages of `languages.yml` that have a
-`tm_scope`. Add one when a consumer asks for it.
+`tm_scope`. The first batch holds the languages of tier 4 that are most
+common in the documents of a project (D167). Add another language when a
+consumer asks for it.
+
+| Order | Language | Fence words | transit today |
+| --- | --- | --- | --- |
+| 56 | CoffeeScript | `coffeescript`, `coffee`, `coffee-script`, `iced` | xo `coffeescript`, 43 KB |
+| 57 | Crystal | `crystal`, `cr` | xo `crystal`, 56 KB |
+| 58 | Nim | `nim`, `nims`, `nimble` | xo `nim`, 31 KB |
+| 59 | D | `d`, `dlang` | xo `d`, 42 KB |
+| 60 | Gleam | `gleam` | xo `gleam`, 20 KB |
+| 61 | Visual Basic .NET | `vbnet`, `vb.net`, `vb` | xo `vbnet`, 67 KB |
+| 62 | VBA | `vba` | xo `vba`, 42 KB |
+| 63 | Pascal | `pascal`, `delphi`, `objectpascal` | xo `pascal`, 36 KB |
+| 64 | Fortran and Fortran Free Form | `fortran`, `f90`, `fortran-free-form` | xo `fortran`, 51 KB |
+| 65 | MATLAB | `matlab`, `octave` | xo `matlab`, 26 KB |
+| 66 | Scheme and Racket | `scheme`, `racket`, `scm`, `rkt` | xo `scheme`, 34 KB |
+| 67 | Common Lisp | `commonlisp`, `lisp`, `common-lisp`, `cl` | xo `commonlisp`, 65 KB |
+| 68 | Emacs Lisp | `elisp`, `cask`, `eask`, `emacs` | xo `elisp`, 40 KB |
+| 69 | Prolog | `prolog` | xo `prolog`, 16 KB |
+| 70 | Raku | `raku`, `perl6`, `perl-6`, `rakumod` | xo `raku`, 56 KB |
+| 71 | Vim script | `vimscript`, `vim`, `viml`, `nvim` | xo `vimscript`, 20 KB |
+| 72 | fish | `fish` | xo `fish`, 19 KB |
+| 73 | Nushell | `nushell`, `nu-script`, `nushell-script`, `nu` | xo `nushell`, 20 KB |
+| 74 | Awk | `awk`, `gawk`, `mawk`, `nawk` | xo `awk`, 19 KB |
+| 75 | Tcl | `tcl`, `sdc`, `xdc` | xo `tcl`, 16 KB |
+| 76 | GLSL | `glsl`, `vert`, `frag`, `geom` | xo `glsl`, 33 KB |
+| 77 | Verilog and SystemVerilog | `verilog`, `systemverilog`, `sv`, `svh` | xo `verilog`, 75 KB |
+| 78 | VHDL | `vhdl`, `vhd` | xo `vhdl`, 41 KB |
+| 79 | Thrift | `thrift` | xo `thrift`, 20 KB |
+| 80 | Prisma | `prisma` | xo `prisma`, 17 KB |
+| 81 | Jinja | `jinja`, `django`, `html+django`, `html+jinja` | xo `jinja`, 30 KB |
+| 82 | Handlebars | `handlebars`, `hbs`, `htmlbars` | xo `handlebars`, 19 KB |
+| 83 | Liquid | `liquid` | xo `liquid`, 20 KB |
+| 84 | Twig | `twig` | xo `twig`, 35 KB |
+| 85 | Sass | `sass` | xo `sass`, 31 KB |
+| 86 | Gherkin | `gherkin`, `cucumber`, `feature`, `story` | xo `gherkin`, 25 KB |
+| 87 | Jsonnet | `jsonnet`, `libsonnet` | xo `jsonnet`, 21 KB |
+| 88 | Starlark | `starlark`, `bazel`, `bzl` | xo `starlark`, 31 KB |
+| 89 | reStructuredText | `rst`, `restructuredtext` | xo `rst`, 36 KB |
+| 90 | Elm | `elm` | xo `elm`, 22 KB |
 
 Notes for the work:
 
@@ -720,6 +761,223 @@ D147 asks for this list, as for tier 1 and tier 2.
   a set.
 - `fsharp`: nested `(* *)` comments, `$$"""` strings, the float `1.`,
   indentation, and the structure of each declaration.
+
+### The forms that the small grammars of tier 4 leave out
+
+D147 asks for this list, as for the other tiers.
+
+- `coffeescript`: the indentation, so a block is a list of items like the
+  others, the comments and the interpolations in a regular expression
+  between `///` and `///`, and the JSX of CSX. A regular expression after a
+  name and a space, as in `split /,/`, is a division. A key that starts
+  with a capital letter, as in `Foo: 1`, is a name and a colon, and
+  `obj::method` is a key and a colon. A line that starts with `###` and
+  has no closing `###` reads as two comments.
+- `crystal`: a heredoc, as in `<<-EOS`, whose body reads as items, nested
+  delimiters in a percent literal, as in `%w(a (b))`, the macro variables
+  and the macro expressions in a string, and the escape sequences in a
+  character. A regular expression after a name and a space, as in
+  `puts /a/`, is a division. The pointer and proc types, as in `Int32*` and
+  `Int32 -> Nil`, read as operators. A key of a named tuple that starts
+  with a capital letter, as in `{Foo: 1}`, is a constant and a colon.
+- `nim`: the indentation, a nested comment `#[ #[ ]# ]#`, which ends at the
+  first `]#`, an operator with Unicode characters, and the style of a name,
+  which the highlight query compares as it is written. A generalized raw
+  string, as in `fmt"a\n"`, is a name and a string, and `r"""a"""` is a
+  name and a string in triple quotes. Only the name of a generic
+  procedure, as in `proc f[T](x: T)`, is a function.
+- `d`: a nested comment `/+ /+ +/ +/`, which ends at the first `+/`, the
+  delimited strings and the token strings, as in `q"(text)"` and
+  `q{a + b}`, which read as a name and items, the statements of an `asm`
+  block, and the special token sequences, as in `#line 10`. The parameters
+  of a function and of a template are names. A function whose type is not
+  a name or a basic type, as in `int[] f()`, reads as a call. A basic type
+  after `!`, as in `to!string(x)`, is a type and a group.
+- `gleam`: the segments of a bit array, as in `<<x:size(8)>>`, which read
+  as operators, names and calls, nested comments, and the checks of the
+  compiler on strings and numbers. Only the first name of a module path,
+  as in `gleam/option`, is a module. A function of a module with no call,
+  as in `|> io.debug`, is a member. The label of an argument, as in
+  `fn f(with name: Int)`, is the parameter.
+- `vbnet`: XML literals and XML axis properties, and the type characters
+  `&`, `!`, `#` and `@` on a name. Only `$` and `%` are read, as in
+  `Left$`. In an attribute such as `<Serializable>`, the angle brackets are
+  operators. The LINQ words, such as `Order By` and `Group`, are names, and
+  the words that are keywords only in some places, such as `Async` and
+  `From`, are keywords in every place. A name on the line after `End Sub`
+  reads as the name of a procedure, because a line break is white space. A
+  named argument such as `name:=value` has no capture of its own.
+- `vba`: the header of a class or a form, such as `VERSION 1.0 CLASS`,
+  which reads as items, the type characters `&`, `!`, `#` and `@` on a
+  name, and the statements of the files, such as `Line Input`, whose words
+  other than `For` and `As` are names. A label of a line, such as
+  `Handler:`, is a name and a colon. A file number such as `#1` is read
+  only when no `#` comes later on the line. A name on the line after
+  `End Sub` reads as the name of a procedure.
+- `pascal`: the body of an `asm` block, which reads as Pascal items,
+  comments that nest, and the strings of Delphi 12 in `'''`. Generic angle
+  brackets, as in `TList<Integer>`, are operators. The directives that a
+  program also uses as names, such as `read` and `index`, are names. In a
+  `case` statement, a name after the colon of a label, as in `1: Foo;`,
+  reads as a type. Only the first name after `uses` is a module.
+- `fortran`: the columns of the fixed form, the debug lines that start with
+  `D`, and a string that goes on to the next line with `&`. A `C` line is
+  code when the next character can follow a name, as in `c = 1`, and text
+  after column 72 is code. A literal before a dotted operator, as in
+  `1.eq.x`, reads as the number `1.` and a name. The words in the list of
+  keywords, such as `result`, are keywords in every place. The descriptors
+  of `FORMAT`, such as `F10.2`, read as names and numbers.
+- `matlab`: the command syntax, as in `hold on`, whose words are names, a
+  block comment `%{ %}` that nests or that has text on the line of `%{`,
+  and the escapes in a string of Octave in double quotes. A string in
+  single quotes right after a name, as in `a'x'`, reads as a transpose. The
+  words of a class, such as `methods`, are keywords in every place, and
+  `end` in an index, as in `a(end)`, is a keyword.
+- `scheme`: the form of each special form, a block comment `#| |#` that
+  nests, which ends at the first `|#`, the forms inside `#;`, which keep
+  their colors, the here strings `#<<` of Racket, `#reader`, and the
+  at-expressions of Scribble.
+- `commonlisp`: the form of each special form and of `loop`, whose words
+  such as `for` and `collect` are symbols, a block comment `#| |#` that
+  nests, which ends at the first `|#`, a special form in mixed case such as
+  `Defun`, the reader macros that a program defines, and a symbol with bars
+  inside it, such as `a|b c|d`.
+- `elisp`: the form of each special form, the text properties of a string,
+  as in `#("text" 0 4 (face bold))`, which the grammar does not read, the
+  shorthands of a symbol, and `#@` and `#$` of a compiled file.
+- `prolog`: the priority of the operators, an operator that a program
+  defines with `op/3`, a block comment that nests, an end `.` that a `%`
+  follows with no space, the digit groups of SWI-Prolog such as `1 000 000`,
+  and the dicts of SWI-Prolog, such as `_{a: 1}`. A word that is an
+  operator, such as `is` or `mod`, is an atom, and the highlight query
+  colors it.
+- `raku`: heredocs such as `q:to/END/`, whose body reads as code, delimiters
+  of a quote that nest more than one level, a quote with a delimiter other
+  than `/ | ! ' "` and the four pairs, a block in a string that holds a `}`,
+  the forms of a regular expression in the body of `token`, `rule` and
+  `regex`, which read as code, the numbers in a radix such as `:16<FF>`, the
+  private method call `self!name`, and a Pod block in the abbreviated form,
+  which ends at its first line.
+- `vimscript`: the form of each command, so the pattern of `:s` and of `:g`
+  and the right side of a mapping are items. A `"` after a command that
+  takes a string as its last argument, as in `echo "a" " note"`, is a
+  string. A comment after `"\ ` in a continued line. The member access
+  `dict.key`, which reads as a concatenation. The heredoc of `let x =<<
+  END`. Vim9 script: `#` comments, `var` and `def` with types.
+- `fish`: the nesting of `if`, `while`, `for`, `switch`, `function` and
+  `begin` blocks, so a keyword is found from the name of a command. The
+  command after `else if` and after a second prefix, as in `and not test`,
+  has no color of its own. The parts of an argument that touch, such as
+  `$HOME/bin`, are separate nodes. The text in a brace expansion, such as
+  `{a,b}`, is one word. In a string in double quotes, only `\"`, `\\`, `\$`
+  and a newline are escapes, as in fish. The old redirection `^`.
+- `nushell`: the form of each command, so a block, a closure, a list and a
+  record are the same group. A subcommand, as in `str upcase`, is a plain
+  word. The type of a parameter is found only right after its name, so a
+  type such as `list<string>` reads as operators. A member with a space
+  before it, as in `(ls) .name`, and a path that does not start with `./`,
+  `../` or `~`. A word that starts with a digit, such as a date
+  `2024-01-01`, reads as a number and a word. The operators with a name are
+  words, so `and` is an operator also where it is an argument. Raw strings
+  with more than two `#`.
+- `awk`: the form of each rule and statement. A `/` after an operator such
+  as `++` or `--`, as in `i++ / 2`, starts a regular expression, and a
+  regular expression after `)` or `]`, as in `if (x) /re/`, is a division.
+  The `@include` and `@namespace` directives of gawk, and its typed regular
+  expressions such as `@/re/`.
+- `tcl`: the text in braces reads as a script also when it is a list or a
+  string, so the first word of a list in braces, as in `{a b c}`, is colored
+  as a command. A `#` in braces is a comment where a command can start, also
+  in a list. A parameter of `proc` with no braces, as in `proc f args
+  {...}`, is not colored. The words `then`, `elseif` and `else` are keywords
+  in any place of a command, and the words `on`, `trap` and `finally` of
+  `try` are plain words. A word that starts with a digit, such as `2x`,
+  reads as a number and a word.
+- `glsl`: a directive is not read to the end of its line, so the items after
+  `#version` or `#extension` are the items of the shader. The names of the
+  types and the built-in functions are identifiers that the highlight query
+  finds by their names, so a variable with the name of a type, such as
+  `texture`, keeps the color of a type or a function. The names of a struct
+  or a block are colored only after `struct` or before `{`. The macros of
+  `#define` are not expanded.
+- `verilog`: the keywords are the reserved words of IEEE 1800, so a reserved
+  word of SystemVerilog, such as `logic` or `bit`, is a keyword in Verilog
+  too. `begin` and `end` are keywords, not a group. A compiler directive is
+  not read to the end of its line, and a macro with arguments, as in ``
+  `MAX(a, b) ``, is a directive and a group. The attributes `(* ... *)` are
+  a group with two operators `*`. The module of an instance is found only
+  before `#`, before a call, or before a name and a group. The triple-quoted
+  strings of IEEE 1800-2023 are not read.
+- `vhdl`: `begin` and `end` are keywords, not a group. A qualified
+  expression with a character in it, as in `t'('a')`, reads `'('` as a
+  character. The external names of VHDL-2008, as in `<< signal .tb.x : bit
+  >>`, are operators and names. The tool directives of VHDL-2019, as in ``
+  `if ``, and the PSL statements in comments are not read.
+- `thrift`: the form of each definition. A field name is found by the item
+  after it (`=`, `,`, `;`, `}` or the id of the next field), so a field name
+  before a comment and with no separator stays a variable. The type of a
+  parameter is colored only when it is a base type or a name in the style of
+  a type, such as `Work`. The language of `namespace` and the annotations of
+  a type after the type, as in `string (a = "b")`, have no color of their
+  own.
+- `prisma`: the form of each block. A line break ends a field, so a block
+  holds one node `line` for each line, and the first name of a line is the
+  name of a field or of a setting. Each name in capitals, such as `USER`, is
+  a constant, and each name in the style of a type is a type, wherever it
+  is. The names of the functions, such as `now` and `cuid`, have no color of
+  their own.
+- `jinja`: line statements and line comments, such as `# for x in y`, a `{%
+  raw %}` or `{% comment %}` block whose text holds `{%`, an expression that
+  holds `}}`, such as a dict in a dict, and a text that ends with `{` at the
+  end of the file. A statement is not matched with its end tag.
+- `handlebars`: the raw blocks `{{{{raw}}}} ... {{{{/raw}}}}`, the tag
+  `{{=<% %>=}}` of Mustache that changes the delimiters, a tag `{{ . }}`
+  with spaces around the dot, the parameters `as |x|` of a tag that is not a
+  block, and a text that ends with `{` at the end of the file. A block is
+  not matched with its end tag.
+- `liquid`: a `{% raw %}` or `{% comment %}` block whose text holds `{%`,
+  the comments `#` in a `{% liquid %}` tag, the bodies of the tags `{%
+  schema %}`, `{% javascript %}` and `{% stylesheet %}` of Shopify, which go
+  to `htmllite` as text and not to JSON, JavaScript or CSS, and a text that
+  ends with `{` at the end of the file. A tag is not matched with its end
+  tag.
+- `twig`: a `{% verbatim %}` block whose text holds `{%`, an expression that
+  holds `}}`, such as a hash in a hash, the words `starts with`, `ends
+  with`, `has some` and `has every` as one operator (`starts` and `ends` are
+  keywords, and `has`, `some` and `every` are names), and a text that ends
+  with `{` at the end of the file. A statement is not matched with its end
+  tag.
+- `sass`: the indent, so a line does not nest in the line above it, a
+  comment `/*` over several indented lines with no `*/` (it ends at the end
+  of its line), the old property syntax `:name value`, nested properties,
+  interpolation inside a string, module variables such as `config.$x`, a
+  list of values that goes on to the next line outside parentheses, and a
+  declaration with no space after its colon, such as `color:red`, which
+  reads as a selector with a pseudo-class. `@else if` reads as `@else` and
+  the word `if`.
+- `gherkin`: the keywords of the languages other than English, which `#
+  language:` selects, the nesting of the scenarios in a feature and of the
+  steps in a scenario, a line of text that starts with a tag, and a
+  description line that starts with a step keyword, which reads as a step.
+- `jsonnet`: the structure of each expression, a field name in brackets such
+  as `[k]: v`, which is not marked, the parameters of a method of an object
+  after the first one, and the format strings of `%`.
+- `starlark`: the indentation of blocks, the format strings of `%` and
+  `.format`, the names of the rules of Bazel beyond a short list of
+  builtins, and the label syntax of Bazel in a string, such as
+  `//pkg:target`.
+- `rst`: the nesting of blocks by their indentation, so a line of a list
+  item or of a directive body is a block of its own, and the content of a
+  code block that is itself indented runs to the first line that does not
+  start with a space. Also the rows of a grid table, which read as a line
+  block, the cells of a simple table, option lists, definition lists,
+  doctest blocks, the body of `raw` and `math`, a title with no underline
+  under it that has an overline, which reads as a transition, and inline
+  markup that spans lines.
+- `elm`: the layout rule, the structure of each declaration, the shaders of
+  `[glsl| ... |]`, effect modules, and the types after the first one in an
+  annotation, such as `Html` in `Model -> Html Msg`, which read as
+  constructors.
 
 ## The command transit
 

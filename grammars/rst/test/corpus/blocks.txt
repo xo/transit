@@ -1,0 +1,130 @@
+================================================================================|||
+Section titles and transitions
+================================================================================|||
+
+=====
+Title
+=====
+
+A section
+---------
+
+Text.
+
+----
+
+---|||
+
+(document
+  (transition)
+  (section
+    (title)
+    (underline))
+  (section
+    (title)
+    (underline))
+  (paragraph)
+  (transition))
+
+================================================================================|||
+Lists, fields and line blocks
+================================================================================|||
+
+- an item
+* another item
+1. first
+#. next
+(a) third
+:author: Ann
+:param x: a value
+| a line
+|  another line
+
+---|||
+
+(document
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (enumerator))
+  (list_item
+    (enumerator))
+  (list_item
+    (enumerator))
+  (field
+    (field_name))
+  (field
+    (field_name))
+  (line_block)
+  (line_block))
+
+================================================================================|||
+Explicit markup
+================================================================================|||
+
+.. note:: Read this.
+   It is indented.
+
+.. image:: logo.png
+   :alt: A logo
+
+.. _python: https://www.python.org
+.. [1] A footnote.
+.. [CIT2002] A citation.
+.. |logo| image:: logo.png
+.. a comment
+..  this is not a directive: it has no double colon
+.. py:function:: spam(eggs)
+
+---|||
+
+(document
+  (directive
+    (directive_name)
+    (arguments))
+  (paragraph)
+  (directive
+    (directive_name)
+    (arguments))
+  (field
+    (field_name))
+  (target
+    (target_name)
+    (url))
+  (footnote
+    (footnote_label))
+  (footnote
+    (footnote_label))
+  (substitution_definition
+    (substitution_name)
+    (directive_name)
+    (arguments))
+  (comment)
+  (comment)
+  (directive
+    (directive_name)
+    (arguments)))
+
+================================================================================|||
+Tables
+================================================================================|||
+
++-----+-----+
+| a   | b   |
++=====+=====+
+
+=====  =====
+a      b
+=====  =====
+
+---|||
+
+(document
+  (table_border)
+  (line_block)
+  (table_border)
+  (table_border)
+  (paragraph)
+  (table_border))

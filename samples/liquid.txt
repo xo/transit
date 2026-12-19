@@ -1,0 +1,18 @@
+{% comment %}A list of the products of a collection.{% endcomment %}
+{% assign sale = collection.products | where: "available", true %}
+<h1>{{ collection.title | upcase }}</h1>
+<ul>
+{%- for product in sale limit: 4 %}
+  <li class="{% cycle 'odd', 'even' %}">
+    <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    {% if product.price > 1000 and product.tags contains "sale" %}
+      <span>{{ product.price | money }}</span>
+    {% else %}
+      {{ product.price | default: 0 | money }}
+    {% endif %}
+  </li>
+{%- else %}
+  <li>No products.</li>
+{%- endfor %}
+</ul>
+{% render "footer", year: "now" | date: "%Y" %}

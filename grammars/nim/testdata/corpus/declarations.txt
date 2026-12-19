@@ -1,0 +1,77 @@
+================================================================================
+Imports and procedures
+================================================================================
+
+import std/strutils
+
+proc add*(a, b: int): int {.inline.} =
+  result = a + b
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (pragma
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Types and loops
+================================================================================
+
+type
+  Shape = ref object of RootObj
+    name: string
+
+for i in 0 ..< 10:
+  echo i.float, nil
+  s.add(x)
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)))))

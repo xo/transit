@@ -1,0 +1,38 @@
+@use "sass:math"
+// <- keyword
+//   ^ string
+$base: 16px !default
+// <- variable
+//     ^ number
+//       ^ type
+//          ^ keyword.modifier
+=button($color: blue)
+// <- function
+//      ^ variable
+  border: 1px solid $color
+//^ property
+nav ul, .menu > li
+// <- tag
+//       ^ type
+//            ^ operator
+  &:hover
+//^ tag
+//  ^ attribute
+    color: #c00
+//  ^ property
+//         ^ string.special
+  +button(red)
+//^ function
+  @include reset
+//^ keyword
+//         ^ function
+  width: math.div($base, 2)
+//       ^ module
+//            ^ function
+@each $name in a, b
+//          ^ keyword
+@media screen and (min-width: 600px)
+//            ^ keyword.operator
+//                 ^ property
+#main
+// <- constant

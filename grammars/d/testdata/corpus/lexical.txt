@@ -1,0 +1,68 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/// a doc comment
+/* a block */
+/** a doc block */
+/+ a nesting comment +/
+/++ a doc comment +/
+/**/
+x
+
+---
+
+(source_file
+  (comment)
+  (doc_comment)
+  (comment)
+  (doc_comment)
+  (comment)
+  (doc_comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c // not a comment" "\x41\u00e9"w ""
+r"C:\path" `raw\n` x"0A 0B"
+'x' '\n'
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string)
+  (string)
+  (string)
+  (character)
+  (character))
+
+================================================================================
+Numbers
+================================================================================
+
+42 1_000 10UL 0xFF 0b1010 1.5 1.5f 1e10 .5 2.0i
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))

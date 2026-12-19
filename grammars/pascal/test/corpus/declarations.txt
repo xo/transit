@@ -1,0 +1,281 @@
+================================================================================
+A program
+================================================================================
+
+program Hello;
+
+uses SysUtils, Classes;
+
+var
+  i: Integer;
+  name: string;
+
+begin
+  for i := 1 to 10 do
+    WriteLn('Hello, ', name, i);
+end.
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (type_annotation
+    (identifier))
+  (identifier)
+  (type_annotation
+    (keyword))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (number)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (member))
+
+================================================================================
+A unit with a class
+================================================================================
+
+unit Shapes;
+
+interface
+
+type
+  TShape = class(TObject)
+  private
+    FName: string;
+  public
+    constructor Create(const AName: string);
+    function Area: Double; virtual; abstract;
+    property Name: string read FName write FName;
+  end;
+
+implementation
+
+constructor TShape.Create(const AName: string);
+begin
+  inherited Create;
+  FName := AName;
+end;
+
+end.
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (type_annotation
+    (keyword))
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)
+      (type_annotation
+        (keyword))))
+  (keyword)
+  (identifier)
+  (type_annotation
+    (identifier))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (type_annotation
+    (keyword))
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier)
+        (type_annotation
+          (keyword)))))
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (member))
+
+================================================================================
+Records, arrays and sets
+================================================================================
+
+type
+  TPoint = record
+    X, Y: Integer;
+  end;
+  TGrid = array[0..9, 0..9] of Byte;
+  TDays = set of (Mon, Tue, Wed);
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (type_annotation
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (array
+    (element
+      (number)
+      (operator)
+      (number))
+    (element
+      (number)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier))
+    (element
+      (identifier))))
+
+================================================================================
+Control flow and exceptions
+================================================================================
+
+procedure Run(var Count: Integer);
+begin
+  if Count > 0 then
+    Dec(Count)
+  else
+    Count := 0;
+  case Count of
+    0: Exit;
+    1, 2: Inc(Count);
+  else
+    Count := -1;
+  end;
+  try
+    repeat
+      Count := Count div 2;
+    until Count = 0;
+  except
+    on E: Exception do
+      raise;
+  end;
+end;
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)
+      (type_annotation
+        (identifier))))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (type_annotation
+    (identifier))
+  (number)
+  (number)
+  (type_annotation
+    (identifier))
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (type_annotation
+    (identifier))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+

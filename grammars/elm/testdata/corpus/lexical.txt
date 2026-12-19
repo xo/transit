@@ -1,0 +1,64 @@
+================================================================================
+Comments
+================================================================================
+
+-- a line comment
+{- a block {- nested -} comment -}
+{-| a doc comment -}
+x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb\"c -- not a comment" "\u{1F600}" ""
+"""two "quoted"
+lines"""
+'x' '\n' '\u{00E9}'
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (string)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Numbers and operators
+================================================================================
+
+1 2.5 1e3 0xFF a |> f << g ++ b // 2 - 1
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number))

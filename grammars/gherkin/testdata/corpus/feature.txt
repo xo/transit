@@ -1,0 +1,147 @@
+================================================================================
+A feature with a background and a scenario
+================================================================================
+
+Feature: Login
+  As a user
+  I want to sign in
+
+  Background:
+    Given the site is up
+
+  Scenario: Sign in with a password
+    Given I am on the login page
+    When I enter "alice" and "secret"
+    And I press the button
+    But I do not wait
+    Then I see the home page
+    * I am signed in
+
+---
+
+(source_file
+  (header
+    (keyword)
+    (title))
+  (description)
+  (description)
+  (header
+    (keyword))
+  (step
+    (keyword)
+    (text))
+  (header
+    (keyword)
+    (title))
+  (step
+    (keyword)
+    (text))
+  (step
+    (keyword)
+    (text
+      (string)
+      (string)))
+  (step
+    (keyword)
+    (text))
+  (step
+    (keyword)
+    (text))
+  (step
+    (keyword)
+    (text))
+  (step
+    (keyword)
+    (text)))
+
+================================================================================
+A scenario outline with examples
+================================================================================
+
+Rule: Totals
+  Scenario Outline: Add <a> and <b>
+    Given the numbers <a> and <b>
+    Then the total is <total>
+
+    Examples:
+      | a | b | total |
+      | 1 | 2 | 3     |
+      | x\|y |  |
+
+---
+
+(source_file
+  (header
+    (keyword)
+    (title))
+  (header
+    (keyword)
+    (title
+      (placeholder)
+      (placeholder)))
+  (step
+    (keyword)
+    (text
+      (placeholder)
+      (placeholder)))
+  (step
+    (keyword)
+    (text
+      (placeholder)))
+  (header
+    (keyword))
+  (table_row
+    (cell)
+    (cell)
+    (cell))
+  (table_row
+    (cell)
+    (cell)
+    (cell))
+  (table_row
+    (cell)))
+
+================================================================================
+Doc strings
+================================================================================
+
+Given a body:
+  """json
+  { "a": 1, "b": "# not a comment" }
+  """
+And a text:
+  ```
+  Given this is not a step
+  ```
+
+---
+
+(source_file
+  (step
+    (keyword)
+    (text))
+  (doc_string
+    (delimiter)
+    (media_type)
+    (content)
+    (delimiter))
+  (step
+    (keyword)
+    (text))
+  (doc_string
+    (delimiter)
+    (content)
+    (delimiter)))
+
+================================================================================
+Words that start like a keyword
+================================================================================
+
+Givenness is a word
+Features: are not a header
+
+---
+
+(source_file
+  (description)
+  (description))

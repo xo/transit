@@ -1,0 +1,66 @@
+================================================================================
+Emphasis and literals
+================================================================================
+
+Some *emphasis*, **strong** and ``code`` text, with 2 * 3 * 4.
+
+---
+
+(document
+  (paragraph
+    (emphasis)
+    (strong)
+    (literal)))
+
+================================================================================
+Roles and interpreted text
+================================================================================
+
+See :ref:`intro` and :py:func:`spam` or `default`.
+
+---
+
+(document
+  (paragraph
+    (role)
+    (interpreted_text)
+    (role)
+    (interpreted_text)
+    (interpreted_text)))
+
+================================================================================
+References and targets
+================================================================================
+
+Use `Python <https://python.org>`_, python_, anon__ and [1]_ or [#]_.
+A _`target`, a |sub| and https://example.com/x?y=1 here.
+A snake_case name is text, and so is a_b_c.
+
+---
+
+(document
+  (paragraph
+    (reference)
+    (reference)
+    (reference)
+    (footnote_reference)
+    (footnote_reference))
+  (paragraph
+    (inline_target)
+    (substitution_reference)
+    (url))
+  (paragraph))
+
+================================================================================
+Escapes
+================================================================================
+
+A \*star\* and a back\\slash.
+
+---
+
+(document
+  (paragraph
+    (escape)
+    (escape)
+    (escape)))

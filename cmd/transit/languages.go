@@ -11,31 +11,44 @@ import (
 	"github.com/xo/transit"
 	"github.com/xo/transit/fence"
 	"github.com/xo/transit/grammars/asm"
+	"github.com/xo/transit/grammars/awk"
 	"github.com/xo/transit/grammars/batchfile"
 	"github.com/xo/transit/grammars/clickhouse"
 	"github.com/xo/transit/grammars/clite"
 	"github.com/xo/transit/grammars/clojure"
 	"github.com/xo/transit/grammars/cmake"
+	"github.com/xo/transit/grammars/coffeescript"
+	"github.com/xo/transit/grammars/commonlisp"
 	"github.com/xo/transit/grammars/cpplite"
 	"github.com/xo/transit/grammars/cql"
+	"github.com/xo/transit/grammars/crystal"
 	"github.com/xo/transit/grammars/csharp"
 	"github.com/xo/transit/grammars/css"
 	"github.com/xo/transit/grammars/csv"
+	"github.com/xo/transit/grammars/d"
 	"github.com/xo/transit/grammars/dart"
 	"github.com/xo/transit/grammars/diff"
 	"github.com/xo/transit/grammars/dockerfile"
 	"github.com/xo/transit/grammars/dot"
 	"github.com/xo/transit/grammars/dotenv"
 	"github.com/xo/transit/grammars/duckdb"
+	"github.com/xo/transit/grammars/elisp"
 	"github.com/xo/transit/grammars/elixir"
+	"github.com/xo/transit/grammars/elm"
 	"github.com/xo/transit/grammars/embeddedtemplate"
 	"github.com/xo/transit/grammars/erlang"
+	"github.com/xo/transit/grammars/fish"
+	"github.com/xo/transit/grammars/fortran"
 	"github.com/xo/transit/grammars/fsharp"
+	"github.com/xo/transit/grammars/gherkin"
 	"github.com/xo/transit/grammars/gitconfig"
 	"github.com/xo/transit/grammars/gitignore"
+	"github.com/xo/transit/grammars/gleam"
+	"github.com/xo/transit/grammars/glsl"
 	"github.com/xo/transit/grammars/golite"
 	"github.com/xo/transit/grammars/graphqllite"
 	"github.com/xo/transit/grammars/groovy"
+	"github.com/xo/transit/grammars/handlebars"
 	"github.com/xo/transit/grammars/haskell"
 	"github.com/xo/transit/grammars/hcl"
 	"github.com/xo/transit/grammars/htmllite"
@@ -43,33 +56,46 @@ import (
 	"github.com/xo/transit/grammars/ini"
 	"github.com/xo/transit/grammars/javalite"
 	"github.com/xo/transit/grammars/javascriptlite"
+	"github.com/xo/transit/grammars/jinja"
 	"github.com/xo/transit/grammars/jsonlite"
+	"github.com/xo/transit/grammars/jsonnet"
 	"github.com/xo/transit/grammars/julia"
 	"github.com/xo/transit/grammars/kotlin"
 	"github.com/xo/transit/grammars/less"
+	"github.com/xo/transit/grammars/liquid"
 	"github.com/xo/transit/grammars/lua"
 	"github.com/xo/transit/grammars/makefile"
 	"github.com/xo/transit/grammars/markdown"
+	"github.com/xo/transit/grammars/matlab"
 	"github.com/xo/transit/grammars/mermaid"
 	"github.com/xo/transit/grammars/mysql"
 	"github.com/xo/transit/grammars/neo4j"
 	"github.com/xo/transit/grammars/nginx"
+	"github.com/xo/transit/grammars/nim"
 	"github.com/xo/transit/grammars/nix"
+	"github.com/xo/transit/grammars/nushell"
 	"github.com/xo/transit/grammars/objc"
 	"github.com/xo/transit/grammars/ocaml"
 	"github.com/xo/transit/grammars/oracle"
+	"github.com/xo/transit/grammars/pascal"
 	"github.com/xo/transit/grammars/perl"
 	"github.com/xo/transit/grammars/phplite"
 	"github.com/xo/transit/grammars/postgres/plpgsql"
 	"github.com/xo/transit/grammars/postgres/postgres"
 	"github.com/xo/transit/grammars/powershell"
+	"github.com/xo/transit/grammars/prisma"
+	"github.com/xo/transit/grammars/prolog"
 	"github.com/xo/transit/grammars/protobuf"
 	"github.com/xo/transit/grammars/pythonlite"
 	"github.com/xo/transit/grammars/r"
+	"github.com/xo/transit/grammars/raku"
 	"github.com/xo/transit/grammars/regex"
+	"github.com/xo/transit/grammars/rst"
 	"github.com/xo/transit/grammars/rubylite"
 	"github.com/xo/transit/grammars/rustlite"
+	"github.com/xo/transit/grammars/sass"
 	"github.com/xo/transit/grammars/scala"
+	"github.com/xo/transit/grammars/scheme"
 	"github.com/xo/transit/grammars/scss"
 	"github.com/xo/transit/grammars/shell"
 	"github.com/xo/transit/grammars/shellsession"
@@ -78,14 +104,23 @@ import (
 	"github.com/xo/transit/grammars/sql"
 	"github.com/xo/transit/grammars/sqlite3"
 	"github.com/xo/transit/grammars/sqlserver"
+	"github.com/xo/transit/grammars/starlark"
 	"github.com/xo/transit/grammars/surrealdb"
 	"github.com/xo/transit/grammars/svelte"
 	"github.com/xo/transit/grammars/swift"
+	"github.com/xo/transit/grammars/tcl"
 	"github.com/xo/transit/grammars/tex"
+	"github.com/xo/transit/grammars/thrift"
 	"github.com/xo/transit/grammars/toml"
 	"github.com/xo/transit/grammars/trino"
+	"github.com/xo/transit/grammars/twig"
 	"github.com/xo/transit/grammars/typescriptlite"
 	"github.com/xo/transit/grammars/usql"
+	"github.com/xo/transit/grammars/vba"
+	"github.com/xo/transit/grammars/vbnet"
+	"github.com/xo/transit/grammars/verilog"
+	"github.com/xo/transit/grammars/vhdl"
+	"github.com/xo/transit/grammars/vimscript"
 	"github.com/xo/transit/grammars/vue"
 	"github.com/xo/transit/grammars/xml"
 	"github.com/xo/transit/grammars/yaml"
@@ -156,6 +191,16 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:         "awk",
+		aliases:      []string{"gawk", "mawk", "nawk"},
+		extensions:   []string{"awk", "auk", "gawk", "mawk", "nawk"},
+		interpreters: []string{"awk", "gawk", "mawk", "nawk"},
+		linguist:     []string{"Awk"},
+		grammar:      awk.Language,
+		queries:      awk.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
 		name:       "batchfile",
 		aliases:    []string{"bat", "batch", "cmd"},
 		extensions: []string{"bat", "cmd"},
@@ -200,6 +245,28 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:         "coffeescript",
+		aliases:      []string{"coffee", "coffee-script", "iced"},
+		extensions:   []string{"coffee", "cake", "cjsx", "iced"},
+		filenames:    []string{"Cakefile"},
+		interpreters: []string{"coffee"},
+		linguist:     []string{"CoffeeScript"},
+		grammar:      coffeescript.Language,
+		queries:      coffeescript.Queries,
+		highlights:   []string{highlightsQuery},
+		injections:   []string{injectionsQuery},
+	},
+	{
+		name:         "commonlisp",
+		aliases:      []string{"lisp", "common-lisp", "cl"},
+		extensions:   []string{"lisp", "asd", "cl", "l", "lsp", "ny", "podsl", "sexp"},
+		interpreters: []string{"lisp", "sbcl", "ccl", "clisp", "ecl"},
+		linguist:     []string{"Common Lisp"},
+		grammar:      commonlisp.Language,
+		queries:      commonlisp.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
 		name:       "cpp",
 		aliases:    []string{"c++", "cc", "cxx", "hpp", "cpplite"},
 		extensions: []string{"cc", "cpp", "cxx", "c++", "hpp", "hxx", "hh", "h++"},
@@ -215,6 +282,16 @@ var languages = []*language{
 		grammar:    cql.Language,
 		queries:    cql.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:         "crystal",
+		aliases:      []string{"cr"},
+		extensions:   []string{"cr"},
+		interpreters: []string{"crystal"},
+		linguist:     []string{"Crystal"},
+		grammar:      crystal.Language,
+		queries:      crystal.Queries,
+		highlights:   []string{highlightsQuery},
 	},
 	{
 		name:       "csharp",
@@ -249,6 +326,15 @@ var languages = []*language{
 		linguist:   []string{"Cypher"},
 		grammar:    neo4j.Language,
 		queries:    neo4j.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "d",
+		aliases:    []string{"dlang"},
+		extensions: []string{"d", "di"},
+		linguist:   []string{"D"},
+		grammar:    d.Language,
+		queries:    d.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
@@ -316,6 +402,16 @@ var languages = []*language{
 		injections: []string{"injections-ejs.scm"},
 	},
 	{
+		name:       "elisp",
+		aliases:    []string{"cask", "eask", "emacs", "emacs-lisp", "el"},
+		extensions: []string{"el", "eld", "emacs"},
+		filenames:  []string{".abbrev_defs", ".emacs", ".emacs.desktop", ".gnus", ".spacemacs", ".viper", "Cask", "Eask", "Project.ede", "_emacs", "abbrev_defs"},
+		linguist:   []string{"Emacs Lisp"},
+		grammar:    elisp.Language,
+		queries:    elisp.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:         "elixir",
 		aliases:      []string{"ex", "exs", "iex"},
 		extensions:   []string{"ex", "exs"},
@@ -324,6 +420,14 @@ var languages = []*language{
 		grammar:      elixir.Language,
 		queries:      elixir.Queries,
 		highlights:   []string{highlightsQuery},
+	},
+	{
+		name:       "elm",
+		extensions: []string{"elm"},
+		linguist:   []string{"Elm"},
+		grammar:    elm.Language,
+		queries:    elm.Queries,
+		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "erb",
@@ -346,6 +450,24 @@ var languages = []*language{
 		highlights:   []string{highlightsQuery},
 	},
 	{
+		name:         "fish",
+		extensions:   []string{"fish"},
+		interpreters: []string{"fish"},
+		linguist:     []string{"fish"},
+		grammar:      fish.Language,
+		queries:      fish.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
+		name:       "fortran",
+		aliases:    []string{"f90", "fortran-free-form"},
+		extensions: []string{"f", "f77", "for", "fpp", "f90", "f03", "f08", "f95"},
+		linguist:   []string{"Fortran", "Fortran Free Form"},
+		grammar:    fortran.Language,
+		queries:    fortran.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "fsharp",
 		aliases:    []string{"f#", "fs", "fsx", "fsi"},
 		extensions: []string{"fs", "fsi", "fsx"},
@@ -353,6 +475,16 @@ var languages = []*language{
 		grammar:    fsharp.Language,
 		queries:    fsharp.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "gherkin",
+		aliases:    []string{"cucumber", "feature", "story"},
+		extensions: []string{"feature", "story"},
+		linguist:   []string{"Gherkin"},
+		grammar:    gherkin.Language,
+		queries:    gherkin.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:       "gitconfig",
@@ -370,6 +502,23 @@ var languages = []*language{
 		linguist:   []string{"Ignore List"},
 		grammar:    gitignore.Language,
 		queries:    gitignore.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "gleam",
+		extensions: []string{"gleam"},
+		linguist:   []string{"Gleam"},
+		grammar:    gleam.Language,
+		queries:    gleam.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "glsl",
+		aliases:    []string{"vert", "frag", "geom", "tesc", "tese", "vsh", "fsh"},
+		extensions: []string{"glsl", "fp", "frag", "frg", "fsh", "fshader", "geo", "geom", "glslf", "glslv", "gs", "gshader", "rchit", "rmiss", "shader", "tesc", "tese", "vert", "vrx", "vs", "vsh", "vshader"},
+		linguist:   []string{"GLSL"},
+		grammar:    glsl.Language,
+		queries:    glsl.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
@@ -400,6 +549,16 @@ var languages = []*language{
 		grammar:      groovy.Language,
 		queries:      groovy.Queries,
 		highlights:   []string{highlightsQuery},
+	},
+	{
+		name:       "handlebars",
+		aliases:    []string{"hbs", "htmlbars"},
+		extensions: []string{"handlebars", "hbs"},
+		linguist:   []string{"Handlebars"},
+		grammar:    handlebars.Language,
+		queries:    handlebars.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:         "haskell",
@@ -471,6 +630,16 @@ var languages = []*language{
 		injections:   []string{injectionsQuery},
 	},
 	{
+		name:       "jinja",
+		aliases:    []string{"django", "html+django", "html+jinja", "htmldjango", "jinja2", "j2"},
+		extensions: []string{"jinja", "j2", "jinja2"},
+		linguist:   []string{"Jinja"},
+		grammar:    jinja.Language,
+		queries:    jinja.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
+	},
+	{
 		name:       "json",
 		aliases:    []string{"jsonc", "jsonl", "json5", "jsonlite"},
 		extensions: []string{"json", "jsonc", "jsonl", "json5"},
@@ -478,6 +647,15 @@ var languages = []*language{
 		linguist:   []string{"JSON", "JSON with Comments", "JSON5", "JSONLD"},
 		grammar:    jsonlite.Language,
 		queries:    jsonlite.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "jsonnet",
+		aliases:    []string{"libsonnet"},
+		extensions: []string{"jsonnet", "libsonnet"},
+		linguist:   []string{"Jsonnet"},
+		grammar:    jsonnet.Language,
+		queries:    jsonnet.Queries,
 		highlights: []string{highlightsQuery},
 	},
 	{
@@ -507,6 +685,15 @@ var languages = []*language{
 		grammar:    less.Language,
 		queries:    less.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "liquid",
+		extensions: []string{"liquid"},
+		linguist:   []string{"Liquid"},
+		grammar:    liquid.Language,
+		queries:    liquid.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:         "lua",
@@ -539,6 +726,15 @@ var languages = []*language{
 		injections: []string{injectionsQuery},
 	},
 	{
+		name:       "matlab",
+		aliases:    []string{"octave"},
+		extensions: []string{"matlab"},
+		linguist:   []string{"MATLAB"},
+		grammar:    matlab.Language,
+		queries:    matlab.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "mermaid",
 		aliases:    []string{"mmd"},
 		extensions: []string{"mmd", "mermaid"},
@@ -566,6 +762,16 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:       "nim",
+		aliases:    []string{"nims", "nimble"},
+		extensions: []string{"nim", "nimble", "nimrod", "nims"},
+		filenames:  []string{"nim.cfg"},
+		linguist:   []string{"Nim"},
+		grammar:    nim.Language,
+		queries:    nim.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "nix",
 		aliases:    []string{"nixos"},
 		extensions: []string{"nix"},
@@ -573,6 +779,16 @@ var languages = []*language{
 		grammar:    nix.Language,
 		queries:    nix.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:         "nushell",
+		aliases:      []string{"nu-script", "nushell-script", "nu"},
+		extensions:   []string{"nu"},
+		interpreters: []string{"nu"},
+		linguist:     []string{"Nushell"},
+		grammar:      nushell.Language,
+		queries:      nushell.Queries,
+		highlights:   []string{highlightsQuery},
 	},
 	{
 		name:       "objc",
@@ -602,6 +818,16 @@ var languages = []*language{
 		queries:    oracle.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+	},
+	{
+		name:         "pascal",
+		aliases:      []string{"delphi", "objectpascal"},
+		extensions:   []string{"pas", "dfm", "dpr", "lpr", "pascal", "pp"},
+		interpreters: []string{"instantfpc"},
+		linguist:     []string{"Pascal"},
+		grammar:      pascal.Language,
+		queries:      pascal.Queries,
+		highlights:   []string{highlightsQuery},
 	},
 	{
 		name:         "perl",
@@ -653,6 +879,23 @@ var languages = []*language{
 		highlights:   []string{highlightsQuery},
 	},
 	{
+		name:       "prisma",
+		extensions: []string{"prisma"},
+		linguist:   []string{"Prisma"},
+		grammar:    prisma.Language,
+		queries:    prisma.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:         "prolog",
+		extensions:   []string{"plt", "pro", "prolog", "yap"},
+		interpreters: []string{"swipl", "yap"},
+		linguist:     []string{"Prolog"},
+		grammar:      prolog.Language,
+		queries:      prolog.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
 		name:       "protobuf",
 		aliases:    []string{"proto"},
 		extensions: []string{"proto"},
@@ -682,12 +925,32 @@ var languages = []*language{
 		highlights:   []string{highlightsQuery},
 	},
 	{
+		name:         "raku",
+		aliases:      []string{"perl6", "perl-6", "rakumod"},
+		extensions:   []string{"6pl", "6pm", "nqp", "p6", "p6l", "p6m", "pl6", "pm6", "raku", "rakumod"},
+		interpreters: []string{"perl6", "raku", "rakudo"},
+		linguist:     []string{"Raku"},
+		grammar:      raku.Language,
+		queries:      raku.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
 		name:       "regex",
 		aliases:    []string{"regexp"},
 		linguist:   []string{"Regular Expression"},
 		grammar:    regex.Language,
 		queries:    regex.Queries,
 		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "rst",
+		aliases:    []string{"restructuredtext"},
+		extensions: []string{"rst"},
+		linguist:   []string{"reStructuredText"},
+		grammar:    rst.Language,
+		queries:    rst.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
 	},
 	{
 		name:         "ruby",
@@ -711,6 +974,14 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:       "sass",
+		extensions: []string{"sass"},
+		linguist:   []string{"Sass"},
+		grammar:    sass.Language,
+		queries:    sass.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:         "scala",
 		aliases:      []string{"sc", "sbt"},
 		extensions:   []string{"scala", "sc", "sbt"},
@@ -718,6 +989,16 @@ var languages = []*language{
 		linguist:     []string{"Scala"},
 		grammar:      scala.Language,
 		queries:      scala.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
+		name:         "scheme",
+		aliases:      []string{"racket", "scm", "rkt", "guile"},
+		extensions:   []string{"scm", "sch", "sld", "sls", "sps", "ss", "rkt", "rktd", "rktl", "scrbl"},
+		interpreters: []string{"scheme", "guile", "bigloo", "chicken", "csi", "gosh", "r6rs", "racket"},
+		linguist:     []string{"Scheme", "Racket"},
+		grammar:      scheme.Language,
+		queries:      scheme.Queries,
 		highlights:   []string{highlightsQuery},
 	},
 	{
@@ -795,6 +1076,16 @@ var languages = []*language{
 		injections: []string{injectionsQuery},
 	},
 	{
+		name:       "starlark",
+		aliases:    []string{"bazel", "bzl"},
+		extensions: []string{"bzl", "star"},
+		filenames:  []string{"BUCK", "BUILD", "BUILD.bazel", "MODULE.bazel", "Tiltfile", "WORKSPACE", "WORKSPACE.bazel", "WORKSPACE.bzlmod"},
+		linguist:   []string{"Starlark"},
+		grammar:    starlark.Language,
+		queries:    starlark.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
 		name:       "surrealql",
 		aliases:    []string{"surrealdb", "surql"},
 		extensions: []string{"surql", "surrealql"},
@@ -820,6 +1111,17 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
+		name:         "tcl",
+		aliases:      []string{"sdc", "xdc"},
+		extensions:   []string{"tcl", "adp", "sdc", "tm", "xdc"},
+		filenames:    []string{"owh", "starfield"},
+		interpreters: []string{"tclsh", "wish"},
+		linguist:     []string{"Tcl"},
+		grammar:      tcl.Language,
+		queries:      tcl.Queries,
+		highlights:   []string{highlightsQuery},
+	},
+	{
 		name:       "tex",
 		aliases:    []string{"latex"},
 		extensions: []string{"tex", "sty", "cls", "ltx"},
@@ -828,6 +1130,14 @@ var languages = []*language{
 		queries:    tex.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+	},
+	{
+		name:       "thrift",
+		extensions: []string{"thrift"},
+		linguist:   []string{"Thrift"},
+		grammar:    thrift.Language,
+		queries:    thrift.Queries,
+		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "toml",
@@ -848,6 +1158,15 @@ var languages = []*language{
 		injections: []string{injectionsQuery},
 	},
 	{
+		name:       "twig",
+		extensions: []string{"twig"},
+		linguist:   []string{"Twig"},
+		grammar:    twig.Language,
+		queries:    twig.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{injectionsQuery},
+	},
+	{
 		name:       "typescript",
 		aliases:    []string{"ts", "mts", "cts", "tsx", "typescriptlite"},
 		extensions: []string{"ts", "mts", "cts", "tsx"},
@@ -863,6 +1182,51 @@ var languages = []*language{
 		queries:    usql.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+	},
+	{
+		name:       "vba",
+		extensions: []string{"bas", "frm", "vba"},
+		linguist:   []string{"VBA"},
+		grammar:    vba.Language,
+		queries:    vba.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "vbnet",
+		aliases:    []string{"vb.net", "vb"},
+		extensions: []string{"vb", "vbhtml"},
+		linguist:   []string{"Visual Basic .NET"},
+		grammar:    vbnet.Language,
+		queries:    vbnet.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "verilog",
+		aliases:    []string{"systemverilog", "sv", "svh", "vh"},
+		extensions: []string{"v", "veo", "sv", "svh", "vh"},
+		linguist:   []string{"Verilog", "SystemVerilog"},
+		grammar:    verilog.Language,
+		queries:    verilog.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "vhdl",
+		aliases:    []string{"vhd"},
+		extensions: []string{"vhd", "vhdl", "vhf", "vhi", "vho", "vhs", "vht", "vhw"},
+		linguist:   []string{"VHDL"},
+		grammar:    vhdl.Language,
+		queries:    vhdl.Queries,
+		highlights: []string{highlightsQuery},
+	},
+	{
+		name:       "vimscript",
+		aliases:    []string{"vim", "viml", "nvim"},
+		extensions: []string{"vim", "vmb"},
+		filenames:  []string{".exrc", ".gvimrc", ".nvimrc", ".vimrc", "_vimrc", "gvimrc", "nvimrc", "vimrc"},
+		linguist:   []string{"Vim script"},
+		grammar:    vimscript.Language,
+		queries:    vimscript.Queries,
+		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "vue",

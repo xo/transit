@@ -1,0 +1,118 @@
+================================================================================
+Comments
+================================================================================
+
+# a comment
+x = 1 # after code
+###
+A block comment
+###
+y
+
+---
+
+(program
+  (comment)
+  (element
+    (identifier)
+    (operator)
+    (number)
+    (comment)
+    (comment)
+    (identifier)))
+
+================================================================================
+Strings
+================================================================================
+
+a = "tab\t # not a comment #{x + 1}"
+b = 'single #{not}'
+c = """
+  block "quoted" #{y}
+"""
+d = `var js = 1`
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (string
+      (escape_sequence)
+      (interpolation
+        (element
+          (identifier)
+          (operator)
+          (number))))
+    (identifier)
+    (operator)
+    (string)
+    (identifier)
+    (operator)
+    (string
+      (interpolation
+        (element
+          (identifier))))
+    (identifier)
+    (operator)
+    (javascript
+      (javascript_content))))
+
+================================================================================
+Numbers
+================================================================================
+
+[42, 1_000, 0xFF, 0o755, 0b1010, 1.5, 1e10, .5, 10n]
+
+---
+
+(program
+  (element
+    (array
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Regular expressions and division
+================================================================================
+
+a = b / c
+d = /x[\/]y/i
+e = ///
+  ^ \d+ # digits
+///g
+
+---
+
+(program
+  (element
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (regex
+      pattern: (regex_pattern)
+      flags: (regex_flags))
+    (identifier)
+    (operator)
+    (regex)))

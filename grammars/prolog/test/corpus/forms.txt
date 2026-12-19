@@ -1,0 +1,199 @@
+================================================================================
+Facts
+================================================================================
+
+parent(tom, bob).
+parent(bob, ann).
+sunny.
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (atom))
+      (element
+        (atom)))
+    (end))
+  (clause
+    (call
+      name: (atom)
+      (element
+        (atom))
+      (element
+        (atom)))
+    (end))
+  (clause
+    (atom)
+    (end)))
+
+================================================================================
+A rule
+================================================================================
+
+grandparent(X, Z) :-
+    parent(X, Y),
+    parent(Y, Z).
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (variable)))
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (variable)))
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (variable)))
+    (end)))
+
+================================================================================
+Lists
+================================================================================
+
+len([], 0).
+len([_|T], N) :- len(T, M), N is M + 1.
+
+---
+
+(source_file
+  (clause
+    (call
+      name: (atom)
+      (element
+        (list))
+      (element
+        (number)))
+    (end))
+  (clause
+    (call
+      name: (atom)
+      (element
+        (list
+          (element
+            (variable)
+            (variable))))
+      (element
+        (variable)))
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (variable)))
+    (variable)
+    (atom)
+    (variable)
+    (operator)
+    (number)
+    (end)))
+
+================================================================================
+Directives
+================================================================================
+
+:- module(lists, [append/3, member/2]).
+:- use_module(library(lists)).
+:- dynamic counter/1.
+
+---
+
+(source_file
+  (clause
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (atom))
+      (element
+        (list
+          (element
+            (atom)
+            (operator)
+            (number))
+          (element
+            (atom)
+            (operator)
+            (number)))))
+    (end))
+  (clause
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (call
+          name: (atom)
+          (element
+            (atom)))))
+    (end))
+  (clause
+    (operator)
+    (atom)
+    (atom)
+    (operator)
+    (number)
+    (end)))
+
+================================================================================
+A grammar rule
+================================================================================
+
+greeting --> [hello], name, { write(found) }.
+
+---
+
+(source_file
+  (clause
+    (atom)
+    (operator)
+    (list
+      (element
+        (atom)))
+    (atom)
+    (braces
+      (element
+        (call
+          name: (atom)
+          (element
+            (atom)))))
+    (end)))
+
+================================================================================
+A clause with no end
+================================================================================
+
+?- member(X, [1, 2, 3])
+
+---
+
+(source_file
+  (clause
+    (operator)
+    (call
+      name: (atom)
+      (element
+        (variable))
+      (element
+        (list
+          (element
+            (number))
+          (element
+            (number))
+          (element
+            (number)))))))

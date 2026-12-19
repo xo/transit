@@ -1,0 +1,32 @@
+{
+  "grammars": [
+    {
+      "name": "starlark",
+      "camelcase": "Starlark",
+      "scope": "source.python",
+      "path": ".",
+      "file-types": [
+        "bzl",
+        "star",
+        "BUCK",
+        "BUILD",
+        "BUILD.bazel",
+        "MODULE.bazel",
+        "Tiltfile",
+        "WORKSPACE",
+        "WORKSPACE.bazel",
+        "WORKSPACE.bzlmod"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(starlark|bazel|bzl)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of Starlark",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}
