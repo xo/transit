@@ -16,16 +16,16 @@
 //
 // A slash starts a regular expression or it is a division, and the grammar
 // tells them apart by the item before it, as javascriptlite does. An
-// operand is a variable, a literal, a call, a method call, a subscript or a
-// group in parentheses or brackets. After an operand, / is a division, % is
-// the operator modulo, & is the operator "bitwise and", * is a
-// multiplication and < is the operator "less than". In any other place,
-// such as at the start of the text or after a name, a keyword, an operator
-// or a block, / starts a regular expression, % starts a hash, & starts the
-// name of a sub, * starts a typeglob and < starts a read of a file handle,
-// as in <STDIN>. A name is not an operand, because a name is often a
-// function that takes a regular expression, as in split /,/. The rules
-// _run and _chunk below hold this order.
+// operand is a variable, a literal, a call, a method call or a group in
+// parentheses or brackets, with the subscripts after it. After an operand,
+// / is a division, % is the operator modulo, & is the operator "bitwise
+// and", * is a multiplication and < is the operator "less than". In any
+// other place, such as at the start of the text or after a name, a keyword,
+// an operator or a block, / starts a regular expression, % starts a hash, &
+// starts the name of a sub, * starts a typeglob and < starts a read of a
+// file handle, as in <STDIN>. A name is not an operand, because a name is
+// often a function that takes a regular expression, as in split /,/. The
+// rules _run and _chunk below hold this order.
 //
 // The quotes q, qq, qw and qx, the regular expressions m and qr, and the
 // substitutions s, tr and y are tokens. A grammar with no external scanner
@@ -233,7 +233,7 @@ module.exports = grammar({
         alias($._glob, $.variable),
         $._operand,
       ),
-      repeat($._operand),
+      repeat(choice($._operand, $.subscript)),
     ),
 
     // The items that a regular expression can follow.
@@ -258,7 +258,6 @@ module.exports = grammar({
       $.substitution,
       $.list,
       $.array,
-      $.subscript,
       $.call,
       $.method,
     ),
@@ -276,7 +275,8 @@ module.exports = grammar({
     block: $ => seq('{', elements($), '}'),
 
     // A subscript right after an operand, with no space, as in $a[0] or
-    // $h{key}.
+    // $h{key}. It is not an operand, so it cannot start a run of items, and
+    // the braces in foo({ a => 1 }) are a block.
     subscript: $ => choice(
       seq(alias(token.immediate(prec(1, '[')), '['), elements($), ']'),
       seq(alias(token.immediate(prec(1, '{')), '{'), elements($), '}'),

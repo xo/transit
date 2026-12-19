@@ -300,3 +300,32 @@ $a <=> $b; $a // $b; $a ** 2; $s .= "x"; $a->b; \@list; !$x; $x ? 1 : 0
   (operator)
   (number)
   (number))
+
+================================================================================
+A hash in the arguments of a call
+================================================================================
+
+foo({ a => 1 });
+bar(1, { b => 2 });
+
+---
+
+(source_file
+  (call
+    name: (identifier)
+    (element
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number)))))
+  (call
+    name: (identifier)
+    (element
+      (number))
+    (element
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number))))))
