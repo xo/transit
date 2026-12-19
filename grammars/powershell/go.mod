@@ -2,6 +2,6 @@ module github.com/xo/transit/grammars/powershell
 
 go 1.27.1
 
-require github.com/xo/transit v0.13.0
+require github.com/xo/transit v0.13.1
 
 replace github.com/xo/transit => ../..
