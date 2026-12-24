@@ -350,3 +350,9 @@ Standing rule 2 applies to every such text. In brief: short sentences, the
 active voice, no contractions, no semicolons and no em dashes. Use `can`,
 `will` and `must`, never `should`, `may` or `might`. Put the condition before
 the command. The maintainers asked for this.
+
+transit has more than one maintainer. Do not name a maintainer in a document,
+a comment or a commit message, and do not use a pronoun such as "he" or "she"
+for one. Write "the maintainer" for a decision that was made, with its date,
+and "a maintainer" or "the maintainers" for a rule or for something still to
+decide. The names in the license files and in the packages stay.

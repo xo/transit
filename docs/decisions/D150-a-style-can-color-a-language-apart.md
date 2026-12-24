@@ -2,14 +2,14 @@
 
 Status: Decided, amends D65.
 
-The maintainer uses Neovim with the colorscheme `joshdick/onedark.vim` and
-the regex syntax of vim-polyglot, with no tree-sitter. On 2026-12-02, he
-asked for the style `onedark` of transit to show Go, SQL and the other
-languages as his Neovim does. The style `onedark` came from chroma, and its
-colors differ.
+On 2026-12-02, the maintainer asked for the style `onedark` of transit to show
+Go, SQL and the other languages as a reference Neovim does. The reference
+Neovim uses the colorscheme `joshdick/onedark.vim` and the regex syntax of
+vim-polyglot, with no tree-sitter. The style `onedark` came from chroma, and
+its colors differ.
 
-His Neovim colors SQL in another way than the other languages. The SQL
-syntax that it uses, `pgsql.vim`, colors most keywords blue, through the
+The reference Neovim colors SQL in another way than the other languages. The
+SQL syntax that it uses, `pgsql.vim`, colors most keywords blue, through the
 group `sqlKeyword`, and the words that start a statement, such as `SELECT`
 and `CREATE`, purple, through `sqlStatement`. The keywords of Go, Python and
 the other languages are purple. A style had one entry for `keyword`, so it
@@ -34,17 +34,17 @@ The maintainer decided on 2026-12-02:
    patterns above it. A style without `keyword.statement` colors these words
    as `keyword`.
 3. Function names, field names and the names of types that a program
-   declares keep the color of plain text where his Neovim shows them so,
-   because his Neovim turns on no highlight options of vim-go.
+   declares keep the color of plain text where the reference Neovim shows
+   them so, because it turns on no highlight options of vim-go.
 4. The style `onedark` of `styles/themes` replaces the style `onedark` of
    chroma, and `test/cmd/chromastyles` no longer converts that one.
 
-The colors of `onedark` come from his Neovim. A Neovim with no config of its
-own loaded `onedark.vim` at commit `47bec7a`, with
+The colors of `onedark` come from the reference Neovim. A Neovim with no config
+of its own loaded `onedark.vim` at commit `47bec7a`, with
 `g:onedark_terminal_italics`, and resolved each capture name of
 `styles/captures.txt` as the tree-sitter highlighter of Neovim does. A
 capture of `variable` got the color of plain text, because only the default
-colorscheme of Neovim colors it. Then his own Neovim, Neovim 0.12.6 with
+colorscheme of Neovim colors it. Then the reference Neovim, version 0.12.6 with
 `init.vim`, opened the samples of the package `samples` for Go, SQL,
 PostgreSQL, MySQL, SQLite, Python, JavaScript, TypeScript, Rust, C, C++,
 Java, JSON, Bash, Ruby, HTML and PHP, and gave the color of each byte from
@@ -56,6 +56,6 @@ command.
 
 Two differences stay in Go. The Go grammar captures a type that a program
 declares and a built-in type such as `string` as `type`, so both are
-yellow, and his Neovim shows the first one plain. His Neovim colors
+yellow, and the reference Neovim shows the first one plain. It colors
 `struct` and `interface` cyan, through `goDeclType`, and the Go grammar
 captures them as `keyword`, which is purple.
