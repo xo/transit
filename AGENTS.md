@@ -119,8 +119,7 @@ A bare number, such as D3, names a decision of this repository, in
 `docs/decisions/`. A decision of another repository names that repository,
 such as dbmeta D110. An open question has a number, and it is at the end of
 `docs/PLAN.md` until the maintainers answer it. The numbers do not repeat:
-questions 1 to 116 and question 118 are answered, question 117 is open, and
-the next question is question 119.
+questions 1 to 118 are answered, and the next question is question 119.
 
 ## Hard rules
 

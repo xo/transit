@@ -1,6 +1,6 @@
 # D149. cmd/transit is a syntax highlighter
 
-Status: Decided, amends D15, D26 and D41, amended by D152, D157 and D166.
+Status: Decided, amends D15, D26 and D41, amended by D152, D157, D166 and D168.
 
 D41 made `cmd/transit` a command with the subcommands `generate`, `test`,
 `parse` and `query`. Only `generate` was written. On 2026-12-02, the

@@ -1,0 +1,80 @@
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+# <- keyword
+#      ^ module
+#          ^ punctuation.delimiter
+#            ^ string.special.url
+#                    ^ string.special.url
+select distinct ?name (COUNT(?x) AS ?n)
+# <- keyword.statement
+#      ^ keyword.modifier
+#               ^ variable
+#                     ^ punctuation.bracket
+#                      ^ function.builtin
+#                                ^ keyword
+#                                   ^ variable
+FROM NAMED <http://example.org/g>
+# <- keyword
+#    ^ keyword.modifier
+#                  ^ string.special.url
+WHERE {
+# <- keyword
+#     ^ punctuation.bracket
+  ?x a foaf:Person ; ^foaf:knows/foaf:name+ ?name , _:b , [] .
+# ^ variable
+#    ^ keyword
+#      ^ module
+#           ^ type
+#                  ^ punctuation.delimiter
+#                    ^ operator
+#                          ^ property
+#                               ^ operator
+#                                     ^ property
+#                                         ^ operator
+#                                                   ^ label
+#                                                         ^ punctuation.bracket
+  ?x foaf:age "4\t2"^^xsd:integer ; foaf:nick 'Al'@en ; foaf:ok true , 1.5 , ex:thing .
+#         ^ property
+#              ^ string
+#               ^ string.escape
+#                   ^ operator
+#                         ^ type
+#                                              ^ string
+#                                                 ^ attribute
+#                                                               ^ boolean
+#                                                                      ^ number
+#                                                                               ^ constant
+  FILTER (?n < 3 && ?n >= 1 || NOT EXISTS { ?x !(ex:p|a) ?y } && ex:fn(?n) && ?n IN (1, 2))
+# ^ keyword
+#            ^ operator
+#              ^ number
+#                ^ operator
+#                      ^ operator
+#                           ^ operator
+#                              ^ keyword.operator
+#                                  ^ keyword.operator
+#                                              ^ operator
+#                                                   ^ property
+#                                                    ^ operator
+#                                                     ^ keyword
+#                                                                   ^ function.call
+#                                                                                ^ keyword.operator
+  OPTIONAL { GRAPH ?g { ?s ?p ?o } } BIND(regex(?name, "^A", "i") AS ?r)
+# ^ keyword
+#            ^ keyword
+#                          ^ variable
+#                                    ^ keyword
+#                                         ^ function.builtin
+#                                                       ^ string
+  VALUES (?a ?b) { (UNDEF isIRI:x) }
+# ^ keyword
+#                   ^ constant.builtin
+} GROUP BY ?name HAVING (sum(?n) > 1) ORDER BY DESC(?n) LIMIT 5 OFFSET 2
+# ^ keyword
+#       ^ keyword
+#                ^ keyword
+#                        ^ function.builtin
+#                                ^ operator
+#                                              ^ keyword.modifier
+#                                                       ^ keyword
+#                                                             ^ number
+#                                                               ^ keyword

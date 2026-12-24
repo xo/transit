@@ -5,14 +5,17 @@ package sparql_test
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"log"
+	"path"
 
 	"github.com/xo/transit"
 	"github.com/xo/transit/grammars/sparql"
 )
 
 // This example parses a text of the grammar sparql, the input of the corpus
-// case "clauses/Dataset clause", and prints its tree.
+// case "clauses/Dataset clause", and prints its tree. Then it compiles each
+// query of the package, and prints the number of its patterns.
 func ExampleLanguage() {
 	language := sparql.Language()
 	parser := transit.NewParser()
@@ -32,6 +35,25 @@ FROM NAMED <www.example.com>
 		log.Fatal(err)
 	}
 	fmt.Println(tree.RootNode())
+	walk := func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path.Ext(name) != ".scm" {
+			return err
+		}
+		text, err := fs.ReadFile(sparql.Queries, name)
+		if err != nil {
+			return err
+		}
+		query, err := transit.NewQuery(language, string(text))
+		if err != nil {
+			return fmt.Errorf("compiling %s: %w", name, err)
+		}
+		fmt.Printf("patterns in %s: %d\n", name, query.PatternCount())
+		return nil
+	}
+	if err := fs.WalkDir(sparql.Queries, "queries", walk); err != nil {
+		log.Fatal(err)
+	}
 	// Output:
 	// (unit (select_query (select_clause) (dataset_clause (default_graph_clause source_selector: (iri_reference))) (dataset_clause (named_graph_clause source_selector: (iri_reference))) (where_clause (group_graph_pattern))))
+	// patterns in queries/highlights.scm: 28
 }

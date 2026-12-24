@@ -1040,13 +1040,13 @@ var languages = []*language{
 		highlights: []string{highlightsQuery},
 	},
 	{
-		// the grammar has no queries, so its text has no colors yet
 		name:       "sparql",
 		aliases:    []string{"rq"},
 		extensions: []string{"sparql", "rq"},
 		linguist:   []string{"SPARQL"},
 		grammar:    sparql.Language,
 		queries:    sparql.Queries,
+		highlights: []string{highlightsQuery},
 	},
 	{
 		name:       "sql",

@@ -167,7 +167,7 @@ An open question is not a decision. It goes at the end of
 | [D146](D146-a-table-from-a-fence-word-to-a-language.md) | A table from a fence word to a language | Decided |
 | [D147](D147-a-small-grammar-is-at-most-1-mb.md) | The parser of a small grammar is at most 1 MB | Decided |
 | [D148](D148-a-double-colon-in-an-argument.md) | A double colon in an argument of a meta command | Decided |
-| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152, D157 and D166 |
+| [D149](D149-cmd-transit-is-a-syntax-highlighter.md) | cmd/transit is a syntax highlighter | Decided, amends D15, D26 and D41, amended by D152, D157, D166 and D168 |
 | [D150](D150-a-style-can-color-a-language-apart.md) | A style can color a language apart | Decided, amends D65 |
 | [D151](D151-xo-adds-to-a-copied-highlight-query.md) | xo adds to a copied highlight query | Decided, amends D113 |
 | [D152](D152-go-install-builds-the-command-at-a-release.md) | go install builds the command at a release | Decided, amends D49 and D149 |
@@ -186,3 +186,4 @@ An open question is not a decision. It goes at the end of
 | [D165](D165-a-layer-parses-the-text-of-its-parent.md) | A layer parses the text of its parent | Decided, amends D111 and D153 |
 | [D166](D166-the-packages-of-the-command.md) | The packages of the command | Decided, amends D149 |
 | [D167](D167-the-small-grammars-of-tier-4.md) | The small grammars of tier 4 | Decided |
+| [D168](D168-xo-writes-the-highlight-query-of-sparql.md) | xo writes the highlight query of sparql | Decided, amends D149 |

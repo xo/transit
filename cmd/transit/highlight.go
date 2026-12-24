@@ -35,8 +35,7 @@ type highlighter struct {
 // compiled is the compiled queries of a language.
 type compiled struct {
 	config *inject.Config
-	// query is the highlight query, or nil for a language that has none,
-	// such as sparql.
+	// query is the highlight query, or nil for a language that has none.
 	query *transit.Query
 	err   error
 }

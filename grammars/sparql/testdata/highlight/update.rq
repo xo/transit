@@ -1,0 +1,21 @@
+PREFIX ex: <http://example.org/>
+# <- keyword
+INSERT DATA { GRAPH <http://example.org/g> { ex:a ex:p 1 } } ;
+# <- keyword.statement
+#             ^ keyword
+#                                               ^ constant
+#                                                    ^ property
+#                                                            ^ punctuation.delimiter
+DELETE { ?s ex:p ?o } INSERT { ?s ex:q ?o } WHERE { ?s ex:p ?o } ;
+# <- keyword.statement
+#                     ^ keyword.statement
+#                                    ^ property
+#                                           ^ keyword
+CLEAR SILENT DEFAULT ;
+# <- keyword.statement
+#     ^ keyword.modifier
+#            ^ keyword
+COPY ex:a TO ex:b
+# <- keyword.statement
+#         ^ keyword
+#               ^ constant

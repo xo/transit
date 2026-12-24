@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D167 record the answers and the other choices of
+came. The decisions D1 to D168 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -1059,16 +1059,8 @@ D143 records the answer. On 2026-11-12, the list of small grammars for
 the code blocks of Markdown in `BACKLOG.md` raised questions 113 to 115,
 and D145 to D147 record the answers. The command `transit` of D149 raised
 questions 116 and 117 on 2026-12-02, and D152 records the answer to
-question 116. The usql peer asked for smaller grammar tables on
+question 116. D168 records the answer to question 117. The usql peer asked for smaller grammar tables on
 2026-12-11, and D154 records the answer to question 118. The next question is
 question 119.
 
 Raise a new question here rather than deciding one alone.
-
-### Question 117. Does xo write a highlight query for sparql?
-
-The repository `GordianDziwis/tree-sitter-sparql` has no queries, so the
-command shows a text of SPARQL with no colors. For cql, xo wrote
-`queries/highlights.scm` of its package (D113). Since D155, xo writes the
-whole grammar `cql`. Ken decides whether xo
-writes one for sparql in the same way.
