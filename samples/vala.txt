@@ -1,0 +1,22 @@
+using Gtk;
+
+/** A window with a counter. */
+public class Counter : Gtk.ApplicationWindow {
+    private int count = 0;
+
+    [CCode (notify = false)]
+    public string label { get; set; default = "Clicks"; }
+
+    public signal void changed (int count);
+
+    public Counter (Gtk.Application app) {
+        Object (application: app, title: "Counter");
+        var button = new Button.with_label (label);
+        button.clicked.connect (() => {
+            count++;
+            button.label = @"$label: $(count)";
+            changed (count);
+        });
+        this.child = button;
+    }
+}

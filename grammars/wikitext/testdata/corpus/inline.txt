@@ -1,0 +1,81 @@
+=============================================================================|||
+Bold and italic text
+=============================================================================|||
+
+'''bold''' ''italic'' '''''both''''' it's
+'''a ''b'' c''' ''a '''b''' c''
+'''''a''' b'' '''''a'' b'''
+
+---|||
+
+(document
+  (bold)
+  (italic)
+  (bold_italic)
+  (bold
+    (italic))
+  (italic
+    (bold))
+  (bold_italic)
+  (bold_italic))
+
+=============================================================================|||
+Links
+=============================================================================|||
+
+[[Main Page]] [[Help:Links#Top|the '''help''']]s [[File:a.png|thumb|alt=x|A [[link]] here]]
+[https://example.com the site] [//x.org] https://example.com/a. mailto:a@x.org [1]
+
+---|||
+
+(document
+  (link
+    (link_target))
+  (link
+    (link_target)
+    (bold))
+  (link
+    (link_target)
+    (parameter_name)
+    (link
+      (link_target)))
+  (external_link
+    (url))
+  (external_link
+    (url))
+  (url)
+  (url))
+
+=============================================================================|||
+Tags and entities
+=============================================================================|||
+
+<ref name="a" group=b>text</ref><br /> <ref name=c/> <center>x</center> &nbsp; &#160; ~~~~ __NOTOC__
+a < b > c & d_e
+
+---|||
+
+(document
+  (tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (closing_tag)
+  (tag
+    (tag_name))
+  (tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (tag
+    (tag_name))
+  (closing_tag)
+  (entity)
+  (entity)
+  (signature)
+  (behavior_switch))

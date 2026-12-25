@@ -1,0 +1,238 @@
+================================================================================
+Fields and variables
+================================================================================
+
+<h1>{{ .Title }} {{.User.Name}} {{ $x }} {{ $.Site.Name }} {{ . }} {{ $ }}</h1>
+
+---
+
+(template
+  (text)
+  (text)
+  (action
+    (field
+      (identifier)))
+  (text)
+  (action
+    (field
+      (identifier))
+    (field
+      (identifier)))
+  (text)
+  (action
+    (variable))
+  (text)
+  (action
+    (variable)
+    (field
+      (identifier))
+    (field
+      (identifier)))
+  (text)
+  (action
+    (dot))
+  (text)
+  (action
+    (variable))
+  (text))
+
+================================================================================
+Keywords
+================================================================================
+
+{{ define "page" }}{{ if .A }}a{{ else if .B }}b{{ else }}c{{ end }}{{ end }}
+{{ range $i, $e := .Items }}{{ break }}{{ continue }}{{ end }}
+{{ with .X }}{{ end }}{{ template "page" . }}{{ block "b" . }}{{ end }}
+
+---
+
+(template
+  (text)
+  (action
+    (keyword)
+    (string))
+  (action
+    (keyword)
+    (field
+      (identifier)))
+  (text)
+  (action
+    (keyword)
+    (keyword)
+    (field
+      (identifier)))
+  (text)
+  (action
+    (keyword))
+  (text)
+  (action
+    (keyword))
+  (action
+    (keyword))
+  (text)
+  (action
+    (keyword)
+    (variable)
+    (variable)
+    (field
+      (identifier)))
+  (action
+    (keyword))
+  (action
+    (keyword))
+  (action
+    (keyword))
+  (text)
+  (action
+    (keyword)
+    (field
+      (identifier)))
+  (action
+    (keyword))
+  (action
+    (keyword)
+    (string)
+    (dot))
+  (action
+    (keyword)
+    (string)
+    (dot))
+  (action
+    (keyword))
+  (text))
+
+================================================================================
+Pipelines and calls
+================================================================================
+
+{{ printf "%s" .Name | html }} {{ index (slice .A 1 2) 0 }}
+{{ (index .M "k").Name }} {{ $x = .Method 1 }}
+
+---
+
+(template
+  (text)
+  (action
+    (identifier)
+    (string)
+    (field
+      (identifier))
+    (identifier))
+  (text)
+  (action
+    (identifier)
+    (list
+      (identifier)
+      (field
+        (identifier))
+      (number)
+      (number))
+    (number))
+  (text)
+  (action
+    (list
+      (identifier)
+      (field
+        (identifier))
+      (string))
+    (field
+      (identifier)))
+  (text)
+  (action
+    (variable)
+    (field
+      (identifier))
+    (number))
+  (text))
+
+================================================================================
+Trimmed white space
+================================================================================
+
+a
+  {{- .X -}}
+  b {{- if eq .X -3 }}{{ end -}}
+
+---
+
+(template
+  (text)
+  (text)
+  (action
+    (field
+      (identifier)))
+  (text)
+  (text)
+  (action
+    (keyword)
+    (identifier)
+    (field
+      (identifier))
+    (number))
+  (action
+    (keyword))
+  (text))
+
+================================================================================
+An action on two lines
+================================================================================
+
+{{ list
+  "a"
+  "b" }}
+
+---
+
+(template
+  (text)
+  (action
+    (identifier)
+    (string)
+    (string))
+  (text))
+
+================================================================================
+A chart of Helm
+================================================================================
+
+metadata:
+  name: {{ include "chart.name" . }}
+  labels:
+    {{- toYaml .Values.labels | nindent 4 }}
+  image: "{{ .Values.image }}:{{ .Values.tag | default "latest" }}"
+
+---
+
+(template
+  (text)
+  (text)
+  (action
+    (identifier)
+    (string)
+    (dot))
+  (text)
+  (text)
+  (action
+    (identifier)
+    (field
+      (identifier))
+    (field
+      (identifier))
+    (identifier)
+    (number))
+  (text)
+  (text)
+  (action
+    (field
+      (identifier))
+    (field
+      (identifier)))
+  (text)
+  (action
+    (field
+      (identifier))
+    (field
+      (identifier))
+    (identifier)
+    (string))
+  (text))

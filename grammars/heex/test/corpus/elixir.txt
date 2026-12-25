@@ -1,0 +1,58 @@
+================================================================================
+Tags of EEx
+================================================================================
+
+<%= if @user do %>Hi <%= @user.name %><% else %>Bye<% end %>
+<%= form_for @c, "/", fn f -> %><% end %><%%= escaped %>
+
+---
+
+(template
+  (eex_tag
+    (eex_code))
+  (text)
+  (eex_tag
+    (eex_code))
+  (eex_tag
+    (eex_code))
+  (text)
+  (eex_tag
+    (eex_code))
+  (eex_tag
+    (eex_code))
+  (eex_tag
+    (eex_code))
+  (text))
+
+================================================================================
+Expressions
+================================================================================
+
+{@name} {render_slot(@inner, %{a: %{b: 1}})} {"a}" <> '{'} {"#{f(1)}"} {}
+
+---
+
+(template
+  (expression
+    (expression_code))
+  (expression
+    (expression_code))
+  (expression
+    (expression_code))
+  (expression
+    (expression_code))
+  (expression))
+
+================================================================================
+Comments
+================================================================================
+
+<%!-- a comment --%>
+<%# an old comment %><!-- a comment of HTML -->
+
+---
+
+(template
+  (comment)
+  (comment)
+  (html_comment))

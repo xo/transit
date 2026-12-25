@@ -1,0 +1,161 @@
+================================================================================
+Comments
+================================================================================
+
+\* a comment
+x (* a comment (* nested (* twice *) *) with a*(b) *) y
+(***************)
+(* a box       *)
+(***************)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (comment)
+  (comment))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+"a\tb \"c\" (* d" 1 1.5 \b101 \o17 \hFF 1bMsg
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier))
+
+================================================================================
+Operators
+================================================================================
+
+/\ x' = y \/ ~z => []<>P ~> \A i \in S : a.b # c \cup d |-> @ !e \o f <= g =< h .. TRUE
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (boolean))
+
+================================================================================
+Operators in Unicode
+================================================================================
+
+Init ≜ ∧ x ∈ ℕ ∧ □p ⇒ ◇q ∨ ∀ α : ⟨x, α⟩ ≠ ⟨⟩
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (tuple
+    (identifier)
+    (identifier))
+  (operator)
+  (tuple))
+
+================================================================================
+Groups
+================================================================================
+
+<<1, <<2>>>> {x \in S : x > 0} [f EXCEPT ![i] = 1] [][Next]_vars <<A>>_v F(a, b) <<>> {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (tuple
+    (number)
+    (tuple
+      (number)))
+  (object
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number))
+  (array
+    (identifier)
+    (keyword)
+    (operator)
+    (array
+      (identifier))
+    (operator)
+    (number))
+  (operator)
+  (array
+    (identifier))
+  (identifier)
+  (tuple
+    (identifier))
+  (identifier)
+  (identifier)
+  (list
+    (identifier)
+    (identifier))
+  (tuple)
+  (object))

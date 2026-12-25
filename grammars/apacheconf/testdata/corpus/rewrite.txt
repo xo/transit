@@ -1,0 +1,81 @@
+================================================================================
+Conditions of a rewrite
+================================================================================
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{HTTP_HOST}/$1 !^www\. [NC,OR]
+RewriteCond %{TIME_HOUR} >07
+RewriteCond "%{HTTPS}" =on
+RewriteCond ${map:%{HTTP_HOST}} -gt5
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (variable)
+    (operator)
+    (operator))
+  (directive
+    (directive_name)
+    (variable)
+    (text)
+    (variable)
+    (operator)
+    (regex)
+    (flags
+      (flag)
+      (flag)))
+  (directive
+    (directive_name)
+    (variable)
+    (operator)
+    (regex))
+  (directive
+    (directive_name)
+    (string
+      (variable))
+    (operator)
+    (regex))
+  (directive
+    (directive_name)
+    (variable)
+    (operator)
+    (regex)))
+
+================================================================================
+Rules
+================================================================================
+
+RewriteRule ^foo\ (.*)$ https://%{HTTP_HOST}/$1?x=1 [L,R=301]
+RewriteRule !\.css$ - [E=NAME:a%{HTTP:Host}]
+RewriteRule
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (regex)
+    (text)
+    (variable)
+    (text)
+    (variable)
+    (text)
+    (flags
+      (flag)
+      (flag)
+      (operator)
+      (number)))
+  (directive
+    (directive_name)
+    (operator)
+    (regex)
+    (text)
+    (flags
+      (flag)
+      (operator)
+      (text)
+      (variable)))
+  (directive
+    (directive_name)))

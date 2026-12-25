@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<%!-- <- punctuation.bracket --%>
+  <%!-- <- keyword --%>
+<%!--     ^ constant --%>
+<div id="a" class={@class} hidden>
+<%!-- <- punctuation.bracket --%>
+ <%!-- <- tag --%>
+     <%!-- <- attribute --%>
+<%!--  ^ operator --%>
+<%!--   ^ string --%>
+<%!--       ^ attribute --%>
+<%!--             ^ punctuation.special --%>
+<%!--                    ^ punctuation.special --%>
+<%!--                      ^ attribute --%>
+<%!--                            ^ punctuation.bracket --%>
+  <.form :let={f} for={@form}><MyApp.card title="x" /></.form>
+   <%!-- <- function --%>
+<%!--    ^ keyword --%>
+<%!--             ^ attribute --%>
+<%!--                          ^ function --%>
+<%!--                                     ^ attribute --%>
+<%!--                                               ^ punctuation.bracket --%>
+<%!--                                                 ^ punctuation.bracket --%>
+<%!--                                                   ^ function --%>
+  <:col label="x">&amp;</:col>
+   <%!-- <- label --%>
+<%!--             ^ character.special --%>
+  <%= if @a do %>{@b}<% end %>
+  <%!-- <- punctuation.special --%>
+<%!--          ^ punctuation.special --%>
+<%!--            ^ punctuation.special --%>
+<%!--                ^ punctuation.special --%>
+</div>
+<%!-- <- punctuation.bracket --%>
+  <%!-- <- tag --%>
+<a title="a<%= @b %>">x</a>
+   <%!-- <- attribute --%>
+<%!--     ^ string --%>
+<%!--      ^ punctuation.special --%>
+<!-- a comment -->
+<%!-- <- comment --%>
+<%# a comment %>
+<%!-- <- comment --%>

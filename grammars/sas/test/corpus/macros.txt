@@ -1,0 +1,79 @@
+================================================================================
+A macro
+================================================================================
+
+%macro report(ds, n=10);
+  %if &n > 5 %then %do;
+    %let v&i = %str(run;);
+  %end;
+%mend report;
+%report(work.a, n=5)
+
+---
+
+(source_file
+  (statement
+    (macro)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (identifier)
+        (operator)
+        (number))))
+  (statement
+    (macro)
+    (macro_variable)
+    (operator)
+    (number)
+    (macro)
+    (macro))
+  (statement
+    (macro)
+    (identifier)
+    (macro_variable)
+    (operator)
+    (macro_call
+      (macro)
+      (element
+        (identifier))))
+  (statement
+    (macro))
+  (statement
+    (macro)
+    (identifier))
+  (statement
+    (macro_call
+      (macro)
+      (element
+        (qualified_name
+          (identifier)
+          (identifier)))
+      (element
+        (identifier)
+        (operator)
+        (number)))))
+
+================================================================================
+A path after a macro word
+================================================================================
+
+%let path = C:\data\&year.\a;
+%include "&path";
+
+---
+
+(source_file
+  (statement
+    (macro)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (macro_variable)
+    (identifier))
+  (statement
+    (macro)
+    (string
+      (macro_variable))))

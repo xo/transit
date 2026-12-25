@@ -1,0 +1,25 @@
+/** The areas of shapes. */
+grammar Shapes;
+options { language = Java; }
+
+@header {
+package shapes;
+}
+
+file : shape* EOF ;
+
+shape
+    : 'circle' '(' r=expr ')'            # Circle
+    | 'rect' '(' w=expr ',' h=expr ')'   # Rect
+    ;
+
+expr
+    : expr op=('*' | '/') expr
+    | expr op=('+' | '-') expr
+    | NUMBER {System.out.println($NUMBER.text);}
+    ;
+
+NUMBER : DIGIT+ ('.' DIGIT+)? ;
+fragment DIGIT : [0-9] ;
+WS : [ \t\r\n]+ -> skip ;
+COMMENT : '//' ~[\r\n]* -> channel(HIDDEN) ;

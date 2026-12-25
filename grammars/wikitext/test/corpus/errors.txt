@@ -1,0 +1,39 @@
+=============================================================================|||
+Markup that does not close
+=============================================================================|||
+
+'''bold [[link
+''it [https://x.org text
+{{name | a = b
+}} }}} ]] ]
+<ref name=
+
+---|||
+
+(document
+  (bold
+    (link
+      (link_target)))
+  (italic
+    (external_link
+      (url)))
+  (template_name)
+  (parameter_name)
+  (tag
+    (tag_name)
+    (attribute
+      (attribute_name))))
+
+=============================================================================|||
+A raw element that does not close
+=============================================================================|||
+
+<pre>
+x
+
+---|||
+
+(document
+  (pre_element
+    (tag_name)
+    (content)))

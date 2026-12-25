@@ -1,0 +1,129 @@
+================================================================================
+Pipes and lambdas
+================================================================================
+
+$m = $v |> Vec\map($$, $x ==> $x * 2);
+$f = async ($a, $b) ==> { return $a; };
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (name)
+  (call
+    (name)
+    (element
+      (variable))
+    (element
+      (variable)
+      (operator)
+      (variable)
+      (operator)
+      (number)))
+  (variable)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (variable))
+    (element
+      (variable)))
+  (operator)
+  (object
+    (element
+      (keyword)
+      (variable))))
+
+================================================================================
+Members
+================================================================================
+
+$a->b?->c();
+A::B;
+A::$c;
+A::class;
+A::d<int>(1);
+$this->:title;
+
+---
+
+(source_file
+  (variable)
+  (member
+    (name))
+  (member
+    (call
+      (name)))
+  (name)
+  (member
+    (name))
+  (name)
+  (member
+    (variable))
+  (name)
+  (member
+    (name))
+  (name)
+  (member
+    (name))
+  (operator)
+  (name)
+  (operator)
+  (list
+    (element
+      (number)))
+  (variable)
+  (member
+    (xhp_attribute_name)))
+
+================================================================================
+Labels of an enum class and comments
+================================================================================
+
+f(#Age);
+$x = Boxes#Age; # a comment
+// another one
+/* a block */
+
+---
+
+(source_file
+  (call
+    (name)
+    (element
+      (enum_label)))
+  (variable)
+  (operator)
+  (name)
+  (enum_label)
+  (comment)
+  (comment)
+  (comment))
+
+================================================================================
+Comparisons
+================================================================================
+
+if ($a < 1 && $b<$c || $d <= 2) { }
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (variable)
+      (operator)
+      (number)
+      (operator)
+      (variable)
+      (operator)
+      (variable)
+      (operator)
+      (variable)
+      (operator)
+      (number)))
+  (object))

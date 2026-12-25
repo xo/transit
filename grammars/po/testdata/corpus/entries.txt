@@ -1,0 +1,133 @@
+===
+The header entry
+===
+
+msgid ""
+msgstr ""
+"Project-Id-Version: demo 1.0\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+---
+
+(source_file
+  (message_line
+    (keyword)
+    (string))
+  (message_line
+    (keyword)
+    (string))
+  (string
+    (header_field)
+    (escape_sequence))
+  (string
+    (header_field)
+    (escape_sequence)))
+
+===
+The kinds of comments
+===
+
+# A translator
+#
+#=====
+#. From the source
+#: src/a.c:12 src/b.c:7
+#, fuzzy, range: 0..10
+#| msgid "Old"
+#~ msgid "Gone"
+#~| msgid "Older"
+msgid "New"
+msgstr ""
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (extracted_comment)
+  (reference_comment
+    (reference)
+    (reference))
+  (flag_comment
+    (flag)
+    (flag)
+    (flag))
+  (previous_comment)
+  (obsolete_comment)
+  (obsolete_comment)
+  (message_line
+    (keyword)
+    (string))
+  (message_line
+    (keyword)
+    (string)))
+
+===
+A context and plural forms
+===
+
+msgctxt "menu"
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d fichier"
+msgstr[1] "%d fichiers"
+
+
+---
+
+(source_file
+  (message_line
+    (keyword)
+    (string))
+  (message_line
+    (keyword)
+    (string
+      (placeholder)))
+  (message_line
+    (keyword)
+    (string
+      (placeholder)))
+  (message_line
+    (keyword)
+    (plural_index
+      (number))
+    (string
+      (placeholder)))
+  (message_line
+    (keyword)
+    (plural_index
+      (number))
+    (string
+      (placeholder))))
+
+===
+Placeholders and escapes
+===
+
+msgid "%s %1$d %(name)s {name} {0} %{x} 100% \"q\"\t"
+msgstr "a"
+"Language: b"
+"Language"
+
+---
+
+(source_file
+  (message_line
+    (keyword)
+    (string
+      (placeholder)
+      (placeholder)
+      (placeholder)
+      (placeholder)
+      (placeholder)
+      (placeholder)
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)))
+  (message_line
+    (keyword)
+    (string))
+  (string
+    (header_field))
+  (string))

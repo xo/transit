@@ -1022,12 +1022,58 @@ These are the grammars of the second batch of tier 4 (D169):
 | `github.com/xo/transit/grammars/bibtex` | BibTeX and BibLaTeX | 18 KB |
 | `github.com/xo/transit/grammars/plantuml` | PlantUML | 115 KB |
 
+These are the grammars of the third batch of tier 4 (D173):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/standardml` | Standard ML | 27 KB |
+| `github.com/xo/transit/grammars/fennel` | Fennel | 33 KB |
+| `github.com/xo/transit/grammars/forth` | Forth | 84 KB |
+| `github.com/xo/transit/grammars/smalltalk` | Smalltalk, with the chunk format | 57 KB |
+| `github.com/xo/transit/grammars/wolfram` | the Wolfram Language | 91 KB |
+| `github.com/xo/transit/grammars/lean` | Lean 4 and Lean 3 | 64 KB |
+| `github.com/xo/transit/grammars/rocq` | Rocq, formerly Coq | 58 KB |
+| `github.com/xo/transit/grammars/agda` | Agda | 36 KB |
+| `github.com/xo/transit/grammars/idris` | Idris | 35 KB |
+| `github.com/xo/transit/grammars/tla` | TLA+, with PlusCal | 55 KB |
+| `github.com/xo/transit/grammars/applescript` | AppleScript | 65 KB |
+| `github.com/xo/transit/grammars/autohotkey` | AutoHotkey 1 and 2 | 62 KB |
+| `github.com/xo/transit/grammars/vbscript` | VBScript | 29 KB |
+| `github.com/xo/transit/grammars/actionscript` | ActionScript 3 | 30 KB |
+| `github.com/xo/transit/grammars/sas` | SAS | 79 KB |
+| `github.com/xo/transit/grammars/hack` | Hack | 55 KB |
+| `github.com/xo/transit/grammars/vala` | Vala | 48 KB |
+| `github.com/xo/transit/grammars/luau` | Luau | 31 KB |
+| `github.com/xo/transit/grammars/mojo` | Mojo | 46 KB |
+| `github.com/xo/transit/grammars/hare` | Hare | 32 KB |
+| `github.com/xo/transit/grammars/opencl` | OpenCL | 54 KB |
+| `github.com/xo/transit/grammars/llvm` | the text form of LLVM IR | 89 KB |
+| `github.com/xo/transit/grammars/gas` | the assembler of GNU | 27 KB |
+| `github.com/xo/transit/grammars/linkerscript` | the linker scripts of GNU ld | 64 KB |
+| `github.com/xo/transit/grammars/openscad` | OpenSCAD | 18 KB |
+| `github.com/xo/transit/grammars/freemarker` | FreeMarker, with the HTML around it | 35 KB |
+| `github.com/xo/transit/grammars/velocity` | Velocity, with the HTML around it | 30 KB |
+| `github.com/xo/transit/grammars/jsp` | Java Server Pages, with the HTML around them | 18 KB |
+| `github.com/xo/transit/grammars/heex` | EEx and HEEx, with the HTML around them | 30 KB |
+| `github.com/xo/transit/grammars/gotemplate` | the templates of Go, with the HTML around them | 15 KB |
+| `github.com/xo/transit/grammars/wikitext` | Wikitext, the markup of MediaWiki | 86 KB |
+| `github.com/xo/transit/grammars/roff` | Roff, with the macros of man and mdoc | 53 KB |
+| `github.com/xo/transit/grammars/textile` | Textile | 105 KB |
+| `github.com/xo/transit/grammars/po` | the catalogs of gettext | 24 KB |
+| `github.com/xo/transit/grammars/pod` | Pod, the documentation of Perl | 61 KB |
+| `github.com/xo/transit/grammars/jq` | jq | 17 KB |
+| `github.com/xo/transit/grammars/apacheconf` | the configuration of Apache httpd | 46 KB |
+| `github.com/xo/transit/grammars/antlr` | ANTLR 4 and ANTLR 3 | 33 KB |
+| `github.com/xo/transit/grammars/ebnf` | EBNF, in the forms of ISO 14977 and W3C | 22 KB |
+| `github.com/xo/transit/grammars/capnp` | Cap'n Proto | 15 KB |
+
 The injection queries join them. The grammar `markdown` gives a code block
 to the language of its info string, `htmllite` gives a script to
 `javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`
 give their commands to `shell`. `jinja`, `handlebars`, `liquid` and `twig`
 give the text between their tags to `htmllite`, and so do `blade`,
-`mustache`, `smarty` and `razor`.
+`mustache`, `smarty`, `razor`, `freemarker`, `velocity`, `jsp` and
+`gotemplate`.
 
 The package `github.com/xo/transit/fence` maps the word of a code block,
 such as `sh`, `yml`, `rust,ignore` or `{.python}`, to the name of its

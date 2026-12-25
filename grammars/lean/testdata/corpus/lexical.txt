@@ -1,0 +1,203 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+x /- a comment /- nested /- twice -/ -/ with a-b / c -/ y
+/-- a comment of the documentation -/
+/-! # A title -/
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (comment)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb \"c\" -- not a comment" "\x41\u03bb \q" s!"x = {f (x + 1)}, \{" m!"{a}{b}" r"\d+" r#"a "b" c"# 'a' '\n' '\''
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (interpolated_string
+    (string_start)
+    (interpolation
+      (identifier)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number))))
+    (escape_sequence))
+  (interpolated_string
+    (string_start)
+    (interpolation
+      (identifier))
+    (interpolation
+      (identifier)))
+  (raw_string)
+  (raw_string)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 2.0e-10 0xFF 0o17 0b1010 1e5
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Names
+================================================================================
+
+x' h₁ α βs get! get? _ «a b» Nat.succ Mathlib.Data.Nat.Basic ℕ ℝ≥0 𝓝 h.symm p.1.2 .zero List.{u} x.«end» `Nat.succ ``f
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (type_identifier))
+  (type_identifier)
+  (type_identifier)
+  (operator)
+  (number)
+  (identifier)
+  (identifier)
+  (accessor)
+  (identifier)
+  (accessor)
+  (accessor)
+  (accessor)
+  (qualified
+    (module))
+  (object
+    (element
+      (identifier)))
+  (identifier)
+  (accessor)
+  (name_literal)
+  (name_literal))
+
+================================================================================
+Operators
+================================================================================
+
+a ≤ b ∧ ¬c ↔ d → e <;> f :: g ++ h ∘ k ⁻¹ |>.map ∑ x ∈ s, x ^ 2 · ∀ y, ‖y‖ ⟨a, b⟩ #[1, 2] f '' s @g
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (accessor)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (anonymous
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+The symbols Π, Σ and λ are not letters
+================================================================================
+
+λx, Πy, Σz fun x ↦ y true false sorry
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (boolean)
+  (boolean)
+  (sorry))

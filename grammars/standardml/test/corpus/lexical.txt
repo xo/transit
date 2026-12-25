@@ -1,0 +1,97 @@
+================================================================================
+Comments
+================================================================================
+
+(* one *) (* a (* nested (* twice *) *) *)
+(** stars **)
+x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\n(* no comment *)\^A\065\u00E9" ""
+"one \
+   \two"
+#"a" #"\"" #" "
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string
+    (escape_sequence))
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Numbers
+================================================================================
+
+1 ~1 2.5 1E~3 0xFF 0w255 0wxFF ~0x1F 1_000
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators, type variables and vectors
+================================================================================
+
+a := !b :: c @ d
+''a 'b
+#[1, 2]
+x <> y andalso true
+op Int.+
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (type_variable)
+  (type_variable)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (boolean)
+  (keyword)
+  (qualified
+    (module)
+    (operator)))

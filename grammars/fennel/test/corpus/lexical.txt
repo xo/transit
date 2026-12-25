@@ -1,0 +1,90 @@
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env fennel
+; one
+;; two
+x ; three
+
+---
+
+(source
+  (comment)
+  (comment)
+  (comment)
+  (symbol)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+"a\n\"b\" \065 \x41 \u{1F600} ; no comment
+two lines" "" :key :a.b/c :*
+
+---
+
+(source
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Numbers and literals
+================================================================================
+
+1 -1 2.5 .5 1e3 1_000 0xFF -0x1F .inf -.nan nil true false
+
+---
+
+(source
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (nil)
+  (boolean)
+  (boolean))
+
+================================================================================
+Operators and special forms
+================================================================================
+
+(-> x (- 1) (// 2))
+(not= a -b)
+(fnord let-go)
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (list
+      (symbol)
+      (number))
+    (list
+      (symbol)
+      (number)))
+  (list
+    (symbol)
+    (symbol)
+    (symbol))
+  (list
+    (symbol)
+    (symbol)))

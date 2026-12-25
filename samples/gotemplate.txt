@@ -1,0 +1,20 @@
+{{/* The page of a list of products. */}}
+{{ define "content" }}
+<h1 class="title">{{ .Title | printf "%s: products" }}</h1>
+{{- $total := len .Products }}
+{{ if and .User (gt $total 0) }}
+  <ul>
+  {{ range $i, $p := .Products }}
+    <li id="p-{{ $i }}"{{ if $p.OnSale }} class="sale"{{ end }}>
+      <a href="/products/{{ $p.ID }}">{{ $p.Name }}</a>
+      {{ with $p.Price }}<b>{{ printf "%.2f" . }}</b>{{ end }}
+    </li>
+  {{ else }}
+    <li>No products.</li>
+  {{ end }}
+  </ul>
+{{ else if eq $.Mode "guest" }}
+  <p>Log in to see {{ $total }} products.</p>
+{{ end }}
+{{ template "footer" . }}
+{{- end }}

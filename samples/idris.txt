@@ -1,0 +1,22 @@
+module Main
+
+import Data.Vect
+
+%default total
+
+||| Add two vectors of the same length.
+addVect : Num a => Vect n a -> Vect n a -> Vect n a
+addVect []        []        = []
+addVect (x :: xs) (y :: ys) = x + y :: addVect xs ys
+
+record Point where
+  constructor MkPoint
+  x, y : Double
+
+norm : Point -> Double
+norm p = sqrt (p.x * p.x + p.y * p.y)
+
+main : IO ()
+main = do
+  let v = addVect [1, 2, 3] [4, 5, 6]
+  putStrLn "sum: \{show v}, norm: \{show (norm (MkPoint 3.0 4.0))}"

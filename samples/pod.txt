@@ -1,0 +1,25 @@
+=head1 NAME
+
+Text::Trim - remove white space from strings
+
+=head1 SYNOPSIS
+
+  use Text::Trim qw(trim);
+  my $name = trim("  Ann ");
+
+=head2 trim($text)
+
+Returns B<a copy> of I<$text>. See L<perlfunc/chomp> and
+L<the home page|https://example.com/trim>.
+
+=over 4
+
+=item * It is safe when C<< $text->isa('Text') >> is true.
+
+=item * It reads the file F</etc/trim.conf>.
+
+=back
+
+=cut
+
+sub trim { my $s = shift; $s =~ s/^\s+|\s+$//g; return $s }

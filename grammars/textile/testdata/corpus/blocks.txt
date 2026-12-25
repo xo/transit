@@ -1,0 +1,149 @@
+=============================================================================
+Code blocks
+=============================================================================
+
+bc. a = 1
+  *b*
+
+bc(language-ruby). puts 1
+
+Text
+
+---
+
+(document
+  (code_block
+    (block_marker)
+    (content))
+  (code_block
+    (block_marker)
+    (language)
+    (block_marker)
+    (content)))
+
+=============================================================================
+A code block with two periods
+=============================================================================
+
+bc(ruby).. def a
+
+  1
+
+p. Text
+
+bc.. x
+
+y
+
+---
+
+(document
+  (code_block
+    (block_marker)
+    (language)
+    (block_marker)
+    (content))
+  (block_marker)
+  (code_block
+    (block_marker)
+    (content)))
+
+=============================================================================
+Preformatted text and HTML
+=============================================================================
+
+pre. *a*
+b
+
+notextile. <b>
+*x*
+
+pre.. a
+
+b
+
+notextile.. c
+
+---
+
+(document
+  (preformatted_block
+    (block_marker)
+    (content))
+  (html_block
+    (block_marker)
+    (content))
+  (preformatted_block
+    (block_marker)
+    (content))
+  (html_block
+    (block_marker)
+    (content)))
+
+=============================================================================
+Code elements
+=============================================================================
+
+<pre><code class="ruby">
+puts "<b>"
+</code></pre>
+
+<pre>
+*a*
+</pre>
+
+A <code>*x*</code> <notextile>*y*</notextile>.
+<pre>
+<code>z</code>
+</pre>
+
+---
+
+(document
+  (html_element
+    (element_tag)
+    (element_tag)
+    (language)
+    (element_tag)
+    (content)
+    (element_tag)
+    (element_tag))
+  (html_element
+    (element_tag)
+    (content)
+    (element_tag))
+  (html_element
+    (element_tag)
+    (content)
+    (element_tag))
+  (html_element
+    (element_tag)
+    (content)
+    (element_tag))
+  (html_element
+    (element_tag)
+    (element_tag)
+    (content)
+    (element_tag)
+    (element_tag)))
+
+=============================================================================
+Comments
+=============================================================================
+
+###. A comment
+on two lines
+
+###.. Another
+
+one
+
+h1. Title
+
+---
+
+(document
+  (comment)
+  (comment)
+  (heading
+    (h1_marker)))

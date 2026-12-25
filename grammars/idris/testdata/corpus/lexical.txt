@@ -1,0 +1,163 @@
+================================================================================
+Comments
+================================================================================
+
+-- a comment
+x {- a comment {- nested {- twice -} -} with a-b -} y
+||| The length of a | list.
+--------
+a --| not an operator
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (doc_comment)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\tb \"c\" -- not a comment" "\1234\x41" "" "a \{show (x + 1)} b" 'a' '\n' '\''
+"""
+two "lines"
+\{x}
+"""
+#"a\b "c" "# ##"a "# b"## "|||"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string)
+  (string
+    (interpolation
+      (identifier)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))))
+  (char)
+  (char)
+  (char)
+  (string
+    (interpolation
+      (identifier)))
+  (raw_string)
+  (raw_string)
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 2.0e-10 0xFF 0o17 0b1010
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Names, holes and directives
+================================================================================
+
+x' _ α β₁ Data.Vect Vect.map x.y.z (.field) Prelude.(+) ?rest `div` `List.elem` %default x_1 名
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (qualified
+    (module)
+    (constructor))
+  (qualified
+    (module)
+    (identifier))
+  (identifier)
+  (accessor)
+  (accessor)
+  (list
+    (element
+      (accessor)))
+  (qualified
+    (module))
+  (list
+    (element
+      (operator)))
+  (hole)
+  (infix)
+  (infix)
+  (directive)
+  (identifier)
+  (identifier))
+
+================================================================================
+Operators
+================================================================================
+
+a + b >>= c -> d => e <- f :: g ** h - 1 !x x@(y) ~z [1..10] \x, y => z := 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (array
+    (element
+      (number)
+      (operator)
+      (number)))
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number))

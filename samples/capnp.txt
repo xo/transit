@@ -1,0 +1,25 @@
+@0xb3f1c2a49d5e6f70;
+
+using Cxx = import "/capnp/c++.capnp";
+$Cxx.namespace("shapes");
+
+# A shape with an area.
+struct Shape {
+  name @0 :Text;
+  tags @1 :List(Text);
+  kind :union {
+    circle @2 :Float64;  # the radius
+    rect :group {
+      width @3 :Float64 = 1.0;
+      height @4 :Float64 = 1.0;
+    }
+  }
+}
+
+enum Unit { meter @0; inch @1; }
+
+interface Store {
+  get @0 (name :Text, unit :Unit = meter) -> (shape :Shape);
+  put @1 (shape :Shape) -> stream;
+}
+const maxShapes :UInt32 = 1024;

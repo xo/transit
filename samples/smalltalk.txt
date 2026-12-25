@@ -1,0 +1,21 @@
+"A bank account in the chunk format."
+Object subclass: #Account
+	instanceVariableNames: 'balance owner'
+	classVariableNames: ''
+	package: 'Bank'!
+
+!Account methodsFor: 'transactions'!
+deposit: anAmount
+	"Adds an amount to the balance."
+	anAmount <= 0 ifTrue: [^self error: 'It''s not a deposit'].
+	balance := balance + anAmount! !
+
+| account total |
+account := Account new.
+account deposit: 100; deposit: 16rFF.
+total := #(1 2.5 3) inject: 0 into: [:sum :each | sum + each].
+(1 to: 3) do: [:i | Transcript show: i printString; cr].
+[account deposit: -1]
+	on: Error
+	do: [:e | Transcript show: e messageText; tab; show: #failed].
+Transcript show: 'Total: ' , total printString , ' ', $! asString!

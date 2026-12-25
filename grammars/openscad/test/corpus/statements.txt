@@ -1,0 +1,243 @@
+================================================================================
+Modules and functions
+================================================================================
+
+module box(size, r = 2) {
+  translate ([0, 0, r]) cube(size, center = true);
+  children(0);
+}
+function area(v) = v.x * v[1];
+f = function (x, y) x ^ y;
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (array
+            (element
+              (number))
+            (element
+              (number))
+            (element
+              (identifier)))))
+      (call
+        (identifier)
+        (element
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (identifier)
+  (array
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Includes
+================================================================================
+
+include <lib/a.scad>;
+use <b.scad>
+use
+
+---
+
+(source_file
+  (include
+    (keyword)
+    (path))
+  (include
+    (keyword)
+    (path))
+  (include
+    (keyword)))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+for (i = [0:2:10], j = [1, 2]) if (i % 2 == 0 && !j) sphere(i); else circle(r = 1);
+v = [for (i = [0:9]) if (i > 2) each [i, i + 1]];
+w = let (a = 1) a > 0 ? a : -a;
+echo("w", w) assert(w >= 0);
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (number)
+          (number)
+          (number))))
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (number))
+        (element
+          (number)))))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (number)
+      (operator)
+      (operator)
+      (identifier)))
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (array
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (array
+            (element
+              (number)
+              (number)))))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (array
+        (element
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (number)))))
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (string))
+    (element
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number))))
+
+================================================================================
+The signs of a part
+================================================================================
+
+#cube(1);
+%cube(1);
+*union() { !sphere(2); }
+
+---
+
+(source_file
+  (operator)
+  (call
+    (identifier)
+    (element
+      (number)))
+  (operator)
+  (call
+    (identifier)
+    (element
+      (number)))
+  (operator)
+  (call
+    (identifier))
+  (block
+    (element
+      (operator)
+      (call
+        (identifier)
+        (element
+          (number))))))
+
+================================================================================
+A part of a text
+================================================================================
+
+) ] } a, b;
+
+---
+
+(source_file
+  (identifier)
+  (identifier))

@@ -1,0 +1,23 @@
+(* A binary search tree with integer keys. *)
+signature TREE =
+sig
+  type 'a tree
+  val empty : 'a tree
+  val insert : int * 'a * 'a tree -> 'a tree
+end
+
+structure Tree :> TREE =
+struct
+  datatype 'a tree = Leaf | Node of 'a tree * (int * 'a) * 'a tree
+
+  val empty = Leaf
+
+  fun insert (k, v, Leaf) = Node (Leaf, (k, v), Leaf)
+    | insert (k, v, Node (l, (k', v'), r)) =
+        if k < k' then Node (insert (k, v, l), (k', v'), r)
+        else if k > k' then Node (l, (k', v'), insert (k, v, r))
+        else Node (l, (k, v), r)
+end
+
+val names = foldl (fn ((k, v), t) => Tree.insert (k, v, t)) Tree.empty
+  [(3, "three"), (1, "one"), (~2, "minus two\n")]

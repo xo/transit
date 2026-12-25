@@ -1,0 +1,173 @@
+================================================================================
+A class
+================================================================================
+
+using Gtk;
+
+[CCode (cname = "app")]
+public class My.App : Gtk.Window, Iterable<string?> {
+    public int width { get; construct set; default = 100; }
+    public signal void moved (int x, int y);
+    public App.from_file (string path) throws IOError { base (); }
+    ~App () { }
+    construct { }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (operator)
+          (string)))))
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (primitive_type)
+  (operator)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (block
+        (element
+          (keyword)
+          (keyword)
+          (keyword)
+          (keyword)
+          (operator)
+          (number)))
+      (keyword)
+      (keyword)
+      (primitive_type)
+      (call
+        (identifier)
+        (element
+          (primitive_type)
+          (identifier))
+        (element
+          (primitive_type)
+          (identifier)))
+      (keyword)
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (primitive_type)
+            (identifier))))
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (keyword)
+          (list)))
+      (operator)
+      (call
+        (identifier))
+      (block)
+      (keyword)
+      (block))))
+
+================================================================================
+Types
+================================================================================
+
+namespace My {
+    public errordomain Fail { NOT_FOUND, FAILED = 3 }
+    public enum Mode { READ = 1 << 0, WRITE; }
+    public struct Point { double x; }
+    public delegate bool Filter<T> (owned T item, out int n);
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (identifier))
+        (element
+          (identifier)
+          (operator)
+          (number)))
+      (keyword)
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number)
+          (operator)
+          (number))
+        (element
+          (identifier)))
+      (keyword)
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (primitive_type)
+          (identifier)))
+      (keyword)
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (list
+        (element
+          (keyword)
+          (identifier)
+          (identifier))
+        (element
+          (keyword)
+          (primitive_type)
+          (identifier))))))
+
+================================================================================
+A directive of the preprocessor
+================================================================================
+
+#if DEBUG && !WINDOWS
+debug ("x");
+#else
+#endif
+
+---
+
+(source_file
+  (preproc_directive)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (preproc_directive)
+  (preproc_directive))

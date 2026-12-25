@@ -1,0 +1,137 @@
+================================================================================
+Members and built-ins
+================================================================================
+
+${user.name?upper_case} ${a["b"][0].c} ${x?string("y", "n")} ${user.getName()}
+
+---
+
+(template
+  (text)
+  (interpolation
+    (identifier)
+    (member
+      (identifier))
+    (built_in
+      (identifier)))
+  (text)
+  (interpolation
+    (identifier)
+    (array
+      (string))
+    (array
+      (number))
+    (member
+      (identifier)))
+  (text)
+  (interpolation
+    (identifier)
+    (built_in
+      (call
+        (identifier)
+        (string)
+        (string))))
+  (text)
+  (interpolation
+    (identifier)
+    (member
+      (call
+        (identifier))))
+  (text))
+
+================================================================================
+Default values
+================================================================================
+
+${x!} ${x!"none"} ${(a.b)!0} ${x??}
+
+---
+
+(template
+  (text)
+  (interpolation
+    (identifier)
+    (operator))
+  (text)
+  (interpolation
+    (identifier)
+    (operator)
+    (string))
+  (text)
+  (interpolation
+    (list
+      (identifier)
+      (member
+        (identifier)))
+    (operator)
+    (number))
+  (text)
+  (interpolation
+    (identifier)
+    (operator))
+  (text))
+
+================================================================================
+Lambdas and special variables
+================================================================================
+
+${xs?filter(x -> x.y > 1)?size} ${.now} ${.data_model.x} #{x; m2M2}
+
+---
+
+(template
+  (text)
+  (interpolation
+    (identifier)
+    (built_in
+      (call
+        (identifier)
+        (identifier)
+        (operator)
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (number)))
+    (built_in
+      (identifier)))
+  (text)
+  (interpolation
+    (special_variable))
+  (text)
+  (interpolation
+    (special_variable)
+    (member
+      (identifier)))
+  (text)
+  (interpolation
+    (identifier)
+    (identifier))
+  (text))
+
+================================================================================
+Strings
+================================================================================
+
+${"a ${b} \"c\" $5"} ${'d'} ${r"C:\dir"} ${1.5}
+
+---
+
+(template
+  (text)
+  (interpolation
+    (string
+      (interpolation
+        (identifier))
+      (escape_sequence)
+      (escape_sequence)))
+  (text)
+  (interpolation
+    (string))
+  (text)
+  (interpolation
+    (raw_string))
+  (text)
+  (interpolation
+    (number))
+  (text))

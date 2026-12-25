@@ -1,0 +1,104 @@
+================================================================================
+Comments and strings
+================================================================================
+
+"a comment with ""quotes"" and a !!"
+'it''s a string' ''
+$a $  $' $"
+x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (string)
+  (string)
+  (character)
+  (character)
+  (character)
+  (character)
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+1 -2 3.5 1e10 16rFF 2r1010 3.14s2 1/2 2. 3
+
+---
+
+(source_file
+  (number)
+  (operator)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Symbols and literal arrays
+================================================================================
+
+#foo #at:put: #+ #'a b' #Foo
+#(1 $a foo #bar (2 3) true) #[1 2 255] {1. 2} #{Foo.Bar}
+
+---
+
+(source_file
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (literal_array
+    (number)
+    (character)
+    (identifier)
+    (symbol)
+    (list
+      (number)
+      (number))
+    (boolean))
+  (byte_array
+    (number)
+    (number)
+    (number))
+  (array
+    (number)
+    (number))
+  (literal_array
+    (global)
+    (global)))
+
+================================================================================
+Assignments
+================================================================================
+
+x := 1. y:=2. z _ 3. w ← 4. ↑w
+
+---
+
+(source_file
+  (identifier)
+  (assignment)
+  (number)
+  (assignment
+    (target))
+  (number)
+  (identifier)
+  (identifier)
+  (number)
+  (identifier)
+  (assignment)
+  (number)
+  (return)
+  (identifier))

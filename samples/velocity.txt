@@ -1,0 +1,21 @@
+#* The page of a list of products. *#
+#set ($title = "Products of $!{shop.name}")
+#macro (price $value $currency)
+  <b>$number.format("0.00", $value) $currency</b>
+#end
+#parse("header.vm")
+<h1 style="color: #336699">$title</h1>
+#if ($products && $products.size() > 0)
+  <ul>
+  #foreach ($p in $products)
+    ## The first product has its own class.
+    <li#if ($foreach.first) class="first"#end>
+      <a href="/p/${p.id}">$esc.html($p.name)</a>: #price($p.price "EUR")
+      #if ($p.tags[0] eq "new")(new)#{else}(#$foreach.count)#end
+    </li>
+  #end
+  </ul>
+#else
+  <p>There are no products.</p>
+#end
+#[[<script>$("#list").show();</script>]]#

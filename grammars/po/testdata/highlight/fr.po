@@ -1,0 +1,32 @@
+# A translator
+msgid ""
+# <- keyword
+#     ^ string
+msgstr ""
+"Content-Type: text/plain\n"
+# <- string
+#^ property
+#              ^ string
+#                        ^ string.escape
+#. From the source
+# <- comment.documentation
+#: src/main.c:12
+# <- comment
+#  ^ string.special.path
+#, fuzzy, c-format
+# <- comment
+#  ^ comment.warning
+#       ^ punctuation.delimiter
+#         ^ attribute
+#| msgid "Old"
+# <- comment
+msgid "%d file"
+#      ^ string.special
+#         ^ string
+msgstr[0] "%d fichier"
+# <- keyword
+#     ^ punctuation.bracket
+#      ^ number
+#       ^ punctuation.bracket
+#~ msgid "Gone"
+# <- comment

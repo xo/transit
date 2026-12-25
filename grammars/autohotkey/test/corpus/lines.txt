@@ -1,0 +1,176 @@
+================================================================================
+Hotkeys and hotstrings
+================================================================================
+
+^!n::Run "notepad.exe"
+a & b::
+~LButton up::Return
++;::x
+::btw::by the way ; a comment
+:*?:ftw::{
+}
+
+---
+
+(source_file
+  (hotkey)
+  (statement
+    (identifier)
+    (string
+      (string_content)))
+  (hotkey)
+  (hotkey)
+  (statement
+    (keyword))
+  (hotkey)
+  (statement
+    (identifier))
+  (hotstring)
+  (replacement)
+  (comment)
+  (hotstring)
+  (statement)
+  (statement))
+
+================================================================================
+Directives
+================================================================================
+
+#NoEnv
+#Include %A_ScriptDir%\lib\a.ahk
+#Requires AutoHotkey v2.0 ; a comment
+#HotIf WinActive("A")
+#IfWinActive
+
+---
+
+(source_file
+  (directive_line
+    (directive))
+  (directive_line
+    (directive)
+    (variable_reference)
+    (text))
+  (directive_line
+    (directive)
+    (text))
+  (comment)
+  (directive_line
+    (directive)
+    (statement
+      (call
+        (identifier)
+        (element
+          (string
+            (string_content))))))
+  (directive_line
+    (directive)))
+
+================================================================================
+Labels and keys
+================================================================================
+
+Start:
+o := {
+  x: 1,
+  y: { z: 2 }
+}
+
+---
+
+(source_file
+  (label
+    (identifier))
+  (statement
+    (identifier)
+    (operator))
+  (key
+    (identifier))
+  (statement
+    (number))
+  (key
+    (identifier))
+  (statement
+    (identifier)
+    (number))
+  (statement))
+
+================================================================================
+Commands of version 1
+================================================================================
+
+MsgBox, 4, , It isn't %x%`, or 5 is it?
+Sleep, 1000 ; wait
+MsgBox, % "a" . b, c
+Loop, 3
+name = John's %x%
+
+---
+
+(source_file
+  (command
+    (identifier)
+    (number)
+    (text)
+    (variable_reference)
+    (escape_sequence)
+    (text))
+  (command
+    (identifier)
+    (number))
+  (comment)
+  (command
+    (identifier)
+    (forced_expression
+      (string
+        (string_content))
+      (operator)
+      (identifier))
+    (text))
+  (command
+    (keyword)
+    (number))
+  (assignment
+    (identifier)
+    (operator)
+    (text)
+    (variable_reference)))
+
+================================================================================
+Continuation sections
+================================================================================
+
+s =
+(
+It's "x"
+  (y)
+)
+t := "
+( LTrim
+  a
+)" . "b"
+(a) ? b : c
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (operator))
+  (continuation_section)
+  (statement
+    (identifier)
+    (operator)
+    (string))
+  (continuation_section)
+  (statement
+    (operator)
+    (string
+      (string_content)))
+  (statement
+    (list
+      (element
+        (identifier)))
+    (operator)
+    (identifier)
+    (identifier)))

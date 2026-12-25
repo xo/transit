@@ -1,0 +1,24 @@
+\ Prints the greatest common divisor and the first Fibonacci numbers.
+: gcd ( a b -- n )
+  begin dup while tuck mod repeat drop ;
+
+variable calls
+20 constant limit
+
+: fib ( n -- fib )
+  1 calls +!
+  dup 2 < if drop 1 exit then
+  dup 1- recurse swap 2 - recurse + ;
+
+: .fibs {: n -- :}
+  n 0 ?do
+    i 8 mod 0= if cr then
+    i fib 6 .r
+  loop ;
+
+: main ( -- )
+  ." gcd: " 48 36 gcd . cr
+  limit .fibs
+  s" Calls: " type calls @ u. [char] ! emit cr ;
+
+main

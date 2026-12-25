@@ -1,0 +1,216 @@
+================================================================================
+Memory
+================================================================================
+
+MEMORY
+{
+  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 256K
+  RAM (!rx) : org = 0x20000000, len = 64K - 16
+  ROM : ORIGIN = 0 LENGTH = 1M
+}
+REGION_ALIAS("CODE", FLASH);
+
+---
+
+(script
+  (keyword)
+  (block
+    (name)
+    (list
+      (name))
+    (call
+      (function))
+    (operator)
+    (number)
+    (call
+      (function))
+    (operator)
+    (number)
+    (name)
+    (list
+      (operator)
+      (name))
+    (call
+      (function))
+    (operator)
+    (number)
+    (call
+      (function))
+    (operator)
+    (number)
+    (operator)
+    (number)
+    (name)
+    (call
+      (function))
+    (operator)
+    (number)
+    (call
+      (function))
+    (operator)
+    (number))
+  (keyword)
+  (list
+    (string)
+    (name)))
+
+================================================================================
+Sections
+================================================================================
+
+SECTIONS
+{
+  . = 0x10000;
+  .text ALIGN(4) : AT(ADDR(.data) + SIZEOF(.data))
+  {
+    KEEP(*(SORT_BY_NAME(.init_array.*)))
+    *(.text .text.*)
+    *crtbegin.o(.ctors)
+    *(EXCLUDE_FILE (*crtend.o *x.o) .dtors)
+    lib/foo-bar.a:baz.o(.x)
+    _etext = .;
+  } > FLASH AT > RAM :text =0x90909090
+  .bss (NOLOAD) : { *(COMMON) } >RAM
+  /DISCARD/ : { *(.note.*) }
+}
+
+---
+
+(script
+  (keyword)
+  (block
+    (name)
+    (operator)
+    (number)
+    (name)
+    (call
+      (function)
+      (list
+        (number)))
+    (call
+      (function)
+      (list
+        (call
+          (function)
+          (list
+            (name)))
+        (operator)
+        (call
+          (function)
+          (list
+            (name)))))
+    (block
+      (keyword)
+      (list
+        (name)
+        (list
+          (keyword)
+          (list
+            (name))))
+      (name)
+      (list
+        (name)
+        (name))
+      (name)
+      (list
+        (name))
+      (name)
+      (list
+        (keyword)
+        (list
+          (name)
+          (name))
+        (name))
+      (name)
+      (name)
+      (list
+        (name))
+      (name)
+      (operator)
+      (name))
+    (name)
+    (call
+      (function))
+    (name)
+    (name)
+    (operator)
+    (number)
+    (name)
+    (list
+      (keyword))
+    (block
+      (name)
+      (list
+        (keyword)))
+    (name)
+    (name)
+    (block
+      (name)
+      (list
+        (name)))))
+
+================================================================================
+Commands
+================================================================================
+
+ENTRY(_start)
+OUTPUT_FORMAT("elf64-x86-64")
+INPUT(crt0.o -lc /usr/lib/libstdc++.a)
+INCLUDE common.ld
+PHDRS { text PT_LOAD FILEHDR FLAGS(5); }
+
+---
+
+(script
+  (keyword)
+  (list
+    (name))
+  (keyword)
+  (list
+    (string))
+  (keyword)
+  (list
+    (name)
+    (name)
+    (name))
+  (keyword)
+  (name)
+  (keyword)
+  (block
+    (name)
+    (keyword)
+    (keyword)
+    (call
+      (function)
+      (list
+        (number)))))
+
+================================================================================
+A version script
+================================================================================
+
+V1.0 {
+  global:
+    foo; bar*;
+    extern "C++" { ns::*; "f(int)"; };
+  local: *;
+} V0.9; # the end
+
+---
+
+(script
+  (name)
+  (block
+    (name)
+    (name)
+    (name)
+    (name)
+    (string)
+    (block
+      (name)
+      (name)
+      (string))
+    (name)
+    (name))
+  (name)
+  (comment))

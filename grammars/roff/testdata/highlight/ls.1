@@ -1,0 +1,66 @@
+.TH LS 1
+.\" <- punctuation.special
+.\" ^ markup.heading
+.SH THE NAME
+.\" ^ markup.heading.1
+.SS THE PART
+.\" ^ markup.heading.2
+.so man1/dir.1
+.\" ^ string
+.while n .br
+.\"    ^ constant
+.\"       ^ keyword.directive
+.if !d Tp .de Tp
+.\" ^ keyword.operator
+.\"    ^ constant
+.\"        ^ keyword.directive
+.\"           ^ function
+.ds Name value
+.\" ^ variable
+.\"      ^ string
+.BI bold italic
+.\" ^ markup.strong
+.\"      ^ markup.italic
+.B  bold
+.\" ^ markup.strong
+.I  italic
+.\" ^ markup.italic
+.UR https://example.com
+.\" ^ markup.link.url
+Text \fBbold\fP \fIit\fP \(em \*(lq \n(.g \$1 \&
+.\"  ^ punctuation.special
+.\"      ^ markup.strong
+.\"                ^ markup.italic
+.\"                      ^ character.special
+.\"                           ^ variable
+.\"                                 ^ variable
+.\"                                       ^ variable.parameter
+.\"                                           ^ string.escape
+Text \{ \} \" more
+.\"  ^ punctuation.bracket
+.\"           ^ comment
+.Op Fl a Ar file Pa /etc Dv NULL Li raw Xr cat Nm ls Sy x Em y
+.\" <- punctuation.special
+.\"    ^ markup.strong
+.\"         ^ variable.parameter
+.\"                 ^ string.special.path
+.\"                         ^ constant
+.\"                                 ^ markup.raw
+.\"                                        ^ markup.link.url
+.\"                                               ^ function
+.\"                                                     ^ markup.strong
+.\"                                                          ^ markup.italic
+Some text
+text
+. so x
+.\"^ keyword.import
+.  if n text
+.\"^ keyword.conditional
+.  el text
+.\"^ keyword.conditional
+.  while n text
+.\"^ keyword.repeat
+.  UE
+.\"^ function.macro
+.sp 12v
+.\" ^ number

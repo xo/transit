@@ -1,0 +1,47 @@
+{{ define "page" }}
+{{/* <- punctuation.special */}}
+   {{/* <- keyword */}}
+{{/*      ^ label */}}
+{{/*             ^ punctuation.special */}}
+{{- range $i, $e := .Items -}}
+{{/* <- punctuation.special */}}
+    {{/* <- keyword.repeat */}}
+{{/*      ^ variable */}}
+{{/*        ^ punctuation.delimiter */}}
+{{/*             ^ operator */}}
+{{/*                ^ punctuation.delimiter */}}
+{{/*                 ^ variable.member */}}
+{{/*                       ^ punctuation.special */}}
+  <li>{{ $e.Name | upper }}{{ $.Title }}{{ . }}</li>
+{{/*     ^ variable */}}
+{{/*        ^ variable.member */}}
+{{/*             ^ operator */}}
+{{/*               ^ function.call */}}
+{{/*                          ^ variable.builtin */}}
+{{/*                            ^ variable.member */}}
+{{/*                                       ^ variable.builtin */}}
+{{ end }}
+   {{/* <- keyword */}}
+{{ if and .A (eq .N 1.5) }}{{ else }}{{ end }}
+   {{/* <- keyword.conditional */}}
+{{/*  ^ function.builtin */}}
+{{/*         ^ punctuation.bracket */}}
+{{/*          ^ function.builtin */}}
+{{/*                ^ number */}}
+{{/*                   ^ punctuation.bracket */}}
+{{/*                          ^ keyword.conditional */}}
+{{ printf "a\n" `b` 'c' true nil (default 1) }}
+   {{/* <- function.builtin */}}
+{{/*      ^ string */}}
+{{/*        ^ string.escape */}}
+{{/*            ^ string */}}
+{{/*                ^ character */}}
+{{/*                    ^ boolean */}}
+{{/*                         ^ constant.builtin */}}
+{{/*                              ^ function.call */}}
+{{ template "footer" . }}
+   {{/* <- keyword.import */}}
+{{/*        ^ label */}}
+{{/* a comment */}}
+{{/* <- comment */}}
+{{ end }}

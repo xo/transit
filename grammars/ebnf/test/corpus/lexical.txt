@@ -1,0 +1,67 @@
+================================================================================
+Literals with a backslash
+================================================================================
+
+a = "\" | "\"" | '\'' | "(* b *)" | "it's" ;
+
+---
+
+(grammar
+  (name)
+  (definition)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (string))
+
+================================================================================
+Suffixes and special sequences
+================================================================================
+
+a? b? ? c d ? | (e)? [f]? "g"? ;
+
+---
+
+(grammar
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (special)
+  (operator)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (string)
+  (operator))
+
+================================================================================
+Options and sets
+================================================================================
+
+[abc] [ a - b ] [a-b] [sign] [-'()+] [a|b] ["x"-"y"] [ \t\]"] [tn\"']
+
+---
+
+(grammar
+  (name)
+  (name)
+  (operator)
+  (name)
+  (char_set)
+  (name)
+  (char_set)
+  (name)
+  (operator)
+  (name)
+  (string)
+  (operator)
+  (string)
+  (char_set)
+  (char_set))

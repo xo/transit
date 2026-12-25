@@ -1,0 +1,176 @@
+================================================================================
+Definitions
+================================================================================
+
+: square ( n -- n^2 ) dup * ;
+VARIABLE count  0 count !
+10 constant ten
+create table 1 , 2 ,
+: ; : ( 1 ;
+synonym foo bar
+:noname 1 ;
+
+---
+
+(source_file
+  (definition
+    (colon)
+    (word))
+  (comment)
+  (word)
+  (word)
+  (compiler)
+  (definition
+    (defining)
+    (word))
+  (number)
+  (word)
+  (word)
+  (number)
+  (definition
+    (defining)
+    (word))
+  (definition
+    (defining)
+    (word))
+  (number)
+  (word)
+  (number)
+  (word)
+  (definition
+    (colon)
+    (word))
+  (definition
+    (colon)
+    (word))
+  (number)
+  (compiler)
+  (synonym
+    (defining)
+    (word)
+    (word))
+  (compiler)
+  (number)
+  (compiler))
+
+================================================================================
+Control flow
+================================================================================
+
+: f ( n -- ) dup 0< IF negate then 10 0 ?do i . loop
+  begin 1- dup while repeat case 1 of exit endof endcase ;
+
+---
+
+(source_file
+  (definition
+    (colon)
+    (word))
+  (comment)
+  (word)
+  (word)
+  (control
+    (conditional))
+  (word)
+  (control
+    (conditional))
+  (number)
+  (number)
+  (control
+    (repeat))
+  (control
+    (repeat))
+  (word)
+  (control
+    (repeat))
+  (control
+    (repeat))
+  (word)
+  (word)
+  (control
+    (repeat))
+  (control
+    (repeat))
+  (control
+    (conditional))
+  (number)
+  (control
+    (conditional))
+  (control
+    (return))
+  (control
+    (conditional))
+  (control
+    (conditional))
+  (compiler))
+
+================================================================================
+Locals
+================================================================================
+
+: g {: a b | c -- d :} a b + to c c ;
+: h { x y } x y ;
+: k LOCALS| p q | p ;
+
+---
+
+(source_file
+  (definition
+    (colon)
+    (word))
+  (locals)
+  (word)
+  (word)
+  (word)
+  (reference
+    (parsing)
+    (word))
+  (word)
+  (compiler)
+  (definition
+    (colon)
+    (word))
+  (locals)
+  (word)
+  (word)
+  (compiler)
+  (definition
+    (colon)
+    (word))
+  (locals)
+  (word)
+  (compiler))
+
+================================================================================
+References and imports
+================================================================================
+
+' dup execute ['] swap is hook
+postpone if
+include lib/strings.fs
+[IF] [undefined] x [THEN]
+
+---
+
+(source_file
+  (reference
+    (parsing)
+    (word))
+  (word)
+  (reference
+    (parsing)
+    (word))
+  (reference
+    (parsing)
+    (word))
+  (reference
+    (parsing)
+    (word))
+  (import
+    (parsing)
+    (word))
+  (directive)
+  (reference
+    (parsing)
+    (word))
+  (directive))

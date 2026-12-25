@@ -1,0 +1,196 @@
+================================================================================
+A grammar, options and named actions
+================================================================================
+
+lexer grammar L;
+options { language = Java; superClass = a.B; }
+tokens { A, B }
+import C, D;
+@header { import x.*; }
+@lexer::members { int f() { return 0; } }
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (rule_name
+    (token_ref))
+  (block
+    (keyword)
+    (rule_ref)
+    (operator)
+    (token_ref)
+    (rule_ref)
+    (operator)
+    (rule_ref)
+    (operator)
+    (token_ref))
+  (block
+    (keyword)
+    (token_ref)
+    (token_ref))
+  (keyword)
+  (rule_name
+    (token_ref))
+  (token_ref)
+  (rule_ref)
+  (action
+    (action_content))
+  (keyword)
+  (rule_ref)
+  (action
+    (action_content)))
+
+================================================================================
+Parser rules
+================================================================================
+
+e : l=e op=('*'|'/') e # Mul
+  | {f()}? ID+ EOF     # id
+  ;
+row[int x] returns [String[] y]
+@init { g(); }
+  : e[0]
+  ;
+  catch [E e] { throw e; }
+  finally {}
+
+---
+
+(source_file
+  (rule_name
+    (rule_ref))
+  (rule_ref)
+  (operator)
+  (rule_ref)
+  (rule_ref)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (rule_ref)
+  (label
+    (token_ref))
+  (operator)
+  (action
+    (action_content))
+  (operator)
+  (token_ref)
+  (operator)
+  (token_ref)
+  (label
+    (rule_ref))
+  (rule_name
+    (rule_ref))
+  (arguments
+    (argument_content))
+  (keyword)
+  (arguments
+    (argument_content))
+  (rule_ref)
+  (action
+    (action_content))
+  (rule_ref)
+  (arguments
+    (argument_content))
+  (keyword)
+  (arguments
+    (argument_content))
+  (action
+    (action_content))
+  (keyword)
+  (action))
+
+================================================================================
+Lexer rules
+================================================================================
+
+fragment DIGIT : [0-9] | '\u00B7' ;
+WS : [ \t\]]+ -> skip ;
+mode IN;
+X : ~'>' .*? 'a'..'z' -> popMode, type(T) ;
+
+---
+
+(source_file
+  (keyword)
+  (rule_name
+    (token_ref))
+  (char_set)
+  (operator)
+  (string
+    (escape_sequence))
+  (rule_name
+    (token_ref))
+  (char_set
+    (escape_sequence)
+    (escape_sequence))
+  (operator)
+  (operator)
+  (rule_ref)
+  (keyword)
+  (rule_name
+    (token_ref))
+  (rule_name
+    (token_ref))
+  (operator)
+  (string)
+  (operator)
+  (operator)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (rule_ref)
+  (rule_ref)
+  (token_ref))
+
+================================================================================
+Forms of ANTLR 3
+================================================================================
+
+options { k=2; backtrack=true; }
+d : t ID! -> ^(VAR $t) | (a)=> a | {x}?=> "b" ;
+C : (options {greedy=false;} : .)* ;
+
+---
+
+(source_file
+  (block
+    (keyword)
+    (rule_ref)
+    (operator)
+    (number)
+    (rule_ref)
+    (operator)
+    (rule_ref))
+  (rule_name
+    (rule_ref))
+  (rule_ref)
+  (token_ref)
+  (operator)
+  (operator)
+  (operator)
+  (token_ref)
+  (variable)
+  (operator)
+  (rule_ref)
+  (operator)
+  (rule_ref)
+  (operator)
+  (action
+    (action_content))
+  (operator)
+  (operator)
+  (string)
+  (rule_name
+    (token_ref))
+  (block
+    (keyword)
+    (rule_ref)
+    (operator)
+    (rule_ref))
+  (operator)
+  (operator))

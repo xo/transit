@@ -1,0 +1,76 @@
+
+=head1 NAMES OF THE THINGS AND B<bold>
+
+=for comment    ^ markup.heading.1
+
+=for comment                   ^ punctuation.bracket
+
+=for comment                     ^ markup.strong
+
+=head2 The second heading
+
+=for comment     ^ markup.heading.2
+
+=head3 The third heading
+
+=for comment     ^ markup.heading.3
+
+=head4 The fourth heading
+
+=for comment     ^ markup.heading.4
+
+=head5 The fifth heading
+
+=for comment     ^ markup.heading.5
+
+=head6 The sixth heading
+
+=for comment     ^ markup.heading.6
+
+=encoding       utf8
+
+=for comment    ^ string
+
+=item           * One
+
+=for comment    ^ punctuation.special
+
+=over
+=for comment <- keyword.directive
+
+  my $value = 12345;
+
+=for comment ^ markup.raw.block
+
+Text text text I<italic> C<code> F</etc/hosts>
+
+=for comment     ^ markup.italic
+
+=for comment               ^ markup.raw
+
+=for comment                       ^ string.special.path
+
+Text text text X<entry> E<gt> L<text|target>
+
+=for comment     ^ attribute
+
+=for comment            ^ character.special
+
+=for comment                    ^ markup.link.label
+
+=for comment                        ^ punctuation.delimiter
+
+=for comment                         ^ markup.link.url
+
+=for            json   []
+
+=for comment    ^ label
+
+=for            nothing the content
+
+=for comment            ^ markup.raw.block
+
+=head1
+=for comment <- keyword.directive
+
+=cut

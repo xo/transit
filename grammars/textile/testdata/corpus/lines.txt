@@ -1,0 +1,109 @@
+=============================================================================
+Headings
+=============================================================================
+
+h1. One
+
+h2(#install). *Two*
+
+h6{color:red}>. Six
+h3 not a heading
+
+---
+
+(document
+  (heading
+    (h1_marker))
+  (heading
+    (h2_marker)
+    (strong))
+  (heading
+    (h6_marker)))
+
+=============================================================================
+Paragraphs, quotes and footnotes
+=============================================================================
+
+p(note#id)[fr]. A text
+
+bq.:https://example.com A quote
+
+bq.. Long
+
+fn1. A note
+
+---
+
+(document
+  (block_marker)
+  (block_marker)
+  (block_marker)
+  (block_marker))
+
+=============================================================================
+Lists
+=============================================================================
+
+* One
+** Two
+# Three
+#5 Five
+- term := text
+*(cls) x
+
+---
+
+(document
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker)
+    (definition_mark))
+  (list_item
+    (list_marker)))
+
+=============================================================================
+Tables
+=============================================================================
+
+table(grid). 
+|_. a |_. b |
+{color:red}. |\2. c |
+| d |/2(x). e |
+
+---
+
+(document
+  (block_marker)
+  (table_row
+    (cell_marker)
+    (cell_marker)
+    (cell_marker))
+  (table_row
+    (block_marker)
+    (cell_marker)
+    (cell_marker))
+  (table_row
+    (cell_marker)
+    (cell_marker)
+    (cell_marker)))
+
+=============================================================================
+Text that looks like markup
+=============================================================================
+
+snake_case a-b-c 2 * 3 * 4 "quoted": text
+(a). text
+[note] 1-2 -a-b *x*y Wow! foo!
+AT&T "a" (b) c|d
+
+---
+
+(document
+  (cell_marker))

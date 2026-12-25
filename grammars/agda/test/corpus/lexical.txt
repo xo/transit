@@ -1,0 +1,151 @@
+================================================================================
+Comments and pragmas
+================================================================================
+
+{-# OPTIONS --safe --without-K #-}
+-- a comment
+x {- a comment {- nested {- twice -} -} with a-b -} y
+a--b --
+{-| a comment of the documentation -}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (pragma)
+  (comment)
+  (identifier)
+  (comment)
+  (identifier)
+  (identifier)
+  (comment)
+  (comment))
+
+================================================================================
+Names with symbols and Unicode letters
+================================================================================
+
+_+_ x+y if_then_else_ ≤-refl x₁ α′ ∷ [] [_] ℕ⁺ foldr′ don't 2+2 a:b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier))
+
+================================================================================
+Qualified names
+================================================================================
+
+Data.Nat Nat._+_ Data.List.NonEmpty.∷⁺ ℕ.suc _.x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (identifier))
+  (qualified
+    (module)
+    (identifier)))
+
+================================================================================
+Numbers, strings and characters
+================================================================================
+
+0 1_000 -1 0xFF 0b101 1.5 1.0e-3 2e10 "a\n -- b" "λ\955" "\q" 'a' '\n' '∷' '\''
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (string)
+  (char)
+  (char)
+  (char)
+  (char))
+
+================================================================================
+Reserved operators and holes
+================================================================================
+
+λ x → y \ z -> ? ∀ {a} | ... with .(b) .. c@(d) ; {! f x !} {!!}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (object
+    (identifier))
+  (operator)
+  (operator)
+  (keyword)
+  (operator)
+  (list
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (identifier))
+  (hole)
+  (hole))
+
+================================================================================
+Foreign code
+================================================================================
+
+{-# FOREIGN GHC
+import Data.Text
+x = a # b
+#-}
+{-# COMPILE GHC Nat = data Nat (Zero | Suc) #-}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (foreign
+    (pragma_start)
+    (backend)
+    (code)
+    (pragma_end))
+  (pragma))

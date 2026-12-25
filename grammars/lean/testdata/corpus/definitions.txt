@@ -1,0 +1,426 @@
+================================================================================
+A file header
+================================================================================
+
+import Mathlib.Data.Nat.Basic
+open Nat Real in
+set_option autoImplicit false
+universe u v
+variable {α : Type*} [Group α]
+namespace Foo.Bar
+end Foo.Bar
+#check @Nat.rec
+#eval 1 + 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (qualified
+    (module)
+    (type_identifier))
+  (keyword)
+  (type_identifier)
+  (type_identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (boolean)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)
+      (operator)))
+  (array
+    (element
+      (type_identifier)
+      (identifier)))
+  (keyword)
+  (qualified
+    (module)
+    (type_identifier))
+  (keyword)
+  (qualified
+    (module)
+    (type_identifier))
+  (command)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (command)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Types
+================================================================================
+
+inductive Tree (α : Type u) where
+  | leaf : Tree α
+  | node (l : Tree α) (x : α) (r : Tree α)
+  deriving Repr, BEq
+
+structure Point extends Base where
+  x : Nat := 0
+
+@[ext, simp] instance : Add Point := ⟨fun a b => { x := a.x + b.x }⟩
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (type_identifier)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)
+      (identifier)))
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (type_identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)
+      (identifier)))
+  (keyword)
+  (type_identifier)
+  (type_identifier)
+  (keyword)
+  (type_identifier)
+  (keyword)
+  (type_identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (type_identifier)
+  (operator)
+  (number)
+  (attribute
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (operator)
+  (type_identifier)
+  (type_identifier)
+  (operator)
+  (anonymous
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (object
+        (element
+          (identifier)
+          (operator)
+          (identifier)
+          (accessor)
+          (operator)
+          (identifier)
+          (accessor))))))
+
+================================================================================
+A function with do
+================================================================================
+
+partial def loop (n : Nat) : IO Unit := do
+  let mut i := 0
+  for x in [0:n] do
+    i := i + x
+    if h : i > 10 then break
+  match i with
+  | 0 | 1 => return
+  | n + 1 => IO.println s!"{n}"
+termination_by n
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)))
+  (operator)
+  (type_identifier)
+  (type_identifier)
+  (operator)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword)
+  (array
+    (element
+      (number)
+      (operator)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (interpolated_string
+    (string_start)
+    (interpolation
+      (identifier)))
+  (keyword)
+  (identifier))
+
+================================================================================
+Theorems
+================================================================================
+
+theorem Nat.foo {a b : ℕ} (h : a ≤ b) : a < b + 1 := by
+  induction a with
+  | zero => simp [h, ← Nat.succ_le]
+  | succ n ih =>
+    rw [ih] at h ⊢ <;> omega
+  · exact h.trans (by simp)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (qualified
+    (module)
+    (identifier))
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (type_identifier)))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (identifier))
+    (element
+      (operator)
+      (qualified
+        (module)
+        (identifier))))
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (accessor)
+  (list
+    (element
+      (keyword)
+      (identifier))))
+
+================================================================================
+Macros
+================================================================================
+
+macro "triv" : tactic => `(tactic| first | trivial | $x:term)
+notation:65 a " ⊕ " b => f a b
+syntax (name := foo) "foo" term,* : command
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (string)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)))
+  (keyword)
+  (operator)
+  (number)
+  (identifier)
+  (string)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (string)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier))
+
+================================================================================
+Lean 3
+================================================================================
+
+import data.nat.basic
+notation `‖` x `‖` := norm x
+infix ` ∣∣ `:50 := dvd
+@[simp] lemma nat.foo (n : ℕ) : n + 0 = n :=
+begin
+  cases n; { simp, refl },
+  exact λ x, ⟨x, rfl⟩,
+end
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (accessor)
+  (accessor)
+  (keyword)
+  (quoted_token)
+  (identifier)
+  (quoted_token)
+  (operator)
+  (identifier)
+  (identifier)
+  (keyword)
+  (quoted_token)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (attribute
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (accessor)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (type_identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (object
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (anonymous
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword))

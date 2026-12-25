@@ -1,0 +1,22 @@
+#pragma OPENCL EXTENSION cl_khr_fp64 : enable
+#define RADIUS 2
+
+__constant sampler_t smp = CLK_NORMALIZED_COORDS_FALSE | CLK_FILTER_NEAREST;
+
+// Blurs an image with the mean of the pixels around each pixel.
+__kernel __attribute__((reqd_work_group_size(8, 8, 1)))
+void blur(__read_only image2d_t src, __write_only image2d_t dst) {
+    const int2 pos = (int2)(get_global_id(0), get_global_id(1));
+    float4 sum = (float4)(0.0f);
+    int count = 0;
+
+    for (int y = -RADIUS; y <= RADIUS; y++) {
+        for (int x = -RADIUS; x <= RADIUS; x++) {
+            sum += read_imagef(src, smp, pos + (int2)(x, y));
+            count++;
+        }
+    }
+
+    sum.xyz /= (float)count;
+    write_imagef(dst, pos, sum);
+}

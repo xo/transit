@@ -1,0 +1,30 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Win+N starts Notepad, or activates its window.
+#n::{
+    if WinExist("ahk_class Notepad")
+        WinActivate
+    else
+        Run "notepad.exe"
+}
+
+^!t::Send FormatTime(, "yyyy-MM-dd")
+
+::btw::by the way
+
+#HotIf WinActive("ahk_exe code.exe")
+F1::ShowTip("Lines: " CountLines(A_Clipboard))
+#HotIf
+
+CountLines(text) {
+    count := 0
+    loop parse text, "`n"
+        count += 1
+    return count
+}
+
+ShowTip(message, delay := 1500) {
+    ToolTip message
+    SetTimer () => ToolTip(), -delay
+}

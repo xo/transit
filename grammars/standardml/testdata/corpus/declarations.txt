@@ -1,0 +1,191 @@
+================================================================================
+A structure with a signature
+================================================================================
+
+signature STACK = sig
+  type 'a t
+  val push : 'a * 'a t -> 'a t
+end
+structure Stack :> STACK = struct
+  type 'a t = 'a list
+  val push = op ::
+end
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (operator)
+  (keyword)
+  (keyword)
+  (type_variable)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (type_variable)
+  (operator)
+  (type_variable)
+  (identifier)
+  (operator)
+  (type_variable)
+  (identifier)
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (keyword)
+  (keyword)
+  (type_variable)
+  (identifier)
+  (operator)
+  (type_variable)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (keyword))
+
+================================================================================
+A datatype and a function with clauses
+================================================================================
+
+datatype 'a tree = Leaf | Node of 'a tree * 'a * 'a tree
+fun size Leaf = 0
+  | size (Node (l, _, r)) = size l + 1 + size r;
+
+---
+
+(source_file
+  (keyword)
+  (type_variable)
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (keyword)
+  (type_variable)
+  (identifier)
+  (operator)
+  (type_variable)
+  (operator)
+  (type_variable)
+  (identifier)
+  (keyword)
+  (identifier)
+  (constructor)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (list
+    (element
+      (constructor)
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier))
+        (element
+          (identifier)))))
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier))
+
+================================================================================
+A record, a selector and a qualified name
+================================================================================
+
+val r = {name = "a", age = 3}
+val n = #name r ^ Int.toString (#1 (1, 2))
+fun f {name, ...} = Foo.Bar.baz name
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (string))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (operator)
+  (selector)
+  (identifier)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (list
+    (element
+      (selector)
+      (list
+        (element
+          (number))
+        (element
+          (number)))))
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier))
+    (element
+      (operator)))
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (identifier))
+
+================================================================================
+A handler and a raise
+================================================================================
+
+exception Bad of string
+val x = (f 1; raise Bad "x") handle Bad s => 0 | _ => ~1
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (number)
+      (keyword)
+      (constructor)
+      (string)))
+  (keyword)
+  (constructor)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (number))

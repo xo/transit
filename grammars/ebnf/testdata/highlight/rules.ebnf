@@ -1,0 +1,31 @@
+(* A number. *)
+(* <- comment *)
+number = [ "-" ], 3 * digit | { DIGIT } ;
+(* <- function *)
+(*     ^ operator *)
+(*       ^ punctuation.bracket *)
+(*         ^ string *)
+(*              ^ punctuation.delimiter *)
+(*                ^ number *)
+(*                  ^ operator *)
+(*                    ^ variable *)
+(*                              ^ constant *)
+any = ? any character ? .
+(*    ^ string.special *)
+(*                      ^ punctuation.delimiter *)
+[12] Name ::= [a-z] #x20 <b>? [ VC: a b ]
+(* <- punctuation.bracket *)
+(*   ^ function *)
+(*        ^ operator *)
+(*            ^ string.regexp *)
+(*                  ^ string.escape *)
+(*                       ^ variable *)
+(*                          ^ operator *)
+(*                            ^ attribute *)
+<b> ::= "c"
+(* <- function *)
+        [4a] D ::= e
+(*       ^ label *)
+(*        ^ label *)
+         [1] D ::= e
+(*        ^ label *)

@@ -1,0 +1,120 @@
+================================================================================
+References
+================================================================================
+
+$name $!name ${name}s $!{name} $user.name. $a.b.c
+
+---
+
+(template
+  (text)
+  (reference
+    (variable))
+  (text)
+  (reference
+    (variable))
+  (text)
+  (reference
+    (identifier))
+  (text)
+  (reference
+    (identifier))
+  (text)
+  (reference
+    (variable)
+    (member))
+  (text)
+  (reference
+    (variable)
+    (member)
+    (member))
+  (text))
+
+================================================================================
+Methods and indexes
+================================================================================
+
+$list.get(0).name $list[0].id $m["a"] ${x.y("z").w} $f(x)
+
+---
+
+(template
+  (text)
+  (reference
+    (variable)
+    (member)
+    (arguments
+      (number))
+    (member))
+  (text)
+  (reference
+    (variable)
+    (index
+      (number))
+    (member))
+  (text)
+  (reference
+    (variable)
+    (index
+      (string)))
+  (text)
+  (reference
+    (identifier)
+    (member)
+    (arguments
+      (string))
+    (member))
+  (text)
+  (reference
+    (variable))
+  (text))
+
+================================================================================
+Alternate values
+================================================================================
+
+${a|'none'} ${a.b}
+
+---
+
+(template
+  (text)
+  (reference
+    (identifier)
+    (operator)
+    (string))
+  (text)
+  (reference
+    (identifier)
+    (member))
+  (text))
+
+================================================================================
+Text with a dollar sign
+================================================================================
+
+$5 $(document) $.ajax $ $$x \$x \#if C:\dir
+
+---
+
+(template
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (reference
+    (variable))
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text))

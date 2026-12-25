@@ -1,0 +1,37 @@
+================================================================================
+Literals
+================================================================================
+
+"a # b\n\x41" 0x"a1 40 33" 12 -0x1F 017 1.5e-3 -inf
+`a line of text
+@
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (data)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier)
+  (string)
+  (ordinal))
+
+================================================================================
+Names and comments
+================================================================================
+
+# a comment
+Foo.Bar.baz .Foo # one more
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (identifier)
+  (comment))

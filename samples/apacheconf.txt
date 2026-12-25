@@ -1,0 +1,24 @@
+# The site of shapes.
+<VirtualHost *:80>
+    ServerName shapes.example.com
+    DocumentRoot "/var/www/shapes"
+    ErrorLog ${APACHE_LOG_DIR}/shapes.log
+    LogFormat "%h %t \"%r\" %>s \"%{Referer}i\"" short
+
+    <Directory "/var/www/shapes">
+        Options -Indexes +FollowSymLinks
+        AllowOverride None
+        Require all granted
+    </Directory>
+
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteCond %{HTTPS} off
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+    </IfModule>
+
+    <FilesMatch "\.(png|svg)$">
+        ExpiresDefault "access plus 7 days"
+    </FilesMatch>
+</VirtualHost>

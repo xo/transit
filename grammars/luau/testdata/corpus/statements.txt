@@ -1,0 +1,145 @@
+================================================================================
+Compound assignment
+================================================================================
+
+x += 1
+x //= 2
+s ..= "a"
+x = 1 .. 2
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Calls and methods
+================================================================================
+
+part.Touched:Connect(function(hit: BasePart)
+  local h = hit.Parent :: Model
+end)
+require "x"
+f{ 1 }
+obj:m "x"
+
+---
+
+(chunk
+  (identifier)
+  (field
+    (identifier))
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (identifier)))
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (field
+        (identifier))
+      (identifier)
+      (keyword)))
+  (identifier)
+  (string)
+  (identifier)
+  (table
+    (element
+      (number)))
+  (identifier)
+  (identifier)
+  (string))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+for i = 1, 10 do
+  if i % 2 == 0 then continue end
+end
+local v = if x then 1 elseif y then 2 else 3
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (number))
+
+================================================================================
+Tables
+================================================================================
+
+local t = { 1, 2; a = 1, ["b c"] = 2, [3] = f() }
+
+---
+
+(chunk
+  (keyword)
+  (identifier)
+  (operator)
+  (table
+    (element
+      (number))
+    (element
+      (number)
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (array
+        (element
+          (string)))
+      (operator)
+      (number))
+    (element
+      (array
+        (element
+          (number)))
+      (operator)
+      (call
+        (identifier)))))

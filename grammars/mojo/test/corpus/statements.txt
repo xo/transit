@@ -1,0 +1,118 @@
+================================================================================
+Control flow
+================================================================================
+
+for ref x in xs:
+    if x > 1 and not y: continue
+    elif x == 2: break
+    else: x //= 2
+try: raise Error("bad")
+except e: print(e)
+comptime if N > 1: pass
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword))
+
+================================================================================
+Calls with parameters
+================================================================================
+
+vectorize[f, simdwidthof[DType.float32]()](n)
+p.load[width=4](0)
+List[Int](capacity=1)
+
+---
+
+(module
+  (identifier)
+  (array
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (array
+        (element
+          (identifier)
+          (attribute
+            (identifier))))
+      (list)))
+  (list
+    (element
+      (identifier)))
+  (identifier)
+  (attribute
+    (identifier))
+  (array
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (list
+    (element
+      (number)))
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number))))
+
+================================================================================
+Names in back quotes
+================================================================================
+
+__mlir_op.`lit.ref`(x)
+
+---
+
+(module
+  (identifier)
+  (attribute
+    (call
+      (identifier)
+      (element
+        (identifier)))))

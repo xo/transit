@@ -1,0 +1,250 @@
+================================================================================
+A module and its imports
+================================================================================
+
+module Data.Vec {a} (A : Set a) where
+
+open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
+open import Function hiding (id) renaming (_∘_ to _∙_) public
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (qualified
+    (module)
+    (identifier))
+  (object
+    (identifier))
+  (list
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier))
+  (keyword)
+  (keyword)
+  (keyword)
+  (qualified
+    (module)
+    (identifier))
+  (identifier)
+  (identifier)
+  (keyword)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (list
+    (identifier))
+  (keyword)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (keyword))
+
+================================================================================
+A data type
+================================================================================
+
+data Vec (A : Set) : ℕ → Set where
+  []  : Vec A zero
+  _∷_ : ∀ {n} → A → Vec A n → Vec A (suc n)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (list
+    (identifier)
+    (operator)
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (object
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (list
+    (identifier)
+    (identifier)))
+
+================================================================================
+A record
+================================================================================
+
+record Σ {a b} (A : Set a) (B : A → Set b) : Set (a ⊔ b) where
+  constructor _,_
+  field
+    fst : A
+    snd : B fst
+
+p = record { fst = 1 ; snd = refl }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (object
+    (identifier)
+    (identifier))
+  (list
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier))
+  (list
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier))
+  (operator)
+  (identifier)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (object
+    (identifier)
+    (operator)
+    (number)
+    (identifier)
+    (operator)
+    (identifier)))
+
+================================================================================
+Functions
+================================================================================
+
+infixr 5 _++_
+_++_ : ∀ {m n} → Vec A m → Vec A n → Vec A (m + n)
+[]       ++ ys = ys
+(x ∷ xs) ++ ys = x ∷ (xs ++ ys)
+
+f : ⦃ _ : Eq A ⦄ → {{Show A}} → A
+f n with n ≟ 0
+... | yes p = {! !}
+... | no ¬p = λ where .x → x
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (number)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (object
+    (identifier)
+    (identifier))
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (list
+    (identifier)
+    (identifier)
+    (identifier))
+  (identifier)
+  (operator)
+  (instance
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier))
+  (operator)
+  (object
+    (object
+      (identifier)
+      (identifier)))
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (hole)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))

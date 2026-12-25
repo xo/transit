@@ -1,0 +1,55 @@
+===
+A string that does not close
+===
+
+msgid "open
+msgstr "a"
+
+---
+
+(source_file
+  (message_line
+    (keyword)
+    (string))
+  (message_line
+    (keyword)
+    (string)))
+
+===
+A keyword with no string
+===
+
+msgid
+msgstr[
+
+
+---
+
+(source_file
+  (message_line
+    (keyword))
+  (message_line
+    (keyword)
+    (plural_index)))
+
+===
+Text that is not PO
+===
+
+hello "x"
+msgst
+
+---
+
+(source_file)
+
+===
+Text after a string
+:error
+===
+
+msgid "a" b
+
+---
+
+

@@ -1,0 +1,138 @@
+================================================================================
+A class
+================================================================================
+
+package com.example {
+    [Event(name="change", type="flash.events.Event")]
+    public class Point extends Sprite {
+        private var _x:Number = 0;
+        public function get x():Number { return _x; }
+        public function add(n:int, ...rest):void {}
+    }
+}
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (object
+    (element
+      (array
+        (element
+          (call
+            (identifier)
+            (element
+              (identifier)
+              (operator)
+              (string))
+            (element
+              (identifier)
+              (operator)
+              (string)))))
+      (keyword)
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (object
+        (element
+          (keyword)
+          (keyword)
+          (identifier)
+          (identifier)
+          (operator)
+          (number)
+          (keyword)
+          (keyword)
+          (identifier)
+          (call
+            (identifier))
+          (identifier)
+          (object
+            (element
+              (keyword)
+              (identifier)))
+          (keyword)
+          (keyword)
+          (call
+            (identifier)
+            (element
+              (identifier)
+              (identifier))
+            (element
+              (identifier)))
+          (keyword)
+          (object))))))
+
+================================================================================
+Statements
+================================================================================
+
+for each (var item:Object in list) {
+    if (!item || item.id == null) continue;
+    call({id: 1, "b": [2]}, function(e:Event):void {});
+}
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (keyword)
+      (identifier)))
+  (object
+    (element
+      (keyword)
+      (list
+        (element
+          (operator)
+          (identifier)
+          (operator)
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (null)))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (object
+            (element
+              (identifier)
+              (number))
+            (element
+              (string)
+              (array
+                (element
+                  (number))))))
+        (element
+          (keyword)
+          (list
+            (element
+              (identifier)
+              (identifier)))
+          (keyword)
+          (object))))))
+
+================================================================================
+A part of a text
+================================================================================
+
+    x = 1;
+}
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (number))

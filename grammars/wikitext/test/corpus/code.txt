@@ -1,0 +1,73 @@
+=============================================================================|||
+Code
+=============================================================================|||
+
+<syntaxhighlight lang="python" line>
+print("[[a]]")
+</syntaxhighlight>
+<syntaxhighlight lang=c inline>int x;</syntaxhighlight> and <source lang='go'>x</source>
+
+---|||
+
+(document
+  (syntaxhighlight_element
+    (tag_name)
+    (language_attribute
+      (attribute_name)
+      (language))
+    (attribute
+      (attribute_name))
+    (content)
+    (closing_tag))
+  (syntaxhighlight_element
+    (tag_name)
+    (language_attribute
+      (attribute_name)
+      (language))
+    (attribute
+      (attribute_name))
+    (content)
+    (closing_tag))
+  (syntaxhighlight_element
+    (tag_name)
+    (language_attribute
+      (attribute_name)
+      (language))
+    (content)
+    (closing_tag)))
+
+=============================================================================|||
+Other raw content
+=============================================================================|||
+
+<nowiki>'''a'''</nowiki> <nowiki/> <pre class="x">
+{{a}}
+</pre>
+<math>x^2</math> <!-- a -- b
+c --> <templatedata>{"a": 1}</templatedata>
+
+---|||
+
+(document
+  (nowiki_element
+    (tag_name)
+    (content)
+    (closing_tag))
+  (nowiki_element
+    (tag_name))
+  (pre_element
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (content)
+    (closing_tag))
+  (math_element
+    (tag_name)
+    (content)
+    (closing_tag))
+  (comment)
+  (json_element
+    (tag_name)
+    (content)
+    (closing_tag)))

@@ -1,0 +1,213 @@
+================================================================================
+Definitions and patterns
+================================================================================
+
+f[x_, n_Integer:2, rest___] := x^n /; x > 0
+g[_, y_.] = y
+h[x_?NumberQ, _String | _Real] := Null
+
+---
+
+(source_file
+  (call
+    (symbol)
+    (arguments
+      (element
+        (pattern
+          (symbol)
+          (blank)))
+      (element
+        (pattern
+          (symbol)
+          (blank)
+          (symbol))
+        (operator)
+        (number))
+      (element
+        (pattern
+          (symbol)
+          (blank)))))
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (number)
+  (call
+    (symbol)
+    (arguments
+      (element
+        (pattern
+          (blank)))
+      (element
+        (pattern
+          (symbol)
+          (blank)))))
+  (operator)
+  (symbol)
+  (call
+    (symbol)
+    (arguments
+      (element
+        (pattern
+          (symbol)
+          (blank))
+        (operator)
+        (symbol))
+      (element
+        (pattern
+          (blank)
+          (symbol))
+        (operator)
+        (pattern
+          (blank)
+          (symbol)))))
+  (operator)
+  (symbol))
+
+================================================================================
+Calls, parts and lists
+================================================================================
+
+Plot[Sin[x], {x, 0, 2 Pi}, PlotStyle -> Red]
+m[[1, 2]][[All]] = f[x][y];
+{1, , 2}
+
+---
+
+(source_file
+  (call
+    (symbol)
+    (arguments
+      (element
+        (call
+          (symbol)
+          (arguments
+            (element
+              (symbol)))))
+      (element
+        (array
+          (element
+            (symbol))
+          (element
+            (number))
+          (element
+            (number)
+            (symbol))))
+      (element
+        (symbol)
+        (operator)
+        (symbol))))
+  (call
+    (symbol)
+    (arguments
+      (element
+        (arguments
+          (element
+            (number))
+          (element
+            (number))))))
+  (arguments
+    (element
+      (arguments
+        (element
+          (symbol)))))
+  (operator)
+  (call
+    (symbol)
+    (arguments
+      (element
+        (symbol))))
+  (arguments
+    (element
+      (symbol)))
+  (array
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Associations, slots and pure functions
+================================================================================
+
+a = <|"k" -> 1, "l" :> f[#]|>;
+Map[#1 + ##2 &, list] /@ #name & @@@ {%, %%, %5}
+
+---
+
+(source_file
+  (symbol)
+  (operator)
+  (association
+    (element
+      (string)
+      (operator)
+      (number))
+    (element
+      (string)
+      (operator)
+      (call
+        (symbol)
+        (arguments
+          (element
+            (slot))))))
+  (call
+    (symbol)
+    (arguments
+      (element
+        (slot)
+        (operator)
+        (slot)
+        (operator))
+      (element
+        (symbol))))
+  (operator)
+  (slot)
+  (operator)
+  (operator)
+  (array
+    (element
+      (out))
+    (element
+      (out))
+    (element
+      (out))))
+
+================================================================================
+A package
+================================================================================
+
+(* ::Package:: *)
+BeginPackage["Demo`"]
+f::usage = "f[x] gives x.";
+Begin["`Private`"]
+<< Foo`Bar`
+End[]
+
+---
+
+(source_file
+  (comment)
+  (call
+    (symbol)
+    (arguments
+      (element
+        (string))))
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (string)
+  (call
+    (symbol)
+    (arguments
+      (element
+        (string))))
+  (operator)
+  (symbol)
+  (call
+    (symbol)
+    (arguments)))

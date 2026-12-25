@@ -1,0 +1,96 @@
+================================================================================
+Strings
+================================================================================
+
+a = "tab\t -- not a comment" .. 'it\'s \u{48}\x41\065'
+b = [==[ long ]] ]==]
+c = `n = {n + 1} \{ {t["k"]} {`in {x}`}`
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence))
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (interpolated_string
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (number)))
+    (escape_sequence)
+    (interpolation
+      (element
+        (identifier)
+        (array
+          (element
+            (string)))))
+    (interpolation
+      (element
+        (interpolated_string
+          (interpolation
+            (element
+              (identifier))))))))
+
+================================================================================
+Numbers
+================================================================================
+
+a = { 1, 1_000, 1.5e-3, .5, 0xFF_FF, 0b1010 }
+
+---
+
+(chunk
+  (identifier)
+  (operator)
+  (table
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env lune
+--!optimize 2
+x = 1 -- after code
+--[[ a long
+comment ]] y = 2
+--[ not a long comment
+
+---
+
+(chunk
+  (hash_bang_line)
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment))

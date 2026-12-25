@@ -1,0 +1,43 @@
+=============================================================================|||
+Templates
+=============================================================================|||
+
+{{Cite web|url=https://x.org/?a=b|title=The title}} {{!}}
+{{Infobox
+| name  = Ann
+| birth date = {{Birth date|1970|1|2}}
+|}}
+text {{a|}} b
+
+---|||
+
+(document
+  (template_name)
+  (parameter_name)
+  (url)
+  (parameter_name)
+  (template_name)
+  (template_name)
+  (parameter_name)
+  (parameter_name)
+  (template_name)
+  (template_name))
+
+=============================================================================|||
+Parser functions and parameters
+=============================================================================|||
+
+{{#if: {{{1|}}} | yes | no }} {{lc:ABC}} {{subst:Foo}} {{{name}}}
+{{DISPLAYTITLE:x}} {{#invoke:Module|main}}
+
+---|||
+
+(document
+  (function_name)
+  (parameter)
+  (function_name)
+  (function_name)
+  (template_name)
+  (parameter)
+  (function_name)
+  (function_name))

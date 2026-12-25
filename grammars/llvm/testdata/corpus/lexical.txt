@@ -1,0 +1,95 @@
+================================================================================
+Comments and strings
+================================================================================
+
+; a comment
+@a = constant [2 x i8] c"; \22" ; after
+@b = constant [1 x i8] c"\"
+
+---
+
+(module
+  (comment)
+  (global_name)
+  (operator)
+  (keyword)
+  (array
+    (number)
+    (keyword)
+    (type))
+  (string
+    (escape_sequence))
+  (comment)
+  (global_name)
+  (operator)
+  (keyword)
+  (array
+    (number)
+    (keyword)
+    (type))
+  (string
+    (escape_sequence)))
+
+================================================================================
+Numbers
+================================================================================
+
+i32 0, i32 -5, double 1.5e-3, double 0x4010000000000000, x86_fp80 0xK3FFF8000000000000000, i32 u0xFF
+
+---
+
+(module
+  (type)
+  (number)
+  (type)
+  (number)
+  (type)
+  (number)
+  (type)
+  (number)
+  (type)
+  (number)
+  (type)
+  (number))
+
+================================================================================
+The syntax of a manual
+================================================================================
+
+<result> = add nuw nsw <ty> <op1>, <op2>
+<result> = call [tail | musttail] ...
+
+---
+
+(module
+  (vector
+    (identifier))
+  (operator)
+  (instruction)
+  (keyword)
+  (keyword)
+  (vector
+    (identifier))
+  (vector
+    (identifier))
+  (vector
+    (identifier))
+  (vector
+    (identifier))
+  (operator)
+  (instruction)
+  (array
+    (keyword)
+    (operator)
+    (keyword))
+  (operator))
+
+================================================================================
+The end of a group
+================================================================================
+
+} ) ] >
+
+---
+
+(module)

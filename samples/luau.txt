@@ -1,0 +1,23 @@
+--!strict
+local Players = game:GetService("Players")
+
+export type Score = {
+    name: string,
+    points: number,
+    tags: { string }?,
+}
+
+local scores: { [number]: Score } = {}
+
+-- Adds points to the score of a player.
+local function award(player: Player, points: number): number
+    local score = scores[player.UserId] or { name = player.Name, points = 0 }
+    score.points += points
+    scores[player.UserId] = score
+    print(`{player.Name} has {score.points} points`)
+    return if score.points > 100 then 100 else score.points
+end
+
+Players.PlayerAdded:Connect(function(player: Player)
+    award(player, 10)
+end)

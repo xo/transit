@@ -1,0 +1,26 @@
+{
+  "grammars": [
+    {
+      "name": "wikitext",
+      "camelcase": "Wikitext",
+      "scope": "text.html.mediawiki",
+      "path": ".",
+      "file-types": [
+        "wikitext",
+        "mediawiki",
+        "wiki"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "injection-regex": "^(wikitext|mediawiki|wiki)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of Wikitext, the markup of MediaWiki",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

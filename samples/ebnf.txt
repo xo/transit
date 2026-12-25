@@ -1,0 +1,14 @@
+(* The language of shapes, in the notation of ISO 14977. *)
+file    = { shape } ;
+shape   = kind, "(", [ number, { ",", number } ], ")", ";" ;
+kind    = "circle" | "rect" | "line" ;
+number  = [ "-" ], digit, { digit }, [ ".", 2 * digit ] ;
+digit   = "0" | "1" | "2" | "3" | "4"
+        | "5" | "6" | "7" | "8" | "9" ;
+space   = ? US-ASCII character 32 ? ;
+
+(* The same names, in the notation of W3C. *)
+Shape   ::= Kind '(' (Number (',' Number)*)? ')' ';'
+Kind    ::= 'circle' | 'rect' | 'line'
+Number  ::= '-'? [0-9]+ ('.' [0-9] [0-9])?
+Space   ::= #x20 | #x9

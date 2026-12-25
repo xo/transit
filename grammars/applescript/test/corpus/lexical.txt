@@ -1,0 +1,79 @@
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/osascript
+-- a line
+(* a ** block
+ *)
+x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"" & "a \"b\"
+c" & "\\"
+
+---
+
+(source_file
+  (string)
+  (operator)
+  (string
+    (string_content
+      (escape_sequence)
+      (escape_sequence)))
+  (operator)
+  (string
+    (string_content
+      (escape_sequence))))
+
+================================================================================
+Literals
+================================================================================
+
+{1, 2.5E+3, 3rd, TRUE, missing value, «class utf8»}
+
+---
+
+(source_file
+  (record
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (boolean))
+    (element
+      (constant))
+    (element
+      (raw_data))))
+
+================================================================================
+Names and lines that go on
+================================================================================
+
+set |my name| to ¬
+  AppleScript's x
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (line_continuation)
+  (identifier)
+  (possessive)
+  (identifier))

@@ -1,0 +1,132 @@
+================================================================================
+Paths, fields and pipes
+================================================================================
+
+.users[] | .name, .["a b"]."c"?
+| .. | .[2:4]
+
+---
+
+(program
+  (field)
+  (array)
+  (operator)
+  (field)
+  (path)
+  (array
+    (element
+      (string)))
+  (path)
+  (string)
+  (operator)
+  (operator)
+  (path)
+  (operator)
+  (path)
+  (array
+    (element
+      (number)
+      (number))))
+
+================================================================================
+Objects
+================================================================================
+
+{name, "id": .id, (.key): 1, $x, if: 2, @base64 "a": 3}
+
+---
+
+(program
+  (object
+    (element
+      (identifier))
+    (element
+      (string)
+      (field))
+    (element
+      (list
+        (element
+          (field)))
+      (number))
+    (element
+      (variable))
+    (element
+      (keyword)
+      (number))
+    (element
+      (format)
+      (string)
+      (number))))
+
+================================================================================
+Functions
+================================================================================
+
+def inc: . + 1;
+def f(g; $x): map(g) | lib::h($x);
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (path)
+  (operator)
+  (number)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (variable)))
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (module)
+  (call
+    (identifier)
+    (element
+      (variable))))
+
+================================================================================
+Reduce, conditions and try
+================================================================================
+
+reduce .[] as [$a, $b] (0; . + $a)
+| if . == null then empty else try error catch . end
+
+---
+
+(program
+  (keyword)
+  (path)
+  (array)
+  (keyword)
+  (array
+    (element
+      (variable))
+    (element
+      (variable)))
+  (list
+    (element
+      (number))
+    (element
+      (path)
+      (operator)
+      (variable)))
+  (operator)
+  (keyword)
+  (path)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (path)
+  (keyword))

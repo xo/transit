@@ -1,0 +1,121 @@
+================================================================================
+Strings
+================================================================================
+
+a = "x # y \n \d"
+b = 'it\'s'
+c = """two "quoted"
+lines"""
+d = r"raw\d"
+e = t"n = {n + 1} {{}} {d['a']:>10}"
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string)
+  (identifier)
+  (operator)
+  (string
+    (interpolation
+      (identifier)
+      (operator)
+      (number))
+    (escape_sequence)
+    (escape_sequence)
+    (interpolation
+      (identifier)
+      (array
+        (element
+          (string)))
+      (operator)
+      (number))))
+
+================================================================================
+Numbers
+================================================================================
+
+x = [1, 1_000, 1.5e-3, .5, 0xFF, 0b11, 0o17]
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Comments and constants
+================================================================================
+
+#!/usr/bin/env mojo
+# a comment
+x = True  # after code
+y = [False, None]
+
+---
+
+(module
+  (hash_bang_line)
+  (comment)
+  (identifier)
+  (operator)
+  (true)
+  (comment)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (false))
+    (element
+      (none))))
+
+================================================================================
+Groups
+================================================================================
+
+a = {"b": [1, (2, 3)], }
+
+---
+
+(module
+  (identifier)
+  (operator)
+  (object
+    (element
+      (string)
+      (array
+        (element
+          (number))
+        (element
+          (list
+            (element
+              (number))
+            (element
+              (number))))))))

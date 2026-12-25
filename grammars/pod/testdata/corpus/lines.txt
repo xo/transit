@@ -1,0 +1,89 @@
+=============================================================================
+Headings and lists
+=============================================================================
+
+=encoding utf8
+
+=head1 NAME
+
+demo - a demo
+
+=head2 The B<bold> one
+
+=over 4
+
+=item * One
+
+=item 2. Two
+
+=item --help
+
+=item *args
+
+=back
+
+=cut
+
+---
+
+(document
+  (command
+    (command_name)
+    (argument))
+  (heading
+    (h1_marker))
+  (heading
+    (h2_marker)
+    (bold
+      (code_start)
+      (code_end)))
+  (command
+    (command_name)
+    (argument))
+  (command
+    (command_name)
+    (list_marker))
+  (command
+    (command_name)
+    (list_marker))
+  (command
+    (command_name))
+  (command
+    (command_name))
+  (command
+    (command_name))
+  (cut_block
+    (command_name)))
+
+=============================================================================
+Verbatim blocks
+=============================================================================
+
+Text:
+
+  my $x = 1;
+
+  print $x;
+
+More text.
+
+---
+
+(document
+  (verbatim_block))
+
+=============================================================================
+Text with no blank line after a command
+=============================================================================
+
+=head1 A
+Text
+=head2 B
+
+---
+
+(document
+  (heading
+    (h1_marker))
+  (heading
+    (h2_marker)))

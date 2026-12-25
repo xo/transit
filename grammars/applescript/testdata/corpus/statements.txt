@@ -1,0 +1,140 @@
+================================================================================
+Handlers
+================================================================================
+
+on add(a, b)
+  return a + b
+end add
+on run argv
+end run
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier))
+
+================================================================================
+A tell block
+================================================================================
+
+tell application "Finder"
+  set {x, y} to position of window 1
+  display dialog "a" buttons {"OK"} default button 1
+end tell
+Tell me to beep
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (string
+    (string_content))
+  (keyword)
+  (record
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (number)
+  (command)
+  (string
+    (string_content))
+  (identifier)
+  (record
+    (element
+      (string
+        (string_content))))
+  (identifier)
+  (identifier)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+Errors and loops
+================================================================================
+
+try
+  do shell script "ls | wc -l"
+on error msg number n
+  repeat 3 times
+    exit repeat
+  end repeat
+end try
+
+---
+
+(source_file
+  (keyword)
+  (command)
+  (string
+    (string_content))
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword))
+
+================================================================================
+Records and conditions
+================================================================================
+
+if x ≥ 1 and {name:"a", size:(2)} contains y then return my f(1)
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (record
+    (element
+      (identifier)
+      (string
+        (string_content)))
+    (element
+      (identifier)
+      (list
+        (element
+          (number)))))
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (number))))

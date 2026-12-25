@@ -1,0 +1,147 @@
+================================================================================
+Types
+================================================================================
+
+--!strict
+export type Tree<T> = { value: T, left: Tree<T>?, read x: number }
+type Op = "add" | nil
+type Fn = (a: number, ...string) -> (boolean, string)
+type function Partial(t) return t end
+
+---
+
+(chunk
+  (comment)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (table
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (operator))
+    (element
+      (identifier)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (string)
+  (operator)
+  (nil)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (vararg)
+      (identifier)))
+  (operator)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword))
+
+================================================================================
+Functions
+================================================================================
+
+local function f<T>(a: T, b: number?, ...: string): (T, string)
+  return a, ...
+end
+function M.g() end
+function M:h(x) end
+
+---
+
+(chunk
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator))
+    (element
+      (vararg)
+      (identifier)))
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (vararg)
+  (keyword)
+  (keyword)
+  (identifier)
+  (field
+    (call
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword))
+
+================================================================================
+Attributes
+================================================================================
+
+@native
+@[deprecated { use = "g" }]
+function f() end
+
+---
+
+(chunk
+  (attribute
+    (identifier))
+  (attribute
+    (array
+      (element
+        (identifier)
+        (table
+          (element
+            (identifier)
+            (operator)
+            (string))))))
+  (keyword)
+  (call
+    (identifier))
+  (keyword))

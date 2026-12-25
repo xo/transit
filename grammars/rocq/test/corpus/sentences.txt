@@ -1,0 +1,321 @@
+================================================================================
+Imports
+================================================================================
+
+From Coq Require Import List Program.
+Require Import Coq.Arith.PeanoNat.
+Import ListNotations.
+Local Open Scope nat_scope.
+Set Implicit Arguments.
+Module Type Foo. End Foo.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (command)
+    (command)
+    (identifier)
+    (identifier))
+  (sentence
+    (command)
+    (command)
+    (qualified
+      (identifier)
+      (accessor)
+      (accessor)))
+  (sentence
+    (command)
+    (identifier))
+  (sentence
+    (command)
+    (command)
+    (command)
+    (identifier))
+  (sentence
+    (command)
+    (command)
+    (command))
+  (sentence
+    (command)
+    (command)
+    (identifier))
+  (sentence
+    (command)
+    (identifier)))
+
+================================================================================
+Definitions
+================================================================================
+
+Inductive nat : Set :=
+  | O : nat
+  | S : nat -> nat.
+Fixpoint add (n m : nat) {struct n} : nat :=
+  match n with
+  | O => m
+  | S p => S (add p m)
+  end
+where "n + m" := (add n m) : nat_scope.
+Record point := { x : nat; y : nat }.
+#[export] Instance foo : Eq nat := {| eqb := Nat.eqb |}.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier))
+  (sentence
+    (command)
+    (identifier)
+    (list
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier))
+    (object
+      (keyword)
+      (identifier))
+    (operator)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier)
+    (list
+      (identifier)
+      (identifier)
+      (identifier))
+    (keyword)
+    (keyword)
+    (string)
+    (operator)
+    (list
+      (identifier)
+      (identifier)
+      (identifier))
+    (operator)
+    (identifier))
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (object
+      (identifier)
+      (operator)
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)))
+  (attribute
+    (identifier))
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (object
+      (operator)
+      (identifier)
+      (operator)
+      (qualified
+        (identifier)
+        (accessor))
+      (operator))))
+
+================================================================================
+A word of a command in a term
+================================================================================
+
+Definition f := Variable Lemma.
+Check Set.
+Next Obligation. Defined.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier))
+  (sentence
+    (command)
+    (command))
+  (sentence
+    (command)
+    (command))
+  (sentence
+    (command)))
+
+================================================================================
+A proof
+================================================================================
+
+Lemma add_0 : forall n : nat, n + 0 = n.
+Proof.
+  intros n. induction n as [|n IH]; simpl; auto.
+  - reflexivity.
+  - rewrite IH. now apply f_equal.
+  + { exact I. }
+  ** 2: { lia. }
+Qed.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (identifier))
+  (sentence
+    (command))
+  (sentence
+    (identifier)
+    (identifier))
+  (sentence
+    (identifier)
+    (identifier)
+    (keyword)
+    (array
+      (operator)
+      (identifier)
+      (identifier))
+    (identifier)
+    (identifier))
+  (bullet)
+  (sentence
+    (identifier))
+  (bullet)
+  (sentence
+    (identifier)
+    (identifier))
+  (sentence
+    (identifier)
+    (identifier)
+    (identifier))
+  (bullet)
+  (bullet)
+  (sentence
+    (identifier)
+    (identifier))
+  (bullet)
+  (bullet)
+  (sentence
+    (number)
+    (operator)
+    (object
+      (identifier))
+    (identifier)))
+
+================================================================================
+Ltac
+================================================================================
+
+Ltac foo x :=
+  lazymatch goal with
+  | [ H : ?P |- _ ] => destruct H
+  | |- context [?f _] => idtac "no"
+  end.
+Proof with auto.
+intros...
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (keyword)
+    (operator)
+    (array
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier))
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (operator)
+    (identifier)
+    (array
+      (operator)
+      (identifier)
+      (identifier))
+    (operator)
+    (identifier)
+    (string)
+    (keyword))
+  (sentence
+    (command)
+    (keyword)
+    (identifier))
+  (sentence
+    (identifier)))
+
+================================================================================
+A text that is not complete
+================================================================================
+
+Definition x := 1.
+Theorem foo : x = 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (number))
+  (sentence
+    (command)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)))

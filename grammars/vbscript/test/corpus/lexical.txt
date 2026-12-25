@@ -1,0 +1,112 @@
+================================================================================
+Comments and strings
+================================================================================
+
+' a comment
+Rem another comment
+REM
+x = "say ""hi""" ' the end
+remote = "a 'b'"
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (string)
+  (comment)
+  (identifier)
+  (operator)
+  (string))
+
+================================================================================
+Numbers, dates and constants
+================================================================================
+
+a = 1.5E3 + .5 - &HFF& * &O17
+d = #1/2/2024 10:30 AM#
+e = #January 2, 2024#
+f = TRUE Or false
+Set g = Nothing
+h = Null : i = Empty
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (date)
+  (identifier)
+  (operator)
+  (date)
+  (identifier)
+  (operator)
+  (boolean)
+  (keyword)
+  (boolean)
+  (keyword)
+  (identifier)
+  (operator)
+  (constant)
+  (identifier)
+  (operator)
+  (constant)
+  (identifier)
+  (operator)
+  (constant))
+
+================================================================================
+A line that goes on
+================================================================================
+
+s = "a" & _
+    "b"
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string)
+  (operator)
+  (line_continuation)
+  (string))
+
+================================================================================
+Names
+================================================================================
+
+[my name] = END_VALUE
+http.Get "x"
+rs.End.Next().Select
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (string)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (call
+      (identifier)))
+  (member
+    (identifier)))

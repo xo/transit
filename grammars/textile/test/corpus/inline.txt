@@ -1,0 +1,82 @@
+=============================================================================
+Inline markup
+=============================================================================
+
+*strong* **bold** _em_ __it__ ??cite?? -del- +ins+ ^2^ ~i~
+%{color:red}red% @a = b@ ==*raw*== CSS(Cascading Style Sheets) (c) (tm) &amp; [1]
+
+---
+
+(document
+  (strong)
+  (strong)
+  (emphasis)
+  (emphasis)
+  (citation)
+  (deleted)
+  (inserted)
+  (script)
+  (script)
+  (span)
+  (code)
+  (escaped)
+  (acronym)
+  (symbol)
+  (symbol)
+  (symbol)
+  (footnote_reference))
+
+=============================================================================
+Links and images
+=============================================================================
+
+"Textile":https://textile-lang.com/doc. "here(title)":/a#b
+[tx]https://textile-lang.com
+See "tx":tx !logo.png(Logo)! !>a.png!:https://x.org !<{width:2px}b.png!
+
+---
+
+(document
+  (link
+    (link_text)
+    (url))
+  (link
+    (link_text)
+    (url))
+  (link
+    (link_text)
+    (url))
+  (image
+    (image_source))
+  (image
+    (image_source)
+    (url))
+  (image
+    (image_source)))
+
+=============================================================================
+Redmine
+=============================================================================
+
+[[Page|the page]] {{toc}} !{{include(x)}}
+
+---
+
+(document
+  (wiki_link)
+  (macro)
+  (macro))
+
+=============================================================================
+HTML
+=============================================================================
+
+<b class="x">bold</b> <!-- note --> <br />
+
+---
+
+(document
+  (html_tag)
+  (html_tag)
+  (comment)
+  (html_tag))

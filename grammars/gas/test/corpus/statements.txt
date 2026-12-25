@@ -1,0 +1,407 @@
+================================================================================
+x86 in the syntax of AT&T
+================================================================================
+
+    .globl main
+    .type main, @function
+main:
+    movq $1, %rax
+    leaq msg(%rip), %rsi
+    movl 8(%rbp, %rcx, 4), %eax
+    movl %fs:0, %eax
+    jmp *foo(,%rax,8)
+1:  jmp 1b
+    lock; cmpxchg %ecx, (%edx)
+    rep stosb
+    .size main, .-main
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (operand
+      (identifier)))
+  (directive
+    (directive_name)
+    (operand
+      (identifier))
+    (operand
+      (identifier)))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (immediate))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)
+      (memory
+        (register)))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (number)
+      (memory
+        (register)
+        (register)
+        (number)))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (register)
+      (number))
+    (operand
+      (register)))
+  (instruction
+    (mnemonic)
+    (operand
+      (operator)
+      (identifier)
+      (memory
+        (register)
+        (number))))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (label_reference)))
+  (instruction
+    (mnemonic))
+  (instruction
+    (mnemonic)
+    (operand
+      (register))
+    (operand
+      (memory
+        (register))))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (directive
+    (directive_name)
+    (operand
+      (identifier))
+    (operand
+      (identifier)
+      (operator)
+      (identifier))))
+
+================================================================================
+x86 in the syntax of Intel
+================================================================================
+
+.intel_syntax noprefix
+mov eax, dword ptr [rbp - 8]
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier)
+      (identifier)
+      (memory
+        (identifier)
+        (operator)
+        (number)))))
+
+================================================================================
+ARM and ARM64
+================================================================================
+
+    ldr r0, [r1, #4]!
+    ldr r1, =0x1000
+    push {r4-r6, lr}
+    mov r0, r1, lsl #2
+    add x0, x1, #:lo12:sym
+    ld1 {v0.4s, v1.4s}[0], [x0], #16
+    b.eq .L1
+.L1: ret
+
+---
+
+(source_file
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (memory
+        (identifier)
+        (immediate))
+      (operator)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (operator)
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (list
+        (identifier)
+        (operator)
+        (identifier)
+        (identifier))))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (identifier)
+      (immediate)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (immediate)))
+  (instruction
+    (mnemonic)
+    (operand
+      (list
+        (identifier)
+        (identifier))
+      (memory
+        (number)))
+    (operand
+      (memory
+        (identifier)))
+    (operand
+      (immediate)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (label)
+  (instruction
+    (mnemonic)))
+
+================================================================================
+RISC-V
+================================================================================
+
+loop: addi a0, a0, -1
+    lui a1, %hi(sym)
+    lw a1, %lo(sym)(a1)
+    bnez a0, loop
+
+---
+
+(source_file
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))
+    (operand
+      (operator)
+      (number)))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (register)
+      (memory
+        (identifier))))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (register)
+      (memory
+        (identifier))
+      (memory
+        (identifier))))
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier))
+    (operand
+      (identifier))))
+
+================================================================================
+Directives
+================================================================================
+
+.section .text.hot,"ax",@progbits
+.byte 1, 2, 0x3
+.string "a" "b"
+.align 4
+size = . - msg
+.Lend = size + 4
+. = 0x100
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (operand
+      (identifier))
+    (operand
+      (string))
+    (operand
+      (identifier)))
+  (directive
+    (directive_name)
+    (operand
+      (number))
+    (operand
+      (number))
+    (operand
+      (number)))
+  (directive
+    (directive_name)
+    (operand
+      (string)
+      (string)))
+  (directive
+    (directive_name)
+    (operand
+      (number)))
+  (assignment
+    (identifier)
+    (operand
+      (identifier)
+      (operator)
+      (identifier)))
+  (assignment
+    (identifier)
+    (operand
+      (identifier)
+      (operator)
+      (number)))
+  (assignment
+    (identifier)
+    (operand
+      (number))))
+
+================================================================================
+Macros
+================================================================================
+
+.macro inc reg, by=1, rest:vararg
+.ifnc \reg, x0
+    addi \reg, \reg, \by
+.endif
+.L\reg\()_end\@:
+    b\reg .L\reg\()_end\@
+    \op x0
+.endm
+
+---
+
+(source_file
+  (directive
+    (directive_name)
+    (operand
+      (identifier)
+      (identifier))
+    (operand
+      (identifier)
+      (operator)
+      (number))
+    (operand
+      (identifier)
+      (identifier)))
+  (directive
+    (directive_name)
+    (operand
+      (macro_parameter))
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (macro_parameter))
+    (operand
+      (macro_parameter))
+    (operand
+      (macro_parameter)))
+  (directive
+    (directive_name))
+  (label)
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (instruction
+    (macro_parameter)
+    (operand
+      (identifier)))
+  (directive
+    (directive_name)))
+
+================================================================================
+The C preprocessor
+================================================================================
+
+#include <asm.h>
+#define CALL(f, n) \
+    movl $n, %eax; \
+    call f##_x
+#ifdef X
+ENTRY(main)
+#endif
+
+---
+
+(source_file
+  (preproc
+    (preproc_name)
+    (system_lib_string))
+  (preproc
+    (preproc_name)
+    (operand
+      (identifier)
+      (memory
+        (identifier)
+        (identifier))
+      (line_continuation)
+      (identifier)
+      (immediate))
+    (operand
+      (register)))
+  (line_continuation)
+  (instruction
+    (mnemonic)
+    (operand
+      (identifier)))
+  (preproc
+    (preproc_name)
+    (operand
+      (identifier)))
+  (instruction
+    (mnemonic)
+    (operand
+      (memory
+        (identifier))))
+  (preproc
+    (preproc_name)))

@@ -1,0 +1,227 @@
+================================================================================
+The top of a module
+================================================================================
+
+source_filename = "a.c"
+target datalayout = "e-m:e-i64:64"
+target triple = "x86_64-pc-linux-gnu"
+module asm "nop"
+$f = comdat any
+attributes #0 = { nounwind memory(none) "no-trapping-math"="true" }
+
+---
+
+(module
+  (keyword)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (string)
+  (comdat_name)
+  (operator)
+  (keyword)
+  (keyword)
+  (keyword)
+  (attribute_group)
+  (operator)
+  (block
+    (identifier)
+    (identifier)
+    (list
+      (constant))
+    (string)
+    (operator)
+    (string)))
+
+================================================================================
+Global variables and types
+================================================================================
+
+%struct.S = type { i32, [4 x i8], ptr }
+%T = type opaque
+%P = type <{ i8, i32 }>
+@s = private unnamed_addr constant [3 x i8] c"a\0A\00", align 1
+@"a b" = external global i32
+@v = global <4 x float> zeroinitializer, section ".data"
+
+---
+
+(module
+  (local_name)
+  (operator)
+  (keyword)
+  (block
+    (type)
+    (array
+      (number)
+      (keyword)
+      (type))
+    (type))
+  (local_name)
+  (operator)
+  (keyword)
+  (type)
+  (local_name)
+  (operator)
+  (keyword)
+  (packed_struct
+    (type)
+    (type))
+  (global_name)
+  (operator)
+  (keyword)
+  (keyword)
+  (keyword)
+  (array
+    (number)
+    (keyword)
+    (type))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (keyword)
+  (number)
+  (global_name)
+  (operator)
+  (keyword)
+  (keyword)
+  (type)
+  (global_name)
+  (operator)
+  (keyword)
+  (vector
+    (number)
+    (keyword)
+    (type))
+  (constant)
+  (keyword)
+  (string))
+
+================================================================================
+Functions
+================================================================================
+
+declare i32 @printf(ptr nocapture readonly, ...) #1
+define internal fastcc { i32, i1 } @f(i32 noundef %0, ptr %p) local_unnamed_addr #0 !dbg !7 {
+  ret { i32, i1 } undef
+}
+declare void @llvm.trap()
+
+---
+
+(module
+  (function
+    (keyword)
+    (type)
+    (global_name)
+    (list
+      (type)
+      (identifier)
+      (identifier)
+      (operator)))
+  (attribute_group)
+  (function
+    (keyword)
+    (keyword)
+    (keyword)
+    (block
+      (type)
+      (type))
+    (global_name)
+    (list
+      (type)
+      (identifier)
+      (local_name)
+      (type)
+      (local_name)))
+  (keyword)
+  (attribute_group)
+  (metadata_name)
+  (metadata_name)
+  (block
+    (instruction)
+    (block
+      (type)
+      (type))
+    (constant))
+  (function
+    (keyword)
+    (type)
+    (global_name)
+    (list)))
+
+================================================================================
+A half-written function
+================================================================================
+
+define i32
+define
+
+---
+
+(module
+  (function
+    (keyword)
+    (type))
+  (function
+    (keyword)))
+
+================================================================================
+Metadata
+================================================================================
+
+!llvm.module.flags = !{!0, !1}
+!0 = !{i32 7, !"PIC Level", i32 2}
+!1 = distinct !DISubprogram(name: "f", scope: !2, line: 3, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+^0 = module: (path: "a.o", hash: (0, 1))
+
+---
+
+(module
+  (metadata_name)
+  (operator)
+  (block
+    (metadata_name)
+    (metadata_name))
+  (metadata_name)
+  (operator)
+  (block
+    (type)
+    (number)
+    (string)
+    (type)
+    (number))
+  (metadata_name)
+  (operator)
+  (keyword)
+  (metadata_name)
+  (list
+    (field_name)
+    (string)
+    (field_name)
+    (metadata_name)
+    (field_name)
+    (number)
+    (field_name)
+    (identifier)
+    (operator)
+    (identifier))
+  (summary_entry)
+  (operator)
+  (label)
+  (list
+    (field_name)
+    (string)
+    (field_name)
+    (list
+      (number)
+      (number))))

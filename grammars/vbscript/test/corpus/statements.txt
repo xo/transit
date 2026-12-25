@@ -1,0 +1,143 @@
+================================================================================
+A procedure and the line after it
+================================================================================
+
+Sub Main(ByVal a, b())
+    Exit Sub
+End Sub
+Main 1, x
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier))
+    (element
+      (call
+        (identifier))))
+  (keyword)
+  (keyword)
+  (identifier)
+  (number)
+  (identifier))
+
+================================================================================
+A class
+================================================================================
+
+Class Stack
+    Private items
+    Public Default Property Get Count()
+        Count = UBound(items) + 1
+    End Property
+End Class
+Set s = New Stack
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (call
+    (identifier))
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier))
+
+================================================================================
+Loops and conditions
+================================================================================
+
+On Error Resume Next
+For Each f In fso.GetFolder(".").Files
+    If Not f.Size > 10 Then WScript.Echo f.Name
+Next
+Do While (i < 3)
+    i = i + 1
+Loop
+Select Case n
+Case 1, 2: x = 1
+Case Else
+End Select
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (member
+    (identifier))
+  (keyword)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (number)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (keyword))

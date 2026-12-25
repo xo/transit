@@ -1,0 +1,274 @@
+================================================================================
+Conditions
+================================================================================
+
+<#if x == 1 && (y > 2 || !z??)>a<#elseif x gte 3>b<#else>c</#if>
+<#switch x><#case 1>a<#break><#default>b</#switch>
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (list
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (operator)
+      (identifier)
+      (operator)))
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (identifier)
+    (number))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name)
+    (identifier))
+  (directive
+    (directive_name)
+    (number))
+  (text)
+  (directive
+    (directive_name))
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+Lists
+================================================================================
+
+<#list xs as x>${x}<#sep>, </#sep><#else>none</#list>
+<#list 1..5 as i></#list><#list m as k, v></#list>
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (identifier)
+    (identifier))
+  (interpolation
+    (identifier))
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name)
+    (number)
+    (operator)
+    (number)
+    (identifier)
+    (identifier))
+  (directive
+    (directive_name))
+  (directive
+    (directive_name)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+Assignments and imports
+================================================================================
+
+<#assign x = 1, y = {"a": [1, 2]}><#include "a.ftl"><#import "b.ftl" as b>
+<#ftl output_format="HTML"/>
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (attribute
+      (identifier))
+    (number)
+    (attribute
+      (identifier))
+    (hash
+      (string)
+      (array
+        (number)
+        (number))))
+  (directive
+    (directive_name)
+    (string))
+  (directive
+    (directive_name)
+    (string)
+    (identifier)
+    (identifier))
+  (text)
+  (directive
+    (directive_name)
+    (attribute
+      (identifier))
+    (string))
+  (text))
+
+================================================================================
+Macros and functions
+================================================================================
+
+<#macro menu items title="x" rest...><#nested 1></#macro>
+<#function avg a b><#return (a + b) / 2></#function>
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (identifier)
+    (attribute
+      (identifier))
+    (string)
+    (identifier)
+    (operator))
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (identifier)
+    (identifier))
+  (directive
+    (directive_name)
+    (list
+      (identifier)
+      (operator)
+      (identifier))
+    (operator)
+    (number))
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+Calls of macros
+================================================================================
+
+<@menu items=xs title="a" ; x>${x}</@menu><@form.input "name"/></@>
+
+---
+
+(template
+  (text)
+  (macro_call
+    (identifier)
+    (attribute
+      (identifier))
+    (identifier)
+    (attribute
+      (identifier))
+    (string)
+    (identifier))
+  (interpolation
+    (identifier))
+  (macro_call
+    (identifier))
+  (macro_call
+    (identifier)
+    (member
+      (identifier))
+    (string))
+  (macro_call)
+  (text))
+
+================================================================================
+Square brackets
+================================================================================
+
+[#if x > 1]a[#else]b[/#if] [@m a=[1] /] [=x.y] [#-- c --]
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (operator)
+    (number))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (macro_call
+    (identifier)
+    (attribute
+      (identifier))
+    (array
+      (number)))
+  (text)
+  (interpolation
+    (identifier)
+    (member
+      (identifier)))
+  (text)
+  (comment)
+  (text))
+
+================================================================================
+Tags in a tag of HTML
+================================================================================
+
+<a <#if x>class="a"</#if> href="${url}">x</a>
+
+---
+
+(template
+  (text)
+  (text)
+  (directive
+    (directive_name)
+    (identifier))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (text)
+  (interpolation
+    (identifier))
+  (text))

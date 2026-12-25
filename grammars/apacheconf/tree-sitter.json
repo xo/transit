@@ -1,0 +1,27 @@
+{
+  "grammars": [
+    {
+      "name": "apacheconf",
+      "camelcase": "Apacheconf",
+      "scope": "source.apacheconf",
+      "path": ".",
+      "file-types": [
+        "htaccess",
+        "apacheconf",
+        "vhost",
+        "httpd.conf",
+        "apache2.conf"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(apache|apacheconf|htaccess)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A small grammar of the configuration files of Apache httpd",
+    "links": {
+      "repository": "https://github.com/xo/transit"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+================================================================================
+A module
+================================================================================
+
+---- MODULE Clock ----
+EXTENDS Naturals, Sequences
+CONSTANT N
+ASSUME N > 0
+VARIABLES hr, min
+----
+Init == hr \in 1..N
+Next == hr' = IF hr = N THEN 1 ELSE hr + 1
+Spec == Init /\ [][Next]_<<hr>> /\ WF_hr(Next)
+f[n \in Nat] == LET a == 1 IN a
+====
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (separator)
+  (keyword)
+  (identifier)
+  (separator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (identifier)
+  (separator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (array
+    (identifier))
+  (identifier)
+  (tuple
+    (identifier))
+  (operator)
+  (identifier)
+  (list
+    (identifier))
+  (identifier)
+  (array
+    (identifier)
+    (operator)
+    (identifier))
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (separator))
+
+================================================================================
+A proof
+================================================================================
+
+THEOREM Safety == Spec => []TypeOK
+<1>1. Init => TypeOK
+  BY DEF Init, TypeOK
+<1>2. QED
+  BY <1>1, PTL
+<*> OBVIOUS
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (step)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (step)
+  (keyword)
+  (keyword)
+  (step)
+  (identifier)
+  (step)
+  (keyword))

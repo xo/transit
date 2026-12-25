@@ -1,0 +1,173 @@
+================================================================================
+An algorithm with the P syntax
+================================================================================
+
+(* --fair algorithm Swap
+variables x = 1, y \in {1, 2};
+define Inv == x > 0 end define;
+macro inc(v) begin v := v + 1; end macro;
+process P \in 1..N
+begin
+  A: while x < 3 do
+    x := y * 2 || y := x; \* swap
+    either skip; or goto A; end either;
+  end while;
+end process;
+end algorithm; *)
+end == 1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (algorithm
+    (algorithm_start)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (identifier)
+    (operator)
+    (object
+      (number)
+      (number))
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (list
+      (identifier))
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (comment)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (algorithm_end))
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+An algorithm with the C syntax
+================================================================================
+
+(***************************
+--algorithm Euclid {
+  variables u = 24; v \in 1 .. N;
+  { a: while (u # 0) {
+      if (u < v) { u := v; } else { v := {1}; }
+    }
+  }
+}
+****************************)
+while
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (algorithm
+    (algorithm_start)
+    (identifier)
+    (object
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (identifier)
+      (object
+        (identifier)
+        (operator)
+        (keyword)
+        (list
+          (identifier)
+          (operator)
+          (number))
+        (object
+          (keyword)
+          (list
+            (identifier)
+            (operator)
+            (identifier))
+          (object
+            (identifier)
+            (operator)
+            (identifier))
+          (keyword)
+          (object
+            (identifier)
+            (operator)
+            (object
+              (number))))))
+    (algorithm_end))
+  (identifier))
+
+================================================================================
+An algorithm with no comment around it
+================================================================================
+
+--algorithm Foo
+begin
+  print "hi";
+end algorithm
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (algorithm
+    (algorithm_start)
+    (identifier)
+    (keyword)
+    (keyword)
+    (string)
+    (keyword)
+    (keyword)))

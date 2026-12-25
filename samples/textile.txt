@@ -1,0 +1,25 @@
+h1. Release notes
+
+p(intro). Version *1.4* is a _small_ release. See the "home page":https://example.com/files
+or the wiki page [[Install|how to install it]].
+
+h2(#changes). Changes
+
+* The command @files copy@ keeps the dates
+** This works on Linux(TM) and on macOS
+* The option -old- is gone, and +new+ replaces it
+
+|_. Command |_. Meaning |
+| copy | Copies a file |
+|\2. Two more come in 1.5 |
+
+bc(ruby). files = Dir.glob("*.txt")
+files.each { |f| puts f }
+
+bq. Test the copy before you delete the source.
+
+<pre><code class="sh">
+files copy --all /src /dst
+</code></pre>
+
+!screenshot.png(The main window)!

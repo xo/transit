@@ -1,0 +1,63 @@
+=============================================================================
+Codes that do not close
+=============================================================================
+
+B<bold and I<it
+
+C<< code
+
+L<text|
+
+Text
+
+---
+
+(document
+  (bold
+    (code_start)
+    (italic
+      (code_start)))
+  (code
+    (code_start))
+  (link
+    (code_start)
+    (link_text)))
+
+=============================================================================
+A block that does not close
+=============================================================================
+
+=begin html
+
+<br>
+
+---
+
+(document
+  (format_block
+    (command_name)
+    (language)
+    (content)))
+
+=============================================================================
+A command with no argument
+=============================================================================
+
+=for
+
+=begin
+
+=item
+=over
+
+---
+
+(document
+  (command
+    (command_name))
+  (command
+    (command_name))
+  (command
+    (command_name))
+  (command
+    (command_name)))

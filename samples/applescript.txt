@@ -1,0 +1,26 @@
+#!/usr/bin/osascript
+-- Renames the selected files of the Finder.
+property prefix : "photo"
+
+on run
+	set n to 0
+	tell application "Finder"
+		set theItems to selection as alias list
+		repeat with theItem in theItems
+			set n to n + 1
+			set name of theItem to my newName(theItem, n)
+		end repeat
+	end tell
+	do shell script "echo renamed | logger -t rename"
+	display notification (n as text) & " files" with title "Rename"
+end run
+
+on newName(theItem, n)
+	try
+		set ext to name extension of (info for theItem)
+	on error msg
+		log "no extension: " & msg
+		return missing value
+	end try
+	return prefix & "-" & n & "." & ext
+end newName

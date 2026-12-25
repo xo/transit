@@ -1,0 +1,24 @@
+<%!-- The page of the products. --%>
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    {gettext("Products")} <span class="count">({length(@products)})</span>
+    <:actions>
+      <.button :if={@admin?} phx-click={JS.push("new", value: %{kind: "book"})}>
+        New product
+      </.button>
+    </:actions>
+  </.header>
+
+  <.table id="products" rows={@products} row_click={&JS.navigate(~p"/products/#{&1}")}>
+    <:col :let={product} label="Name">{product.name}</:col>
+    <:col :let={product} label="Price">{Number.to_currency(product.price)}</:col>
+  </.table>
+
+  <%= if @products == [] do %>
+    <p class="empty">There are no products.</p>
+  <% end %>
+
+  <.form for={@form} id="search" phx-change="search" {@rest}>
+    <.input field={@form[:query]} type="text" placeholder="Search &hellip;" />
+  </.form>
+</Layouts.app>

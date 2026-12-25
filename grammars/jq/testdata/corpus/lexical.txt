@@ -1,0 +1,82 @@
+================================================================================
+Strings
+================================================================================
+
+"a # b\n\u00e9" "\(.a + "x\(.b)") c" "\(1, 2)"
+
+---
+
+(program
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (string
+    (interpolation
+      (element
+        (field)
+        (operator)
+        (string
+          (interpolation
+            (element
+              (field)))))))
+  (string
+    (interpolation
+      (element
+        (number))
+      (element
+        (number)))))
+
+================================================================================
+Numbers and operators
+================================================================================
+
+1 1.5 .5 1e3 1.5E-2 .a //= 1 ?// 2 // 3
+
+---
+
+(program
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (field)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env -S jq -f
+. # the input
+# a comment \
+that goes on
+| length
+
+---
+
+(program
+  (comment)
+  (path)
+  (comment)
+  (comment)
+  (operator)
+  (identifier))
+
+================================================================================
+A part of a program
+================================================================================
+
+.a) | b }
+
+---
+
+(program
+  (field)
+  (operator)
+  (identifier))

@@ -1,0 +1,93 @@
+=============================================================================
+Code after the cut
+=============================================================================
+
+=head1 A
+
+=cut
+
+sub f { 1 }
+
+$x
+  = 2;
+
+=head1 B
+
+---
+
+(document
+  (heading
+    (h1_marker))
+  (cut_block
+    (command_name)
+    (content))
+  (heading
+    (h1_marker)))
+
+=============================================================================
+A block in another format
+=============================================================================
+
+=begin html
+
+<br>
+
+=end html
+
+=for html <b>
+</b>
+
+=begin :html
+
+B<x>
+
+=end :html
+
+---
+
+(document
+  (format_block
+    (command_name)
+    (language)
+    (content)
+    (command_name))
+  (format_block
+    (command_name)
+    (language)
+    (content))
+  (command
+    (command_name)
+    (argument))
+  (bold
+    (code_start)
+    (code_end))
+  (command
+    (command_name)))
+
+=============================================================================
+Comments
+=============================================================================
+
+=for comment one
+two
+
+=begin comment
+
+=head1 No
+
+=end comment
+
+Text
+
+---
+
+(document
+  (comment_block
+    (command_name)
+    (language)
+    (content))
+  (comment_block
+    (command_name)
+    (language)
+    (content)
+    (command_name)))

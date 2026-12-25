@@ -1,0 +1,22 @@
+;; A small inventory in Fennel.
+(local fennel (require :fennel))
+
+(fn new-inventory [name ?items]
+  "Returns an inventory with a name and its items."
+  {: name :items (or ?items []) :total 0})
+
+(fn add! [inv item ...]
+  (when (not= item nil)
+    (table.insert inv.items item)
+    (set inv.total (+ inv.total item.price))
+    (add! inv ...)))
+
+(let [inv (new-inventory "shop")]
+  (add! inv {:name :apple :price 0.5} {:name :pear :price 1.25})
+  (each [i {: name : price} (ipairs inv.items)]
+    (print (string.format "%d: %s costs %.2f\n" i name price)))
+  (match (length inv.items)
+    0 (print "empty")
+    n (print (.. "items: " n " total: " inv.total)))
+  (icollect [_ v (ipairs inv.items)]
+    (if (> v.price 1) v.name)))

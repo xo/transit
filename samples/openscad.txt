@@ -1,0 +1,25 @@
+// A box with a lid and rounded corners.
+use <MCAD/boxes.scad>
+
+size = [60, 40, 20];  // [10:100]
+wall = 2;
+$fn = 48;
+
+function inner(v, t) = [for (x = v) x - 2 * t];
+
+module rounded(size, r = 3) {
+    linear_extrude(height = size.z)
+        offset(r = r)
+            square([size.x - 2 * r, size.y - 2 * r], center = true);
+}
+
+difference() {
+    rounded(size);
+    translate([0, 0, wall])
+        rounded(inner(size, wall));
+    #cylinder(h = wall * 3, d = 5, center = true);
+}
+
+if (wall < 1) {
+    echo("The wall is thin:", wall);
+}

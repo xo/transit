@@ -1,0 +1,26 @@
+from std.collections import List
+
+trait Shape:
+    fn area(self) -> Float64: ...
+
+@fieldwise_init
+struct Rect(Copyable, Shape):
+    """A rectangle with two sides."""
+    var width: Float64
+    var height: Float64
+
+    fn area(self) -> Float64:
+        return self.width * self.height
+
+    fn scale(mut self, factor: Float64):
+        self.width *= factor
+
+def total[T: Shape, //](shapes: List[T]) raises -> Float64:
+    var sum = 0.0
+    for shape in shapes:
+        sum += shape.area()  # Adds one area.
+    return sum
+
+def main() raises:
+    var shapes = [Rect(2.0, 3.5), Rect(1, 4)]
+    print("total:", total(shapes))

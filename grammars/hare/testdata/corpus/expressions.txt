@@ -1,0 +1,164 @@
+================================================================================
+Match and switch
+================================================================================
+
+match (os::open("f")) {
+case let f: io::file => yield f;
+case null => abort();
+case => void;
+};
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (module)
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (module)
+      (identifier)
+      (operator)
+      (keyword)
+      (identifier)
+      (keyword)
+      (null)
+      (operator)
+      (builtin)
+      (list)
+      (keyword)
+      (operator)
+      (primitive_type))))
+
+================================================================================
+Loops and labels
+================================================================================
+
+for :outer (let i = 0z; i < 10; i += 1) {
+	break :outer;
+};
+for (let x &.. xs) *x += 1;
+let v = :blk { yield :blk 3; };
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (number)))
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (number))))
+
+================================================================================
+Values
+================================================================================
+
+let p = &(point { x = 1, ... });
+let a = alloc([]: []int, 10z)!;
+let t = (1, "a");
+t.0 = p.next.f(a[1..3])?;
+let y = x: int as int;
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (number))
+        (element
+          (operator)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (builtin)
+  (list
+    (element
+      (array)
+      (array)
+      (primitive_type))
+    (element
+      (number)))
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (number))
+    (element
+      (string)))
+  (identifier)
+  (member
+    (number))
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (array
+          (element
+            (number)
+            (operator)
+            (number))))))
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (primitive_type)
+  (keyword)
+  (primitive_type))

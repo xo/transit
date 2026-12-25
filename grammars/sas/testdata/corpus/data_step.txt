@@ -1,0 +1,200 @@
+================================================================================
+A data step
+================================================================================
+
+data work.sales (keep=id amount);
+  set lib.raw end=eof;
+  if first.id and amount >= 100 then do;
+    total + amount;
+  end;
+  else output;
+  label = "a";
+run;
+
+---
+
+(source_file
+  (data_step
+    (keyword)
+    (qualified_name
+      (identifier)
+      (identifier))
+    (list
+      (element
+        (identifier)
+        (operator)
+        (identifier)
+        (identifier))))
+  (statement
+    (keyword)
+    (qualified_name
+      (identifier)
+      (identifier))
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (qualified_name
+      (identifier)
+      (identifier))
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (keyword))
+  (statement
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (keyword))
+  (statement
+    (keyword)
+    (operator)
+    (string))
+  (statement
+    (keyword)))
+
+================================================================================
+Formats and informats
+================================================================================
+
+input id name $ amount comma12.2 @15 date mmddyy10. city $char20.;
+format date date9. sex $sex. x 8.2;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier)
+    (format
+      (identifier))
+    (operator)
+    (number)
+    (identifier)
+    (format
+      (identifier))
+    (identifier)
+    (format))
+  (statement
+    (keyword)
+    (identifier)
+    (format
+      (identifier))
+    (identifier)
+    (format)
+    (identifier)
+    (number)))
+
+================================================================================
+Arrays and loops
+================================================================================
+
+array q{4} q1-q4;
+do i = 1 to dim(q) by 1 while (q[i] ne .);
+end;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier)
+    (block
+      (element
+        (number)))
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (keyword)
+    (number)
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (array
+          (element
+            (identifier)))
+        (keyword))))
+  (statement
+    (keyword)))
+
+================================================================================
+Data lines
+================================================================================
+
+data a;
+  input x name $;
+  datalines;
+1 Ann's
+2 "Bob
+;
+run;
+
+---
+
+(source_file
+  (data_step
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator))
+  (datalines
+    (keyword)
+    (data_lines))
+  (statement
+    (keyword)))
+
+================================================================================
+Data lines with semicolons
+================================================================================
+
+cards4;
+a;b;;
+c
+;;;;
+run;
+
+---
+
+(source_file
+  (datalines
+    (keyword)
+    (data_lines))
+  (statement
+    (keyword)))
+
+================================================================================
+Data lines with no text
+================================================================================
+
+datalines;
+;
+
+---
+
+(source_file
+  (datalines
+    (keyword)))

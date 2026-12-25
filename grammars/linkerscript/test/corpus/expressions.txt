@@ -1,0 +1,178 @@
+================================================================================
+Expressions
+================================================================================
+
+size=_end-_start;
+a = b*4 + c/2 > 3 ? ~d : !e;
+. += 4;
+PROVIDE(end = .);
+ASSERT(. <= 64K, "too big")
+. = ALIGN(DEFINED(x) ? 4 : MAX(8, y));
+
+---
+
+(script
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (name)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (number)
+  (operator)
+  (name)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (operator)
+  (name)
+  (operator)
+  (name)
+  (name)
+  (operator)
+  (number)
+  (keyword)
+  (list
+    (name)
+    (operator)
+    (name))
+  (keyword)
+  (list
+    (name)
+    (operator)
+    (number)
+    (string))
+  (name)
+  (operator)
+  (call
+    (function)
+    (list
+      (call
+        (function)
+        (list
+          (name)))
+      (operator)
+      (number)
+      (call
+        (function)
+        (list
+          (number)
+          (name))))))
+
+================================================================================
+Assignments that do not end
+================================================================================
+
+. = 4
+.text : { a = . }
+b = 
+
+---
+
+(script
+  (name)
+  (operator)
+  (number)
+  (name)
+  (block
+    (name)
+    (operator)
+    (name))
+  (name)
+  (operator))
+
+================================================================================
+Numbers
+================================================================================
+
+a = 10; b = 0x1F; c = 64K; d = 1M; e = 0FFh;
+
+---
+
+(script
+  (name)
+  (operator)
+  (number)
+  (name)
+  (operator)
+  (number)
+  (name)
+  (operator)
+  (number)
+  (name)
+  (operator)
+  (number)
+  (name)
+  (operator)
+  (number))
+
+================================================================================
+Comments
+================================================================================
+
+/* one
+ * two */
+a = 1; // three
+# four
+
+---
+
+(script
+  (comment)
+  (name)
+  (operator)
+  (number)
+  (comment)
+  (comment))
+
+================================================================================
+The C preprocessor
+================================================================================
+
+#include <asm/x.h>
+#include "x.h"
+#define SIZE 0x100
+#if defined(X) && SIZE >= 4
+. = SIZE;
+#endif
+
+---
+
+(script
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_directive)
+  (name)
+  (number)
+  (preproc_directive)
+  (name)
+  (list
+    (name))
+  (operator)
+  (name)
+  (operator)
+  (number)
+  (name)
+  (operator)
+  (name)
+  (preproc_directive))
+
+================================================================================
+A part of a text
+================================================================================
+
+} > RAM )
+
+---
+
+(script
+  (name))

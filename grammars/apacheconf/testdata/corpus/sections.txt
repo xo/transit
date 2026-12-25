@@ -1,0 +1,67 @@
+================================================================================
+Sections
+================================================================================
+
+<VirtualHost *:80>
+  <Directory "/var/www">
+    Options -Indexes
+  </Directory>
+</VirtualHost>
+
+---
+
+(config
+  (section_start
+    (section_name)
+    (text))
+  (section_start
+    (section_name)
+    (string))
+  (directive
+    (directive_name)
+    (text))
+  (section_end
+    (section_name))
+  (section_end
+    (section_name)))
+
+================================================================================
+Regular expressions and conditions
+================================================================================
+
+<FilesMatch "\.(gif|png)$">
+<LocationMatch ^/a$>
+<Files ~ "^\.ht">
+<IfVersion >= 2.4>
+<IfVersion > 2.4>
+<If %{HTTP_HOST} == 'a'>
+<Else>
+
+---
+
+(config
+  (section_start
+    (section_name)
+    (regex))
+  (section_start
+    (section_name)
+    (regex))
+  (section_start
+    (section_name)
+    (operator)
+    (regex))
+  (section_start
+    (section_name)
+    (operator)
+    (number))
+  (section_start
+    (section_name)
+    (operator)
+    (number))
+  (section_start
+    (section_name)
+    (variable)
+    (operator)
+    (string))
+  (section_start
+    (section_name)))

@@ -1,0 +1,52 @@
+#set ($a = [1, 2.5] + "x $b.c \"" )
+## <- keyword
+##   ^ punctuation.bracket
+##    ^ variable
+##       ^ operator
+##         ^ punctuation.bracket
+##          ^ number
+##           ^ punctuation.delimiter
+##                  ^ operator
+##                    ^ string
+##                       ^ variable
+##                         ^ variable.member
+##                            ^ string.escape
+#if ($a && $b.ok("x") eq true)a#{else}b#end
+## <- keyword.conditional
+##      ^ operator
+##         ^ variable
+##           ^ function.method.call
+##              ^ punctuation.bracket
+##               ^ string
+##                    ^ keyword.operator
+##                       ^ boolean
+##                             ^ keyword.conditional
+##                                     ^ keyword
+#foreach ($x in $xs)$foreach.count ${x.name}#end
+## <- keyword.repeat
+##        ^ variable
+##           ^ keyword.operator
+##                  ^ variable.builtin
+##                          ^ variable.member
+##                                 ^ punctuation.special
+##                                   ^ variable
+##                                    ^ variable.member
+##                                         ^ punctuation.special
+#macro (button $label)<b>$label</b>#end
+## <- keyword.function
+##      ^ function
+##             ^ variable
+  #button("Save" {"a": null})
+  ## <- function.call
+##       ^ punctuation.bracket
+##        ^ string
+##               ^ punctuation.bracket
+##                   ^ punctuation.delimiter
+##                     ^ constant.builtin
+#parse("a.vm")
+## <- keyword.import
+#[[ $x ]]#
+## <- punctuation.special
+##     ^ punctuation.special
+#* a comment *#
+## <- comment

@@ -1,0 +1,174 @@
+================================================================================
+Modules
+================================================================================
+
+use fmt;
+use strconv::{itos, f64tos};
+use sh = crypto::sha256;
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (module)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (module)
+  (identifier))
+
+================================================================================
+Types
+================================================================================
+
+type point = struct { x: int, next: nullable *point };
+type color = enum u8 { RED = 1, GREEN };
+type err = !(io::error | nomem);
+type s = struct @packed { @offset(8) x: u8 };
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (block
+    (element
+      (identifier)
+      (primitive_type))
+    (element
+      (identifier)
+      (keyword)
+      (operator)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (primitive_type)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (operator)
+  (list
+    (element
+      (module)
+      (identifier)
+      (operator)
+      (primitive_type)))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (attribute)
+  (block
+    (element
+      (attribute)
+      (list
+        (element
+          (number)))
+      (identifier)
+      (primitive_type))))
+
+================================================================================
+Functions
+================================================================================
+
+@symbol("write") fn c_write(fd: int, buf: *const opaque) size;
+export fn main(args: str...) (void | err) = {
+	return;
+};
+@test fn add() void = assert(1 + 1 == 2);
+
+---
+
+(source_file
+  (attribute)
+  (list
+    (element
+      (string)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (primitive_type))
+    (element
+      (identifier)
+      (operator)
+      (keyword)
+      (primitive_type)))
+  (builtin)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (primitive_type)
+      (operator)))
+  (list
+    (element
+      (primitive_type)
+      (operator)
+      (identifier)))
+  (operator)
+  (block
+    (element
+      (keyword)))
+  (attribute)
+  (keyword)
+  (call
+    (identifier))
+  (primitive_type)
+  (operator)
+  (builtin)
+  (list
+    (element
+      (number)
+      (operator)
+      (number)
+      (operator)
+      (number))))
+
+================================================================================
+Constants
+================================================================================
+
+def MAX: size = 4096;
+let buf: [MAX]u8 = [0...];
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (builtin)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (primitive_type)
+  (operator)
+  (array
+    (element
+      (number)
+      (operator))))

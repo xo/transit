@@ -1,0 +1,1203 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "rocq",
+  "word": "identifier",
+  "rules": {
+    "source_file": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "sentence"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "bullet"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute"
+              },
+              {
+                "type": "STRING",
+                "value": "."
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_open_sentence"
+              },
+              "named": true,
+              "value": "sentence"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "sentence": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_body"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "."
+            },
+            {
+              "type": "STRING",
+              "value": "..."
+            }
+          ]
+        }
+      ]
+    },
+    "_open_sentence": {
+      "type": "SYMBOL",
+      "name": "_body"
+    },
+    "_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_head"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_simple"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_group"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        }
+      ]
+    },
+    "_head": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_from"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "command"
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_import"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_import"
+        }
+      ]
+    },
+    "_from": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "From"
+          },
+          "named": true,
+          "value": "command"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "qualified"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          ]
+        }
+      ]
+    },
+    "_import": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_import_command"
+      },
+      "named": true,
+      "value": "command"
+    },
+    "_import_command": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Import"
+        },
+        {
+          "type": "STRING",
+          "value": "Export"
+        }
+      ]
+    },
+    "bullet": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PATTERN",
+          "value": "-+"
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\++"
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\*+"
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "attribute": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "#["
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "command": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "Abort"
+        },
+        {
+          "type": "STRING",
+          "value": "About"
+        },
+        {
+          "type": "STRING",
+          "value": "Add"
+        },
+        {
+          "type": "STRING",
+          "value": "Admitted"
+        },
+        {
+          "type": "STRING",
+          "value": "Arguments"
+        },
+        {
+          "type": "STRING",
+          "value": "Axiom"
+        },
+        {
+          "type": "STRING",
+          "value": "Axioms"
+        },
+        {
+          "type": "STRING",
+          "value": "Bind"
+        },
+        {
+          "type": "STRING",
+          "value": "Canonical"
+        },
+        {
+          "type": "STRING",
+          "value": "Check"
+        },
+        {
+          "type": "STRING",
+          "value": "Class"
+        },
+        {
+          "type": "STRING",
+          "value": "Close"
+        },
+        {
+          "type": "STRING",
+          "value": "CoFixpoint"
+        },
+        {
+          "type": "STRING",
+          "value": "CoInductive"
+        },
+        {
+          "type": "STRING",
+          "value": "Coercion"
+        },
+        {
+          "type": "STRING",
+          "value": "Combined"
+        },
+        {
+          "type": "STRING",
+          "value": "Compute"
+        },
+        {
+          "type": "STRING",
+          "value": "Conjecture"
+        },
+        {
+          "type": "STRING",
+          "value": "Conjectures"
+        },
+        {
+          "type": "STRING",
+          "value": "Constraint"
+        },
+        {
+          "type": "STRING",
+          "value": "Constructors"
+        },
+        {
+          "type": "STRING",
+          "value": "Context"
+        },
+        {
+          "type": "STRING",
+          "value": "Corollary"
+        },
+        {
+          "type": "STRING",
+          "value": "Create"
+        },
+        {
+          "type": "STRING",
+          "value": "Declare"
+        },
+        {
+          "type": "STRING",
+          "value": "Defined"
+        },
+        {
+          "type": "STRING",
+          "value": "Definition"
+        },
+        {
+          "type": "STRING",
+          "value": "Delimit"
+        },
+        {
+          "type": "STRING",
+          "value": "Derive"
+        },
+        {
+          "type": "STRING",
+          "value": "Disable"
+        },
+        {
+          "type": "STRING",
+          "value": "Enable"
+        },
+        {
+          "type": "STRING",
+          "value": "End"
+        },
+        {
+          "type": "STRING",
+          "value": "Eval"
+        },
+        {
+          "type": "STRING",
+          "value": "Example"
+        },
+        {
+          "type": "STRING",
+          "value": "Existing"
+        },
+        {
+          "type": "STRING",
+          "value": "Extern"
+        },
+        {
+          "type": "STRING",
+          "value": "Extraction"
+        },
+        {
+          "type": "STRING",
+          "value": "Fact"
+        },
+        {
+          "type": "STRING",
+          "value": "Fail"
+        },
+        {
+          "type": "STRING",
+          "value": "Fixpoint"
+        },
+        {
+          "type": "STRING",
+          "value": "Function"
+        },
+        {
+          "type": "STRING",
+          "value": "Functional"
+        },
+        {
+          "type": "STRING",
+          "value": "Generalizable"
+        },
+        {
+          "type": "STRING",
+          "value": "Global"
+        },
+        {
+          "type": "STRING",
+          "value": "Goal"
+        },
+        {
+          "type": "STRING",
+          "value": "Hint"
+        },
+        {
+          "type": "STRING",
+          "value": "Hypotheses"
+        },
+        {
+          "type": "STRING",
+          "value": "Hypothesis"
+        },
+        {
+          "type": "STRING",
+          "value": "Identity"
+        },
+        {
+          "type": "STRING",
+          "value": "Implicit"
+        },
+        {
+          "type": "STRING",
+          "value": "Include"
+        },
+        {
+          "type": "STRING",
+          "value": "Inductive"
+        },
+        {
+          "type": "STRING",
+          "value": "Infix"
+        },
+        {
+          "type": "STRING",
+          "value": "Instance"
+        },
+        {
+          "type": "STRING",
+          "value": "Instances"
+        },
+        {
+          "type": "STRING",
+          "value": "Lemma"
+        },
+        {
+          "type": "STRING",
+          "value": "Let"
+        },
+        {
+          "type": "STRING",
+          "value": "Library"
+        },
+        {
+          "type": "STRING",
+          "value": "Local"
+        },
+        {
+          "type": "STRING",
+          "value": "Locate"
+        },
+        {
+          "type": "STRING",
+          "value": "Ltac"
+        },
+        {
+          "type": "STRING",
+          "value": "Ltac2"
+        },
+        {
+          "type": "STRING",
+          "value": "ML"
+        },
+        {
+          "type": "STRING",
+          "value": "Module"
+        },
+        {
+          "type": "STRING",
+          "value": "Monomorphic"
+        },
+        {
+          "type": "STRING",
+          "value": "Next"
+        },
+        {
+          "type": "STRING",
+          "value": "Notation"
+        },
+        {
+          "type": "STRING",
+          "value": "Number"
+        },
+        {
+          "type": "STRING",
+          "value": "Obligation"
+        },
+        {
+          "type": "STRING",
+          "value": "Obligations"
+        },
+        {
+          "type": "STRING",
+          "value": "Opaque"
+        },
+        {
+          "type": "STRING",
+          "value": "Open"
+        },
+        {
+          "type": "STRING",
+          "value": "Parameter"
+        },
+        {
+          "type": "STRING",
+          "value": "Parameters"
+        },
+        {
+          "type": "STRING",
+          "value": "Polymorphic"
+        },
+        {
+          "type": "STRING",
+          "value": "Primitive"
+        },
+        {
+          "type": "STRING",
+          "value": "Print"
+        },
+        {
+          "type": "STRING",
+          "value": "Printing"
+        },
+        {
+          "type": "STRING",
+          "value": "Program"
+        },
+        {
+          "type": "STRING",
+          "value": "Projections"
+        },
+        {
+          "type": "STRING",
+          "value": "Proof"
+        },
+        {
+          "type": "STRING",
+          "value": "Property"
+        },
+        {
+          "type": "STRING",
+          "value": "Proposition"
+        },
+        {
+          "type": "STRING",
+          "value": "Qed"
+        },
+        {
+          "type": "STRING",
+          "value": "Record"
+        },
+        {
+          "type": "STRING",
+          "value": "Recursive"
+        },
+        {
+          "type": "STRING",
+          "value": "Register"
+        },
+        {
+          "type": "STRING",
+          "value": "Relation"
+        },
+        {
+          "type": "STRING",
+          "value": "Remark"
+        },
+        {
+          "type": "STRING",
+          "value": "Require"
+        },
+        {
+          "type": "STRING",
+          "value": "Reserved"
+        },
+        {
+          "type": "STRING",
+          "value": "Reset"
+        },
+        {
+          "type": "STRING",
+          "value": "Resolve"
+        },
+        {
+          "type": "STRING",
+          "value": "Rewrite"
+        },
+        {
+          "type": "STRING",
+          "value": "Save"
+        },
+        {
+          "type": "STRING",
+          "value": "Scheme"
+        },
+        {
+          "type": "STRING",
+          "value": "Scope"
+        },
+        {
+          "type": "STRING",
+          "value": "Search"
+        },
+        {
+          "type": "STRING",
+          "value": "SearchPattern"
+        },
+        {
+          "type": "STRING",
+          "value": "SearchRewrite"
+        },
+        {
+          "type": "STRING",
+          "value": "Section"
+        },
+        {
+          "type": "STRING",
+          "value": "Separate"
+        },
+        {
+          "type": "STRING",
+          "value": "Set"
+        },
+        {
+          "type": "STRING",
+          "value": "Show"
+        },
+        {
+          "type": "STRING",
+          "value": "Solve"
+        },
+        {
+          "type": "STRING",
+          "value": "Strategy"
+        },
+        {
+          "type": "STRING",
+          "value": "Structure"
+        },
+        {
+          "type": "STRING",
+          "value": "SubClass"
+        },
+        {
+          "type": "STRING",
+          "value": "Tactic"
+        },
+        {
+          "type": "STRING",
+          "value": "Test"
+        },
+        {
+          "type": "STRING",
+          "value": "Theorem"
+        },
+        {
+          "type": "STRING",
+          "value": "Time"
+        },
+        {
+          "type": "STRING",
+          "value": "Timeout"
+        },
+        {
+          "type": "STRING",
+          "value": "Transparent"
+        },
+        {
+          "type": "STRING",
+          "value": "Type"
+        },
+        {
+          "type": "STRING",
+          "value": "Types"
+        },
+        {
+          "type": "STRING",
+          "value": "Undo"
+        },
+        {
+          "type": "STRING",
+          "value": "Unfold"
+        },
+        {
+          "type": "STRING",
+          "value": "Universe"
+        },
+        {
+          "type": "STRING",
+          "value": "Universes"
+        },
+        {
+          "type": "STRING",
+          "value": "Unset"
+        },
+        {
+          "type": "STRING",
+          "value": "Variable"
+        },
+        {
+          "type": "STRING",
+          "value": "Variables"
+        },
+        {
+          "type": "STRING",
+          "value": "Variant"
+        }
+      ]
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_simple"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_group"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "object"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_bullet_operator"
+          },
+          "named": true,
+          "value": "operator"
+        }
+      ]
+    },
+    "_simple": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "qualified"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "accessor"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "scope"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "operator"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "as"
+        },
+        {
+          "type": "STRING",
+          "value": "at"
+        },
+        {
+          "type": "STRING",
+          "value": "by"
+        },
+        {
+          "type": "STRING",
+          "value": "cofix"
+        },
+        {
+          "type": "STRING",
+          "value": "else"
+        },
+        {
+          "type": "STRING",
+          "value": "end"
+        },
+        {
+          "type": "STRING",
+          "value": "exists"
+        },
+        {
+          "type": "STRING",
+          "value": "exists2"
+        },
+        {
+          "type": "STRING",
+          "value": "fix"
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "STRING",
+          "value": "forall"
+        },
+        {
+          "type": "STRING",
+          "value": "fun"
+        },
+        {
+          "type": "STRING",
+          "value": "if"
+        },
+        {
+          "type": "STRING",
+          "value": "in"
+        },
+        {
+          "type": "STRING",
+          "value": "is"
+        },
+        {
+          "type": "STRING",
+          "value": "lazymatch"
+        },
+        {
+          "type": "STRING",
+          "value": "let"
+        },
+        {
+          "type": "STRING",
+          "value": "match"
+        },
+        {
+          "type": "STRING",
+          "value": "multimatch"
+        },
+        {
+          "type": "STRING",
+          "value": "return"
+        },
+        {
+          "type": "STRING",
+          "value": "struct"
+        },
+        {
+          "type": "STRING",
+          "value": "then"
+        },
+        {
+          "type": "STRING",
+          "value": "using"
+        },
+        {
+          "type": "STRING",
+          "value": "where"
+        },
+        {
+          "type": "STRING",
+          "value": "with"
+        }
+      ]
+    },
+    "_group": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array"
+        }
+      ]
+    },
+    "list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "STRING",
+              "value": ".("
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "array": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_item"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "object": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_item"
+              },
+              {
+                "type": "STRING",
+                "value": "."
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "qualified": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_field"
+              },
+              "named": true,
+              "value": "accessor"
+            }
+          }
+        ]
+      }
+    },
+    "_field": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\.[A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0386-\\u03BA\\u03BC-\\u03FF\\u0400-\\u04FF\\u1F00-\\u1FFE\\u2100-\\u214F\\u{1D400}-\\u{1D7FF}][A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0386-\\u03BA\\u03BC-\\u03FF\\u0400-\\u04FF\\u1F00-\\u1FFE\\u2100-\\u214F\\u{1D400}-\\u{1D7FF}0-9'\\u2080-\\u209C\\u1D62-\\u1D6A]*",
+        "flags": "u"
+      }
+    },
+    "accessor": {
+      "type": "PATTERN",
+      "value": "\\.([+*\\/\\-]?[0-9]+|-[a-z]+)"
+    },
+    "string": {
+      "type": "PATTERN",
+      "value": "\"([^\"]|\"\")*\""
+    },
+    "number": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0[xX][0-9a-fA-F][0-9a-fA-F_]*"
+          }
+        ]
+      }
+    },
+    "scope": {
+      "type": "PATTERN",
+      "value": "%[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)*"
+    },
+    "operator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "STRING",
+          "value": ":="
+        },
+        {
+          "type": "STRING",
+          "value": "=>"
+        },
+        {
+          "type": "STRING",
+          "value": "->"
+        },
+        {
+          "type": "STRING",
+          "value": "→"
+        },
+        {
+          "type": "STRING",
+          "value": "<-"
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "STRING",
+          "value": "|-"
+        },
+        {
+          "type": "STRING",
+          "value": "⊢"
+        },
+        {
+          "type": "STRING",
+          "value": "@"
+        },
+        {
+          "type": "STRING",
+          "value": ".."
+        },
+        {
+          "type": "STRING",
+          "value": "∀"
+        },
+        {
+          "type": "STRING",
+          "value": "∃"
+        },
+        {
+          "type": "STRING",
+          "value": "λ"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[!#$%&*+\\-/<=>?@\\\\^|~:]+"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[^\\s\\x00-\\x7FA-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0386-\\u03BA\\u03BC-\\u03FF\\u0400-\\u04FF\\u1F00-\\u1FFE\\u2100-\\u214F\\u{1D400}-\\u{1D7FF}0-9'\\u2080-\\u209C\\u1D62-\\u1D6A]",
+          "flags": "u"
+        },
+        {
+          "type": "STRING",
+          "value": "'"
+        },
+        {
+          "type": "STRING",
+          "value": "`"
+        }
+      ]
+    },
+    "_bullet_operator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PATTERN",
+          "value": "-+"
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\++"
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\*+"
+        }
+      ]
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "[A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0386-\\u03BA\\u03BC-\\u03FF\\u0400-\\u04FF\\u1F00-\\u1FFE\\u2100-\\u214F\\u{1D400}-\\u{1D7FF}][A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0386-\\u03BA\\u03BC-\\u03FF\\u0400-\\u04FF\\u1F00-\\u1FFE\\u2100-\\u214F\\u{1D400}-\\u{1D7FF}0-9'\\u2080-\\u209C\\u1D62-\\u1D6A]*",
+      "flags": "u"
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "\\(\\*([^(*]|\\(+[^(*]|\\*+(\\(+[^(*]|[^()*])|\\**\\(*\\(\\*([^(*]|\\(+[^(*]|\\*+(\\(+[^(*]|[^()*])|\\**\\(*\\(\\*([^(*]|\\(+[^(*]|\\*+(\\(+[^(*]|[^()*]))*\\*+\\))*\\*+\\))*\\*+\\)"
+        }
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

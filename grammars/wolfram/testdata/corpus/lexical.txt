@@ -1,0 +1,135 @@
+================================================================================
+Comments
+================================================================================
+
+(* one *) (* a (* nested (* twice *) *) *) (***) x
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (symbol))
+
+================================================================================
+Strings
+================================================================================
+
+"a \"b\" \[Alpha] \n (* no comment *)
+two lines" ""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+1 2.5 .5 1. 1.5*^-10 16^^FF 1.5`20 1`` 3`5*^2
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Symbols and characters
+================================================================================
+
+$x Global`x `Private`y2 Demo` α \[Alpha] \:03b1 a \[Rule] b → c
+
+---
+
+(source_file
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (symbol)
+  (named_character)
+  (named_character)
+  (symbol)
+  (named_character)
+  (symbol)
+  (operator)
+  (symbol))
+
+================================================================================
+Operators
+================================================================================
+
+a=!=b===c;a//.b//f;x=-1;f@*g/*h;a<>b;i++;1;;3;x'[t];!p&&q||r
+
+---
+
+(source_file
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (symbol)
+  (operator)
+  (operator)
+  (number)
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (symbol)
+  (operator)
+  (symbol)
+  (symbol)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (symbol)
+  (operator)
+  (arguments
+    (element
+      (symbol)))
+  (operator)
+  (symbol)
+  (operator)
+  (symbol)
+  (operator)
+  (symbol))
+
+================================================================================
+Boxes
+================================================================================
+
+\!\(x\^2\)
+
+---
+
+(source_file
+  (box)
+  (box)
+  (symbol)
+  (box)
+  (number)
+  (box))

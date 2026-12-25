@@ -1,0 +1,24 @@
+(* ::Package:: *)
+(* A small package for random walks. *)
+BeginPackage["Walk`"]
+
+RandomWalk::usage = "RandomWalk[n] gives a walk with n steps.";
+RandomWalk::neg = "The number of steps `1` is negative.";
+
+Begin["`Private`"]
+
+Options[RandomWalk] = {"Start" -> {0, 0}, "Scale" -> 1.5};
+
+RandomWalk[n_Integer?NonNegative, OptionsPattern[]] := Module[{steps, angle},
+  angle = RandomReal[{0, 2 Pi}, n];
+  steps = OptionValue["Scale"] {Cos[#], Sin[#]} & /@ angle;
+  FoldList[Plus, OptionValue["Start"], steps]
+]
+RandomWalk[n_] /; n < 0 := (Message[RandomWalk::neg, n]; $Failed)
+
+End[]
+EndPackage[]
+
+walk = RandomWalk[100, "Scale" -> 2];
+stats = <|"length" -> Length[walk], "end" -> walk[[-1]]|>;
+ListLinePlot[walk, PlotStyle -> Thick, AspectRatio -> Automatic]

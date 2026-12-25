@@ -1,0 +1,148 @@
+================================================================================
+Calls and members
+================================================================================
+
+stdout.printf ("%d\n", list[0].size);
+p->foo = a?.bar ();
+global::print (1.to_string ());
+@class.run (ref x, Gdk.Key.@1);
+
+---
+
+(source_file
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (string
+          (escape_sequence)))
+      (element
+        (identifier)
+        (array
+          (element
+            (number)))
+        (member
+          (identifier)))))
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (number)
+      (member
+        (call
+          (identifier)))))
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (keyword)
+        (identifier))
+      (element
+        (identifier)
+        (member
+          (identifier))
+        (member
+          (identifier))))))
+
+================================================================================
+A lambda
+================================================================================
+
+button.clicked.connect ((b) => { count++; });
+
+---
+
+(source_file
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (call
+      (identifier)
+      (element
+        (list
+          (element
+            (identifier)))
+        (operator)
+        (block
+          (element
+            (identifier)
+            (operator)))))))
+
+================================================================================
+Regular expressions and divisions
+================================================================================
+
+var a = /^[a-z\/]+$/i;
+var b = c / d / e;
+f (/x/, 1 / 2);
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (regex)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (regex))
+    (element
+      (number)
+      (operator)
+      (number))))
+
+================================================================================
+Statements
+================================================================================
+
+foreach (unowned string a in args) { yield; }
+if (x is Foo) return (int) y; else delete p;
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (primitive_type)
+      (identifier)
+      (keyword)
+      (identifier)))
+  (block
+    (element
+      (keyword)))
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (identifier)))
+  (keyword)
+  (list
+    (element
+      (primitive_type)))
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier))

@@ -1,0 +1,25 @@
+use fmt;
+use io;
+use os;
+
+type point = struct {
+	x: int,
+	y: int,
+};
+
+type overflow = !void;
+
+// Adds two points.
+export fn add(a: point, b: *point) (point | overflow) = {
+	if (a.x > 0x7fff) {
+		return overflow;
+	};
+	return point { x = a.x + b.x, y = a.y + b.y };
+};
+
+export fn main() void = {
+	const p = add(point { x = 1, ... }, &point { x = 2, y = 3 })!;
+	for (let i = 0z; i < len(os::args); i += 1) {
+		fmt::printfln("{}: {}", i, os::args[i])!;
+	};
+};

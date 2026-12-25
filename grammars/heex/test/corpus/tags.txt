@@ -1,0 +1,189 @@
+================================================================================
+Tags and attributes
+================================================================================
+
+<!DOCTYPE html>
+<div id="a" class='b' data-x=1 disabled><br/></div>
+
+---
+
+(template
+  (doctype)
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)))
+  (self_closing_tag
+    (tag_name))
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Components and slots
+================================================================================
+
+<.form for={@form} :let={f}><MyApp.Core.card title="x" /></.form>
+<.table rows={@rows}><:col :let={r} label="Id">{r.id}</:col></.table>
+
+---
+
+(template
+  (start_tag
+    (component_name)
+    (attribute
+      (attribute_name)
+      (expression
+        (expression_code)))
+    (special_attribute
+      (special_name)
+      (expression
+        (expression_code))))
+  (self_closing_tag
+    (component_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (end_tag
+    (component_name))
+  (start_tag
+    (component_name)
+    (attribute
+      (attribute_name)
+      (expression
+        (expression_code))))
+  (start_tag
+    (slot_name)
+    (special_attribute
+      (special_name)
+      (expression
+        (expression_code)))
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value))))
+  (expression
+    (expression_code))
+  (end_tag
+    (slot_name))
+  (end_tag
+    (component_name)))
+
+================================================================================
+Special attributes
+================================================================================
+
+<li :for={{id, x} <- @items} :if={x.ok?} :key={id} {@rest}>a</li>
+
+---
+
+(template
+  (start_tag
+    (tag_name)
+    (special_attribute
+      (special_name)
+      (expression
+        (expression_code)))
+    (special_attribute
+      (special_name)
+      (expression
+        (expression_code)))
+    (special_attribute
+      (special_name)
+      (expression
+        (expression_code)))
+    (expression
+      (expression_code)))
+  (text)
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Scripts and styles
+================================================================================
+
+<script>if (a < b) { f("<%= @x %>"); }</script>
+<style>.a { color: red }</style><script src="a.js"></script>
+
+---
+
+(template
+  (script_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (eex_tag
+      (eex_code))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (style_element
+    (start_tag
+      (tag_name))
+    (raw_text)
+    (end_tag
+      (tag_name)))
+  (script_element
+    (start_tag
+      (tag_name)
+      (attribute
+        (attribute_name)
+        (quoted_attribute_value
+          (attribute_value))))
+    (end_tag
+      (tag_name))))
+
+================================================================================
+Tags of EEx in a tag
+================================================================================
+
+<a href="/p/<%= @id %>" <%= @attrs %> title=<%= @t %>>x</a>
+
+---
+
+(template
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)
+        (eex_tag
+          (eex_code))))
+    (eex_tag
+      (eex_code))
+    (attribute
+      (attribute_name)
+      (eex_tag
+        (eex_code))))
+  (text)
+  (end_tag
+    (tag_name)))
+
+================================================================================
+Text and entities
+================================================================================
+
+a < b && c &amp; d << 1 &#39; &
+
+---
+
+(template
+  (text)
+  (entity)
+  (text)
+  (text)
+  (text)
+  (entity)
+  (text))

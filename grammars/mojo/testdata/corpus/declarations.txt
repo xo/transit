@@ -1,0 +1,190 @@
+================================================================================
+A struct
+================================================================================
+
+from memory import UnsafePointer
+
+@align(64)
+struct Vec[size: Int, T: Copyable = Int](Sized):
+    """The docs."""
+    alias Element = Self.T
+    var data: UnsafePointer[Self.T]
+
+    fn __init__(out self, *, owned data: Int, n: Int = 0):
+        self.data = data^
+    fn __del__(deinit self): pass
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (decorator)
+  (list
+    (element
+      (number)))
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (identifier)))
+  (string)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (attribute
+    (identifier))
+  (keyword)
+  (identifier)
+  (identifier)
+  (array
+    (element
+      (identifier)
+      (attribute
+        (identifier))))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (operator))
+    (element
+      (keyword)
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (attribute
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (keyword))
+
+================================================================================
+A trait
+================================================================================
+
+trait Shape:
+    fn area(self) -> Float64: ...
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (ellipsis))
+
+================================================================================
+Functions
+================================================================================
+
+fn make[origin: Origin, //](ref [origin] x: List[Int], mut y: Int) raises -> ref [x] Int:
+    return x[y]
+async def go(): await f()
+
+---
+
+(module
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (operator)))
+  (list
+    (element
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (identifier)
+      (identifier)
+      (array
+        (element
+          (identifier))))
+    (element
+      (identifier)
+      (identifier)
+      (identifier)))
+  (keyword)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (call
+    (identifier))
+  (keyword)
+  (call
+    (identifier)))
+
+================================================================================
+Imports
+================================================================================
+
+from .mod import (a, b)
+from . import c
+import numpy as np
+
+---
+
+(module
+  (keyword)
+  (attribute
+    (identifier))
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (attribute)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier))

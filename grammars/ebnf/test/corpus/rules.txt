@@ -1,0 +1,93 @@
+================================================================================
+Rules of ISO 14977
+================================================================================
+
+(* A number. *)
+number = [ "-" ], digit, { digit | "_" } ;
+letter = ? any letter ? - "x" ;
+four = 4 * digit .
+
+---
+
+(grammar
+  (comment)
+  (name)
+  (definition)
+  (string)
+  (name)
+  (name)
+  (operator)
+  (string)
+  (name)
+  (definition)
+  (special)
+  (operator)
+  (string)
+  (name)
+  (definition)
+  (number)
+  (operator)
+  (name))
+
+================================================================================
+Rules of W3C
+================================================================================
+
+[1] document ::= (prolog element? Misc*) - (Char* #x0) /* a comment */
+Name ::= [a-zA-Z_:] [^<&"]+ | [#x20-#xD7FF] | [+-] [ VC: Root Element ]
+
+---
+
+(grammar
+  (number)
+  (name)
+  (definition)
+  (name)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (operator)
+  (name)
+  (operator)
+  (char_code)
+  (comment)
+  (name)
+  (definition)
+  (char_set)
+  (char_set)
+  (operator)
+  (operator)
+  (char_set)
+  (operator)
+  (char_set)
+  (constraint))
+
+================================================================================
+BNF, and the notation of Go
+================================================================================
+
+<if-stmt> ::= "if" <expr> | <empty>
+hex_digit = "0" … "9" | `\` .
+if-stmt : 'if' expr
+
+---
+
+(grammar
+  (nonterminal)
+  (definition)
+  (string)
+  (nonterminal)
+  (operator)
+  (nonterminal)
+  (name)
+  (definition)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (name)
+  (definition)
+  (string)
+  (name))

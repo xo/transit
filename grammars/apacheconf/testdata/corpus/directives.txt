@@ -1,0 +1,97 @@
+================================================================================
+Directives and comments
+================================================================================
+
+# A comment \
+that goes on
+ServerName example.com
+Listen 80
+
+  KeepAlive On
+TimeOut 30s
+AddType text/html \
+  .shtml
+...
+
+---
+
+(config
+  (comment)
+  (directive
+    (directive_name)
+    (text))
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name)
+    (text))
+  (directive
+    (directive_name)
+    (number))
+  (directive
+    (directive_name)
+    (text)
+    (text))
+  (directive
+    (text)))
+
+================================================================================
+Strings and variables
+================================================================================
+
+LogFormat "%h \"%{Referer}i\" 100%" short
+ErrorLog ${LOG_DIR}/$name.log
+AuthName 'a b'
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (string
+      (escape_sequence)
+      (variable)
+      (escape_sequence))
+    (text))
+  (directive
+    (directive_name)
+    (variable)
+    (text)
+    (variable)
+    (text))
+  (directive
+    (directive_name)
+    (string)))
+
+================================================================================
+Regular expressions
+================================================================================
+
+AliasMatch ^/a/(.*)$ /b/$1
+RedirectMatch 301 "^/x" /y
+RedirectMatch ^/x$ /y
+SetEnvIf User-Agent "MSIE" old=1
+
+---
+
+(config
+  (directive
+    (directive_name)
+    (regex)
+    (text)
+    (variable))
+  (directive
+    (directive_name)
+    (text)
+    (regex)
+    (text))
+  (directive
+    (directive_name)
+    (regex)
+    (text))
+  (directive
+    (directive_name)
+    (text)
+    (regex)
+    (text)))

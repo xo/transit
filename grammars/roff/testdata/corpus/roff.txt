@@ -1,0 +1,221 @@
+=============================================================================
+Conditions
+=============================================================================
+
+.if n .ad l
+.ie \n(.g .ds Aq \(aq
+.el       .ds Aq '
+.if \n(rF:(\n(.g==0)) \{\
+.  if \nF \{\
+.    nr x 1
+.  \}
+.\}
+.if '\*(.T'html' text
+.if !d Tp .de Tp
+.while \n(i<3 .nr i +1
+
+---
+
+(document
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition)
+      (control_line
+        (control)
+        (request
+          (macro_name)
+          (argument)))))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition
+        (variable))
+      (control_line
+        (control)
+        (assignment
+          (macro_name)
+          (variable_name)
+          (argument
+            (special_character))))))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (control_line
+        (control)
+        (assignment
+          (macro_name)
+          (variable_name)
+          (argument)))))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition
+        (variable)
+        (variable))
+      (brace)
+      (control_line
+        (control)
+        (conditional
+          (macro_name)
+          (condition
+            (variable))
+          (brace)
+          (control_line
+            (control)
+            (assignment
+              (macro_name)
+              (variable_name)
+              (argument)))))))
+  (control_line
+    (control)
+    (brace))
+  (control_line
+    (control)
+    (brace))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition
+        (variable))))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (test)
+      (condition)
+      (control_line
+        (control)
+        (definition
+          (macro_name)
+          (identifier)))))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition
+        (variable))
+      (control_line
+        (control)
+        (assignment
+          (macro_name)
+          (variable_name)
+          (argument))))))
+
+=============================================================================
+The definition of a macro
+=============================================================================
+
+.de Vb \" Begin
+.ft CW
+.nf
+.ne \\$1
+..
+.ds -- \|\(em\|
+.als a b
+
+---
+
+(document
+  (control_line
+    (control)
+    (definition
+      (macro_name)
+      (identifier)
+      (comment)))
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (argument)))
+  (control_line
+    (control)
+    (request
+      (macro_name)))
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (argument
+        (parameter))))
+  (block_end)
+  (control_line
+    (control)
+    (assignment
+      (macro_name)
+      (variable_name)
+      (argument
+        (escape)
+        (special_character)
+        (escape))))
+  (control_line
+    (control)
+    (assignment
+      (macro_name)
+      (variable_name)
+      (argument))))
+
+=============================================================================
+Escapes
+=============================================================================
+
+\*(lqword\*(rq \*x \*[name] \n(.g \n+[c] \(em \[u2014] \s-1UNIX\s+1 \s0
+\v'0.5m' \m[red]x\m[] a\&b\~c \e \%word \$1 \\$@ end\c
+a \
+b
+
+---
+
+(document
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (variable)
+  (special_character)
+  (special_character)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (escape)
+  (parameter)
+  (parameter)
+  (escape)
+  (escape))
+
+=============================================================================
+An ignored block
+=============================================================================
+
+.ig
+.SH Not
+text
+..
+.SH Yes
+
+---
+
+(document
+  (control_line
+    (control)
+    (ignored_block
+      (macro_name)
+      (comment)
+      (block_end)))
+  (control_line
+    (control)
+    (section
+      (macro_name)
+      (argument))))

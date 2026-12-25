@@ -1,0 +1,25 @@
+<?hh
+namespace App\Users;
+
+use namespace HH\Lib\{C, Vec};
+
+final class UserStore {
+  private dict<int, string> $names = dict[1 => 'Ann', 2 => 'Bo'];
+
+  // Reads one name.
+  <<__Memoize>>
+  public async function genName(int $id): Awaitable<?string> {
+    return $this->names[$id] ?? null;
+  }
+
+  public function render(): :xhp:html:element {
+    $items = Vec\map($this->names, $name ==> <li>{$name}</li>);
+    return <ul class="users">{$items}</ul>;
+  }
+}
+
+<<__EntryPoint>>
+async function main(): Awaitable<void> {
+  $name = await (new UserStore())->genName(1);
+  echo "Hello, {$name}!\n";
+}

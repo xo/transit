@@ -1,0 +1,132 @@
+================================================================================
+An element of XHP
+================================================================================
+
+$x = <div class="a // b" id={$id} {...$props} checked>
+  See https://example.com, it's {$name} <b>bold</b>
+  <!-- a -- comment -->
+  <x:frag /><br />
+</div>;
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (xhp_element
+    (xhp_name)
+    (xhp_attribute
+      (xhp_attribute_name)
+      (string))
+    (xhp_attribute
+      (xhp_attribute_name)
+      (interpolation
+        (element
+          (variable))))
+    (interpolation
+      (element
+        (operator)
+        (variable)))
+    (xhp_attribute
+      (xhp_attribute_name))
+    (xhp_text)
+    (interpolation
+      (element
+        (variable)))
+    (xhp_element
+      (xhp_name)
+      (xhp_text)
+      (xhp_name))
+    (comment)
+    (xhp_element
+      (xhp_name))
+    (xhp_element
+      (xhp_name))
+    (xhp_name)))
+
+================================================================================
+A class of XHP
+================================================================================
+
+xhp class my_box extends :x:element {
+  attribute string title @required, enum {'a', 'b'} kind = 'a';
+  children (pcdata | :div)*;
+  category %flow;
+}
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (name)
+  (keyword)
+  (name)
+  (name)
+  (object
+    (element
+      (name)
+      (name)
+      (name)
+      (operator)
+      (name))
+    (element
+      (keyword)
+      (object
+        (element
+          (string))
+        (element
+          (string)))
+      (name)
+      (operator)
+      (string)
+      (name)
+      (list
+        (element
+          (name)
+          (operator)
+          (name)))
+      (operator)
+      (name)
+      (operator)
+      (name))))
+
+================================================================================
+Generic types are not elements
+================================================================================
+
+function f<T>(vec<int> $x): dict<int, vec<T>> {
+  return <p>{$x}</p>;
+}
+
+---
+
+(source_file
+  (keyword)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (list
+    (element
+      (name)
+      (operator)
+      (name)
+      (operator)
+      (variable)))
+  (name)
+  (operator)
+  (name)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (object
+    (element
+      (keyword)
+      (xhp_element
+        (xhp_name)
+        (interpolation
+          (element
+            (variable)))
+        (xhp_name)))))

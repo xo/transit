@@ -1,0 +1,88 @@
+================================================================================
+Procedures
+================================================================================
+
+proc freq data=a; tables a*b / chisq; run;
+proc sgplot; scatter x=a y=b; run;
+
+---
+
+(source_file
+  (proc_step
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword))
+  (proc_step
+    (keyword)
+    (identifier))
+  (statement
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier)
+    (identifier)
+    (operator)
+    (identifier))
+  (statement
+    (keyword)))
+
+================================================================================
+Statements of SQL
+================================================================================
+
+proc sql noprint;
+  * a comment;
+  create table t as select "a;b" as x from a;
+  select count(*) into :n from t;
+quit;
+select (x);
+
+---
+
+(source_file
+  (proc_sql
+    (keyword)
+    (identifier)
+    (identifier)
+    (statement_comment)
+    (sql)
+    (sql))
+  (statement
+    (keyword))
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))))
+
+================================================================================
+Statements of SQL with no quit
+================================================================================
+
+PROC SQL;
+  drop table a;
+data b; run;
+
+---
+
+(source_file
+  (proc_sql
+    (keyword)
+    (identifier)
+    (sql))
+  (data_step
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)))

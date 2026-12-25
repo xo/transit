@@ -1,0 +1,179 @@
+================================================================================
+Messages and blocks
+================================================================================
+
+| a b |
+a := OrderedCollection new: 10.
+b := #(1 2 3) inject: 0 into: [:sum :each | sum + each].
+a add: b; add: 3 + 4; yourself.
+^a size > 0 ifTrue: ['yes'] ifFalse: [nil]
+
+---
+
+(source_file
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (assignment)
+  (global)
+  (keyword)
+  (number)
+  (identifier)
+  (assignment)
+  (literal_array
+    (number)
+    (number)
+    (number))
+  (keyword)
+  (number)
+  (keyword)
+  (block
+    (block_parameter)
+    (block_parameter)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier))
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (return)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (block
+    (string))
+  (keyword)
+  (block
+    (nil)))
+
+================================================================================
+A class and its methods in the chunk format
+================================================================================
+
+Object subclass: #Counter
+	instanceVariableNames: 'count'
+	category: 'Demo'!
+
+!Counter methodsFor: 'counting'!
+increment
+	"Adds one."
+	count := count + 1! !
+
+---
+
+(source_file
+  (global)
+  (keyword)
+  (symbol)
+  (keyword)
+  (string)
+  (keyword)
+  (string)
+  (bang)
+  (bang)
+  (global)
+  (keyword)
+  (string)
+  (bang)
+  (identifier)
+  (comment)
+  (identifier)
+  (assignment)
+  (identifier)
+  (operator)
+  (number)
+  (bang)
+  (bang))
+
+================================================================================
+A method in the Tonel format
+================================================================================
+
+Class { #name : #Counter, #superclass : #Object }
+
+{ #category : 'counting' }
+Counter >> at: i put: x [
+	<primitive: 61>
+	^ super at: i put: x
+]
+
+---
+
+(source_file
+  (global)
+  (array
+    (symbol)
+    (symbol)
+    (operator)
+    (symbol)
+    (symbol))
+  (array
+    (symbol)
+    (string))
+  (global)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (operator)
+    (keyword)
+    (number)
+    (operator)
+    (return)
+    (pseudo_variable)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)))
+
+================================================================================
+A class in the syntax of GNU Smalltalk
+================================================================================
+
+Object subclass: Animal [
+    | name |
+    Animal class >> named: aString [ ^self new setName: aString ]
+    name [ <category: 'accessing'> ^name ]
+]
+
+---
+
+(source_file
+  (global)
+  (keyword)
+  (global)
+  (block
+    (operator)
+    (identifier)
+    (operator)
+    (global)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier)
+    (block
+      (return)
+      (pseudo_variable)
+      (identifier)
+      (keyword)
+      (identifier))
+    (identifier)
+    (block
+      (operator)
+      (keyword)
+      (string)
+      (operator)
+      (return)
+      (identifier))))

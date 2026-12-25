@@ -1,0 +1,25 @@
+---- MODULE Counter ----
+EXTENDS Naturals, TLC
+CONSTANT N
+
+(* --algorithm Count
+variables total = 0;
+process Worker \in 1..N
+begin
+  Add:
+    await total < N;
+    total := total + 1;
+end process;
+end algorithm; *)
+
+VARIABLE x
+vars == <<x>>
+
+Init == x = 0
+Next == /\ x < N
+        /\ x' = x + 1  \* the next value
+Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
+
+TypeOK == x \in 0..N
+THEOREM Spec => []TypeOK
+====

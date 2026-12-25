@@ -1,0 +1,91 @@
+================================================================================
+Comments
+================================================================================
+
+a ## a comment
+#* two
+ * lines *# b
+
+---
+
+(template
+  (text)
+  (text)
+  (comment)
+  (text)
+  (comment)
+  (text)
+  (text))
+
+================================================================================
+Raw blocks
+================================================================================
+
+#[[ $x #if [1] ]] ]]#
+
+---
+
+(template
+  (text)
+  (raw_block
+    (text))
+  (text))
+
+================================================================================
+Strings
+================================================================================
+
+#set($a = "Hello $user.name ${b.c()} $5 \"x\"") #set($b = '$x')
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (string
+      (reference
+        (variable)
+        (member))
+      (reference
+        (identifier)
+        (member)
+        (arguments))
+      (escape_sequence)
+      (escape_sequence)))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (string))
+  (text))
+
+================================================================================
+Constants
+================================================================================
+
+#set($a = true) #set($b = null)
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (identifier))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (identifier))
+  (text))

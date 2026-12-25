@@ -1,0 +1,22 @@
+import Mathlib.Data.Nat.Basic
+
+/-- A binary tree with a value in each node. -/
+inductive Tree (α : Type) where
+  | leaf : Tree α
+  | node (left : Tree α) (value : α) (right : Tree α)
+
+namespace Tree
+
+def size {α : Type} : Tree α → Nat
+  | leaf => 0
+  | node l _ r => l.size + 1 + r.size
+
+@[simp] theorem size_leaf {α : Type} : (leaf : Tree α).size = 0 := rfl
+
+theorem size_pos (l r : Tree Nat) (x : Nat) : 0 < (node l x r).size := by
+  simp [size]
+  omega
+
+end Tree
+
+#eval s!"size: {(Tree.node .leaf 1 .leaf).size}"

@@ -1,0 +1,136 @@
+================================================================================
+Comments
+================================================================================
+
+(* a comment *)
+Check x (* a comment (* nested (* twice *) *) with a*(b) *).
+(** a comment of the documentation **)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (sentence
+    (command)
+    (identifier)
+    (comment))
+  (comment))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+Compute ("a ""b"" (* c", 1, 1_000, 1.5, 2e10, 0xFF).
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (list
+      (string)
+      (number)
+      (number)
+      (number)
+      (number)
+      (number))))
+
+================================================================================
+Names
+================================================================================
+
+Check x' _y α β₁ Nat.add Coq.Lists.List.map ℕ é.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (identifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (qualified
+      (identifier)
+      (accessor))
+    (qualified
+      (identifier)
+      (accessor)
+      (accessor)
+      (accessor))
+    (identifier)
+    (identifier)))
+
+================================================================================
+Operators and scopes
+================================================================================
+
+Check (a + b)%Z <-> ~ c /\ d \/ e -> f ≤ g :: h ++ [i; j] => k <= l * m - n.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (command)
+    (list
+      (identifier)
+      (operator)
+      (identifier))
+    (scope)
+    (operator)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (array
+      (identifier)
+      (identifier))
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)))
+
+================================================================================
+The suffixes of ssreflect
+================================================================================
+
+rewrite n.+1 m.-1 k.*2 l./2 p.1 q.-tuple r.(field) /= => [x|//].
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (sentence
+    (identifier)
+    (identifier)
+    (accessor)
+    (identifier)
+    (accessor)
+    (identifier)
+    (accessor)
+    (identifier)
+    (accessor)
+    (identifier)
+    (accessor)
+    (identifier)
+    (accessor)
+    (identifier)
+    (list
+      (identifier))
+    (operator)
+    (operator)
+    (array
+      (identifier)
+      (operator))))

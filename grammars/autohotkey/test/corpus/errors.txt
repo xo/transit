@@ -1,0 +1,71 @@
+================================================================================
+A group that does not close
+:error
+================================================================================
+
+x := Max(1, 2
+y := 1
+
+---
+
+
+
+================================================================================
+A string that does not close
+================================================================================
+
+x := "open
+y := 1
+
+---
+
+(source_file
+  (statement
+    (identifier)
+    (operator)
+    (string
+      (string_content)))
+  (statement
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+A missing brace
+================================================================================
+
+if (x) {
+  y := 1
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier))))
+  (statement
+    (identifier)
+    (operator)
+    (number)))
+
+================================================================================
+A stray closing parenthesis
+================================================================================
+
+x := 1)
+y := 2
+
+---
+
+(source_file
+  (statement
+    (identifier)
+    (operator)
+    (number)
+    (operator))
+  (statement
+    (identifier)
+    (operator)
+    (number)))

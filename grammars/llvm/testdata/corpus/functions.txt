@@ -1,0 +1,202 @@
+================================================================================
+Blocks and jumps
+================================================================================
+
+define void @f(i1 %c) {
+entry:
+  br i1 %c, label %a, label %"b c"
+a:
+  %x = phi i32 [ 0, %entry ], [ %y, %a ]
+  switch i32 %x, label %a [ i32 0, label %"b c" ]
+"b c":
+  ret void
+5:
+  unreachable
+}
+
+---
+
+(module
+  (function
+    (keyword)
+    (type)
+    (global_name)
+    (list
+      (type)
+      (local_name)))
+  (block
+    (label)
+    (instruction)
+    (type)
+    (local_name)
+    (type)
+    (local_name)
+    (type)
+    (local_name)
+    (label)
+    (local_name)
+    (operator)
+    (instruction)
+    (type)
+    (array
+      (number)
+      (local_name))
+    (array
+      (local_name)
+      (local_name))
+    (instruction)
+    (type)
+    (local_name)
+    (type)
+    (local_name)
+    (array
+      (type)
+      (number)
+      (type)
+      (local_name))
+    (label)
+    (instruction)
+    (type)
+    (label)
+    (instruction)))
+
+================================================================================
+Memory and arithmetic
+================================================================================
+
+%p = alloca i32, align 4
+store i32 -1, ptr %p, align 4
+%v = load atomic i32, ptr %p seq_cst, align 4
+%s = add nsw i32 %v, 1
+%q = getelementptr inbounds %struct.S, ptr %p, i64 0, i32 1
+%o = atomicrmw add ptr %p, i32 1 acq_rel
+%f = fadd fast <4 x float> %a, <float 1.0, float 2.5e+1, float 0x3FF0000000000000, float undef>
+
+---
+
+(module
+  (local_name)
+  (operator)
+  (instruction)
+  (type)
+  (keyword)
+  (number)
+  (instruction)
+  (type)
+  (number)
+  (type)
+  (local_name)
+  (keyword)
+  (number)
+  (local_name)
+  (operator)
+  (instruction)
+  (keyword)
+  (type)
+  (type)
+  (local_name)
+  (keyword)
+  (keyword)
+  (number)
+  (local_name)
+  (operator)
+  (instruction)
+  (keyword)
+  (type)
+  (local_name)
+  (number)
+  (local_name)
+  (operator)
+  (instruction)
+  (keyword)
+  (local_name)
+  (type)
+  (local_name)
+  (type)
+  (number)
+  (type)
+  (number)
+  (local_name)
+  (operator)
+  (instruction)
+  (instruction)
+  (type)
+  (local_name)
+  (type)
+  (number)
+  (keyword)
+  (local_name)
+  (operator)
+  (instruction)
+  (keyword)
+  (vector
+    (number)
+    (keyword)
+    (type))
+  (local_name)
+  (vector
+    (type)
+    (number)
+    (type)
+    (number)
+    (type)
+    (number)
+    (type)
+    (constant)))
+
+================================================================================
+Calls
+================================================================================
+
+%r = tail call i32 (ptr, ...) @printf(ptr @s, i32 %x), !dbg !12
+call void asm sideeffect "nop", "~{memory}"()
+%i = invoke i32 @g() to label %ok unwind label %bad
+#dbg_value(i32 %x, !1, !DIExpression(DW_OP_deref), !2)
+
+---
+
+(module
+  (local_name)
+  (operator)
+  (keyword)
+  (instruction)
+  (type)
+  (list
+    (type)
+    (operator))
+  (global_name)
+  (list
+    (type)
+    (global_name)
+    (type)
+    (local_name))
+  (metadata_name)
+  (metadata_name)
+  (instruction)
+  (type)
+  (keyword)
+  (keyword)
+  (string)
+  (string)
+  (list)
+  (local_name)
+  (operator)
+  (instruction)
+  (type)
+  (global_name)
+  (list)
+  (keyword)
+  (type)
+  (local_name)
+  (keyword)
+  (type)
+  (local_name)
+  (debug_record)
+  (list
+    (type)
+    (local_name)
+    (metadata_name)
+    (metadata_name)
+    (list
+      (identifier))
+    (metadata_name)))

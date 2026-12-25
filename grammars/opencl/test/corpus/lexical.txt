@@ -1,0 +1,152 @@
+================================================================================
+Vectors
+================================================================================
+
+float4 v = (float4)(1.0f, 2.0h, .5f, 0x1.0p-3f);
+v.s0123 = v.xyzw + as_float4(u).lo;
+v.sABCDEF01 = p->pos.even;
+
+---
+
+(translation_unit
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)))
+  (list
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier)))
+
+================================================================================
+Strings and characters
+================================================================================
+
+printf("%v4hlf // no\n", v);
+char c = '\n';
+
+---
+
+(translation_unit
+  (call
+    (identifier)
+    (element
+      (string
+        (escape_sequence)))
+    (element
+      (identifier)))
+  (primitive_type)
+  (identifier)
+  (operator)
+  (char))
+
+================================================================================
+Operators
+================================================================================
+
+a = b << 2 | ~c ^ d && !e ? f : g;
+x += y <= z; i++;
+
+---
+
+(translation_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator))
+
+================================================================================
+A block
+================================================================================
+
+void (^work)(void) = ^{ f(); };
+
+---
+
+(translation_unit
+  (primitive_type)
+  (list
+    (element
+      (operator)
+      (identifier)))
+  (list
+    (element
+      (primitive_type)))
+  (operator)
+  (operator)
+  (block
+    (element
+      (call
+        (identifier)))))
+
+================================================================================
+Comments
+================================================================================
+
+// one
+/* two
+ * three */
+#define F(x) \
+    x
+
+---
+
+(translation_unit
+  (comment)
+  (comment)
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (line_continuation)
+  (identifier))

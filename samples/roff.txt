@@ -1,0 +1,25 @@
+.\" The manual page of the command copy.
+.TH COPY 1 "May 2024" "files 1.4" "User Commands"
+.SH NAME
+copy \- copy a file
+.SH SYNOPSIS
+.B copy
+[\fB\-v\fR] [\fB\-o\fR \fIdirectory\fR]
+.IR source ...
+.SH DESCRIPTION
+The command
+.B copy
+writes each \fIsource\fR to the directory \(lqout\(rq.
+.if n .ad l
+.TP
+.BR \-v ", " \-\-verbose
+Print the name of each file.
+.TP
+.BI \-o " directory"
+Write the files to
+.IR directory .
+.SH "SEE ALSO"
+.BR cp (1),
+.UR https://example.com/files
+the home page
+.UE

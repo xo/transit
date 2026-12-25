@@ -1,0 +1,106 @@
+================================================================================
+Directives
+================================================================================
+
+<%@ page import="java.util.*, java.io.*" session='false' %>
+<%@taglib prefix="c" uri="jakarta.tags.core"%><%@ tag body-content="empty" %>
+
+---
+
+(page
+  (text)
+  (directive
+    (directive_name)
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (text)
+  (directive
+    (directive_name)
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (directive
+    (directive_name)
+    (attribute
+      (attribute_name)
+      (attribute_value)))
+  (text))
+
+================================================================================
+Scriptlets
+================================================================================
+
+<% for (int i = 0; i < 3; i++) { %><li><%= i % 2 %></li><% } %>
+<%! int count = 0; %><%%>
+
+---
+
+(page
+  (text)
+  (scriptlet
+    (java_code))
+  (text)
+  (expression_tag
+    (java_code))
+  (text)
+  (scriptlet
+    (java_code))
+  (text)
+  (declaration
+    (java_code))
+  (scriptlet)
+  (text))
+
+================================================================================
+Comments
+================================================================================
+
+<%-- a comment --%>
+<%-- <% old %> -- --
+--%>
+
+---
+
+(page
+  (text)
+  (comment)
+  (text)
+  (comment)
+  (text))
+
+================================================================================
+Actions are text
+================================================================================
+
+<jsp:include page="a.jsp"/><c:if test="${x}">a</c:if>
+
+---
+
+(page
+  (text)
+  (text)
+  (expression
+    (identifier))
+  (text))
+
+================================================================================
+Text that starts no tag
+================================================================================
+
+a < b <% %> $5 #fff $(x) \${x} C:\dir <
+
+---
+
+(page
+  (text)
+  (text)
+  (scriptlet)
+  (text)
+  (text))

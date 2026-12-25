@@ -1,0 +1,59 @@
+================================================================================
+Directives
+================================================================================
+
+#pragma OPENCL EXTENSION cl_khr_fp64 : enable
+#include "common.clh"
+#include <opencl_utils.h>
+#include HEADER
+#ifdef cl_khr_fp64
+#define N 10
+#define SQ(x) ((x) * (x))
+#elif __OPENCL_VERSION__ >= 200
+#error do not build this
+#endif
+
+---
+
+(translation_unit
+  (preproc_directive)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (preproc_include
+    (preproc_directive))
+  (identifier)
+  (preproc_directive)
+  (identifier)
+  (preproc_define)
+  (identifier)
+  (number)
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (list
+        (element
+          (identifier)))))
+  (preproc_directive)
+  (identifier)
+  (operator)
+  (number)
+  (preproc_message
+    (preproc_directive)
+    (message))
+  (preproc_directive))

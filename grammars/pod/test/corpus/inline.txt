@@ -1,0 +1,107 @@
+=============================================================================
+Formatting codes
+=============================================================================
+
+A B<bold>, I<it B<both>> and C<code>, F</etc/x>, X<entry>S<a b>Z<>.
+
+---
+
+(document
+  (bold
+    (code_start)
+    (code_end))
+  (italic
+    (code_start)
+    (bold
+      (code_start)
+      (code_end))
+    (code_end))
+  (code
+    (code_start)
+    (code_end))
+  (file
+    (code_start)
+    (code_end))
+  (index_entry
+    (code_start)
+    (code_end))
+  (nonbreaking
+    (code_start)
+    (code_end))
+  (zero_width
+    (code_start)
+    (code_end)))
+
+=============================================================================
+Codes with more brackets
+=============================================================================
+
+C<< $a->b >> and B<<< x >> y >>> and C<<
+  a > b
+>> end
+
+---
+
+(document
+  (code
+    (code_start)
+    (code_end))
+  (bold
+    (code_start)
+    (code_end))
+  (code
+    (code_start)
+    (code_end)))
+
+=============================================================================
+A code that spans lines
+=============================================================================
+
+See B<two
+lines> here.
+
+---
+
+(document
+  (bold
+    (code_start)
+    (code_end)))
+
+=============================================================================
+Links
+=============================================================================
+
+L<perlpod>, L<the C<text>|perlpod/Links>, L<< a|https://x.org >>.
+
+---
+
+(document
+  (link
+    (code_start)
+    (link_target)
+    (code_end))
+  (link
+    (code_start)
+    (link_text
+      (code
+        (code_start)
+        (code_end)))
+    (link_target)
+    (code_end))
+  (link
+    (code_start)
+    (link_text)
+    (link_target)
+    (code_end)))
+
+=============================================================================
+Escapes and angle brackets
+=============================================================================
+
+E<gt> E<0x201E> 1 < 2 > 0 | HASH <x> A->b
+
+---
+
+(document
+  (escape)
+  (escape))

@@ -1,0 +1,24 @@
+<#-- The page of the products. -->
+<#ftl output_format="HTML">
+<#import "/lib/layout.ftl" as layout>
+<#assign total = products?size, limit = 10>
+<#macro price value currency="EUR">
+  <b>${value?string["0.00"]} ${currency}</b>
+</#macro>
+<@layout.page title="Products of ${shop.name!'our shop'}">
+  <h1>${title?cap_first}</h1>
+  <#if products?? && total gt 0>
+    <ul>
+    <#list products[0..*limit] as product>
+      <li class="${product?item_parity}">
+        <a href="/p/${product.id?c}">${product.name?html}</a>
+        <@price value=product.price />
+        <#if product.tags?seq_contains("new")>new<#sep>, </#sep></#if>
+      </li>
+    <#else>
+      <li>No products.</li>
+    </#list>
+    </ul>
+  </#if>
+  <p>${.now?date?iso_utc}</p>
+</@layout.page>

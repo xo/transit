@@ -1,0 +1,111 @@
+================================================================================
+Comments
+================================================================================
+
+\ a line ( not nested )
+\G documentation
+( a comment
+  on two lines ) x
+\
+y \dup (z)
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (word)
+  (comment)
+  (word)
+  (word)
+  (word))
+
+================================================================================
+Strings
+================================================================================
+
+." Hello, world" s" a ( b" S\" c\"d\n" abort" bad" cr
+.( now) s" "
+s" no quote
+x
+
+---
+
+(source_file
+  (string
+    (parsing)
+    (text))
+  (string
+    (parsing)
+    (text))
+  (string
+    (parsing)
+    (text))
+  (string
+    (parsing)
+    (text))
+  (word)
+  (string
+    (parsing)
+    (text))
+  (string
+    (parsing)
+    (text))
+  (string
+    (parsing)
+    (text))
+  (word))
+
+================================================================================
+Characters
+================================================================================
+
+[char] ( emit char " 'a' [CHAR] \ )
+
+---
+
+(source_file
+  (character
+    (parsing)
+    (text))
+  (word)
+  (character
+    (parsing)
+    (text))
+  (character)
+  (character
+    (parsing)
+    (text))
+  (word))
+
+================================================================================
+Numbers and words that look like numbers
+================================================================================
+
+1 -1 100.000 1. $FF -$1f #10 %101 0xAB 1e 2.5e-3 true
+2dup 1+ 0= 2foo - 1/2 ifx c@+
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (boolean)
+  (word)
+  (word)
+  (word)
+  (word)
+  (word)
+  (word)
+  (word)
+  (word))

@@ -1,0 +1,21 @@
+# The area of each shape, by kind.
+import "lib/geometry" as geo;
+
+def round2: . * 100 | round / 100;
+
+def area($pi):
+  if .kind == "circle" then $pi * .radius * .radius
+  elif .kind == "rect" then .width * .height
+  else error("unknown kind: \(.kind)")
+  end;
+
+[.shapes[] | select(.hidden | not)]
+| group_by(.kind)
+| map({
+    kind: .[0].kind,
+    count: length,
+    "total area": (map(area(3.14159)) | add | round2),
+    names: ([.[].name // "none" | ascii_upcase] | join(", "))
+  })
+| sort_by(-.count)
+| reduce .[] as $row ({}; .[$row.kind] = $row)

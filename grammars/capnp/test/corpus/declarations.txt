@@ -1,0 +1,138 @@
+================================================================================
+A file ID, imports and annotations
+================================================================================
+
+@0xdbb9ad1f14bf0b36;
+using Cxx = import "/capnp/c++.capnp";
+using import "a.capnp".Foo;
+$Cxx.namespace("foo::bar");
+
+---
+
+(source_file
+  (ordinal)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (keyword)
+  (keyword)
+  (string)
+  (identifier)
+  (identifier)
+  (list
+    (element
+      (string))))
+
+================================================================================
+A struct
+================================================================================
+
+struct Person {
+  name @0 :Text;
+  phones @1 :List(Phone.Number) = [(number = "1")];
+  job :union { none @2 :Void; struct @3 :Bool = true; }
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (block
+    (identifier)
+    (ordinal)
+    (identifier)
+    (identifier)
+    (ordinal)
+    (identifier)
+    (list
+      (element
+        (identifier)))
+    (array
+      (element
+        (list
+          (element
+            (identifier)
+            (string)))))
+    (identifier)
+    (keyword)
+    (block
+      (identifier)
+      (ordinal)
+      (identifier)
+      (keyword)
+      (ordinal)
+      (identifier)
+      (identifier))))
+
+================================================================================
+An interface
+================================================================================
+
+interface File extends(Node) {
+  read @0 [T] (start :UInt64 = 0, amount :T) -> (data :Data);
+  write @1 Bytes -> stream;
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (block
+    (identifier)
+    (ordinal)
+    (array
+      (element
+        (identifier)))
+    (list
+      (element
+        (identifier)
+        (identifier)
+        (number))
+      (element
+        (identifier)
+        (identifier)))
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (identifier)
+    (ordinal)
+    (identifier)
+    (keyword)))
+
+================================================================================
+A constant and an annotation
+================================================================================
+
+const pi :Float32 = 3.14;
+annotation foo @0xf8a1bedf44c89f00 (struct, field) :Text;
+annotation bar(*) :Void;
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (keyword)
+  (identifier)
+  (ordinal)
+  (list
+    (element
+      (keyword))
+    (element
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (list
+    (element))
+  (identifier))

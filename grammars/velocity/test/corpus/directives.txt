@@ -1,0 +1,174 @@
+================================================================================
+Set
+================================================================================
+
+#set($a = 5) #set ($b = [1..$a])
+#set($m = {"a": $x, 'b': [1, 2.5]}) #set($c.d = $a + 1)
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (number))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (array
+      (number)
+      (operator)
+      (reference
+        (variable))))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (map
+      (string)
+      (reference
+        (variable))
+      (string)
+      (array
+        (number)
+        (number))))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable)
+      (member))
+    (operator)
+    (reference
+      (variable))
+    (operator)
+    (number))
+  (text))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+#if($a == 1 && !$b)a#elseif($a gt 2)b#{else}c#end
+#foreach($x in $list)$x#break#end
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (operator)
+    (number)
+    (operator)
+    (operator)
+    (reference
+      (variable)))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (identifier)
+    (number))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name)
+    (reference
+      (variable))
+    (identifier)
+    (reference
+      (variable)))
+  (reference
+    (variable))
+  (directive
+    (directive_name))
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+Imports and macros
+================================================================================
+
+#parse("a.vm") #include("a.txt" "b.txt")
+#macro(button $label $size)<b>$label</b>#end
+#button("Save", 3) #@box("a")b#end
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (string))
+  (text)
+  (directive
+    (directive_name)
+    (string)
+    (string))
+  (text)
+  (directive
+    (directive_name)
+    (identifier)
+    (reference
+      (variable))
+    (reference
+      (variable)))
+  (text)
+  (reference
+    (variable))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (macro_name)
+    (string)
+    (number))
+  (text)
+  (directive
+    (macro_name)
+    (string))
+  (text)
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+A name that is not a directive is text
+================================================================================
+
+.a { color: #fff } #main (x) #1 #
+
+---
+
+(template
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text)
+  (text))

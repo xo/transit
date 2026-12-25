@@ -1,0 +1,86 @@
+=============================================================================
+Arguments that do not close
+=============================================================================
+
+.SH "The name
+.B
+.if
+.ie n
+.de
+.UR "a b
+
+---
+
+(document
+  (control_line
+    (control)
+    (section
+      (macro_name)
+      (argument)))
+  (control_line
+    (control)
+    (bold_macro
+      (macro_name)))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)))
+  (control_line
+    (control)
+    (conditional
+      (macro_name)
+      (condition)))
+  (control_line
+    (control)
+    (definition
+      (macro_name)))
+  (control_line
+    (control)
+    (link_macro
+      (macro_name)
+      (argument))))
+
+=============================================================================
+A line that starts with an escape
+=============================================================================
+
+.\$1 a
+.\}
+'br
+. TH x
+
+---
+
+(document
+  (control_line
+    (control)
+    (parameter))
+  (control_line
+    (control)
+    (brace))
+  (control_line
+    (control)
+    (request
+      (macro_name)))
+  (control_line
+    (control)
+    (title
+      (macro_name)
+      (argument))))
+
+=============================================================================
+An ignored block that does not close
+=============================================================================
+
+.ig xx
+text
+
+---
+
+(document
+  (control_line
+    (control)
+    (ignored_block
+      (macro_name)
+      (argument)
+      (comment))))

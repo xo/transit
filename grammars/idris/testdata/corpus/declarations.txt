@@ -1,0 +1,250 @@
+================================================================================
+A module and its imports
+================================================================================
+
+module Main
+
+import Data.Vect
+import public Data.List as L
+
+%default total
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (constructor)
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (keyword)
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (identifier)
+  (constructor)
+  (directive)
+  (keyword))
+
+================================================================================
+Types
+================================================================================
+
+data Vect : Nat -> Type -> Type where
+  Nil  : Vect Z a
+  (::) : (x : a) -> (xs : Vect k a) -> Vect (S k) a
+
+record Point where
+  constructor MkPoint
+  x, y : Double
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor)
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (constructor)
+  (identifier)
+  (list
+    (element
+      (operator)))
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (constructor)
+      (identifier)
+      (identifier)))
+  (operator)
+  (constructor)
+  (list
+    (element
+      (constructor)
+      (identifier)))
+  (identifier)
+  (keyword)
+  (constructor)
+  (keyword)
+  (identifier)
+  (constructor)
+  (identifier)
+  (identifier)
+  (operator)
+  (constructor))
+
+================================================================================
+An interface
+================================================================================
+
+public export
+interface Show a => Pretty a where
+  pretty : a -> String
+
+implementation Pretty Nat where
+  pretty n = "\{show n}"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (keyword)
+  (keyword)
+  (constructor)
+  (identifier)
+  (operator)
+  (constructor)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (constructor)
+  (keyword)
+  (constructor)
+  (constructor)
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (string
+    (interpolation
+      (identifier)
+      (identifier))))
+
+================================================================================
+Functions
+================================================================================
+
+export
+append : {0 a : Type} -> (1 xs : Vect n a) -> Vect m a -> {auto p : LT n m} -> Vect (n + m) a
+append []        ys = ys
+append (x :: xs) ys = x :: append xs ys
+
+main : IO ()
+main = do
+  Just n <- readNat | Nothing => pure ()
+  let q = { x := 1, y $= (+ 1) } p
+  putStrLn $ if n > 0 then "a" else "b"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (number)
+      (identifier)
+      (operator)
+      (constructor)))
+  (operator)
+  (list
+    (element
+      (number)
+      (identifier)
+      (operator)
+      (constructor)
+      (identifier)
+      (identifier)))
+  (operator)
+  (constructor)
+  (identifier)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (constructor)
+      (identifier)
+      (identifier)))
+  (operator)
+  (constructor)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (array)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (constructor)
+  (list)
+  (identifier)
+  (operator)
+  (keyword)
+  (constructor)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (constructor)
+  (operator)
+  (identifier)
+  (list)
+  (keyword)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (identifier)
+      (operator)
+      (list
+        (element
+          (operator)
+          (number)))))
+  (identifier)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (string)
+  (keyword)
+  (string))

@@ -1,0 +1,216 @@
+================================================================================
+A file with a class
+================================================================================
+
+<?hh
+namespace App\Models;
+
+use namespace HH\Lib\{C, Vec};
+
+final class User extends Model implements IUser<int> {
+  const int MAX = 10;
+  private ?string $name = null;
+
+  <<__Memoize>>
+  public async function gen(int $id, vec<int> $ids = vec[]): Awaitable<void> {
+    await $this->load($id);
+  }
+}
+
+---
+
+(source_file
+  (hack_tag)
+  (keyword)
+  (name)
+  (name)
+  (keyword)
+  (keyword)
+  (name)
+  (name)
+  (object
+    (element
+      (name))
+    (element
+      (name)))
+  (keyword)
+  (keyword)
+  (name)
+  (keyword)
+  (name)
+  (keyword)
+  (name)
+  (operator)
+  (name)
+  (operator)
+  (object
+    (element
+      (keyword)
+      (name)
+      (name)
+      (operator)
+      (number)
+      (keyword)
+      (operator)
+      (name)
+      (variable)
+      (operator)
+      (null)
+      (attribute
+        (name))
+      (keyword)
+      (keyword)
+      (keyword)
+      (call
+        (name)
+        (element
+          (name)
+          (variable))
+        (element
+          (name)
+          (operator)
+          (name)
+          (operator)
+          (variable)
+          (operator)
+          (name)
+          (array)))
+      (name)
+      (operator)
+      (name)
+      (operator)
+      (object
+        (element
+          (keyword)
+          (variable)
+          (member
+            (call
+              (name)
+              (element
+                (variable)))))))))
+
+================================================================================
+Types and enums
+================================================================================
+
+newtype UserId as int = int;
+type Point = shape('x' => int, ?'y' => float, ...);
+enum Color: string {
+  RED = 'red';
+}
+enum class Boxes: IBox {
+  Box<int> Age = new Box(42);
+}
+
+---
+
+(source_file
+  (keyword)
+  (name)
+  (keyword)
+  (name)
+  (operator)
+  (name)
+  (keyword)
+  (name)
+  (operator)
+  (call
+    (name)
+    (element
+      (string)
+      (operator)
+      (name))
+    (element
+      (operator)
+      (string)
+      (operator)
+      (name))
+    (element
+      (operator)))
+  (keyword)
+  (name)
+  (name)
+  (object
+    (element
+      (name)
+      (operator)
+      (string)))
+  (keyword)
+  (keyword)
+  (name)
+  (name)
+  (object
+    (element
+      (name)
+      (operator)
+      (name)
+      (operator)
+      (name)
+      (operator)
+      (keyword)
+      (call
+        (name)
+        (element
+          (number))))))
+
+================================================================================
+Attributes and a shift
+================================================================================
+
+<<__EntryPoint, Foo('a', 1)>>
+function main(): void {}
+$x = 1 << 2;
+$y = 1<<$z;
+
+---
+
+(source_file
+  (attribute
+    (name)
+    (name)
+    (list
+      (element
+        (string))
+      (element
+        (number))))
+  (keyword)
+  (call
+    (name))
+  (name)
+  (object)
+  (variable)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (variable)
+  (operator)
+  (number)
+  (operator)
+  (variable))
+
+================================================================================
+A module
+================================================================================
+
+new module app.users {}
+module app.users;
+internal class A {}
+
+---
+
+(source_file
+  (keyword)
+  (name)
+  (name)
+  (operator)
+  (name)
+  (object)
+  (name)
+  (name)
+  (operator)
+  (name)
+  (keyword)
+  (keyword)
+  (name)
+  (object))

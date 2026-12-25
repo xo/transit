@@ -1,0 +1,19 @@
+From Coq Require Import List Arith.
+Import ListNotations.
+
+(** The sum of a list of numbers. *)
+Fixpoint sum (l : list nat) : nat :=
+  match l with
+  | [] => 0
+  | x :: xs => x + sum xs
+  end.
+
+Lemma sum_app : forall l1 l2 : list nat,
+  sum (l1 ++ l2) = sum l1 + sum l2.
+Proof.
+  intros l1 l2. induction l1 as [| x xs IH]; simpl.
+  - reflexivity.
+  - rewrite IH. apply Nat.add_assoc.
+Qed.
+
+Compute sum [1; 2; 3].

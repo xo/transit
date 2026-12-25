@@ -1,0 +1,84 @@
+================================================================================
+Numbers
+================================================================================
+
+a = [1, -2.5, .5, 1., 1e3, 1.5E-3, 0xFF];
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (operator)
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Strings
+================================================================================
+
+s = "a // b\n\"\x41\u03a9 c
+d";
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)))
+
+================================================================================
+Names
+================================================================================
+
+$fn = 32; $children; 2d_shape(); _x1; true; undef; PI;
+
+---
+
+(source_file
+  (special_variable)
+  (operator)
+  (number)
+  (special_variable)
+  (call
+    (identifier))
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier))
+
+================================================================================
+Comments
+================================================================================
+
+/* [Size] */
+a = 1; // [1:10]
+/* two
+ * lines */
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (operator)
+  (number)
+  (comment)
+  (comment))

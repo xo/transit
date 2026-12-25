@@ -1,0 +1,152 @@
+================================================================================
+Functions and classes
+================================================================================
+
+Add(a, ByRef b := 1) {
+  return a + b // 2
+}
+class A extends B {
+  static F(x) => x.y?.z(1)
+}
+
+---
+
+(source_file
+  (statement
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (keyword)
+        (identifier)
+        (operator)
+        (number))))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (number))
+  (statement)
+  (statement
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (statement))
+
+================================================================================
+Groups on many lines
+================================================================================
+
+m := Map(
+  "a", 1,
+
+  "b", [1,
+    2]
+)
+
+---
+
+(source_file
+  (statement
+    (identifier)
+    (operator)
+    (call
+      (identifier)
+      (element
+        (string
+          (string_content)))
+      (element
+        (number))
+      (element
+        (string
+          (string_content)))
+      (element
+        (array
+          (element
+            (number))
+          (element
+            (number)))))))
+
+================================================================================
+Literals
+================================================================================
+
+x := "a ""b"" `n" . 'c `' "d"'
+y := 1.5e3 + 0xFF * .5
+%fn%(x), arr%i% := a.b.%c%
+
+---
+
+(source_file
+  (statement
+    (identifier)
+    (operator)
+    (string
+      (string_content)
+      (escape_sequence))
+    (operator)
+    (string
+      (string_content)
+      (escape_sequence)
+      (string_content)))
+  (statement
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (number)
+    (operator)
+    (number))
+  (statement
+    (variable_reference)
+    (list
+      (element
+        (identifier)))
+    (identifier)
+    (variable_reference)
+    (operator)
+    (identifier)
+    (member
+      (identifier))
+    (member
+      (variable_reference))))
+
+================================================================================
+Block comments
+================================================================================
+
+/*
+ a
+*/
+x := 1 /* b */ + 2
+
+---
+
+(source_file
+  (comment)
+  (statement
+    (identifier)
+    (operator)
+    (number)
+    (comment)
+    (operator)
+    (number)))

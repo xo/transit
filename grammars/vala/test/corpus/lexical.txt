@@ -1,0 +1,74 @@
+================================================================================
+Strings
+================================================================================
+
+"a // b \n \u00e9";
+"""verbatim "quoted" \n""";
+@"Hi $name, $(1 + f (2, 3)) $$5 \t";
+@"""a "b" $name""";
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (verbatim_string)
+  (template_string
+    (variable)
+    (interpolation
+      (element
+        (number)
+        (operator)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number)))))
+    (escape_sequence)
+    (escape_sequence))
+  (template_string
+    (variable)))
+
+================================================================================
+Characters and numbers
+================================================================================
+
+'a' '\n' '\u00e4' 10 1.5f .5 0xFFu 10UL 1e3
+
+---
+
+(source_file
+  (char)
+  (char)
+  (char)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Comments
+================================================================================
+
+#!/usr/bin/env vala
+// a line
+/* a block */
+/** a doc comment */
+int x = 1; // after code
+
+---
+
+(source_file
+  (hash_bang_line)
+  (comment)
+  (comment)
+  (comment)
+  (primitive_type)
+  (identifier)
+  (operator)
+  (number)
+  (comment))

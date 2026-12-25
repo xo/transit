@@ -1,0 +1,90 @@
+================================================================================
+Strings
+================================================================================
+
+$a = 'it\'s $x';
+$b = "hi $name {$a->b[0]} \n \$5 { } $ \q";
+$c = re"/^[a-z\"]+$/i";
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (string)
+  (variable)
+  (operator)
+  (string
+    (variable)
+    (interpolation
+      (element
+        (name)
+        (member
+          (name))
+        (array
+          (element
+            (number)))))
+    (escape_sequence)
+    (escape_sequence))
+  (variable)
+  (operator)
+  (regex))
+
+================================================================================
+A heredoc and a nowdoc
+================================================================================
+
+$a = <<<EOT
+Hello EOTS
+  EOT;
+$b = <<<'SQL'
+SELECT 1
+SQL;
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (heredoc
+    (heredoc_start)
+    (heredoc_body)
+    (heredoc_end))
+  (variable)
+  (operator)
+  (heredoc
+    (heredoc_start)
+    (heredoc_body)
+    (heredoc_end)))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5e3 .5 0xFF 0b101 0755
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+A line for the shell
+================================================================================
+
+#!/usr/bin/env hhvm
+$x = true;
+
+---
+
+(source_file
+  (hash_bang_line)
+  (variable)
+  (operator)
+  (true))

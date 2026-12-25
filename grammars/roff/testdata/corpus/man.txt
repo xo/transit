@@ -1,0 +1,158 @@
+=============================================================================
+A page of man
+=============================================================================
+
+.TH LS 1 "2024-05-01" "demo 1.0"
+.SH NAME
+ls \- list files
+.SS "The options"
+.TP 4
+.B \-a
+All files.
+.BR ls (1) ", " cat (1)
+.IR a b
+.RB [ \-x ]
+.UR https://example.com
+.UE
+
+---
+
+(document
+  (control_line
+    (control)
+    (title
+      (macro_name)
+      (argument)
+      (argument)
+      (argument)
+      (argument)))
+  (control_line
+    (control)
+    (section
+      (macro_name)
+      (argument)))
+  (escape)
+  (control_line
+    (control)
+    (subsection
+      (macro_name)
+      (argument)))
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (argument)))
+  (control_line
+    (control)
+    (bold_macro
+      (macro_name)
+      (argument
+        (escape))))
+  (control_line
+    (control)
+    (macro_name)
+    (bold_argument)
+    (roman_argument)
+    (bold_argument)
+    (roman_argument)
+    (bold_argument))
+  (control_line
+    (control)
+    (macro_name)
+    (italic_argument)
+    (roman_argument))
+  (control_line
+    (control)
+    (macro_name)
+    (roman_argument)
+    (bold_argument
+      (escape))
+    (roman_argument))
+  (control_line
+    (control)
+    (link_macro
+      (macro_name)
+      (argument)))
+  (control_line
+    (control)
+    (request
+      (macro_name))))
+
+=============================================================================
+Comments
+=============================================================================
+
+.\" A comment
+'\" t
+.br \" a break
+text \" the end
+.
+.sp 1v
+
+---
+
+(document
+  (comment)
+  (comment)
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (comment)))
+  (comment)
+  (control_line
+    (control))
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (argument))))
+
+=============================================================================
+Fonts in the text
+=============================================================================
+
+\fBbold text\fR and \fIitalic\fP, \f(CBcode\fR \f[I]x\f[] \fCy
+.IP "\fB\-a\fR, \fB\-\-all\fR" 4
+.B a\fIb\fR c
+
+---
+
+(document
+  (bold
+    (font))
+  (font)
+  (italic
+    (font))
+  (font)
+  (bold
+    (font))
+  (font)
+  (italic
+    (font))
+  (font)
+  (font)
+  (control_line
+    (control)
+    (request
+      (macro_name)
+      (argument
+        (bold
+          (font)
+          (escape))
+        (font)
+        (bold
+          (font)
+          (escape)
+          (escape))
+        (font))
+      (argument)))
+  (control_line
+    (control)
+    (bold_macro
+      (macro_name)
+      (argument
+        (italic
+          (font))
+        (font))
+      (argument))))

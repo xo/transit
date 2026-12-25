@@ -1,0 +1,72 @@
+================================================================================
+Comments
+================================================================================
+
+* This isn't code;
+%* Neither is "this;
+/* a ; b */
+x = a * b;
+
+---
+
+(source_file
+  (statement_comment)
+  (statement_comment)
+  (comment)
+  (statement
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (identifier)))
+
+================================================================================
+Strings, dates and name literals
+================================================================================
+
+x = 'it''s' || "a ""b"" & &name..c";
+d = '01jan2024'd + "&t"dt;
+'my var'n = 0FFx + 1.5e3;
+
+---
+
+(source_file
+  (statement
+    (identifier)
+    (operator)
+    (string)
+    (operator)
+    (string
+      (macro_variable)))
+  (statement
+    (identifier)
+    (operator)
+    (date)
+    (operator)
+    (string
+      (macro_variable)
+      (suffix)))
+  (statement
+    (name_literal)
+    (operator)
+    (number)
+    (operator)
+    (number)))
+
+================================================================================
+Names that are keywords in another place
+================================================================================
+
+SET set;
+data = label;
+
+---
+
+(source_file
+  (statement
+    (keyword)
+    (identifier))
+  (data_step
+    (keyword)
+    (operator)
+    (identifier)))

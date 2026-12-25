@@ -1,0 +1,200 @@
+================================================================================
+Functions and bindings
+================================================================================
+
+(fn add [a ?b ...] "Adds." (+ a (or ?b 0)))
+(λ M.greet [name] (print name))
+(let [(ok? v) (pcall f) {: x :y z} t] v)
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (sequence
+      (symbol)
+      (symbol)
+      (operator))
+    (string)
+    (list
+      (symbol)
+      (symbol)
+      (list
+        (special_form)
+        (symbol)
+        (number))))
+  (list
+    (special_form)
+    (multi_symbol
+      (symbol)
+      (field))
+    (sequence
+      (symbol))
+    (list
+      (symbol)
+      (symbol)))
+  (list
+    (special_form)
+    (sequence
+      (list
+        (symbol)
+        (symbol))
+      (list
+        (symbol)
+        (symbol))
+      (table
+        (operator)
+        (symbol)
+        (keyword)
+        (symbol))
+      (symbol))
+    (symbol)))
+
+================================================================================
+Loops and tables
+================================================================================
+
+(each [_ {:name n &as item} (ipairs xs)] (table.insert out n))
+(icollect [i v (ipairs [1 2 3]) &until (= i 3)] (* v v))
+{:a 1 "b c" 2 : name [1] true}
+
+---
+
+(source
+  (list
+    (special_form)
+    (sequence
+      (symbol)
+      (table
+        (keyword)
+        (symbol)
+        (symbol)
+        (symbol))
+      (list
+        (symbol)
+        (symbol)))
+    (list
+      (multi_symbol
+        (symbol)
+        (field))
+      (symbol)
+      (symbol)))
+  (list
+    (special_form)
+    (sequence
+      (symbol)
+      (symbol)
+      (list
+        (symbol)
+        (sequence
+          (number)
+          (number)
+          (number)))
+      (symbol)
+      (list
+        (symbol)
+        (symbol)
+        (number)))
+    (list
+      (symbol)
+      (symbol)
+      (symbol)))
+  (table
+    (keyword)
+    (number)
+    (string)
+    (number)
+    (operator)
+    (symbol)
+    (sequence
+      (number))
+    (boolean)))
+
+================================================================================
+Symbols with parts
+================================================================================
+
+self.items.count
+(file:read :*a)
+(: obj :method 1)
+(. tbl :key 1)
+(?. a b)
+(.. "a" x.y)
+
+---
+
+(source
+  (multi_symbol
+    (symbol)
+    (field)
+    (field))
+  (list
+    (multi_symbol
+      (symbol)
+      (method))
+    (keyword))
+  (list
+    (operator)
+    (symbol)
+    (keyword)
+    (number))
+  (list
+    (operator)
+    (symbol)
+    (keyword)
+    (number))
+  (list
+    (operator)
+    (symbol)
+    (symbol))
+  (list
+    (operator)
+    (string)
+    (multi_symbol
+      (symbol)
+      (field))))
+
+================================================================================
+Reader macros
+================================================================================
+
+(macro m [x] `(let [y# ,x] (print y#)))
+#(+ $1 $...) #$.name #[1 $]
+'(a b)
+
+---
+
+(source
+  (list
+    (special_form)
+    (symbol)
+    (sequence
+      (symbol))
+    (quote
+      (list
+        (special_form)
+        (sequence
+          (symbol)
+          (unquote
+            (symbol)))
+        (list
+          (symbol)
+          (symbol)))))
+  (hash_function
+    (list
+      (symbol)
+      (symbol)
+      (operator)))
+  (hash_function
+    (multi_symbol
+      (symbol)
+      (field)))
+  (hash_function
+    (sequence
+      (number)
+      (symbol)))
+  (quote
+    (list
+      (symbol)
+      (symbol))))

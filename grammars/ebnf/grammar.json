@@ -1,0 +1,421 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "ebnf",
+  "rules": {
+    "grammar": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_item"
+      }
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_operand"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "IMMEDIATE_TOKEN",
+                    "content": {
+                      "type": "PREC",
+                      "value": 1,
+                      "content": {
+                        "type": "STRING",
+                        "value": "?"
+                      }
+                    }
+                  },
+                  "named": true,
+                  "value": "operator"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "special"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "constraint"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "definition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "operator"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        }
+      ]
+    },
+    "_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nonterminal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "char_code"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "char_set"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "name": {
+      "type": "PATTERN",
+      "value": "[A-Za-z_\\u00C0-\\u1FFF\\u3040-\\uD7FF][A-Za-z0-9_\\u00C0-\\u1FFF\\u3040-\\uD7FF]*(-[A-Za-z0-9_\\u00C0-\\u1FFF\\u3040-\\uD7FF]+)*"
+    },
+    "nonterminal": {
+      "type": "PATTERN",
+      "value": "<[A-Za-z_][^<>\\n]*>"
+    },
+    "string": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\"[^\"\\n]*\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "\"[^\"\\n]*\\\\\"\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "'[^'\\n]*'"
+          },
+          {
+            "type": "PATTERN",
+            "value": "'[^'\\n]*\\\\''"
+          },
+          {
+            "type": "PATTERN",
+            "value": "`[^`\\n]*`"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\u201C[^\\u201D\\n]*\\u201D"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\u2018[^\\u2019\\n]*\\u2019"
+          }
+        ]
+      }
+    },
+    "number": {
+      "type": "PATTERN",
+      "value": "[0-9]+"
+    },
+    "char_code": {
+      "type": "PATTERN",
+      "value": "#x[0-9a-fA-F]+"
+    },
+    "char_set": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\[-[^\\]\\s]*\\]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\[[^\\]\\n\\[\"'`\\\\]*\\\\[^\\s]([^\\]\\n\\\\]|\\\\[^\\s])*\\]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\[\\^\\]?[^\\]\\n]*\\]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\[(#x[0-9a-fA-F]+|\\\\[^\\s]|[^\\s\\]\\[\"'`\\\\#|,])*((#x[0-9a-fA-F]+|\\\\[^\\s]|[^\\s\\]\\[\"'`\\\\#|,])-(#x[0-9a-fA-F]+|\\\\[^\\s]|[^\\s\\]\\[\"'`\\\\#|,])|#x[0-9a-fA-F]+)(#x[0-9a-fA-F]+|\\\\[^\\s]|[^\\s\\]\\[\"'`\\\\#|,])*\\]"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\[([^\\sA-Za-z0-9_\\]\\[\"'`\\\\<{}()?|,;\\u0080-\\uFFFF]|\\\\[^\\s])+\\]"
+          }
+        ]
+      }
+    },
+    "special": {
+      "type": "PATTERN",
+      "value": "\\?[ \\t][^?\\n]*[ \\t]\\?"
+    },
+    "constraint": {
+      "type": "PATTERN",
+      "value": "\\[[ \\t]*(VC|WFC|NSC|PC|GC)[ \\t]*:[^\\]\\n]*\\]"
+    },
+    "definition": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "STRING",
+          "value": "::="
+        },
+        {
+          "type": "STRING",
+          "value": ":="
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "STRING",
+          "value": "->"
+        },
+        {
+          "type": "STRING",
+          "value": "→"
+        }
+      ]
+    },
+    "operator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "STRING",
+          "value": "/"
+        },
+        {
+          "type": "STRING",
+          "value": "!"
+        },
+        {
+          "type": "STRING",
+          "value": "-"
+        },
+        {
+          "type": "STRING",
+          "value": "*"
+        },
+        {
+          "type": "STRING",
+          "value": "+"
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        },
+        {
+          "type": "STRING",
+          "value": "&"
+        },
+        {
+          "type": "STRING",
+          "value": "~"
+        },
+        {
+          "type": "STRING",
+          "value": "^"
+        },
+        {
+          "type": "STRING",
+          "value": "$"
+        },
+        {
+          "type": "STRING",
+          "value": "@"
+        },
+        {
+          "type": "STRING",
+          "value": "%"
+        },
+        {
+          "type": "STRING",
+          "value": "#"
+        },
+        {
+          "type": "STRING",
+          "value": "\\"
+        },
+        {
+          "type": "STRING",
+          "value": "<"
+        },
+        {
+          "type": "STRING",
+          "value": ">"
+        },
+        {
+          "type": "STRING",
+          "value": "=>"
+        },
+        {
+          "type": "STRING",
+          "value": ".."
+        },
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "STRING",
+          "value": "…"
+        },
+        {
+          "type": "STRING",
+          "value": "—"
+        },
+        {
+          "type": "STRING",
+          "value": "–"
+        },
+        {
+          "type": "STRING",
+          "value": "−"
+        }
+      ]
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "(*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "([^*]|\\*+[^*)])*\\*+"
+              },
+              {
+                "type": "STRING",
+                "value": ")"
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "/*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^*]*\\*+([^/*][^*]*\\*+)*"
+              },
+              {
+                "type": "STRING",
+                "value": "/"
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "//"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[^\\n]*"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

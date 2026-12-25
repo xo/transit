@@ -1,0 +1,25 @@
+; The sum of the numbers from 1 to %n.
+target triple = "x86_64-unknown-linux-gnu"
+
+@.fmt = private unnamed_addr constant [4 x i8] c"%d\0A\00", align 1
+
+declare i32 @printf(ptr noundef, ...)
+
+define i32 @sum(i32 noundef %n) #0 {
+entry:
+  %empty = icmp slt i32 %n, 1
+  br i1 %empty, label %exit, label %loop
+
+loop:
+  %i = phi i32 [ 1, %entry ], [ %next, %loop ]
+  %sum = phi i32 [ 0, %entry ], [ %total, %loop ]
+  %total = add nsw i32 %sum, %i
+  %next = add nuw nsw i32 %i, 1
+  %done = icmp eq i32 %i, %n
+  br i1 %done, label %exit, label %loop
+
+exit:
+  %result = phi i32 [ 0, %entry ], [ %total, %loop ]
+  %unused = call i32 (ptr, ...) @printf(ptr @.fmt, i32 %result)
+  ret i32 %result
+}

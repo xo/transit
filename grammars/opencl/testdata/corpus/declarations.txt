@@ -1,0 +1,225 @@
+================================================================================
+A kernel
+================================================================================
+
+__kernel void add(__global const float *a, global float* restrict b, const uint n) {
+    size_t i = get_global_id(0);
+    b[i] = a[i] + 1.0f;
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (keyword)
+      (primitive_type)
+      (operator)
+      (identifier))
+    (element
+      (keyword)
+      (primitive_type)
+      (operator)
+      (keyword)
+      (identifier))
+    (element
+      (keyword)
+      (primitive_type)
+      (identifier)))
+  (block
+    (element
+      (primitive_type)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (number)))
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (number))))
+
+================================================================================
+Images and samplers
+================================================================================
+
+__constant sampler_t smp = CLK_FILTER_NEAREST;
+kernel void f(read_only image2d_t src, write_only image2d_t dst);
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (identifier)
+      (identifier))
+    (element
+      (keyword)
+      (identifier)
+      (identifier))))
+
+================================================================================
+Attributes
+================================================================================
+
+__attribute__((reqd_work_group_size(8, 8, 1), vec_type_hint(float4)))
+kernel void f(void);
+typedef struct __attribute__((packed)) { int a; } P;
+
+---
+
+(translation_unit
+  (keyword)
+  (list
+    (element
+      (list
+        (element
+          (call
+            (identifier)
+            (element
+              (number))
+            (element
+              (number))
+            (element
+              (number))))
+        (element
+          (call
+            (identifier)
+            (element
+              (identifier)))))))
+  (keyword)
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (primitive_type)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (list
+    (element
+      (list
+        (element
+          (identifier)))))
+  (block
+    (element
+      (primitive_type)
+      (identifier)))
+  (identifier))
+
+================================================================================
+C++ for OpenCL
+================================================================================
+
+template <typename T>
+class Vec {
+public:
+    T get() const __global { return this->x; }
+};
+namespace util { auto f() -> int; }
+[[clang::opencl_unroll_hint(4)]] for (;;) {}
+util::f(a[b[0]]);
+auto q = addrspace_cast<__generic int*>(p);
+
+---
+
+(translation_unit
+  (keyword)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (call
+        (identifier))
+      (keyword)
+      (keyword)
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (member
+            (identifier))))))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (primitive_type)
+      (call
+        (identifier))
+      (member
+        (primitive_type))))
+  (attribute
+    (element
+      (qualified_identifier
+        (namespace_identifier)
+        (call
+          (identifier)
+          (element
+            (number))))))
+  (keyword)
+  (list
+    (element))
+  (block)
+  (qualified_identifier
+    (namespace_identifier)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (array
+          (element
+            (identifier)
+            (array
+              (element
+                (number))))))))
+  (primitive_type)
+  (identifier)
+  (operator)
+  (keyword)
+  (operator)
+  (keyword)
+  (primitive_type)
+  (operator)
+  (operator)
+  (list
+    (element
+      (identifier))))
+
+================================================================================
+A part of a text
+================================================================================
+
+) } ] x, y;
+
+---
+
+(translation_unit
+  (identifier)
+  (identifier))
