@@ -227,7 +227,7 @@ func (b *BitVec) key() string {
 	return string(buf)
 }
 
-// wordAt returns a word, or zero after the end.
+// wordAt returns a word, or zero after the end. It ports nothing of upstream.
 func wordAt(w []uint64, i int) uint64 {
 	if i < len(w) {
 		return w[i]

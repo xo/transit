@@ -21,7 +21,8 @@ type charRange struct {
 	end   uint32
 }
 
-// len returns the number of code points in the range.
+// len returns the number of code points in the range. It ports nothing of
+// upstream.
 func (r charRange) len() int {
 	return int(r.end - r.start)
 }
@@ -436,7 +437,8 @@ func (s CharacterSet) Ranges() iter.Seq2[rune, rune] {
 	}
 }
 
-// firstChar returns the first code point of a range that is a character.
+// firstChar returns the first code point of a range that is a character. It
+// ports nothing of upstream.
 func firstChar(r charRange) (rune, bool) {
 	c := r.start
 	if utf16Surrogate(c) {
@@ -448,7 +450,8 @@ func firstChar(r charRange) (rune, bool) {
 	return 0, false
 }
 
-// lastChar returns the last code point of a range that is a character.
+// lastChar returns the last code point of a range that is a character. It
+// ports nothing of upstream.
 func lastChar(r charRange) (rune, bool) {
 	c := min(r.end-1, unicode.MaxRune)
 	if utf16Surrogate(c) {
@@ -461,7 +464,7 @@ func lastChar(r charRange) (rune, bool) {
 }
 
 // utf16Surrogate reports whether a code point is a surrogate, which is not a
-// character.
+// character. It ports nothing of upstream.
 func utf16Surrogate(c uint32) bool {
 	return 0xD800 <= c && c <= 0xDFFF
 }

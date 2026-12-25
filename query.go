@@ -4465,7 +4465,7 @@ func strncmpBytes(a, b []byte, n int) int {
 }
 
 // bits7 returns the low 7 bits of v, as C stores v in the bit field
-// child_index of AnalysisSubgraphNode.
+// child_index of AnalysisSubgraphNode. It ports nothing of upstream.
 func bits7(v uint32) uint8 {
 	return uint8(v & 0x7f)
 }

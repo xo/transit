@@ -109,6 +109,8 @@ const u16SurrogateOffset = (0xd800 << 10) + 0xdc00 - 0x10000
 // utf16 decodes the first character of s, with the byte order of
 // unit. It returns what U16_NEXT of ICU returns: a surrogate that has no
 // pair is a code point of its own, and not an error.
+//
+// utf16 is U16_NEXT_LE and U16_NEXT_BE.
 func utf16(s []byte, unit func([]byte) uint16) (uint32, int32) {
 	length := uint32(len(s))
 	if length < 2 {

@@ -139,6 +139,7 @@ The link to the C:
    `<Name>`, with the Rust binding name where they differ (D25).
 4. The doc comment of each ported function names the C function: `advance is
    ts_parser__advance.` Search the Go code for a C name to find its port.
+   "The name of the source" below gives the other forms.
 5. A C local variable keeps its name, in Go form. `did_merge` becomes
    `didMerge`.
 6. A comment in the C code is ported with the code that it describes.
@@ -174,6 +175,28 @@ The idiomatic Go:
     It does not restructure the code more than idiomatic Go needs, because a
     change that does more makes the next port harder. If the Go code can be
     better in another way, write the idea in [`BACKLOG.md`](BACKLOG.md).
+
+### The name of the source
+
+`TestEveryPortedFunctionNamesItsSource`, in `upstream_test.go`, holds rule 4
+for each Go file that ports an upstream file, of C or of Rust. It does not
+read the test files. The doc comment of a function has one of these forms:
+
+- `advance is ts_parser__advance.` names a C function, and `Len is
+  BitVec::len.` names a Rust function.
+- `Compare is the Ord of BitVec.` names a Rust trait. `It stands in for the Hash
+  of BitVec` names the upstream code that a Go function replaces.
+- `indent is the macro indent.` names a macro. A function that ports a part
+  of a function names it, as in `reuseEnd is the part of
+  ts_parser__reuse_node that gives the end of that range.`
+- `Symbols calls ts_lookahead_iterator_next` names the functions that it
+  joins.
+- `It ports nothing of upstream.` marks a function that ports nothing, such
+  as a helper that only Go needs.
+
+A `String`, `Error` or `Unwrap` method, and a method with no code that marks a
+type as a variant of an interface, need no such sentence. A file that ports no
+upstream file (D28) says so in a comment: `This file ports no upstream file.`
 
 ### The decoder
 
@@ -360,8 +383,10 @@ Read each commit whose note starts with `review:`, and change its line to
 the Go variable `pathRules`, and `TestThePathRulesFollowUpstreamMD` makes sure
 that each rule is in the table above.
 
-A test will make sure that the ledger has one line for each commit from the
-base commit to `upstream.txt`, in order, with no gap and no line twice.
+The same test makes sure that the ledger has one line for each commit from the
+base commit to `upstream.txt`, in order, with no gap and no line twice. Without
+the checkout, it tests the form, the repeated lines and the line of the commit
+in `upstream.txt`, but not the order and the gaps.
 
 ## The test data of the generator
 

@@ -209,7 +209,7 @@ func (b *inlineBuilder) inlineProductionAtStep(prodID, stepIndex uint32) []uint3
 
 // hashScratchProd returns a hash of the content of a production, for the
 // memo. Upstream hashes with FxHasher, and any hash works, because a
-// comparison decides.
+// comparison decides. It ports nothing of upstream.
 func hashScratchProd(sp scratchProd) uint64 {
 	h := fnv.New64a()
 	var buf [20]byte

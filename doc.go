@@ -10,4 +10,6 @@
 // are in the grammar package github.com/xo/transit/grammars/json. They show
 // a parse, an edit, a walk with a cursor, a query and a completion with
 // StatesAt.
+//
+// The site https://transit.xoxo.sh has tutorials and guides.
 package transit

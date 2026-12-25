@@ -28,6 +28,11 @@ type candidate struct {
 	// names the grammar by its name and not by its folder.
 	name string
 	set  string
+	// title is the name in the second column of the table of the candidates,
+	// and neovim reports whether the row has the mark [N] of docs/NEOVIM.md.
+	// The other tables have neither.
+	title  string
+	neovim bool
 }
 
 // candidateRepo matches the cell of a repository in the table of the
@@ -61,7 +66,8 @@ func readCandidates(doc string) ([]candidate, error) {
 		if m == nil {
 			return nil, fmt.Errorf("reading the candidate %s: the repository %q has no form that the harness knows", cells[1], cells[2])
 		}
-		add(candidate{repo: m[1], path: m[2], set: "tier" + cells[0]})
+		title, _, marked := strings.Cut(cells[1], " [N]")
+		add(candidate{repo: m[1], path: m[2], set: "tier" + cells[0], title: title, neovim: marked})
 	}
 
 	for cells := range tableRows(section(doc, "## SQL")) {

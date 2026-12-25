@@ -57,33 +57,53 @@ type Visitor[T any] interface {
 type BaseVisitor struct{}
 
 // Start does nothing.
+//
+// Start is Visitor::start.
 func (BaseVisitor) Start() {}
 
 // VisitPre does nothing.
+//
+// VisitPre is Visitor::visit_pre.
 func (BaseVisitor) VisitPre(Ast) error { return nil }
 
 // VisitPost does nothing.
+//
+// VisitPost is Visitor::visit_post.
 func (BaseVisitor) VisitPost(Ast) error { return nil }
 
 // VisitAlternationIn does nothing.
+//
+// VisitAlternationIn is Visitor::visit_alternation_in.
 func (BaseVisitor) VisitAlternationIn() error { return nil }
 
 // VisitConcatIn does nothing.
+//
+// VisitConcatIn is Visitor::visit_concat_in.
 func (BaseVisitor) VisitConcatIn() error { return nil }
 
 // VisitClassSetItemPre does nothing.
+//
+// VisitClassSetItemPre is Visitor::visit_class_set_item_pre.
 func (BaseVisitor) VisitClassSetItemPre(ClassSetItem) error { return nil }
 
 // VisitClassSetItemPost does nothing.
+//
+// VisitClassSetItemPost is Visitor::visit_class_set_item_post.
 func (BaseVisitor) VisitClassSetItemPost(ClassSetItem) error { return nil }
 
 // VisitClassSetBinaryOpPre does nothing.
+//
+// VisitClassSetBinaryOpPre is Visitor::visit_class_set_binary_op_pre.
 func (BaseVisitor) VisitClassSetBinaryOpPre(*ClassSetBinaryOp) error { return nil }
 
 // VisitClassSetBinaryOpPost does nothing.
+//
+// VisitClassSetBinaryOpPost is Visitor::visit_class_set_binary_op_post.
 func (BaseVisitor) VisitClassSetBinaryOpPost(*ClassSetBinaryOp) error { return nil }
 
 // VisitClassSetBinaryOpIn does nothing.
+//
+// VisitClassSetBinaryOpIn is Visitor::visit_class_set_binary_op_in.
 func (BaseVisitor) VisitClassSetBinaryOpIn(*ClassSetBinaryOp) error { return nil }
 
 // Visit runs a visitor on every node of a tree, and returns the result of

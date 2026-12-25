@@ -6,6 +6,9 @@ import (
 	"github.com/xo/transit"
 )
 
+// This file holds the replacer of the quoted bodies (D165). It ports no
+// upstream file.
+
 // Replacer is a replacer for the option WithReplacer of the package
 // inject. It makes single the doubled quotes of the body of a function or of
 // a DO block in single quotes, so that the layer of the body reads the text

@@ -888,7 +888,8 @@ func (b *ParseItemSetBuilder) FirstSet(symbol Symbol) *TokenSet {
 }
 
 // mustFirstSet returns the FIRST set of a symbol, and panics when there is
-// none, as the index of an FxHashMap does upstream.
+// none, as the index of an FxHashMap does upstream. It ports nothing of
+// upstream.
 func (b *ParseItemSetBuilder) mustFirstSet(symbol Symbol) *TokenSet {
 	set, ok := b.firstSets[symbol]
 	if !ok {
@@ -899,7 +900,7 @@ func (b *ParseItemSetBuilder) mustFirstSet(symbol Symbol) *TokenSet {
 
 // mustReservedFirstSet returns the reserved word set at the start of a
 // symbol, and panics when there is none, as the index of an FxHashMap does
-// upstream.
+// upstream. It ports nothing of upstream.
 func (b *ParseItemSetBuilder) mustReservedFirstSet(symbol Symbol) ReservedWordSetID {
 	id, ok := b.reservedFirstSets[symbol]
 	if !ok {

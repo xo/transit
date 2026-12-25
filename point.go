@@ -29,13 +29,15 @@ var pointZero = point{0, 0}
 // pointMax is POINT_MAX.
 var pointMax = point{math.MaxUint32, math.MaxUint32}
 
-// public returns the point as a Point of the exported API.
+// public returns the point as a Point of the exported API. It ports nothing of
+// upstream.
 func (a point) public() Point {
 	return Point{Row: int(a.row), Column: int(a.column)}
 }
 
 // internal returns the Point as a point of the runtime. A row or a column
-// that does not fit in 32 bits is cut, as a conversion in C cuts it.
+// that does not fit in 32 bits is cut, as a conversion in C cuts it. It ports
+// nothing of upstream.
 func (p Point) internal() point {
 	return point{row: uint32(p.Row), column: uint32(p.Column)}
 }

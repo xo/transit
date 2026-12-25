@@ -426,6 +426,8 @@ func (p *SymbolListPool) Intern(symbols []Symbol) SymbolListID {
 }
 
 // add adds a list with a key to the pool, and returns its id.
+//
+// add is the part of SymbolListPool::intern that adds a new list.
 func (p *SymbolListPool) add(key string, symbols []Symbol) SymbolListID {
 	id := SymbolListID(len(p.ranges))
 	p.ranges = append(p.ranges, listRange{
@@ -752,7 +754,8 @@ type FieldLocation struct {
 // order of the names. Sorted gives that order.
 type FieldMap map[StrID][]FieldLocation
 
-// Sorted returns each name and its locations, in the order of the names.
+// Sorted returns each name and its locations, in the order of the names. It
+// ports nothing of upstream.
 func (m FieldMap) Sorted() iter.Seq2[StrID, []FieldLocation] {
 	return func(yield func(StrID, []FieldLocation) bool) {
 		for _, name := range slices.Sorted(maps.Keys(m)) {
@@ -1082,7 +1085,7 @@ func (m *IndexMap[K, V]) Insert(key K, value V) (V, bool) {
 	return zero, false
 }
 
-// push adds a new key at the end.
+// push adds a new key at the end. It ports nothing of upstream.
 func (m *IndexMap[K, V]) push(key K, value V) int {
 	if m.indices == nil {
 		m.indices = make(map[K]int)

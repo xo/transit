@@ -277,6 +277,8 @@ func flattenApply(pool *RulePool, reservedIDs map[StrID]uint16, node RuleID, ctx
 
 // abs32 returns the absolute value of x. The absolute value of the lowest
 // int32 is itself, as i32::abs gives in a release build of upstream.
+//
+// abs32 is i32::abs of Rust.
 func abs32(x int32) int32 {
 	if x < 0 {
 		return -x

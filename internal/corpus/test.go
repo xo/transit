@@ -79,6 +79,8 @@ func normalizeSexpOutput(raw string) (string, bool) {
 
 // lines yields the lines of a text as str::lines does: each line without
 // its "\n" or "\r\n", and no empty line after a last "\n".
+//
+// lines is str::lines of Rust.
 func lines(s string) func(func(string) bool) {
 	return func(yield func(string) bool) {
 		for s != "" {
@@ -216,7 +218,7 @@ func StripSexpFields(sexp string) string {
 }
 
 // isWordByte reports whether r is an ASCII letter, an ASCII digit or an
-// underscore.
+// underscore. It ports nothing of upstream.
 func isWordByte(r rune) bool {
 	return r == '_' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
 }
@@ -233,6 +235,8 @@ type pendingTest struct {
 
 // currentOS returns the name of the operating system as
 // std::env::consts::OS gives it.
+//
+// currentOS is std::env::consts::OS of Rust.
 func currentOS() string {
 	if runtime.GOOS == "darwin" {
 		return "macos"
@@ -420,7 +424,7 @@ func parseHeader(lines []string, firstSuffix string, startLine int) (pendingTest
 }
 
 // nextLineIsAttribute reports whether the first line that is not blank is
-// an attribute line.
+// an attribute line. It ports nothing of upstream.
 func nextLineIsAttribute(lines []string) bool {
 	for _, line := range lines {
 		if strings.TrimRightFunc(line, unicode.IsSpace) != "" {

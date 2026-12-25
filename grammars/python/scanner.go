@@ -457,7 +457,8 @@ func newScanner() *scanner {
 	return s
 }
 
-// boolByte is the C conversion of a bool to a char.
+// boolByte is the C conversion of a bool to a char. It ports nothing of
+// upstream.
 func boolByte(b bool) byte {
 	if b {
 		return 1
@@ -465,7 +466,8 @@ func boolByte(b bool) byte {
 	return 0
 }
 
-// byteAt returns the byte of buffer at i, or 0 when i is past its end.
+// byteAt returns the byte of buffer at i, or 0 when i is past its end. It
+// ports nothing of upstream.
 func byteAt(buffer []byte, i int) byte {
 	if i < len(buffer) {
 		return buffer[i]

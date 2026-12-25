@@ -802,7 +802,7 @@ func getAliasesBySymbol(syntaxGrammar *SyntaxGrammar, defaultAliases AliasMap, i
 type SupertypeSymbolMap map[Symbol][]ChildType
 
 // Sorted returns each supertype and its child types, in the order of the
-// symbols.
+// symbols. It ports nothing of upstream.
 func (m SupertypeSymbolMap) Sorted() iter.Seq2[Symbol, []ChildType] {
 	return func(yield func(Symbol, []ChildType) bool) {
 		for _, sym := range slices.SortedFunc(maps.Keys(m), CompareSymbol) {

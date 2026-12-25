@@ -1,4 +1,5 @@
 <div align="center">
+  <a href="https://transit.xoxo.sh" title="The site of transit">Site</a> |
   <a href="#install" title="Install">Install</a> |
   <a href="#quick-start" title="Quick start">Quick start</a> |
   <a href="#highlighting" title="Highlighting">Highlighting</a> |
@@ -42,6 +43,9 @@ the context at the cursor. transit gives parsing information only.
 Every Go package for tree-sitter today uses cgo, and a program that imports
 one needs a C compiler for each target. A program that imports transit needs
 the Go toolchain and nothing else.
+
+The site, [transit.xoxo.sh][site], has tutorials, guides, and a picture of
+each language and each style.
 
 ## Install
 
@@ -1099,6 +1103,7 @@ line. Each grammar keeps the license of its own repository.
   <a href="https://github.com/xo/transit" title="tree-sitter in pure Go, this project">transit</a>
 </div>
 
+[site]: https://transit.xoxo.sh
 [ts]: https://github.com/tree-sitter/tree-sitter
 [rline]: https://github.com/xo/rline
 [usql]: https://github.com/xo/usql

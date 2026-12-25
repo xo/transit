@@ -501,6 +501,8 @@ func allCharsAreAlphabetical(cursor *NfaCursor) bool {
 // Other_Lowercase and Other_Uppercase. The Go package unicode has each of
 // these tables. On 2026-09-29 Go 1.27 and Rust 1.97.1, which built the
 // upstream tool of the golden files, are both at Unicode 17.0.0.
+//
+// isAlphabetic is char::is_alphabetic of Rust.
 func isAlphabetic(c rune) bool {
 	return unicode.IsLetter(c) ||
 		unicode.Is(unicode.Nl, c) ||

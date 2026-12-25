@@ -433,7 +433,7 @@ func (p *subtreePool) free(tree *subtreeHeapData) {
 
 // allocateNode returns a new node from the chunk of the pool, with a count of
 // 0. It is the Go form of the ts_malloc of a node, which does not take a node
-// of the free list.
+// of the free list. It ports nothing of upstream.
 func (p *subtreePool) allocateNode() *subtreeHeapData {
 	if len(p.nodes) == 0 {
 		p.nodeChunk = nextSubtreeChunk(p.nodeChunk)
@@ -445,7 +445,7 @@ func (p *subtreePool) allocateNode() *subtreeHeapData {
 }
 
 // allocateChildren returns a slice of n children from the chunk of the pool,
-// whose capacity is n.
+// whose capacity is n. It ports nothing of upstream.
 func (p *subtreePool) allocateChildren(n int) subtreeArray {
 	if n > len(p.children) {
 		p.childrenSize = nextSubtreeChunk(p.childrenSize)
@@ -457,7 +457,8 @@ func (p *subtreePool) allocateChildren(n int) subtreeArray {
 }
 
 // allocateState returns a slice of n bytes from the chunk of the pool, for
-// the state of an external scanner, whose capacity is n.
+// the state of an external scanner, whose capacity is n. It ports nothing of
+// upstream.
 func (p *subtreePool) allocateState(n int) []byte {
 	if n > len(p.states) {
 		p.statesSize = nextSubtreeChunk(p.statesSize)
@@ -469,7 +470,7 @@ func (p *subtreePool) allocateState(n int) []byte {
 }
 
 // nextSubtreeChunk returns the size of the chunk after a chunk of the size
-// last, which is 0 for the first chunk.
+// last, which is 0 for the first chunk. It ports nothing of upstream.
 func nextSubtreeChunk(last int) int {
 	return min(max(2*last, minSubtreeChunk), maxSubtreeChunk)
 }
@@ -1553,7 +1554,8 @@ func (s subtree) externalScannerStateEq(other subtree) bool {
 	return stateSelf.eq(stateOther.data())
 }
 
-// boolInt returns 1 for true and 0 for false, as C prints a bool with %u.
+// boolInt returns 1 for true and 0 for false, as C prints a bool with %u. It
+// ports nothing of upstream.
 func boolInt(b bool) int {
 	if b {
 		return 1
@@ -1563,6 +1565,8 @@ func boolInt(b bool) int {
 
 // fprintf writes to w as fprintf of C does. A write error is dropped, as
 // upstream drops the error of fprintf.
+//
+// fprintf is fprintf of the C library.
 func fprintf(w io.Writer, format string, args ...any) {
 	_, _ = fmt.Fprintf(w, format, args...)
 }

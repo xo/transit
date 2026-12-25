@@ -210,7 +210,7 @@ type layerCapture struct {
 	captureIndex int
 }
 
-// node returns the captured node.
+// node returns the captured node. It ports nothing of upstream.
 func (c layerCapture) node() transit.Node {
 	return c.match.Captures[c.captureIndex].Node
 }
@@ -235,6 +235,9 @@ type highlightIterLayer struct {
 
 // newHighlightIterLayer makes the layer of highlighting of a layer of
 // inject.
+//
+// newHighlightIterLayer is the part of HighlightIterLayer::new that builds the
+// layer.
 func newHighlightIterLayer(ctx context.Context, config *highlightConfiguration, l inject.Layer, src []byte) *highlightIterLayer {
 	next, stop := iter.Pull2(transit.NewQueryCursor().Captures(ctx, config.query, l.Tree.RootNode(), src))
 	return &highlightIterLayer{
@@ -252,6 +255,8 @@ const maxOffset = int(^uint(0) >> 1)
 
 // peek returns the next capture of the layer, and false when there is
 // none.
+//
+// peek is Peekable::peek of Rust.
 func (l *highlightIterLayer) peek() (layerCapture, bool) {
 	if !l.hasPeeked {
 		m, i, ok := l.next()
@@ -267,6 +272,8 @@ func (l *highlightIterLayer) peek() (layerCapture, bool) {
 
 // nextCapture returns the next capture of the layer, as peek does, and
 // moves past it.
+//
+// nextCapture is Peekable::next of Rust.
 func (l *highlightIterLayer) nextCapture() (layerCapture, bool) {
 	c, ok := l.peek()
 	l.hasPeeked = false
@@ -281,6 +288,8 @@ type sortKey struct {
 }
 
 // compare orders two keys as the tuple (usize, bool, isize) of upstream.
+//
+// compare is the Ord of (usize, bool, isize).
 func (k sortKey) compare(other sortKey) int {
 	b := func(v bool) int {
 		if v {
@@ -341,7 +350,7 @@ func newHighlightIter(ctx context.Context, source []byte, layers []inject.Layer,
 	return it
 }
 
-// close stops the captures of each layer.
+// close stops the captures of each layer. It ports nothing of upstream.
 func (it *highlightIter) close() {
 	for _, l := range it.layers {
 		l.stop()

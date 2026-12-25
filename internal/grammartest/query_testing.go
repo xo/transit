@@ -46,6 +46,8 @@ func (p utf8Point) String() string {
 }
 
 // compare orders two points by the row, and then by the column.
+//
+// compare is the derived Ord of Utf8Point.
 func (p utf8Point) compare(other utf8Point) int {
 	if p.row != other.row {
 		return p.row - other.row
@@ -242,6 +244,8 @@ func parsePositionComments(parser *transit.Parser, language *transit.Language, s
 var errAssertion = errors.New("assertion failed")
 
 // linesWithTerminator returns the lines of a text, each with its "\n".
+//
+// linesWithTerminator is lines_with_terminator of the crate bstr.
 func linesWithTerminator(source []byte) [][]byte {
 	var out [][]byte
 	for len(source) > 0 {

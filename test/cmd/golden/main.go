@@ -13,13 +13,18 @@
 // parser.c reaches. At the end of each run, it writes testdata/failing.txt of
 // each grammar package under grammars/ from the record (D88).
 //
+// The set neovim makes no golden file. It scans the query files of each
+// grammar for the predicates and directives of Neovim, and fails when a table
+// of docs/NEOVIM.md or a mark [N] of docs/CANDIDATES.md differs from the scan.
+//
 // Run it from the test module:
 //
 //	cd test && go run ./cmd/golden
 //
 // It needs the upstream checkout in tree-sitter/ at the commit in upstream.txt,
 // or at the base commit while upstream.txt does not exist (D4, D30, D116). It
-// also needs cargo, node and git. It keeps what it downloads in the cache
+// also needs cargo, node and git. A run of only the set neovim needs git and
+// no upstream checkout. The harness keeps what it downloads in the cache
 // folder of transit, $XDG_CACHE_HOME/transit.
 package main
 
@@ -32,6 +37,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 )
 
@@ -45,7 +51,7 @@ func main() {
 // mainCode runs the harness and returns the exit code, so that the deferred
 // calls run before the program exits.
 func mainCode() int {
-	set := flag.String("set", "tests,fixtures", "the grammars to run, from tests, fixtures, candidates, xo and corpus, separated by commas")
+	set := flag.String("set", "tests,fixtures", "the grammars to run, from tests, fixtures, candidates, xo, corpus and neovim, separated by commas")
 	only := flag.String("only", "", "run only the grammars with these names, separated by commas")
 	jobs := flag.Int("j", max(1, runtime.NumCPU()/4), "the number of grammars to generate at once")
 	flag.Parse()
@@ -89,6 +95,11 @@ func run(ctx context.Context, w io.Writer, sets []string, only map[string]bool, 
 		only:  only,
 		out:   w,
 	}
+	if !slices.ContainsFunc(sets, func(s string) bool { return strings.TrimSpace(s) != neovimSet }) {
+		// the set neovim runs without the upstream tool, and it does not
+		// change the record, so there is nothing to write after it
+		return h.neovimTables(ctx)
+	}
 	if err := h.checkUpstream(ctx); err != nil {
 		return err
 	}
@@ -120,8 +131,12 @@ func run(ctx context.Context, w io.Writer, sets []string, only map[string]bool, 
 			if err := h.corpusGrammars(ctx); err != nil {
 				return err
 			}
+		case neovimSet:
+			if err := h.neovimTables(ctx); err != nil {
+				return err
+			}
 		default:
-			return fmt.Errorf("naming the set %q, which is not tests, fixtures, candidates, xo or corpus", s)
+			return fmt.Errorf("naming the set %q, which is not tests, fixtures, candidates, xo, corpus or neovim", s)
 		}
 	}
 	return h.writeFailing()

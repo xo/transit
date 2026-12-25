@@ -299,6 +299,8 @@ func newQueryRaw(language *Language, source string) (*query, *QueryError) {
 // rustLines splits a text into lines as str::lines of Rust does: at each
 // "\n", with one "\r" before it removed, and with no empty line after a
 // final "\n".
+//
+// rustLines is str::lines of Rust.
 func rustLines(s string) []string {
 	var lines []string
 	for s != "" {
@@ -531,8 +533,8 @@ func queryFromRawParts(ptr *query, source string) (*Query, *QueryError) {
 	}, nil
 }
 
-// splitPredicateSteps is the split of the steps of a pattern at each step of
-// the type Done, as slice::split of Rust does. It gives an empty slice
+// splitPredicateSteps is slice::split of Rust, for the steps of a pattern. It
+// splits them at each step of the type Done. It gives an empty slice
 // between two Done steps and after a final one, as Rust does.
 func splitPredicateSteps(steps []queryPredicateStep) iter.Seq[[]queryPredicateStep] {
 	return func(yield func([]queryPredicateStep) bool) {
@@ -919,6 +921,8 @@ func (m QueryMatch) nodesForCaptureIndex(captureIndex uint32) iter.Seq[Node] {
 
 // nodeText returns the text of a node, as the TextProvider of a byte slice
 // of the Rust binding gives it.
+//
+// nodeText is TextProvider::text for a byte slice.
 func nodeText(src []byte, n Node) []byte {
 	return src[n.StartByte():n.EndByte()]
 }

@@ -820,7 +820,7 @@ func buildParseSymbolsKey(symbols []Symbol) string {
 }
 
 // appendBuildParseSymbolsKey appends the bytes of buildParseSymbolsKey to
-// buf.
+// buf. It ports nothing of upstream.
 func appendBuildParseSymbolsKey(buf []byte, symbols []Symbol) []byte {
 	for _, s := range symbols {
 		buf = binary.LittleEndian.AppendUint64(buf, s.packedKey())

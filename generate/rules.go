@@ -61,7 +61,8 @@ func (a Alias) Kind() VariableType {
 	return VariableAnonymous
 }
 
-// compareBool orders false before true, as Rust does.
+// compareBool orders false before true, as Rust does. It ports nothing of
+// upstream.
 func compareBool(a, b bool) int {
 	switch {
 	case a == b:
@@ -119,12 +120,18 @@ type TerminalIndex uint32
 type NonTerminalIndex uint32
 
 // Symbol returns the symbol of the index.
+//
+// Symbol is ExternalTokenIndex::symbol.
 func (i ExternalTokenIndex) Symbol() Symbol { return newSymbol(SymbolExternal, int(i)) }
 
 // Symbol returns the symbol of the index.
+//
+// Symbol is TerminalIndex::symbol.
 func (i TerminalIndex) Symbol() Symbol { return newSymbol(SymbolTerminal, int(i)) }
 
 // Symbol returns the symbol of the index.
+//
+// Symbol is NonTerminalIndex::symbol.
 func (i NonTerminalIndex) Symbol() Symbol { return newSymbol(SymbolNonTerminal, int(i)) }
 
 // Symbol is a symbol of a grammar: a kind, and the index in the table of that
@@ -231,13 +238,15 @@ func (s Symbol) NonTerminalIndex() (NonTerminalIndex, bool) {
 //
 // packedKey was Symbol::packed_key, which upstream removed when the
 // minimizer stopped using it. The Go form keeps it for CompareSymbol and for
-// the keys of Go maps.
+// the keys of Go maps. Today it ports nothing of upstream.
 func (s Symbol) packedKey() uint64 {
 	return uint64(s.packed)
 }
 
 // CompareSymbol orders symbols by kind, then by index, as the Ord of Symbol
 // does.
+//
+// CompareSymbol is the derived Ord of Symbol.
 func CompareSymbol(a, b Symbol) int {
 	return cmp.Compare(a.packedKey(), b.packedKey())
 }
@@ -648,7 +657,8 @@ func (p *RulePool) SubtreeHash(root RuleID) uint64 {
 	return h.Sum64()
 }
 
-// boolWord packs booleans into one word for a hash.
+// boolWord packs booleans into one word for a hash. It ports nothing of
+// upstream.
 func boolWord(bs ...bool) uint64 {
 	var w uint64
 	for i, b := range bs {
@@ -983,7 +993,7 @@ func (s *TokenSet) IsEmpty() bool {
 	return !s.eof && !s.endOfNonTerminalExtra && allZero(s.terminalBits.Words()) && allZero(s.externalBits.Words())
 }
 
-// allZero reports whether every word is zero.
+// allZero reports whether every word is zero. It ports nothing of upstream.
 func allZero(words []uint64) bool {
 	for _, w := range words {
 		if w != 0 {
@@ -1109,7 +1119,8 @@ func TokenSetFrom(symbols iter.Seq[Symbol]) TokenSet {
 // the symbols. Sorted gives that order.
 type AliasMap map[Symbol]Alias
 
-// Sorted returns each symbol and its alias, in the order of the symbols.
+// Sorted returns each symbol and its alias, in the order of the symbols. It
+// ports nothing of upstream.
 func (m AliasMap) Sorted() iter.Seq2[Symbol, Alias] {
 	return func(yield func(Symbol, Alias) bool) {
 		for _, sym := range slices.SortedFunc(maps.Keys(m), CompareSymbol) {

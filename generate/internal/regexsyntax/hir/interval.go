@@ -650,7 +650,8 @@ func decrement[B bound](b B) B {
 const maxRune = 0x10FFFF
 
 // isScalar reports whether r is a Unicode scalar value: a code point that is
-// not a surrogate. A Rust char is always one, and char::from_u32 checks it.
+// not a surrogate. A Rust char is always one, and char::from_u32 checks it. It
+// ports nothing of upstream.
 func isScalar(r rune) bool {
 	return 0 <= r && r <= maxRune && (r < 0xD800 || r > 0xDFFF)
 }

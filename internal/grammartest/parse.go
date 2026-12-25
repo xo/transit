@@ -41,6 +41,8 @@ func ilog10(n int) int {
 // part of an invalid UTF-8 sequence, as String::from_utf8_lossy does. It
 // differs from strings.ToValidUTF8, which puts one U+FFFD in place of a run
 // of invalid bytes.
+//
+// fromUTF8Lossy is String::from_utf8_lossy of Rust.
 func fromUTF8Lossy(b []byte) string {
 	if utf8.Valid(b) {
 		return string(b)
@@ -61,7 +63,8 @@ func fromUTF8Lossy(b []byte) string {
 
 // invalidLen returns the length of the maximal part at the start of b that
 // does not begin a valid character: a lead byte and the continuation bytes
-// that can follow it, or 1 for a byte that cannot lead.
+// that can follow it, or 1 for a byte that cannot lead. It ports nothing of
+// upstream.
 func invalidLen(b []byte) int {
 	var n int
 	lo, hi := byte(0x80), byte(0xBF)
@@ -96,6 +99,8 @@ func invalidLen(b []byte) int {
 
 // rustLines yields the lines of a text as str::lines does: each line without
 // its "\n", or without its "\r\n", and no empty line after a last "\n".
+//
+// rustLines is str::lines of Rust.
 func rustLines(s string) func(func(string) bool) {
 	return func(yield func(string) bool) {
 		for line := range strings.Lines(s) {

@@ -231,6 +231,8 @@ func nullCharacter(pool *RulePool, rule RuleID, location NullCharacterLocation) 
 // is not printable, or for a first character that extends a grapheme. Go
 // has no table of the printable characters of Rust, so the port takes
 // unicode.IsPrint, which leaves out the same categories.
+//
+// rustEscapeDebug is str::escape_debug of Rust.
 func rustEscapeDebug(s string) string {
 	var b strings.Builder
 	first := true
@@ -330,6 +332,8 @@ func (e *ExpandRuleError) Error() string {
 
 // symbolDebug returns the Debug text of a Symbol in Rust, such as
 // Symbol { kind: Terminal, index: 3 }.
+//
+// symbolDebug is the Debug of Symbol.
 func symbolDebug(s Symbol) string {
 	kinds := [...]string{
 		SymbolExternal:              "External",
@@ -633,6 +637,8 @@ func (b *nfaBuilder) expandRegex(h *hir.Hir, nextStateID NfaStateID) (bool, erro
 
 // rustUTF8String returns the bytes as a string, or the error that
 // str::from_utf8 of Rust gives, with the text of that error.
+//
+// rustUTF8String is str::from_utf8 of Rust.
 func rustUTF8String(b []byte) (string, error) {
 	i := 0
 	for i < len(b) {

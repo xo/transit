@@ -95,8 +95,11 @@ The field `corpus` has these fields:
 `TestTheGoldenFilesNameTheBaseCommit`, in `upstream_test.go`, makes sure of the
 form of the file.
 
-A test will make sure that each folder in `grammars/` has an entry, and that
-each entry has a folder.
+`TestEveryGrammarFolderHasAnEntry`, in `grammars_test.go`, makes sure that each
+grammar package in a folder of `grammars/` has an entry, and that the entry of
+each fixture grammar and of each grammar that xo writes has a folder. An entry
+of another grammar can have no folder, because a grammar in the golden stage
+has no Go package.
 
 The golden harness fetches the commit of an entry, and not its tag, so a tag
 that moves changes nothing. If a repository disappears, its entry and its
@@ -861,10 +864,20 @@ which the generator does not write.
    a package runs.
 7. Run the generator test of the grammar, and the corpus of its C output in
    the test module.
-8. Search the query files of the grammar for the predicates and directives
-   of Neovim that [`NEOVIM.md`](NEOVIM.md) lists. If a query file that
-   transit reads uses one, add the grammar to the table of `NEOVIM.md`, and
-   mark it with [N] in `CANDIDATES.md`.
+8. Run the set `neovim` of the golden harness. It scans the query files of
+   each grammar for the predicates and directives of Neovim. It fails when a
+   table of [`NEOVIM.md`](NEOVIM.md) or a mark [N] of `CANDIDATES.md` differs
+   from the scan, and it prints each row that is wrong:
+
+   ```bash
+   cd test && go run ./cmd/golden -set neovim -j 4
+   ```
+
+   The set fetches each grammar that the cache does not hold, which is about
+   1.6 GB for all of them. It does not build the upstream tool. To scan one
+   repository, add `-only <owner>/<repository>`. Correct the tables, the
+   marks and the numbers in `NEOVIM.md` until the whole set passes. The
+   nightly tier of CI runs the set too.
 9. Stage the change, and give the maintainers a commit message of this form:
 
    ```text

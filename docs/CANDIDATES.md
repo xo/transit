@@ -506,7 +506,7 @@ some of its patterns match more often than in Neovim.
 | 2 | luap | tree-sitter-grammars/tree-sitter-luap | 9 | 2026-09-13 | no | 0.1 | MIT | D |
 | 2 | scss | tree-sitter-grammars/tree-sitter-scss | 9 | 2026-09-13 | yes | 0.7 | MIT |  |
 | 2 | smali [N](NEOVIM.md) | tree-sitter-grammars/tree-sitter-smali | 9 | 2026-09-13 | yes | 1.6 | MIT | SW |
-| 2 | kotlin [N](NEOVIM.md) | tree-sitter-grammars/tree-sitter-kotlin | 8 | 2026-09-13 | yes | 21.4 | MIT | PEFUDSW |
+| 2 | kotlin | tree-sitter-grammars/tree-sitter-kotlin | 8 | 2026-09-13 | yes | 21.4 | MIT | PEFUDSW |
 | 2 | pony [N](NEOVIM.md) | tree-sitter-grammars/tree-sitter-pony | 8 | 2026-09-13 | yes | 4.5 | MIT | SW |
 | 2 | printf | tree-sitter-grammars/tree-sitter-printf | 8 | 2026-09-13 | no | 0.0 | ISC |  |
 | 2 | arduino | tree-sitter-grammars/tree-sitter-arduino | 7 | 2026-09-13 | yes | 17.0 | MIT | PUDSW |
@@ -552,7 +552,7 @@ some of its patterns match more often than in Neovim.
 | 3 | swift | alex-pinkus/tree-sitter-swift | 224 | 2026-09-28 | yes | none | MIT | UD |
 | 3 | v | vlang/v-analyzer `tree_sitter_v` | 204 | 2026-06-20 | no | 11.8 | MIT | XDSW |
 | 3 | just | casey/tree-sitter-just | 195 | 2026-03-25 | yes | 0.3 | Apache-2.0 | W |
-| 3 | kotlin [N](NEOVIM.md) | fwcd/tree-sitter-kotlin | 190 | 2026-09-09 | yes | 32.2 | MIT | UDW |
+| 3 | kotlin | fwcd/tree-sitter-kotlin | 190 | 2026-09-09 | yes | 32.2 | MIT | UDW |
 | 3 | clojure | sogaiu/tree-sitter-clojure | 189 | 2025-08-26 | no | 0.8 | CC0-1.0 |  |
 | 3 | solidity | JoranHonig/tree-sitter-solidity | 186 | 2026-02-11 | no | 2.4 | MIT | DW |
 | 3 | nu | nushell/tree-sitter-nu | 180 | 2026-09-14 | yes | 8.3 | MIT | XFUDW |

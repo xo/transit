@@ -20,7 +20,7 @@ var cLocale atomic.Bool
 
 // SetCLocale makes the functions answer as the GNU C library does in the C
 // locale when on is true, and as the package unicode does when it is false.
-// Only the test module calls it (D46).
+// Only the test module calls it (D46). It ports nothing of upstream.
 func SetCLocale(on bool) {
 	cLocale.Store(on)
 }
@@ -99,8 +99,11 @@ func Isdigit(c int32) bool {
 	return unicode.IsDigit(c)
 }
 
+// isASCIIUpper reports whether c is one of A to Z. It ports nothing of upstream.
 func isASCIIUpper(c int32) bool { return c >= 'A' && c <= 'Z' }
 
+// isASCIILower reports whether c is one of a to z. It ports nothing of upstream.
 func isASCIILower(c int32) bool { return c >= 'a' && c <= 'z' }
 
+// isASCIIDigit reports whether c is one of 0 to 9. It ports nothing of upstream.
 func isASCIIDigit(c int32) bool { return c >= '0' && c <= '9' }

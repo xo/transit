@@ -188,7 +188,8 @@ type Uint16Table string
 // is two spaces.
 const Uint16TableBias = 0x2020
 
-// NewUint16Table returns the table of the values v.
+// NewUint16Table returns the table of the values v. It ports nothing of
+// upstream.
 func NewUint16Table(v []uint16) Uint16Table {
 	b := make([]byte, 2*len(v))
 	for i, x := range v {
@@ -199,23 +200,25 @@ func NewUint16Table(v []uint16) Uint16Table {
 	return Uint16Table(b)
 }
 
-// Len returns the number of values of the table.
+// Len returns the number of values of the table. It ports nothing of upstream.
 func (t Uint16Table) Len() int {
 	return len(t) / 2
 }
 
-// At returns the value at index i.
+// At returns the value at index i. It ports nothing of upstream.
 func (t Uint16Table) At(i uint32) uint16 {
 	j := 2 * int(i)
 	return (uint16(t[j+1])<<8 | uint16(t[j])) - Uint16TableBias
 }
 
-// From returns the values of the table from index i.
+// From returns the values of the table from index i. It ports nothing of
+// upstream.
 func (t Uint16Table) From(i uint32) Uint16Table {
 	return t[2*i:]
 }
 
-// Values returns a copy of the values of the table.
+// Values returns a copy of the values of the table. It ports nothing of
+// upstream.
 func (t Uint16Table) Values() []uint16 {
 	v := make([]uint16, t.Len())
 	for i := range v {
@@ -290,8 +293,8 @@ type LexRange struct {
 // table does, in the same order: Lookahead and EOF when it enters a state,
 // MarkEnd when the state accepts a token, and Advance for each transition.
 //
-// Lex is the lex function of parser.c, with the macros START_LEXER, ADVANCE,
-// SKIP, ADVANCE_MAP, ACCEPT_TOKEN and END_STATE, and set_contains.
+// Lex is ts_lex and ts_lex_keywords of parser.c, with the macros START_LEXER,
+// ADVANCE, SKIP, ADVANCE_MAP, ACCEPT_TOKEN and END_STATE, and set_contains.
 func (t *LexTable) Lex(lexer *Lexer, state uint16) bool {
 	result := false
 	for {

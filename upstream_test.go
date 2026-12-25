@@ -6,6 +6,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path"
@@ -48,14 +51,21 @@ type ledgerLine struct {
 }
 
 // TestTheLedgerIsComplete holds D30. The ledger has one line for each upstream
-// commit after the base commit, in order, with no gap and no line twice.
+// commit after the base commit, in order, with no gap and no line twice. The
+// commit in upstream.txt has a line, so the ledger reaches the commit that
+// transit matches (D116).
 //
 // The test reads the history of upstream from the checkout in tree-sitter/
-// (D4). CI has no checkout, so there it tests only the form of the ledger.
+// (D4). CI has no checkout, so there it tests only the form of the ledger and
+// the line of upstream.txt.
 func TestTheLedgerIsComplete(t *testing.T) {
 	lines := readLedger(t)
 	if !strings.Contains(read(t, filepath.Join("docs", "UPSTREAM.md")), baseCommit) {
 		t.Errorf("docs/UPSTREAM.md does not name the base commit %s", baseCommit)
+	}
+	ported := portedCommit(t)
+	if ported != baseCommit && !slices.ContainsFunc(lines, func(l ledgerLine) bool { return l.upstream == ported }) {
+		t.Errorf("%s has no line for %s, the commit in upstream.txt", ledgerPath, ported)
 	}
 	if _, err := os.Stat(filepath.Join("tree-sitter", ".git")); err != nil {
 		t.Skip("tree-sitter/ is not a checkout, so the history of upstream is not here to compare")
@@ -410,6 +420,171 @@ func TestTheGoldenFilesNameTheBaseCommit(t *testing.T) {
 			case v.Error == "" && (!hash.MatchString(v.ParserC) || !hash.MatchString(v.NodeTypes)):
 				t.Errorf("%s at %s has no SHA-256 of parser.c and node-types.json (D40)", g.Name, abi)
 			}
+		}
+	}
+}
+
+// notPortFolders are the folders whose code ports no upstream file, so
+// TestEveryPortedFunctionNamesItsSource does not read them. cmd/ holds one
+// ported file, which portedCommand names. The tests in test/ are not
+// functions of transit.
+var notPortFolders = []string{"_example", "cmd", "fence", "samples", "styles", "test"}
+
+// portedCommand is the file of the command transit that ports upstream code
+// (D41, D149).
+const portedCommand = "cmd/transit/generate.go"
+
+// portsNoFile matches the sentence of a file that ports no upstream file
+// (D28), and portsNothing matches the sentence of a function that ports
+// nothing in a file that does.
+var (
+	portsNoFile  = regexp.MustCompile(`\bports? no upstream file\b`)
+	portsNothing = regexp.MustCompile(`\bports nothing of upstream\b`)
+)
+
+// goMethods are the methods that a Go form of D24 needs and that C and Rust
+// do not have: the String method of a typed constant, and the methods of an
+// error.
+var goMethods = map[string]bool{"String": true, "Error": true, "Unwrap": true}
+
+// upstreamForms match the text after "advance is", when it names upstream
+// code, in the forms that docs/UPSTREAM.md gives. sameName matches one more
+// form, a name that is also the Go name.
+var upstreamForms = []*regexp.Regexp{
+	// a C name or a Rust path, such as ts_parser__advance or BitVec::len
+	regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b`),
+	regexp.MustCompile(`^[A-Za-z<][^ ]*::[A-Za-z]`),
+	// a name of one word, such as class
+	regexp.MustCompile(`^[A-Za-z]+\.( |$)`),
+	// a function of a file or of the C library, such as apply in
+	// flatten_grammar.rs
+	regexp.MustCompile(`^[a-z_]+ (in [a-z_/]+\.rs|of the C library)\b`),
+	// a Rust trait of a type, such as the Ord of BitVec
+	regexp.MustCompile(`^the (derived )?(Clone|Debug|Display|Extend|From(<[^ ]+>)?|FromIterator|Hash|Ord|PartialEq|Serialize)( and the (Eq|PartialEq))? of [^ ]`),
+	// a macro, an expression, or a part of a function
+	regexp.MustCompile("^(the macro [A-Za-z_]+|(the expression )?`[^`]+`)"),
+	regexp.MustCompile(`^the (assert!|closure|code|part|tuple) (of|that) [^ ]`),
+}
+
+// sameName matches the start of a text such as "advance.", "the
+// should_split of LexStateSplit" or "the Visitor::finish of TranslatorI",
+// and gives the name.
+var sameName = regexp.MustCompile(`^(?:the (?:default )?)?(?:[A-Za-z]+::)?([A-Za-z0-9_]+)(?:[.,]| of | in )`)
+
+// upstreamPath matches a C name or a Rust path in the text after "Symbols
+// calls", which a function that has no upstream function of its own uses.
+var upstreamPath = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*(_|::)[A-Za-z0-9_]+`)
+
+// namesUpstream reports whether the doc comment of the function name says
+// which upstream code it ports. "advance is ts_parser__advance." and "It stands
+// in for the Hash of BitVec." do so.
+func namesUpstream(name, doc string) bool {
+	fold := func(s string) string { return strings.ToLower(strings.ReplaceAll(s, "_", "")) }
+	subject := regexp.MustCompile(`(?:\b` + regexp.QuoteMeta(name) + `|(?:^|[.:] )It) (is|stands in for|calls|runs) `)
+	for _, m := range subject.FindAllStringSubmatchIndex(doc, -1) {
+		verb, rest := doc[m[2]:m[3]], doc[m[1]:]
+		if verb == "calls" || verb == "runs" {
+			if upstreamPath.MatchString(rest) {
+				return true
+			}
+			continue
+		}
+		if slices.ContainsFunc(upstreamForms, func(re *regexp.Regexp) bool { return re.MatchString(rest) }) {
+			return true
+		}
+		if s := sameName.FindStringSubmatch(rest); s != nil && fold(s[1]) == fold(name) {
+			return true
+		}
+	}
+	return false
+}
+
+// TestEveryPortedFunctionNamesItsSource makes sure that the doc comment of
+// each ported function names its C function or its Rust function, as
+// docs/UPSTREAM.md says (D24). A function that ports nothing says so, and so
+// does a file that ports no upstream file.
+func TestEveryPortedFunctionNamesItsSource(t *testing.T) {
+	t.Parallel()
+	var named int
+	for _, path := range repoFiles(t, ".go") {
+		slash := filepath.ToSlash(path)
+		top, _, _ := strings.Cut(slash, "/")
+		switch {
+		case strings.HasSuffix(slash, "_test.go"), strings.Contains(slash, "/testdata/"),
+			slash != portedCommand && slices.Contains(notPortFolders, top):
+			continue
+		}
+		src := read(t, path)
+		if strings.HasPrefix(src, "// Code generated ") {
+			continue
+		}
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, path, src, parser.ParseComments|parser.SkipObjectResolution)
+		if err != nil {
+			t.Errorf("parsing %s: %v", path, err)
+			continue
+		}
+		if slices.ContainsFunc(f.Comments, func(c *ast.CommentGroup) bool { return portsNoFile.MatchString(oneLine(c)) }) {
+			continue
+		}
+		for _, d := range f.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			doc := oneLine(fn.Doc)
+			switch {
+			case namesUpstream(fn.Name.Name, doc):
+				named++
+			case portsNothing.MatchString(doc),
+				fn.Recv != nil && goMethods[fn.Name.Name],
+				isMarker(fn):
+			default:
+				t.Errorf("%s: the doc comment of %s does not name the C function or the Rust function that it ports. "+
+					"Write \"%s is <upstream name>.\", or \"It ports nothing of upstream.\" when it ports nothing, as docs/UPSTREAM.md says",
+					fset.Position(fn.Pos()), funcName(fn), fn.Name.Name)
+			}
+		}
+	}
+	if named == 0 {
+		t.Error("no function names an upstream function, so this guards nothing")
+	}
+}
+
+// oneLine returns the text of a comment with each run of white space as one
+// space, so that a sentence that spans lines matches.
+func oneLine(c *ast.CommentGroup) string {
+	return strings.Join(strings.Fields(c.Text()), " ")
+}
+
+// isMarker reports whether a function is a method that only marks a type as
+// a variant of an interface, such as isAst. Its name starts with "is", and it
+// has no parameter, no result and no code. A Rust enum with data becomes such
+// an interface.
+func isMarker(fn *ast.FuncDecl) bool {
+	return fn.Recv != nil && strings.HasPrefix(fn.Name.Name, "is") && fn.Type.Params.NumFields() == 0 &&
+		fn.Type.Results.NumFields() == 0 && fn.Body != nil && len(fn.Body.List) == 0
+}
+
+// funcName returns the name of a function, with the type of its receiver
+// before it, such as Parser.advance.
+func funcName(fn *ast.FuncDecl) string {
+	if fn.Recv == nil {
+		return fn.Name.Name
+	}
+	typ := fn.Recv.List[0].Type
+	for {
+		switch x := typ.(type) {
+		case *ast.StarExpr:
+			typ = x.X
+		case *ast.IndexExpr:
+			typ = x.X
+		case *ast.IndexListExpr:
+			typ = x.X
+		case *ast.Ident:
+			return x.Name + "." + fn.Name.Name
+		default:
+			return fn.Name.Name
 		}
 	}
 }

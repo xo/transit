@@ -88,6 +88,8 @@ func (e *ParseGrammarError) Error() string {
 }
 
 // serializationError returns a ParseGrammarError for a JSON error.
+//
+// serializationError is the From<serde_json::Error> of ParseGrammarError.
 func serializationError(err error) error {
 	return &ParseGrammarError{Kind: ParseGrammarSerialization, Detail: err.Error()}
 }
@@ -307,7 +309,8 @@ func ParseGrammar(input []byte, diagnostics *[]Diagnostic) (*InputGrammar, error
 	return g, nil
 }
 
-// decodeRule decodes one rule of grammar.json, without its children.
+// decodeRule decodes one rule of grammar.json, without its children. It ports
+// nothing of upstream.
 func decodeRule(raw json.RawMessage) (ruleJSON, error) {
 	var r ruleJSON
 	if err := json.Unmarshal(raw, &r); err != nil {
@@ -319,7 +322,8 @@ func decodeRule(raw json.RawMessage) (ruleJSON, error) {
 	return r, nil
 }
 
-// parseRuleJSON decodes one rule of grammar.json and adds it to the pool.
+// parseRuleJSON decodes one rule of grammar.json and adds it to the pool. It
+// ports nothing of upstream.
 func (p *RulePool) parseRuleJSON(raw json.RawMessage, isToken bool, diagnostics *[]Diagnostic) (RuleID, error) {
 	r, err := decodeRule(raw)
 	if err != nil {
@@ -328,7 +332,8 @@ func (p *RulePool) parseRuleJSON(raw json.RawMessage, isToken bool, diagnostics 
 	return p.parseRule(r, isToken, diagnostics)
 }
 
-// missing returns the error of serde for a missing field of a kind of rule.
+// missing returns the error of serde for a missing field of a kind of rule. It
+// ports nothing of upstream.
 func missing(field string) error {
 	return serializationError(fmt.Errorf("missing field `%s`", field))
 }
@@ -519,7 +524,7 @@ func (p *RulePool) precedenceValue(raw json.RawMessage) (Precedence, error) {
 	return Precedence{Kind: PrecedenceName, Name: p.Intern(s)}, nil
 }
 
-// stringValue decodes a string field.
+// stringValue decodes a string field. It ports nothing of upstream.
 func stringValue(raw json.RawMessage) (string, error) {
 	if raw == nil {
 		return "", missing("value")
@@ -531,7 +536,8 @@ func stringValue(raw json.RawMessage) (string, error) {
 	return s, nil
 }
 
-// int32Value decodes a number that fits an int32, as serde decodes an i32.
+// int32Value decodes a number that fits an int32, as serde decodes an i32. It
+// ports nothing of upstream.
 func int32Value(raw json.RawMessage) (int32, error) {
 	if raw == nil {
 		return 0, missing("value")
@@ -551,7 +557,7 @@ type objectEntry struct {
 
 // orderedObject decodes a JSON object into its entries, in the order of the
 // document. A key that comes twice keeps its first place and takes its last
-// value, as the IndexMap of serde_json does.
+// value, as the IndexMap of serde_json does. It ports nothing of upstream.
 func orderedObject(raw json.RawMessage) ([]objectEntry, error) {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	tok, err := d.Token()

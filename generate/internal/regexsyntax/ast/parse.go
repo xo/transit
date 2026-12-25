@@ -480,7 +480,7 @@ func (p *parserI) char() rune {
 // parser. It is the size of the UTF-8 sequence that char decodes, so it is 1
 // for a byte that is not valid UTF-8.
 //
-// charLen is self.char().len_utf8() of upstream.
+// charLen is `self.char().len_utf8()` of upstream.
 func (p *parserI) charLen() int {
 	_, n := utf8.DecodeRuneInString(p.pattern[p.offset():])
 	return n

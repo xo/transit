@@ -971,7 +971,8 @@ func (i ParseItem) Compare(other ParseItem) int {
 	return 0
 }
 
-// appendItemKey appends the key of an item to buf.
+// appendItemKey appends the key of an item to buf. It ports nothing of
+// upstream.
 func appendItemKey(buf []byte, item *ParseItem) []byte {
 	k := item.Key()
 	buf = binary.LittleEndian.AppendUint32(buf, k.VariableIndex)

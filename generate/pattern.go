@@ -613,7 +613,8 @@ func (e *RegexError) column(offset uint32) int {
 	return utf8.RuneCountInString(e.Pattern[:offset])
 }
 
-// kindText returns the text of the kind of the error.
+// kindText returns the text of the kind of the error. It ports nothing of
+// upstream.
 func (e *RegexError) kindText() string {
 	switch e.Kind {
 	case RegexNestLimitExceeded:

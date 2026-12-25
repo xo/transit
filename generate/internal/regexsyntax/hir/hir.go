@@ -509,30 +509,48 @@ type Concat []*Hir
 type Alternation []*Hir
 
 // Subs returns nil.
+//
+// Subs is HirKind::subs for HirKind::Empty.
 func (*Empty) Subs() []*Hir { return nil }
 
 // Subs returns nil.
+//
+// Subs is HirKind::subs for HirKind::Literal.
 func (*Literal) Subs() []*Hir { return nil }
 
 // Subs returns nil.
+//
+// Subs is HirKind::subs for HirKind::Class.
 func (*ClassUnicode) Subs() []*Hir { return nil }
 
 // Subs returns nil.
+//
+// Subs is HirKind::subs for HirKind::Class.
 func (*ClassBytes) Subs() []*Hir { return nil }
 
 // Subs returns nil.
+//
+// Subs is HirKind::subs for HirKind::Look.
 func (*Look) Subs() []*Hir { return nil }
 
 // Subs returns the sub-expression.
+//
+// Subs is HirKind::subs for HirKind::Repetition.
 func (r *Repetition) Subs() []*Hir { return []*Hir{r.Sub} }
 
 // Subs returns the sub-expression.
+//
+// Subs is HirKind::subs for HirKind::Capture.
 func (c *Capture) Subs() []*Hir { return []*Hir{c.Sub} }
 
 // Subs returns the expressions of the concatenation.
+//
+// Subs is HirKind::subs for HirKind::Concat.
 func (c *Concat) Subs() []*Hir { return *c }
 
 // Subs returns the branches of the alternation.
+//
+// Subs is HirKind::subs for HirKind::Alternation.
 func (a *Alternation) Subs() []*Hir { return *a }
 
 // isKind marks *Empty as a Kind.
@@ -601,7 +619,7 @@ func kindEqual(a, b Kind) bool {
 }
 
 // optU32Equal reports whether two optional values are equal: both nil, or
-// both set to the same value.
+// both set to the same value. It ports nothing of upstream.
 func optU32Equal(a, b *uint32) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
@@ -1468,7 +1486,7 @@ type optLen struct {
 	ok bool
 }
 
-// someLen returns the length n.
+// someLen returns the length n. It ports nothing of upstream.
 func someLen(n int) optLen {
 	return optLen{n: n, ok: true}
 }

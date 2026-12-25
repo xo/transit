@@ -925,7 +925,7 @@ func (g *generator) addSupertypeMap() {
 }
 
 // sortedSupertypes returns the keys of supertypeMap, in the order of the
-// BTreeMap of upstream.
+// BTreeMap of upstream. It ports nothing of upstream.
 func (g *generator) sortedSupertypes() []string {
 	keys := make([]string, 0, len(g.supertypeMap))
 	for k := range g.supertypeMap {
@@ -2132,7 +2132,8 @@ func isASCIIGraphic(c rune) bool {
 	return c >= '!' && c <= '~'
 }
 
-// compareBool orders false before true, as Rust does.
+// compareBool orders false before true, as Rust does. It ports nothing of
+// upstream.
 func compareBool(a, b bool) int {
 	switch {
 	case a == b:

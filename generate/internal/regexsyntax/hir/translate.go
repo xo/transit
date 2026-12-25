@@ -145,7 +145,7 @@ func (b *TranslatorBuilder) Unicode(yes bool) *TranslatorBuilder {
 }
 
 // optTrue returns a pointer to true if yes is true, and nil otherwise. It is
-// if yes { Some(true) } else { None } upstream.
+// `if yes { Some(true) } else { None }` upstream.
 func optTrue(yes bool) *bool {
 	if yes {
 		return new(true)
@@ -503,7 +503,8 @@ func (t *translatorI) VisitPost(a ast.Ast) error {
 	return nil
 }
 
-// reverse reverses the order of the expressions, in place.
+// reverse reverses the order of the expressions, in place. It ports nothing of
+// upstream.
 func reverse(exprs []*Hir) {
 	for i, j := 0, len(exprs)-1; i < j; i, j = i+1, j-1 {
 		exprs[i], exprs[j] = exprs[j], exprs[i]
@@ -801,7 +802,7 @@ func (t *translatorI) pop() (hirFrame, bool) {
 // mustPop pops the frame on top of the call stack. It panics if the stack is
 // empty.
 //
-// mustPop is self.pop().unwrap() upstream.
+// mustPop is `self.pop().unwrap()` upstream.
 func (t *translatorI) mustPop() hirFrame {
 	frame, ok := t.pop()
 	if !ok {

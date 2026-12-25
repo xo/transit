@@ -74,3 +74,27 @@ jobs:
       # grammars must measure again
       working-directory: test
       run: go test -race -count=1 -timeout 120m -skip TestCommittedCaptures ./...
+  neovim:
+    name: Compare the tables of NEOVIM.md
+    # The job scans the query files of every grammar of the set. It is not a
+    # part of the job above, because the tests of test/cgrammar run on each
+    # grammar that the cache holds, and the runner does not have the memory for
+    # all of them. For the same reason, its cache has a key of its own.
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Install Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+    - name: Cache the grammars
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/transit
+        key: transit-neovim-${{ hashFiles('grammars/grammars.json') }}
+    - name: Scan the query files
+      # the set neovim fetches each grammar that the cache does not hold, and
+      # it needs neither the upstream checkout nor Rust
+      working-directory: test
+      run: go run ./cmd/golden -set neovim -j 4

@@ -106,7 +106,8 @@ type Language struct {
 // NewLanguage builds a language from its tables. Only code under
 // github.com/xo/transit/, such as a grammar package, can build an
 // *abi.Language, because the package abi is internal (D63). The language
-// keeps its own copy of the struct, and it shares the tables.
+// keeps its own copy of the struct, and it shares the tables. It ports nothing
+// of upstream.
 func NewLanguage(tables *abi.Language) *Language {
 	return &Language{tables: *tables}
 }
@@ -827,7 +828,8 @@ func (it *LookaheadIterator) currentSymbolName() (string, bool) {
 	return it.language.SymbolName(it.symbol), true
 }
 
-// symbols returns a copy of a table of symbols, as Symbol values.
+// symbols returns a copy of a table of symbols, as Symbol values. It ports
+// nothing of upstream.
 func symbols(table []uint16) []Symbol {
 	out := make([]Symbol, len(table))
 	for i, s := range table {
@@ -854,7 +856,8 @@ func strncmp(a, b string, n int) int {
 }
 
 // cByte returns the byte at index i of a string as C reads it: the byte, or
-// the NUL byte that ends the string when i is at its end or past it.
+// the NUL byte that ends the string when i is at its end or past it. It ports
+// nothing of upstream.
 func cByte(s string, i int) byte {
 	if i < len(s) {
 		return s[i]
@@ -864,6 +867,8 @@ func cByte(s string, i int) byte {
 
 // strlen returns the length of a string as C reads it: the number of bytes
 // before the first NUL byte, or the length of the string when it has none.
+//
+// strlen is strlen of the C library.
 func strlen(s string) int {
 	if i := strings.IndexByte(s, 0); i >= 0 {
 		return i

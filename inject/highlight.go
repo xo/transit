@@ -117,12 +117,12 @@ func NewConfig(language *transit.Language, name, injectionQuery string) (*Config
 	return c, nil
 }
 
-// Name returns the name of the language.
+// Name returns the name of the language. It ports nothing of upstream.
 func (c *Config) Name() string {
 	return c.languageName
 }
 
-// Language returns the language.
+// Language returns the language. It ports nothing of upstream.
 func (c *Config) Language() *transit.Language {
 	return c.language
 }
@@ -181,6 +181,8 @@ func (c *Config) LayersInput(ctx context.Context, p *transit.Parser, in transit.
 
 // layers holds the code of Layers and LayersInput. b holds the parser, the
 // text and the lookup.
+//
+// layers runs HighlightIterLayer::new for the root layer, as Layers says.
 func (c *Config) layers(ctx context.Context, b *builder, opts []Option) ([]Layer, error) {
 	// Clearing the ranges gives the parser its default range, which it
 	// always takes.
@@ -484,7 +486,7 @@ func (b *builder) parse(
 }
 
 // isSource reports whether text is the text of Layers, and not a copy with
-// replacements.
+// replacements. It ports nothing of upstream.
 func (b *builder) isSource(text []byte) bool {
 	return len(text) == 0 || &text[0] == &b.src[0]
 }

@@ -27,7 +27,7 @@ import (
 // variable_index of the items of a filter_map into an FxHashSet, and then
 // names the parent symbols of an AmbiguousExtraError in the order of the set.
 //
-// SetOrderU32 is the order of iteration of
+// SetOrderU32 is the code that iterates over
 // `values.into_iter().collect::<FxHashSet<u32>>()`, where FxHashSet is
 // std::collections::HashSet<u32, rustc_hash::FxBuildHasher>, in the standard
 // library of rustc 1.97.1 on x86_64. The order depends on the lower bound of

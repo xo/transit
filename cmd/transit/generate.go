@@ -94,7 +94,7 @@ func runGenerate(opts *generateOptions, stderr io.Writer) error {
 
 // causedBy writes an error with its context as the Debug of an anyhow error
 // does: the context, a blank line, "Caused by:", and the cause with each line
-// indented by four spaces.
+// indented by four spaces. It ports nothing of upstream.
 func causedBy(context, cause string) string {
 	var b strings.Builder
 	b.WriteString(context + "\n\nCaused by:\n")
@@ -109,13 +109,13 @@ func causedBy(context, cause string) string {
 
 // eprintf writes a line to stderr. A line that fails to write is not worth an
 // error of its own, as the logger of upstream does not report one either, so
-// eprintf drops the error.
+// eprintf drops the error. It ports nothing of upstream.
 func eprintf(w io.Writer, format string, args ...any) {
 	_, _ = fmt.Fprintf(w, format, args...)
 }
 
 // latestABIVersion is the latest language ABI version that the generator
-// writes, for the help of --abi.
+// writes, for the help of --abi. It ports nothing of upstream.
 func latestABIVersion() int {
 	return generate.LanguageVersion
 }

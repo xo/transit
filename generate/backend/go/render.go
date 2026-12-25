@@ -249,7 +249,7 @@ func (g *generator) generate() (*output, error) {
 	return g.out, nil
 }
 
-// value returns the number of a C identifier.
+// value returns the number of a C identifier. It ports nothing of upstream.
 func (g *generator) value(id string) uint16 {
 	v, ok := g.values[id]
 	if !ok {
@@ -258,7 +258,7 @@ func (g *generator) value(id string) uint16 {
 	return v
 }
 
-// symbolValue returns the number of a symbol.
+// symbolValue returns the number of a symbol. It ports nothing of upstream.
 func (g *generator) symbolValue(symbol generate.Symbol) uint16 {
 	return g.value(g.symbolIDs[symbol])
 }
@@ -511,12 +511,14 @@ func (g *generator) addSymbolEnum() {
 }
 
 // allSymbolCount returns the number of the symbols and the unique aliases,
-// which is the length of the tables of the symbols.
+// which is the length of the tables of the symbols. It ports nothing of
+// upstream.
 func (g *generator) allSymbolCount() int {
 	return len(g.parseTable.Symbols) + len(g.uniqueAliases)
 }
 
-// symbolName returns the name of a symbol, as ts_symbol_names holds it.
+// symbolName returns the name of a symbol, as ts_symbol_names holds it. It
+// ports nothing of upstream.
 func (g *generator) symbolName(symbol generate.Symbol) string {
 	var nameID generate.StrID
 	if alias, ok := g.defaultAliases[symbol]; ok {
@@ -841,7 +843,7 @@ func (g *generator) addSupertypeMap() {
 }
 
 // sortedSupertypes returns the keys of supertypeMap, in the order of the
-// BTreeMap of upstream.
+// BTreeMap of upstream. It ports nothing of upstream.
 func (g *generator) sortedSupertypes() []string {
 	keys := make([]string, 0, len(g.supertypeMap))
 	for k := range g.supertypeMap {
@@ -1190,7 +1192,8 @@ func setContains(ranges [][2]int32, n uint32, lookahead int64) bool {
 	return lookahead >= int64(r[0]) && lookahead <= int64(r[1])
 }
 
-// characterSetRanges returns the ranges of a large character set.
+// characterSetRanges returns the ranges of a large character set. It ports
+// nothing of upstream.
 func (g *generator) characterSetRanges(ix int) [][2]int32 {
 	if g.setRanges == nil {
 		g.setRanges = make([][][2]int32, len(g.largeCharacterSets))
@@ -1204,7 +1207,7 @@ func (g *generator) characterSetRanges(ix int) [][2]int32 {
 }
 
 // evalTerm evaluates one test at a lookahead, at the end of the input when
-// eof is true.
+// eof is true. It ports nothing of upstream.
 func (g *generator) evalTerm(t term, lookahead int64, eof bool) bool {
 	if t.eofGuard && eof {
 		return false
@@ -1222,7 +1225,7 @@ func (g *generator) evalTerm(t term, lookahead int64, eof bool) bool {
 }
 
 // eval reports whether the C code takes a transition at a lookahead, at the
-// end of the input when eof is true.
+// end of the input when eof is true. It ports nothing of upstream.
 func (g *generator) eval(tr *transition, lookahead int64, eof bool) bool {
 	if tr.isMap {
 		// ADVANCE_MAP compares the character with the lookahead, and does
@@ -1259,7 +1262,7 @@ func (g *generator) eval(tr *transition, lookahead int64, eof bool) bool {
 }
 
 // breakpoints appends the lookaheads where a test of a transition can
-// change its result.
+// change its result. It ports nothing of upstream.
 func (g *generator) breakpoints(tr *transition, points []int64) []int64 {
 	if tr.isMap {
 		return append(points, int64(tr.mapChar), int64(tr.mapChar)+1)
@@ -1287,7 +1290,7 @@ func (g *generator) breakpoints(tr *transition, points []int64) []int64 {
 // lexState returns the state of a lex table: its accept action, and what it
 // does at the end of the input. At the end of the input, the lookahead is 0
 // and eof is true. The C code tests the EOF action first, and then each
-// transition in its order.
+// transition in its order. It ports nothing of upstream.
 func (g *generator) lexState(state *generate.LexState, transitions []transition, start, count uint32) abi.LexState {
 	s := abi.LexState{Start: start, Count: count}
 	if state.HasAcceptAction {
@@ -1309,7 +1312,8 @@ func (g *generator) lexState(state *generate.LexState, transitions []transition,
 // lexRanges returns the sorted ranges of a state from its transitions,
 // before the end of the input: for each range of characters where no test
 // of a transition changes its result, the first transition that the C code
-// takes. It merges the ranges next to each other that go to the same state.
+// takes. It merges the ranges next to each other that go to the same state. It
+// ports nothing of upstream.
 func (g *generator) lexRanges(transitions []transition) []abi.LexRange {
 	if len(transitions) == 0 {
 		return nil
@@ -1940,7 +1944,7 @@ func (g *generator) sanitizeIdentifier(nameID generate.StrID) string {
 // cString returns a name as the C code reads the string literal that
 // sanitize_string writes for it: up to its first NUL.
 //
-// cString takes the place of Generator::sanitize_string, whose escapes the C
+// cString stands in for Generator::sanitize_string, whose escapes the C
 // compiler reads back as the same characters.
 func cString(s string) string {
 	before, _, _ := strings.Cut(s, "\x00")
@@ -1954,7 +1958,8 @@ func isASCIIAlphanumeric(c rune) bool {
 	return c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
 
-// compareBool orders false before true, as Rust does.
+// compareBool orders false before true, as Rust does. It ports nothing of
+// upstream.
 func compareBool(a, b bool) int {
 	switch {
 	case a == b:
@@ -1989,7 +1994,8 @@ func (b Backend) Render(in *generate.RenderInput) (string, error) {
 
 // Tables returns the tables that Render writes for a grammar, with the lex
 // functions of its lex tables and no external scanner. The test module
-// compares them with the tables of the C backend (D12).
+// compares them with the tables of the C backend (D12). It ports nothing of
+// upstream.
 func Tables(in *generate.RenderInput) (*abi.Language, error) {
 	out, err := render(in)
 	if err != nil {
@@ -1999,7 +2005,7 @@ func Tables(in *generate.RenderInput) (*abi.Language, error) {
 }
 
 // languageTables returns the tables of the output, with the lex functions
-// of its lex tables and no external scanner.
+// of its lex tables and no external scanner. It ports nothing of upstream.
 func (o *output) languageTables() *abi.Language {
 	t := o.tables
 	t.LexFn = o.mainLex.Lex
@@ -2010,6 +2016,8 @@ func (o *output) languageTables() *abi.Language {
 }
 
 // render builds the output of a grammar.
+//
+// render is the part of render_c_code that builds the output.
 func render(in *generate.RenderInput) (*output, error) {
 	if in.ABIVersion < generate.ABIVersionMin || in.ABIVersion > generate.ABIVersionMax {
 		return nil, &RenderError{Kind: RenderErrorABI, Value: in.ABIVersion}

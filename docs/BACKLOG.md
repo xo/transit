@@ -46,15 +46,6 @@ that "What support would take" in [`NEOVIM.md`](NEOVIM.md) lists. The first
 part is the port of the matcher of LuaJIT 2.1 from `src/lib_string.c`, for
 `#lua-match?`.
 
-### Keep the tables of NEOVIM.md current
-
-The tables of [`NEOVIM.md`](NEOVIM.md) come from one scan of the query files
-of the set on 2026-09-30. Add a check to the golden harness that scans the
-query files of each grammar in the cache, and that fails when a table of
-`NEOVIM.md` or a mark [N] of `CANDIDATES.md` differs from the scan. Until the
-check exists, step 8 of "Steps to add a grammar to the set" in
-[`GRAMMAR.md`](GRAMMAR.md) keeps them current by hand.
-
 ## The grammars
 
 ### Finish the queries of the PostgreSQL grammar
@@ -1334,19 +1325,11 @@ D147 asks for this list, as for the other tiers.
 macOS. The release of the command builds amd64 and arm64 for macOS on one
 runner of Linux, and it packs no universal binary. From D149.
 
-## The setup of the repository
+### Correct the package names of three entries of grammars.json
 
-These items come in phase 1 and later, as the plan says.
-
-### Add the tests of the port rules
-
-[`UPSTREAM.md`](UPSTREAM.md) and [`GRAMMAR.md`](GRAMMAR.md) name tests that
-hold their rules:
-
-1. Each folder in `grammars/` has an entry in `grammars/grammars.json`, and
-   each entry has a folder.
-2. Each ported function has a doc comment that names its C function or its
-   Rust function.
-3. From phase 6 on, the ledger has one line for each commit from the base
-   commit to `upstream.txt`, in order, with no gap and no line twice, as
-   "The ledger" in `UPSTREAM.md` says.
+The entries of `cypher`, `surrealql` and `yql` that xo writes give the name of
+the grammar in `package`. The Go packages are `neo4j`, `surrealdb` and `ydb`
+(D107). The golden harness makes the field from the name of the grammar. Make
+it from the folder for a grammar that xo writes, and write the record again.
+Then `TestEveryGrammarFolderHasAnEntry` can compare the field for these
+grammars too.

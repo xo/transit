@@ -43,7 +43,8 @@ type textRange struct {
 	endByte    uint32
 }
 
-// public returns the range as a Range of the exported API.
+// public returns the range as a Range of the exported API. It ports nothing of
+// upstream.
 func (r textRange) public() Range {
 	return Range{
 		StartByte:  int(r.startByte),
@@ -54,7 +55,8 @@ func (r textRange) public() Range {
 }
 
 // internal returns the Range as a textRange of the runtime. A value that
-// does not fit in 32 bits is cut, as a conversion in C cuts it.
+// does not fit in 32 bits is cut, as a conversion in C cuts it. It ports
+// nothing of upstream.
 func (r Range) internal() textRange {
 	return textRange{
 		startPoint: r.StartPoint.internal(),
@@ -203,7 +205,7 @@ func (l *lexer) logAdvance(skip bool) {
 
 // writeLog writes a message to the logger through debugBuffer, as snprintf
 // writes it in C: at most TREE_SITTER_SERIALIZATION_BUFFER_SIZE - 1 bytes and
-// a NUL byte.
+// a NUL byte. It ports nothing of upstream.
 func (l *lexer) writeLog(message string) {
 	n := copy(l.debugBuffer[:len(l.debugBuffer)-1], message)
 	l.debugBuffer[n] = 0
@@ -286,6 +288,8 @@ func (l *lexer) getChunk() {
 }
 
 // decode returns the decoder of the encoding of the input.
+//
+// decode is the part of ts_lexer__get_lookahead that chooses the decoder.
 func (l *lexer) decode() func([]byte) (uint32, int32) {
 	switch l.input.encoding {
 	case EncodingUTF8:

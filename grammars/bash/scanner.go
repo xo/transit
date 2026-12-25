@@ -102,7 +102,8 @@ func (s *scanner) reset() {
 	}
 }
 
-// boolByte is the char of a bool: 1 for true and 0 for false.
+// boolByte is the char of a bool: 1 for true and 0 for false. It ports nothing
+// of upstream.
 func boolByte(b bool) byte {
 	if b {
 		return 1
@@ -279,7 +280,8 @@ func scanHeredocStart(h *heredoc, lexer *abi.Lexer) bool {
 	return foundDelimiter
 }
 
-// cString returns the bytes of a C string, up to its first zero byte.
+// cString returns the bytes of a C string, up to its first zero byte. It ports
+// nothing of upstream.
 func cString(s []byte) []byte {
 	before, _, _ := bytes.Cut(s, []byte{0})
 	return before

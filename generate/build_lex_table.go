@@ -321,7 +321,8 @@ func (b *lexTableBuilder) tokensLexedWithSeparators() TokenSet {
 	return result
 }
 
-// lexStateSetFromKey returns the NFA states of a key of lexStateSetKey.
+// lexStateSetFromKey returns the NFA states of a key of lexStateSetKey. It
+// ports nothing of upstream.
 func lexStateSetFromKey(key string) []NfaStateID {
 	states := make([]NfaStateID, 0, len(key)/4)
 	for i := 0; i+4 <= len(key); i += 4 {
@@ -389,7 +390,8 @@ func (b *lexTableBuilder) addState(nfaStates []NfaStateID) LexStateID {
 }
 
 // lexStateSetKey returns a string that is the same for two sets of NFA
-// states exactly when they are equal, for a map key.
+// states exactly when they are equal, for a map key. It ports nothing of
+// upstream.
 func lexStateSetKey(states []NfaStateID) string {
 	buf := make([]byte, 0, 4*len(states))
 	for _, s := range states {

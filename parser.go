@@ -228,7 +228,7 @@ func (p *Parser) logf(format string, args ...any) {
 
 // writeDebugBuffer writes a message to the buffer of the lexer as snprintf
 // writes it in C: at most TREE_SITTER_SERIALIZATION_BUFFER_SIZE - 1 bytes and
-// a NUL byte.
+// a NUL byte. It ports nothing of upstream.
 func (p *Parser) writeDebugBuffer(message string) {
 	buf := p.lexer.debugBuffer[:]
 	n := copy(buf[:len(buf)-1], message)
@@ -1014,6 +1014,9 @@ func (p *Parser) reuseNode(
 // reuseEnd returns the end of the range that ts_parser__reuse_node looks
 // for a difference of the included ranges in: the end of an EOF node, or the
 // end of the lookahead of another node.
+//
+// reuseEnd is the part of ts_parser__reuse_node that gives the end of that
+// range.
 func reuseEnd(result subtree, endByteOffset uint32) uint32 {
 	if result.isEOF() {
 		return endByteOffset

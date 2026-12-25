@@ -204,7 +204,8 @@ func (s *scanner) serialize(buffer []byte) int {
 	return size
 }
 
-// boolByte is the C conversion of a bool to a char.
+// boolByte is the C conversion of a bool to a char. It ports nothing of
+// upstream.
 func boolByte(b bool) byte {
 	if b {
 		return 1

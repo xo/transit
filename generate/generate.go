@@ -411,7 +411,8 @@ func (d Diagnostic) String() string {
 	return b.String()
 }
 
-// nameOrAnonymous returns the name, or <ANONYMOUS> when it is empty.
+// nameOrAnonymous returns the name, or <ANONYMOUS> when it is empty. It ports
+// nothing of upstream.
 func nameOrAnonymous(name string) string {
 	if name == "" {
 		return "<ANONYMOUS>"

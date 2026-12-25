@@ -111,6 +111,9 @@ var (
 	languages = map[Options]*transit.Language{}
 )
 
+// This file holds the options of the dialects (D108). It ports no upstream
+// file.
+
 // LanguageFor returns the language of the grammar usql with an external
 // scanner that reads opts. Every set of options uses the tables of
 // Language. LanguageFor returns the same language each time for the same

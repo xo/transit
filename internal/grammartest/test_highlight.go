@@ -80,7 +80,7 @@ func Highlight(t *testing.T, language *transit.Language, fsys fs.FS, dir string,
 // grammar of the node: replacer for the grammar of the package, and the
 // Replacer of a grammar of others for that grammar. When no grammar has a
 // replacer, the test gives no option. The option is an API that upstream
-// does not have (D28).
+// does not have (D28). It ports nothing of upstream.
 func HighlightReplacer(t *testing.T, language *transit.Language, fsys fs.FS, dir string, replacer inject.Replacer, others ...Grammar) {
 	t.Helper()
 	l, err := newLoader(Grammar{Language: language, Queries: fsys}, others)
@@ -107,7 +107,7 @@ func HighlightReplacer(t *testing.T, language *transit.Language, fsys fs.FS, dir
 // combineReplacers returns a replacer that gives each node to the replacer
 // of the grammar of the node: replacer for language, and the Replacer of
 // each grammar of others for its language. It returns nil when no grammar
-// has a replacer.
+// has a replacer. It ports nothing of upstream.
 func combineReplacers(language *transit.Language, replacer inject.Replacer, others []Grammar) inject.Replacer {
 	m := map[*transit.Language]inject.Replacer{}
 	for _, g := range others {
@@ -130,7 +130,7 @@ func combineReplacers(language *transit.Language, replacer inject.Replacer, othe
 }
 
 // checkHighlight runs the test of the file with the text src, and fails t
-// when an assertion of the file fails.
+// when an assertion of the file fails. It ports nothing of upstream.
 func checkHighlight(t *testing.T, l *loader, config *highlightConfiguration, src []byte) {
 	t.Helper()
 	if _, err := testHighlight(l, config, src); err != nil {
@@ -143,7 +143,8 @@ func checkHighlight(t *testing.T, l *loader, config *highlightConfiguration, src
 const optionsPrefix = "-- options: "
 
 // fileOptions returns the name of the set of options that the first line of
-// src names, and false when the first line names none.
+// src names, and false when the first line names none. It ports nothing of
+// upstream.
 func fileOptions(src []byte) (string, bool) {
 	line, _, _ := strings.Cut(string(src), "\n")
 	name, ok := strings.CutPrefix(strings.TrimSuffix(line, "\r"), optionsPrefix)
@@ -160,7 +161,7 @@ func fileOptions(src []byte) (string, bool) {
 // for a name that it does not know. The test of a file fails when
 // languageFor does not know its name. fsys and others are those of
 // Highlight. HighlightOptions skips each file that names no options, and it
-// fails when no file of dir names options.
+// fails when no file of dir names options. It ports nothing of upstream.
 func HighlightOptions(t *testing.T, languageFor func(name string) (*transit.Language, bool), fsys fs.FS, dir string, others ...Grammar) {
 	t.Helper()
 	type run struct {
@@ -205,6 +206,8 @@ func HighlightOptions(t *testing.T, languageFor func(name string) (*transit.Lang
 
 // testHighlights calls test on the text of each file of dir in a subtest,
 // and runs each folder that is not empty as a group.
+//
+// testHighlights is the part of test_highlights that walks the folder.
 func testHighlights(t *testing.T, dir string, test func(t *testing.T, src []byte)) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
@@ -463,7 +466,7 @@ type loaderGrammar struct {
 // entry for the folder of a grammar, such as flow in the folder of tsx,
 // gets the language of that grammar. An entry of a folder that no grammar
 // holds is left out. With no entry for own, own gets an entry with no
-// lists, which reads the default query files.
+// lists, which reads the default query files. It ports nothing of upstream.
 func newLoader(own Grammar, others []Grammar) (*loader, error) {
 	m, err := corpus.ReadModule(own.Language.Name())
 	if err != nil {
@@ -472,7 +475,7 @@ func newLoader(own Grammar, others []Grammar) (*loader, error) {
 	return newLoaderFor(m, own, others)
 }
 
-// newLoaderFor is newLoader with the module m.
+// newLoaderFor is newLoader with the module m. It ports nothing of upstream.
 func newLoaderFor(m *corpus.Module, own Grammar, others []Grammar) (*loader, error) {
 	l := &loader{parser: transit.NewParser(), configs: map[*inject.Config]*highlightConfiguration{}}
 	byFolder := map[string]Grammar{m.Own: own}
@@ -551,6 +554,9 @@ func (g *loaderGrammar) highlightConfig(names *[]string) (*highlightConfiguratio
 
 // makeHighlightConfig reads the queries of the grammar and makes its
 // highlight configuration.
+//
+// makeHighlightConfig is the part of LanguageConfiguration::highlight_config
+// that builds the configuration.
 func (g *loaderGrammar) makeHighlightConfig(names *[]string) (*highlightConfiguration, error) {
 	highlightsQuery, highlightRanges, err := readQueries(g.queries, g.entry.Highlights, "highlights.scm")
 	if err != nil {
@@ -691,7 +697,7 @@ func includePathInQueryError(e transit.QueryError, ranges []pathRange, source st
 // queries/javascript/highlights.scm (D84). The name of the other grammar is
 // the name of its repository without the prefix tree-sitter-, with each "-"
 // replaced by "_", as in c_sharp. Any other path is the same in the
-// package.
+// package. It ports nothing of upstream.
 func packageQueryPath(p string) string {
 	p = path.Clean(p)
 	rest, ok := strings.CutPrefix(p, "node_modules/tree-sitter-")

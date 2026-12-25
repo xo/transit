@@ -27,8 +27,9 @@ Rust binding.
 
 ## The names of the Neovim dialect
 
-These names appear in the query files of the set. Neovim evaluates each one, and
-transit keeps each one as a general predicate.
+Neovim evaluates each of these names, and transit keeps each one as a general
+predicate. The scan of the query files of the set, which is described below,
+looks for them.
 
 | Name | Kind | What Neovim does | What transit does |
 | --- | --- | --- | --- |
@@ -42,7 +43,7 @@ transit keeps each one as a general predicate.
 | `#gsub!` | directive | replaces text in the text of a capture, with a Lua pattern | the text stays as it is |
 | `#make-range!` | directive | makes one capture from the ranges of two nodes | the capture does not exist |
 
-Three more names appear that neither the Rust binding nor this list covers.
+Four more names appear that neither the Rust binding nor this list covers.
 `#strip!` and `#select-adjacent!` belong to the tags crate of upstream, which
 transit does not port (D7). `#set-adjacent!`, in the tags query of go, and
 `#set-language-from-grammar!`, in the injection query of test, are general
@@ -50,15 +51,27 @@ predicates too.
 
 ## The grammars that need Neovim support
 
-These numbers were measured on 2026-09-30. The scan read each query file,
+These numbers were measured on 2026-12-25. The scan reads each query file,
 `*.scm`, in the folders `queries` and `nvim-queries` of each grammar of
-`grammars/grammars.json`, in the cache of the golden harness. The tier is the
-tier of [`CANDIDATES.md`](CANDIDATES.md), which marks each grammar of the
-first table below with [N].
+`grammars/grammars.json`. If the folder of a grammar has neither, the scan
+reads those of the root of its repository. A name in a comment or in a string
+does not count. The scan leaves out the grammars that xo writes. Some of their
+injection queries use `#offset!`, for the option `WithOffset` of `inject`
+(D153). The tier is the tier of [`CANDIDATES.md`](CANDIDATES.md), which marks
+each grammar of the first table below with [N].
 
-37 grammars use a Neovim predicate or directive, 155 times in 47 files. 32 of
+The set `neovim` of the golden harness makes this scan. It fails when a table
+below, a number in this section or a mark [N] differs from the scan, or when a
+query uses a name that this document does not list. The nightly tier of CI
+runs it (D118). To run it on your machine:
+
+```bash
+cd test && go run ./cmd/golden -set neovim -j 4
+```
+
+36 grammars use a Neovim predicate or directive, 152 times in 45 files. 31 of
 them use one in a query file that transit reads: `highlights.scm`,
-`injections.scm`, `locals.scm` or `tags.scm`. These 32 grammars need Neovim
+`injections.scm`, `locals.scm` or `tags.scm`. These 31 grammars need Neovim
 support for their queries to give the result of Neovim:
 
 | Tier | Grammar | Query files | Names and uses |
@@ -75,7 +88,7 @@ support for their queries to give the result of Neovim:
 | 2 | kconfig | `queries/highlights.scm` | `#lua-match?` 1 |
 | 2 | linkerscript | `queries/highlights.scm` | `#lua-match?` 2 |
 | 2 | luau | `queries/highlights.scm`, `queries/injections.scm` | `#lua-match?` 5, `#offset!` 1 |
-| 2 | objc | `queries/highlights.scm`, `queries/injections.scm` | `#offset!` 2, `#has-ancestor?` 1 |
+| 2 | objc | `queries/highlights.scm` | `#has-ancestor?` 1 |
 | 2 | odin | `queries/highlights.scm` | `#lua-match?` 3, `#not-has-parent?` 2 |
 | 2 | pony | `queries/highlights.scm` | `#lua-match?` 1 |
 | 2 | query | `queries/query/highlights.scm` | `#lua-match?` 3 |
@@ -93,7 +106,6 @@ support for their queries to give the result of Neovim:
 | 3 | fsharp | `queries/injections.scm` | `#offset!` 2 |
 | 3 | heex | `queries/injections.scm` | `#offset!` 2 |
 | 3 | http | `queries/injections.scm` | `#offset!` 2 |
-| 3 | kotlin | `queries/highlights.scm` | `#lua-match?` 1 |
 | 3 | perl | `queries/highlights.scm` | `#lua-match?` 1 |
 
 Two of them are in tier 1:
@@ -133,5 +145,4 @@ Support has four parts, and each one can come on its own:
 4. `#make-range!` and `#vim-match?`. transit reads no text object query, and
    `#vim-match?` needs the regular expressions of Vim, so neither is planned.
 
-[`BACKLOG.md`](BACKLOG.md) holds the item for this work, and the item that
-keeps the tables above current.
+[`BACKLOG.md`](BACKLOG.md) holds the item for this work.
