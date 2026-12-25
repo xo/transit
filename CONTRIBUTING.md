@@ -84,18 +84,27 @@ To release every module at a version such as `v0.2.0`:
    module of the repository that it requires. The replace blocks stay, so a
    build in the repository still uses the folders.
 2. Run the commands under "Before you stage" in `AGENTS.md`, and commit.
-3. Tag the commit `v0.2.0` for the root module, and `<folder>/v0.2.0` for
-   each other module except `test`, `_example` and `cmd/transit`, such as
+3. Write the notes of the release to a file outside the repository, such as
+   `/tmp/notes.md`. A maintainer reads them before the push of the tag. Tag
+   the commit `v0.2.0` for the root module, with the notes as the message
+   (D172):
+
+   ```sh
+   git tag -a --cleanup=whitespace -F /tmp/notes.md v0.2.0
+   ```
+
+   Without `--cleanup=whitespace`, git drops each heading of the notes,
+   because it starts with `#`. Then tag the commit `<folder>/v0.2.0`, with no
+   message, for each other module except `test`, `_example` and `cmd/transit`, such as
    `grammars/json/v0.2.0` and `styles/v0.2.0`. No program imports the test
    module or the module of the sample programs. Step 6 tags `cmd/transit`.
 4. Push the commit and the tags. Push the root tag, such as `v0.2.0`, in a
    push of its own: GitHub makes no push event for a push of more than three
    tags, and the workflow `Release` starts on the push of the root tag.
 5. The workflow `Release` builds the command `transit` for each platform
-   with `cmd/transit/build.sh`, and attaches the archives to the GitHub
-   release of the tag (D149). Write the notes of the release with
-   `gh release create`, or with `gh release edit` when the workflow made
-   the release first.
+   with `cmd/transit/build.sh` (D149). It makes the GitHub release with the
+   notes of the tag and the archives, and publishes it (D172). Nobody copies
+   the notes by hand. The workflow stops when the tag has no message.
 6. When the proxy serves each module of step 3, as
    `curl https://proxy.golang.org/github.com/xo/transit/styles/@v/v0.2.0.info`
    shows, make the commit that `go install` builds (D152). On a detached
@@ -107,5 +116,5 @@ To release every module at a version such as `v0.2.0`:
 7. Within 12 hours, the workflows `APT`, `RPM` and `Homebrew` publish the
    release to apt.xoxo.sh, to rpm.xoxo.sh and to the tap xo/homebrew-xo
    (D166). To publish it sooner, run each workflow by hand, as
-   `gh workflow run apt.yml` does. The workflow `Homebrew` needs the notes
-   of the release.
+   `gh workflow run apt.yml` does. The workflow `Homebrew` puts the
+   notes of the release in its commit.

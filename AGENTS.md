@@ -233,7 +233,7 @@ these files:
 | `upstream_test.go`, `docs/upstream/ledger.tsv` | the ledger of upstream commits and its test (D30) |
 | `upstream.txt` | the upstream commit that transit matches, which each transit commit of phase 6 writes (D116) |
 | `.github/workflows/test.yml`, `.golangci.yml` | CI on each push and the lint configuration (D36) |
-| `.github/workflows/release.yml` | the release of the command: a pushed version tag builds `cmd/transit` for each platform and attaches the archives to the GitHub release of the tag (D149) |
+| `.github/workflows/release.yml` | the release of the command: a pushed version tag builds `cmd/transit` for each platform and publishes the GitHub release of the tag, with the notes in the message of the tag and the archives (D149, D172) |
 | `.github/workflows/apt.yml`, `.github/workflows/rpm.yml`, `.github/apt/nfpm.yaml`, `.github/rpm/nfpm.yaml` | the packages of the command: every 12 hours, the workflows build a deb and an rpm package of the Linux archives of the latest releases, and publish them to the apt and rpm repositories at apt.xoxo.sh and rpm.xoxo.sh, which the programs of xo share (D166) |
 | `.github/workflows/homebrew.yml` | the formula of the command: every 12 hours, the workflow rewrites the version of `Formula/transit.rb` in the tap xo/homebrew-xo to the latest release (D166) |
 | `.github/workflows/nightly.yml` | the nightly tier of CI, which checks out upstream, fetches the fixture grammars with the golden harness and runs the test module, so that `test/cgrammar` compares the Go runtime with the C runtime (D118) |

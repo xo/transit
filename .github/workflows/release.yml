@@ -2,9 +2,11 @@
 # root module, such as v0.8.1, builds cmd/transit with cmd/transit/build.sh
 # for each platform, and attaches the archives to the GitHub release of the
 # tag. The command is pure Go, so one Linux runner builds every platform.
-# The maintainers publish the release with its notes. When the release does
-# not exist yet, this workflow makes it, and the maintainers write its
-# notes.
+# The message of the tag holds the notes of the release (D172). The workflow
+# stops before the build when a new release has no notes. It makes the release
+# as a draft, attaches the archives, and then publishes it, so a published
+# release always has its notes and its archives. When the release exists, the
+# workflow keeps its notes.
 #
 # GitHub makes no push event for a push of more than three tags, so the root
 # tag goes in a push of its own. A maintainer can also run the workflow by
@@ -25,8 +27,44 @@ env:
 permissions:
   contents: write
 jobs:
+  notes:
+    name: Read the notes
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      # the checkout action replaces an annotated tag with a tag that has no
+      # message, so the step fetches the tag again
+      - name: Read the notes
+        run: |
+          if gh release view "$VER" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "the release $VER exists, and it keeps its notes"
+            exit 0
+          fi
+          git fetch --force --no-tags origin "refs/tags/$VER:refs/tags/$VER"
+          if [ "$(git cat-file -t "refs/tags/$VER")" != tag ]; then
+            echo "::error::$VER is not an annotated tag, so the release has no notes"
+            exit 1
+          fi
+          git for-each-ref --format='%(contents)' "refs/tags/$VER" > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::$VER has an empty message, so the release has no notes"
+            exit 1
+          fi
+          cat notes.md
+      - name: Archive the notes
+        if: hashFiles('notes.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: notes.md
   build:
     name: Build for ${{ matrix.os }}/${{ matrix.arch }}
+    needs: notes
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -58,7 +96,7 @@ jobs:
             cmd/transit/build/*/*/*/*.zip
           if-no-files-found: error
   release:
-    name: Attach to the release
+    name: Publish the release
     needs: build
     runs-on: ubuntu-latest
     env:
@@ -66,10 +104,13 @@ jobs:
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v4
-      - name: Attach
+      - name: Publish
         run: |
           files=$(find dist-* -type f \( -name '*.tar.bz2' -o -name '*.zip' \) | sort)
           if ! gh release view "$VER" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$VER" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$VER" --generate-notes
+            gh release create "$VER" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$VER" --notes-file notes/notes.md --generate-notes
           fi
           gh release upload "$VER" --repo "$GITHUB_REPOSITORY" --clobber $files
+          if [ "$(gh release view "$VER" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; then
+            gh release edit "$VER" --repo "$GITHUB_REPOSITORY" --draft=false
+          fi
