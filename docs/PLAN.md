@@ -5,7 +5,7 @@ This document holds the plan for `github.com/xo/transit`. The decisions are in
 
 This plan was written on 2026-09-29, before any code existed (D3). The
 maintainer answered its open questions on that date, and later ones as they
-came. The decisions D1 to D170 record the answers and the other choices of
+came. The decisions D1 to D171 record the answers and the other choices of
 the maintainers. A part of this plan that names a decision follows it. A new
 question goes at the end of this document until the maintainers answer it.
 
@@ -1062,6 +1062,15 @@ and D145 to D147 record the answers. The command `transit` of D149 raised
 questions 116 and 117 on 2026-12-02, and D152 records the answer to
 question 116. D168 records the answer to question 117. The usql peer asked for smaller grammar tables on
 2026-12-11, and D154 records the answer to question 118. The next question is
-question 119.
+question 120.
+
+119. Can a program outside the repository use a grammar that
+     `transit generate --backend go` writes for it? Today it cannot. The
+     generated `parser.go` imports `github.com/xo/transit/internal/abi`, and
+     Go refuses that import outside `github.com/xo/transit/` (D63). An agent
+     tried it with v0.14.1 on 2026-12-25, and the build failed. The site said
+     that a user can do this. If the answer is yes, the tables need a public
+     form, and D31 and D63 change. If it is no, the command can say so when it
+     writes Go code outside the repository.
 
 Raise a new question here rather than deciding one alone.

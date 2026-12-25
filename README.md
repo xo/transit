@@ -468,8 +468,9 @@ transit -f svg main.go > main.svg
 transit preview go
 transit preview --all-styles python
 transit preview -f svg --styles onedark,github --columns 2 go > go.svg
-# the languages and the styles
+# the languages, also as JSON with their Go packages, and the styles
 transit languages
+transit languages --json
 transit styles
 ```
 

@@ -5,7 +5,7 @@
 //
 //	transit [flags] [FILE...]
 //	transit preview [flags] [LANGUAGE...]
-//	transit languages
+//	transit languages [--json]
 //	transit styles
 //	transit generate [flags] [GRAMMAR]
 //
@@ -15,12 +15,12 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -100,6 +100,7 @@ type options struct {
 	columns     int
 	allStyles   bool
 	styles      []string
+	json        bool
 	generate    generateOptions
 }
 
@@ -157,7 +158,12 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		ox.Sub(
 			ox.Usage("languages", "list the languages, their aliases and their file extensions"),
 			ox.ValidArgs(0, 0),
+			ox.Flags().
+				Bool("json", "write JSON, with the Go package and the source of each grammar", ox.Bind(&o.json)),
 			ox.Exec(func() error {
+				if o.json {
+					return writeLanguagesJSON(stdout)
+				}
 				return listLanguages(stdout)
 			}),
 		),
@@ -440,6 +446,50 @@ func (o *options) preview(ctx context.Context, names []string, stdout io.Writer)
 	return r.end(stdout)
 }
 
+// languageJSON is a language in the output of transit languages --json. An
+// extension has its first dot.
+type languageJSON struct {
+	Name         string   `json:"name"`
+	Aliases      []string `json:"aliases"`
+	Extensions   []string `json:"extensions"`
+	Filenames    []string `json:"filenames"`
+	Interpreters []string `json:"interpreters"`
+	Package      string   `json:"package"`
+	Source       string   `json:"source"`
+}
+
+// writeLanguagesJSON writes the languages as a JSON array, in the order of
+// listLanguages. A list with no items is [], not null.
+func writeLanguagesJSON(stdout io.Writer) error {
+	out := make([]languageJSON, 0, len(languages))
+	for _, l := range languages {
+		out = append(out, languageJSON{
+			Name:         l.name,
+			Aliases:      append([]string{}, l.aliases...),
+			Extensions:   dotted(l.extensions),
+			Filenames:    append([]string{}, l.filenames...),
+			Interpreters: append([]string{}, l.interpreters...),
+			Package:      l.importPath(),
+			Source:       l.repository(),
+		})
+	}
+	enc := json.NewEncoder(stdout)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(out); err != nil {
+		return fmt.Errorf("writing the languages: %w", err)
+	}
+	return nil
+}
+
+// dotted returns the extensions with their first dot, in a new slice.
+func dotted(extensions []string) []string {
+	out := make([]string, 0, len(extensions))
+	for _, e := range extensions {
+		out = append(out, "."+e)
+	}
+	return out
+}
+
 // listLanguages writes the name, the aliases and the file extensions of
 // each language.
 func listLanguages(stdout io.Writer) error {
@@ -448,11 +498,7 @@ func listLanguages(stdout io.Writer) error {
 	tw := tabwriter.NewWriter(stdout, 0, 8, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "NAME\tALIASES\tEXTENSIONS")
 	for _, l := range languages {
-		exts := slices.Clone(l.extensions)
-		for i, e := range exts {
-			exts[i] = "." + e
-		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", l.name, strings.Join(l.aliases, " "), strings.Join(append(exts, l.filenames...), " "))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", l.name, strings.Join(l.aliases, " "), strings.Join(append(dotted(l.extensions), l.filenames...), " "))
 	}
 	return tw.Flush()
 }

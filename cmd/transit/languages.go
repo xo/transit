@@ -2,9 +2,12 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"io/fs"
 	"path"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -212,6 +215,25 @@ type language struct {
 	// replacer is the Replacer of the grammar package, which changes the
 	// text of a node of the grammar in a layer that the node holds, or nil.
 	replacer inject.Replacer
+	// source is the repository of the grammar, or "" for a grammar that xo
+	// writes in the repository of transit.
+	source string
+}
+
+// xoSource is the source of a grammar that xo writes.
+const xoSource = "https://github.com/xo/transit"
+
+// repository returns the repository that the grammar comes from.
+func (l *language) repository() string {
+	return cmp.Or(l.source, xoSource)
+}
+
+// importPath returns the import path of the grammar package. It is the name
+// of the function grammar, such as
+// github.com/xo/transit/grammars/golite.Language, without the function.
+func (l *language) importPath() string {
+	name := runtime.FuncForPC(reflect.ValueOf(l.grammar).Pointer()).Name()
+	return strings.TrimSuffix(name, ".Language")
 }
 
 // languages holds each language, sorted by name. Each grammar package that
@@ -537,6 +559,7 @@ var languages = []*language{
 		queries:    embeddedtemplate.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{"injections-ejs.scm"},
+		source:     "https://github.com/tree-sitter/tree-sitter-embedded-template",
 	},
 	{
 		name:       "elisp",
@@ -575,6 +598,7 @@ var languages = []*language{
 		queries:    embeddedtemplate.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{"injections-erb.scm"},
+		source:     "https://github.com/tree-sitter/tree-sitter-embedded-template",
 	},
 	{
 		name:         "erlang",
@@ -1409,6 +1433,7 @@ var languages = []*language{
 		grammar:    sparql.Language,
 		queries:    sparql.Queries,
 		highlights: []string{highlightsQuery},
+		source:     "https://github.com/GordianDziwis/tree-sitter-sparql",
 	},
 	{
 		name:       "sql",

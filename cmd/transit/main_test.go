@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -215,6 +216,68 @@ func TestSVG(t *testing.T) {
 		t.Errorf("expected the line numbers, got %q", out)
 	case !strings.Contains(out, `stroke="#ff0000"`):
 		t.Errorf("expected the mark of the missing brace, got %q", out)
+	}
+}
+
+// TestLanguagesJSON makes sure that transit languages --json gives each
+// language with a grammar package that exists in the repository, and with
+// the repository that grammars/grammars.json names for that grammar.
+func TestLanguagesJSON(t *testing.T) {
+	t.Parallel()
+	code, out, errs := runIO([]string{"languages", "--json"}, "")
+	if code != 0 {
+		t.Fatalf("expected code 0, got %d and %q", code, errs)
+	}
+	var got []languageJSON
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != len(languages) {
+		t.Fatalf("expected %d languages, got %d", len(languages), len(got))
+	}
+	b, err := os.ReadFile(filepath.Join("..", "..", "grammars", "grammars.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Grammars []struct {
+			Package    string `json:"package"`
+			Path       string `json:"path"`
+			Repository string `json:"repository"`
+		} `json:"grammars"`
+	}
+	if err := json.Unmarshal(b, &file); err != nil {
+		t.Fatal(err)
+	}
+	// the folder of a grammar that xo writes is its path, and the folder of
+	// another grammar is its package. A grammar of xo wins, because the set
+	// also names the grammars that xo replaced.
+	sources := make(map[string]string, len(file.Grammars))
+	for _, g := range file.Grammars {
+		if dir, ok := strings.CutPrefix(g.Path, "grammars/"); ok && g.Repository == xoSource {
+			sources[dir] = g.Repository
+		} else if sources[g.Package] == "" {
+			sources[g.Package] = g.Repository
+		}
+	}
+	for i, l := range got {
+		if l.Name != languages[i].name {
+			t.Errorf("expected the language %s, got %s", languages[i].name, l.Name)
+		}
+		if l.Aliases == nil || l.Extensions == nil || l.Filenames == nil || l.Interpreters == nil {
+			t.Errorf("%s: expected [] for a list with no items, got null", l.Name)
+		}
+		dir, ok := strings.CutPrefix(l.Package, "github.com/xo/transit/grammars/")
+		if !ok {
+			t.Errorf("%s: expected a package of grammars, got %s", l.Name, l.Package)
+			continue
+		}
+		if _, err := os.Stat(filepath.Join("..", "..", "grammars", dir, "parser.go")); err != nil {
+			t.Errorf("%s: %v", l.Name, err)
+		}
+		if want := sources[dir]; l.Source != want {
+			t.Errorf("%s: expected the source %s, got %s", l.Name, want, l.Source)
+		}
 	}
 }
 
