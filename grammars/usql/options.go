@@ -11,7 +11,8 @@ import (
 // scanner reads (D108). DollarQuotes, BlockComments, SlashComments,
 // HashComments, Backticks, DashComments, Brackets and BackslashEscapes are
 // flags of the type Syntax of dbmeta, with the same names. dbmeta holds the
-// value of each flag for each dialect. With the zero value, none of these
+// value of each flag for each dialect. NestedComments is not a flag of
+// dbmeta yet (D170). With the zero value, none of these
 // texts is a string or a comment, a backslash in a string or in a name in
 // double quotes is text, and a ; outside parentheses always ends a
 // statement.
@@ -21,7 +22,8 @@ import (
 type Options struct {
 	// DollarQuotes makes $tag$ ... $tag$ and $$ ... $$ a string.
 	DollarQuotes bool
-	// BlockComments makes /* ... */ a comment.
+	// BlockComments makes /* ... */ a comment. The comment ends at the first
+	// */, unless NestedComments is on.
 	BlockComments bool
 	// SlashComments makes // start a comment to the end of the line.
 	SlashComments bool
@@ -85,9 +87,16 @@ type Options struct {
 	// backticks or in brackets is text, with it on or off. In an argument
 	// of a meta command, a backslash escapes in a string and it is text in a
 	// name in double quotes, with it on or off, as in psql. It is the flag
-	// Syntax.BackslashEscapes of dbmeta (dbmeta D266). It is the last field,
-	// so that its flag in src/scanner.c is the next free flag.
+	// Syntax.BackslashEscapes of dbmeta (dbmeta D266).
 	BackslashEscapes bool
+	// NestedComments makes a block comment hold other block comments, as in
+	// PostgreSQL, DuckDB, SQL Server and ClickHouse (D170). In
+	// /* a /* b */ c */, the comment ends at the second */. A comment with a
+	// /* that no */ closes runs to the end of the input. With it off, a
+	// block comment ends at the first */, as in SQLite. It changes nothing
+	// when BlockComments is off. It is the last field, so that its flag in
+	// src/scanner.c is the next free flag.
+	NestedComments bool
 }
 
 // defaultOptions are the options of Language, and of src/scanner.c when the

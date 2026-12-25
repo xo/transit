@@ -2,7 +2,7 @@ package usql
 
 // This file is a port of src/scanner.c of the usql grammar of transit, in
 // grammars/usql (D101, D102, D108, D112, D128, D130, D131, D134, D138,
-// D139, D140, D141, D142, D144).
+// D139, D140, D141, D142, D144, D170).
 //
 // The scanner reads every token of the grammar. It finds the end of a
 // statement, the strings, the dollar quotes, the comments and the depth of
@@ -31,7 +31,9 @@ package usql
 // (D142). Without it, a backslash in such a string or name is text, and
 // only a doubled quote escapes a quote. A string of the form E'...' of
 // PostgreSQL keeps the backslash escapes without it. The E must start a
-// word, as xestart of psqlscan.l.
+// word, as xestart of psqlscan.l. With the option NestedComments, a block
+// comment can hold other block comments, as in PostgreSQL (D170). Without
+// it, a block comment ends at the first */.
 //
 // With the option BeginEndBlocks, the scanner keeps a stored program in one
 // statement (D112). It reads the words of the SQL text, outside strings,
@@ -674,19 +676,21 @@ func scanLineComment(lexer *abi.Lexer) bool {
 }
 
 // scanBlockComment is scan_block_comment. It scans the rest of a block
-// comment after its /*. The comment does not nest, and with no */ it runs to
-// the end of the input.
-func scanBlockComment(lexer *abi.Lexer) bool {
-	for !lexer.EOF() {
-		if lexer.Lookahead == '*' {
-			advance(lexer)
-			if lexer.Lookahead == '/' {
-				advance(lexer)
-				break
-			}
-			continue
-		}
+// comment after its /*. When nested is true, a /* in the comment opens
+// another comment, which its own */ closes. Else the comment ends at the
+// first */. A comment with no end runs to the end of the input.
+func scanBlockComment(lexer *abi.Lexer, nested bool) bool {
+	for depth := uint32(1); depth > 0 && !lexer.EOF(); {
+		c := lexer.Lookahead
 		advance(lexer)
+		switch {
+		case c == '*' && lexer.Lookahead == '/':
+			advance(lexer)
+			depth--
+		case nested && c == '/' && lexer.Lookahead == '*':
+			advance(lexer)
+			depth++
+		}
 	}
 	lexer.MarkEnd()
 	lexer.ResultSymbol = comment
@@ -1373,7 +1377,7 @@ func (s *scanner) scanText(lexer *abi.Lexer, validSymbols []bool, opts Options, 
 					if line {
 						return scanLineComment(lexer)
 					}
-					return scanBlockComment(lexer)
+					return scanBlockComment(lexer, opts.NestedComments)
 				}
 				if blocks {
 					s.resolvePending(c)

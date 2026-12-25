@@ -123,10 +123,10 @@ An open question is not a decision. It goes at the end of
 | [D102](D102-the-shape-of-the-usql-grammar.md) | The shape of the usql grammar | Decided, amended by D105 |
 | [D103](D103-the-maintainer-accepts-the-target-api.md) | The maintainer accepts the target API | Decided, amended by D119 |
 | [D104](D104-a-grammar-that-xo-writes-lives-in-grammars.md) | A grammar that xo writes lives in grammars | Decided, amends D42 |
-| [D105](D105-the-maintainer-accepts-the-usql-grammar.md) | The maintainer accepts the usql grammar | Decided, amends D101 and D102, amended by D108 and D142 |
+| [D105](D105-the-maintainer-accepts-the-usql-grammar.md) | The maintainer accepts the usql grammar | Decided, amends D101 and D102, amended by D108, D142 and D170 |
 | [D106](D106-the-grammars-of-phase-5.md) | The grammars of phase 5 | Decided, amends D42, amended by D107, D122, D124, D126, D127, D143 and D155 |
 | [D107](D107-a-grammar-module-takes-the-name-of-its-dialect.md) | A grammar module takes the name of its dialect | Decided, amends D26 and D106, amended by D108, D110 and D155 |
-| [D108](D108-the-usql-grammar-is-one-language-that-takes-options.md) | The usql grammar is one language that takes options | Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140 and D142 |
+| [D108](D108-the-usql-grammar-is-one-language-that-takes-options.md) | The usql grammar is one language that takes options | Decided, amends D101, D105 and D107, amended by D112, D114, D139, D140, D142 and D170 |
 | [D109](D109-the-grammar-modules-fit-a-runner-of-ci.md) | The grammar modules fit a runner of CI | Decided |
 | [D110](D110-no-grammar-for-bigquery-or-spanner.md) | No grammar for bigquery or spanner | Decided, amends D107 |
 | [D111](D111-inject-gives-the-replaced-text-of-a-layer.md) | inject gives the replaced text of a layer | Decided, amended by D165 |
@@ -188,3 +188,4 @@ An open question is not a decision. It goes at the end of
 | [D167](D167-the-small-grammars-of-tier-4.md) | The small grammars of tier 4 | Decided |
 | [D168](D168-xo-writes-the-highlight-query-of-sparql.md) | xo writes the highlight query of sparql | Decided, amends D149 |
 | [D169](D169-the-second-batch-of-tier-4.md) | The second batch of tier 4 | Decided |
+| [D170](D170-nested-comments-are-an-option.md) | A block comment that nests is an option of the usql grammar | Decided, amends D105 and D108 |

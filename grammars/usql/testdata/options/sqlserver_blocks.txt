@@ -211,3 +211,17 @@ SELECT 2;
   (statement
     (string))
   (statement))
+
+================================================================================
+SQL Server: a comment in a comment in the body of a procedure
+================================================================================
+
+create procedure p as begin /* a /* end; */ end; */ select 1; end;
+select 2;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (statement
+    (comment))
+  (statement))

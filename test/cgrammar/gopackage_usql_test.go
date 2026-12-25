@@ -32,14 +32,17 @@ func init() {
 // batch, and the other sets do not (D140). default holds the default
 // options. It and the sets of MySQL have BackslashEscapes, so that a
 // backslash escapes in a string and in a name in double quotes in a
-// statement, in a block and in a batch, and the other sets do not (D142). The first set must be default, because
+// statement, in a block and in a batch, and the other sets do not (D142).
+// postgres, postgres_blocks and sqlserver_blocks have NestedComments, so that
+// a block comment holds another one in a statement and in a block, and the
+// other sets do not (D170). The first set must be default, because
 // TestUsqlScannerOptionsDiffer compares the other sets with it.
 var usqlOptionSets = []struct {
 	name string
 	opts usql.Options
 }{
 	{"default", usql.Options{DollarQuotes: true, BlockComments: true, DashComments: true, BackslashEscapes: true}},
-	{"postgres", usql.Options{DollarQuotes: true, BlockComments: true, DashComments: true}},
+	{"postgres", usql.Options{DollarQuotes: true, BlockComments: true, DashComments: true, NestedComments: true}},
 	{"mysql", usql.Options{BlockComments: true, HashComments: true, Backticks: true, DashComments: true, BackslashEscapes: true}},
 	{"sqlite", usql.Options{BlockComments: true, Backticks: true, DashComments: true, Brackets: true}},
 	{"standard", usql.Options{BlockComments: true, DashComments: true}},
@@ -47,7 +50,7 @@ var usqlOptionSets = []struct {
 	{"plain", usql.Options{}},
 	{"mysql_blocks", usql.Options{BlockComments: true, HashComments: true, Backticks: true, BeginEndBlocks: true, DashComments: true, BackslashEscapes: true}},
 	{"standard_blocks", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true}},
-	{"postgres_blocks", usql.Options{DollarQuotes: true, BlockComments: true, BeginEndBlocks: true, DashComments: true}},
+	{"postgres_blocks", usql.Options{DollarQuotes: true, BlockComments: true, BeginEndBlocks: true, DashComments: true, NestedComments: true}},
 	{"standard_anonymous", usql.Options{BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, DashComments: true}},
 	{"anonymous", usql.Options{BlockComments: true, AnonymousBlocks: true, DashComments: true}},
 	{"cql_batches", usql.Options{DollarQuotes: true, BlockComments: true, SlashComments: true, Batches: true, DashComments: true}},
@@ -56,7 +59,7 @@ var usqlOptionSets = []struct {
 	{"neo4j", usql.Options{BlockComments: true, SlashComments: true, Backticks: true}},
 	{"postgres_no_dash", usql.Options{DollarQuotes: true, BlockComments: true}},
 	{"anonymous_no_dash", usql.Options{BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, Batches: true}},
-	{"sqlserver_blocks", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true}},
+	{"sqlserver_blocks", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true, NestedComments: true}},
 	{"brackets_anonymous_batches", usql.Options{BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, Batches: true, DashComments: true, Brackets: true}},
 }
 
@@ -157,6 +160,21 @@ var usqlScannerInputs = []string{
 	// comments
 	"select 1 -- a\n; -- b",
 	"select /* a ; */ 1; /* b",
+	// block comments that nest only with NestedComments (D170)
+	"select 1 /* a /* n */ b */; select 2;",
+	"select 4 /* a /* n */ ; */; select 2;",
+	"select 5 /* a /* n; */ b */; select 2;",
+	"select 1 /* a /* n */ + 1; select 2;",
+	"/* /* */ */ select 1;",
+	"/* a /* n */ b */ select count(*) as c from t;",
+	"select 1 /* ; /* ; /* ; */ ; */ ; */; select 2;",
+	"select 1 /* ' /* \" */ $$ */; select 2;",
+	"select 1 /*/ a */; /**/ /***/ /*/**/*/ /*//**/*/ /**/*/ select 2;",
+	"select 1 /* a /* b */; select 2;",
+	"/* /*",
+	"/* /* */ *",
+	"/* /* */ /",
+	"create procedure p() begin /* a /* end; */ end; */ select 1; end; select 2;",
 	"select 1 # a; b\n;",
 	"select 1 // a; b\n;",
 	"select 1 - 2 / 3 -",

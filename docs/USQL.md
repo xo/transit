@@ -67,7 +67,10 @@ do not change transit from usql.
    backslash escapes. The `E` must start a word, so `name'x'` is not such a
    string. A backslash in backticks or in brackets is text. In an argument
    of a meta command, a backslash escapes in a string and it is text in a
-   name in double quotes, with it on or off, as in psql.
+   name in double quotes, with it on or off, as in psql. The field
+   `NestedComments` is not a flag of dbmeta yet. With it, a block comment can
+   hold other block comments, as in `/* a /* b */ c */`. Without it, a block
+   comment ends at the first `*/` (D170).
 10. `usql.Options` has three more options. `BeginEndBlocks` keeps the
     `BEGIN ... END` body of a stored program, of `EXECUTE BLOCK`, of
     `DO BEGIN` and of `WITH FUNCTION` in one statement (D112, D130, D134).
@@ -247,15 +250,15 @@ for the flag `-dialect`, with these options of `usql.Options`:
 
 | Dialect | Package | Options |
 | --- | --- | --- |
-| `postgres` | `github.com/xo/transit/grammars/postgres/postgres` | `DollarQuotes`, `BlockComments`, `BeginEndBlocks`, `DashComments` |
+| `postgres` | `github.com/xo/transit/grammars/postgres/postgres` | `DollarQuotes`, `BlockComments`, `BeginEndBlocks`, `DashComments`, `NestedComments` |
 | `mysql` | `github.com/xo/transit/grammars/mysql` | `BlockComments`, `HashComments`, `Backticks`, `BeginEndBlocks`, `DashComments`, `BackslashEscapes` |
 | `sqlite3` | `github.com/xo/transit/grammars/sqlite3` | `BlockComments`, `Backticks`, `BeginEndBlocks`, `DashComments`, `Brackets` |
-| `duckdb` | `github.com/xo/transit/grammars/duckdb` | `DollarQuotes`, `BlockComments`, `DashComments` |
-| `clickhouse` | `github.com/xo/transit/grammars/clickhouse` | `DollarQuotes`, `BlockComments`, `SlashComments`, `HashComments`, `Backticks`, `DashComments`, `BackslashEscapes` |
+| `duckdb` | `github.com/xo/transit/grammars/duckdb` | `DollarQuotes`, `BlockComments`, `DashComments`, `NestedComments` |
+| `clickhouse` | `github.com/xo/transit/grammars/clickhouse` | `DollarQuotes`, `BlockComments`, `SlashComments`, `HashComments`, `Backticks`, `DashComments`, `BackslashEscapes`, `NestedComments` |
 | `trino` | `github.com/xo/transit/grammars/trino` | `BlockComments`, `BeginEndBlocks`, `DashComments` |
 | `presto` | `github.com/xo/transit/grammars/trino` | `BlockComments`, `DashComments` |
 | `athena` | `github.com/xo/transit/grammars/trino` | `BlockComments`, `DashComments` |
-| `sqlserver` | `github.com/xo/transit/grammars/sqlserver` | `BlockComments`, `BeginEndBlocks`, `DashComments`, `Brackets` |
+| `sqlserver` | `github.com/xo/transit/grammars/sqlserver` | `BlockComments`, `BeginEndBlocks`, `DashComments`, `Brackets`, `NestedComments` |
 | `oracle` | `github.com/xo/transit/grammars/oracle` | `BlockComments`, `BeginEndBlocks`, `AnonymousBlocks`, `DashComments` |
 | `cql` | `github.com/xo/transit/grammars/cql` | `DollarQuotes`, `BlockComments`, `SlashComments`, `Batches`, `DashComments` |
 | `generic` | `github.com/xo/transit/grammars/sql` | `BlockComments`, `DashComments` |

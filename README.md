@@ -559,8 +559,10 @@ it, `[` is text, as in `a[1]` of PostgreSQL (D140). With
 single quotes and in a name in double quotes, as in MySQL. Without it, a
 backslash in such a string or name is text, as in `'C:\data\'`, and only
 a doubled quote escapes a quote. A string of the
-form `E'...'` of PostgreSQL keeps the backslash escapes (D142). Three more
-fields are not flags of dbmeta. `BeginEndBlocks` and `AnonymousBlocks` are
+form `E'...'` of PostgreSQL keeps the backslash escapes (D142). Four more
+fields are not flags of dbmeta. With `NestedComments`, a block comment can
+hold another one, as in PostgreSQL. Without it, a block comment ends at the
+first `*/`, as in SQLite (D170). `BeginEndBlocks` and `AnonymousBlocks` are
 described below. `Batches` keeps a batch of CQL,
 from `BEGIN BATCH` to `APPLY BATCH`, in one statement. It is off by
 default.

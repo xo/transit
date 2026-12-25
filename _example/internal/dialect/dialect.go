@@ -52,18 +52,20 @@ type Dialect struct {
 // DashComments (D139). SQL Server and SQLite quote a name in square
 // brackets, so they turn on Brackets (D140). MySQL and ClickHouse turn on
 // BackslashEscapes, as dbmeta does (D142).
+// PostgreSQL, DuckDB, SQL Server and ClickHouse turn on NestedComments, as
+// the scanners of their grammars nest a block comment (D170).
 var dialects = []Dialect{
 	{"athena", usql.Options{BlockComments: true, DashComments: true}, trino.Language, trino.Queries, trino.Keywords},
-	{"clickhouse", usql.Options{DollarQuotes: true, BlockComments: true, SlashComments: true, HashComments: true, Backticks: true, DashComments: true, BackslashEscapes: true}, clickhouse.Language, clickhouse.Queries, clickhouse.Keywords},
+	{"clickhouse", usql.Options{DollarQuotes: true, BlockComments: true, SlashComments: true, HashComments: true, Backticks: true, DashComments: true, BackslashEscapes: true, NestedComments: true}, clickhouse.Language, clickhouse.Queries, clickhouse.Keywords},
 	{"cql", usql.Options{DollarQuotes: true, BlockComments: true, SlashComments: true, Batches: true, DashComments: true}, cql.Language, cql.Queries, cql.Keywords},
-	{"duckdb", usql.Options{DollarQuotes: true, BlockComments: true, DashComments: true}, duckdb.Language, duckdb.Queries, duckdb.Keywords},
+	{"duckdb", usql.Options{DollarQuotes: true, BlockComments: true, DashComments: true, NestedComments: true}, duckdb.Language, duckdb.Queries, duckdb.Keywords},
 	{"generic", usql.Options{BlockComments: true, DashComments: true}, sql.Language, sql.Queries, sql.Keywords},
 	{"mysql", usql.Options{BlockComments: true, HashComments: true, Backticks: true, BeginEndBlocks: true, DashComments: true, BackslashEscapes: true}, mysql.Language, mysql.Queries, mysql.Keywords},
 	{"oracle", usql.Options{BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, DashComments: true}, oracle.Language, oracle.Queries, oracle.Keywords},
-	{"postgres", usql.Options{DollarQuotes: true, BlockComments: true, BeginEndBlocks: true, DashComments: true}, postgres.Language, postgres.Queries, postgres.Keywords},
+	{"postgres", usql.Options{DollarQuotes: true, BlockComments: true, BeginEndBlocks: true, DashComments: true, NestedComments: true}, postgres.Language, postgres.Queries, postgres.Keywords},
 	{"presto", usql.Options{BlockComments: true, DashComments: true}, trino.Language, trino.Queries, trino.Keywords},
 	{"sqlite3", usql.Options{BlockComments: true, Backticks: true, BeginEndBlocks: true, DashComments: true, Brackets: true}, sqlite3.Language, sqlite3.Queries, sqlite3.Keywords},
-	{"sqlserver", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true}, sqlserver.Language, sqlserver.Queries, sqlserver.Keywords},
+	{"sqlserver", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true, NestedComments: true}, sqlserver.Language, sqlserver.Queries, sqlserver.Keywords},
 	{"trino", usql.Options{BlockComments: true, BeginEndBlocks: true, DashComments: true}, trino.Language, trino.Queries, trino.Keywords},
 }
 

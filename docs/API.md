@@ -895,6 +895,7 @@ type Options struct {
 	Brackets     bool // [...] is a quoted identifier
 
 	BackslashEscapes bool // a backslash escapes the next character in '...' and "..."
+	NestedComments   bool // a /* ... */ comment can hold another one
 }
 
 // LanguageFor returns the language with an external scanner that reads
@@ -974,8 +975,17 @@ so `name'x'` is not such a string. A backslash in backticks or in
 brackets is text, with it on or off. In an argument of a meta command, a
 backslash escapes in a string and it is text in a name in double quotes,
 with it on or off, as in psql. dbmeta says which dialects turn it on, in
-the flag `Syntax.BackslashEscapes` of the same name (dbmeta D266). It is
-the last field, so that its flag in `src/scanner.c` is the next free flag.
+the flag `Syntax.BackslashEscapes` of the same name (dbmeta D266).
+
+`NestedComments` is the option of D170, and it is off by default. With it
+on, a `/*` in a block comment opens another comment, which its own `*/`
+closes. So `select 4 /* a /* n */ ; */;` is one statement. A comment with a
+`/*` that no `*/` closes runs to the end of the input, so no `;` ends the
+statement. With it off, a block comment ends at the first `*/`. It changes
+nothing when `BlockComments` is off. PostgreSQL, DuckDB, SQL Server and
+ClickHouse turn it on, as the scanners of their grammars nest. It is not a
+flag of dbmeta yet. It is the last field, so that its flag in
+`src/scanner.c` is the next free flag.
 
 ## The module styles
 

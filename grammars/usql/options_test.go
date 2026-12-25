@@ -17,17 +17,18 @@ import (
 // Batches, and the options of Neo4j, which has no dash comments (D139).
 // Each set of a SQL dialect has DashComments, and sqlite and
 // sqlserver_blocks have Brackets (D140). mysql and mysql_blocks have
-// BackslashEscapes, and the other sets do not (D142). The test module
+// BackslashEscapes, and the other sets do not (D142). postgres and
+// sqlserver_blocks have NestedComments (D170). The test module
 // compares the Go scanner with the C scanner on each of them.
 var optionSets = map[string]Options{
-	"postgres":         {DollarQuotes: true, BlockComments: true, DashComments: true},
+	"postgres":         {DollarQuotes: true, BlockComments: true, DashComments: true, NestedComments: true},
 	"mysql":            {BlockComments: true, HashComments: true, Backticks: true, DashComments: true, BackslashEscapes: true},
 	"sqlite":           {BlockComments: true, Backticks: true, DashComments: true, Brackets: true},
 	"standard":         {BlockComments: true, DashComments: true},
 	"cql":              {DollarQuotes: true, BlockComments: true, SlashComments: true, DashComments: true},
 	"plain":            {},
 	"mysql_blocks":     {BlockComments: true, HashComments: true, Backticks: true, BeginEndBlocks: true, DashComments: true, BackslashEscapes: true},
-	"sqlserver_blocks": {BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true},
+	"sqlserver_blocks": {BlockComments: true, BeginEndBlocks: true, DashComments: true, Brackets: true, NestedComments: true},
 	"oracle_blocks":    {BlockComments: true, BeginEndBlocks: true, DashComments: true},
 	"oracle_anonymous": {BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, DashComments: true},
 	"oracle_units":     {BlockComments: true, BeginEndBlocks: true, AnonymousBlocks: true, DashComments: true},

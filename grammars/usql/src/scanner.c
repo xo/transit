@@ -92,6 +92,7 @@
 #define USQL_DASH_COMMENTS 256   // -- starts a comment
 #define USQL_BRACKETS 512        // [...] is a quoted identifier
 #define USQL_BACKSLASH_ESCAPES 1024 // a backslash escapes in '...' and "..."
+#define USQL_NESTED_COMMENTS 2048   // a /* ... */ can hold another one
 
 // The options of the scanner. The default is dollar quotes, block
 // comments, dash comments and backslash escapes. The upstream tool and the
@@ -658,19 +659,22 @@ static bool scan_line_comment(TSLexer *lexer) {
   return true;
 }
 
-// scan_block_comment scans the rest of a block comment after its /*. The
-// comment does not nest, and with no */ it runs to the end of the input.
-static bool scan_block_comment(TSLexer *lexer) {
-  while (!lexer->eof(lexer)) {
-    if (lexer->lookahead == '*') {
-      advance(lexer);
-      if (lexer->lookahead == '/') {
-        advance(lexer);
-        break;
-      }
-      continue;
-    }
+// scan_block_comment scans the rest of a block comment after its /*. When
+// nested is true, a /* in the comment opens another comment, which its own
+// */ closes. Else the comment ends at the first */. A comment with no end
+// runs to the end of the input.
+static bool scan_block_comment(TSLexer *lexer, bool nested) {
+  uint32_t depth = 1;
+  while (depth > 0 && !lexer->eof(lexer)) {
+    int32_t c = lexer->lookahead;
     advance(lexer);
+    if (c == '*' && lexer->lookahead == '/') {
+      advance(lexer);
+      depth--;
+    } else if (nested && c == '/' && lexer->lookahead == '*') {
+      advance(lexer);
+      depth++;
+    }
   }
   lexer->mark_end(lexer);
   lexer->result_symbol = COMMENT;
@@ -1391,7 +1395,8 @@ static bool scan_text(Scanner *s, TSLexer *lexer, const bool *valid_symbols, int
             break;
           }
           advance(lexer);
-          return line ? scan_line_comment(lexer) : scan_block_comment(lexer);
+          return line ? scan_line_comment(lexer)
+                      : scan_block_comment(lexer, options & USQL_NESTED_COMMENTS);
         }
         if (blocks) {
           resolve_pending(s, c);
