@@ -1,0 +1,214 @@
+================================================================================
+A procedure
+================================================================================
+
+with Ada.Text_IO;
+
+procedure Main (A, B : in out Integer; C : Float := 1.0) is
+begin
+   null;
+end Main;
+
+---
+
+(compilation
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (keyword)
+      (keyword)
+      (identifier)
+      (identifier)
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+A function that is an operator
+================================================================================
+
+function "+" (L, R : T) return T is (T'(L.X + R.X));
+
+---
+
+(compilation
+  (keyword)
+  (string)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (qualified
+        (identifier)
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (identifier)
+          (member
+            (identifier)))))))
+
+================================================================================
+Types
+================================================================================
+
+type Color is (Red, Green);
+type Rec (N : Natural) is tagged record
+   Data : String (1 .. N);
+end record;
+type Ptr is access all Rec'Class;
+
+---
+
+(compilation
+  (keyword)
+  (identifier)
+  (keyword)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (number)
+      (operator)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (attribute))
+
+================================================================================
+Aspects
+================================================================================
+
+procedure P with Pre => X > 0, Inline;
+
+---
+
+(compilation
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (identifier))
+
+================================================================================
+A loop and a case
+================================================================================
+
+Outer : for I in A'Range loop
+   case A (I) is
+      when 1 | 3 .. 5 => exit Outer;
+      when others => null;
+   end case;
+end loop Outer;
+
+---
+
+(compilation
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (attribute)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (operator)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+An array aggregate and a target name
+================================================================================
+
+V := [1, 2, for I in 3 .. 4 => 0];
+N := @ + 1;
+
+---
+
+(compilation
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (keyword)
+      (identifier)
+      (keyword)
+      (number)
+      (operator)
+      (number)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (operator)
+  (operator)
+  (number))

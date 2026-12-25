@@ -1,0 +1,22 @@
+{* The page of the products. *}
+{extends file="layout.tpl"}
+{assign var="limit" value=60}
+
+{block name=content}
+  <h1>{$title|default:"Products"|escape}</h1>
+  {if $products|@count gt 0}
+    <ul>
+    {foreach $products as $product}
+      <li class="{if $product@index is even}even{else}odd{/if}">
+        <a href="/p/{$product.id}">{$product->getName()|truncate:$limit:"..."}</a>
+        {$product.price|number_format:2} {#currency#}
+      </li>
+    {/foreach}
+    </ul>
+  {else}
+    <p>There are no products.</p>
+  {/if}
+  {include file="footer.tpl" year=$smarty.now|date_format:"%Y"}
+{/block}
+
+{literal}<script>var page = {name: "products"};</script>{/literal}

@@ -1,0 +1,39 @@
+---
+const { title } = Astro.props;
+---
+<!-- <- punctuation.special -->
+<!doctype html>
+  <!-- <- keyword -->
+<!--      ^ constant -->
+<Layout title="x" {...props} class:list={[a]} client:load n=5>
+<!-- <- punctuation.bracket -->
+ <!-- <- tag -->
+<!--    ^ attribute -->
+<!--         ^ operator -->
+<!--          ^ string -->
+<!--              ^ punctuation.special -->
+<!--                       ^ punctuation.special -->
+<!--                         ^ keyword -->
+<!--                               ^ attribute -->
+<!--                                          ^ keyword -->
+<!--                                                 ^ attribute -->
+<!--                                                        ^ string -->
+<!--                                                         ^ punctuation.bracket -->
+  <p id=`a-${b}`>Hello {title}! &copy;</p>
+   <!-- <- tag -->
+<!--    ^ string -->
+<!--                   ^ punctuation.special -->
+<!--                         ^ punctuation.special -->
+<!--                            ^ character.special -->
+<!--                                  ^ punctuation.bracket -->
+  <!-- a comment -->
+  <!-- <- comment -->
+  <Icon />
+<!--    ^ punctuation.bracket -->
+</Layout>
+<style lang="scss">
+ <!-- <- tag -->
+<!--   ^ attribute -->
+<!--        ^ string -->
+  .a { color: red; }
+</style>

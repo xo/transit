@@ -1,0 +1,983 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "blade",
+  "word": "_name",
+  "rules": {
+    "template": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "text"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_special_text"
+            },
+            "named": true,
+            "value": "text"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_name"
+            },
+            "named": true,
+            "value": "text"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "comment"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "echo"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "raw_echo"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "directive"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "php_block"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "verbatim_block"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "php_tag"
+          }
+        ]
+      }
+    },
+    "text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[^{@<]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[A-Za-z0-9_]@"
+            },
+            {
+              "type": "PATTERN",
+              "value": "\\{[^{!@<]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "<[^?{@<]"
+            }
+          ]
+        }
+      }
+    },
+    "_special_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "@"
+          },
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "STRING",
+            "value": "<"
+          },
+          {
+            "type": "STRING",
+            "value": "<?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "@@[A-Za-z0-9_]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "@\\{\\{([^}]|\\}[^}])*\\}\\}"
+          },
+          {
+            "type": "PATTERN",
+            "value": "@\\{!!([^!]|![^!]|!!+[^!}])*!!+\\}"
+          }
+        ]
+      }
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "\\{\\{--([^-]|-[^-]|--+([^-}]|\\}[^}]))*--+\\}\\}"
+      }
+    },
+    "echo": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{{"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "([^}]|\\}[^}])+"
+              },
+              "named": true,
+              "value": "php_code"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "}}"
+        }
+      ]
+    },
+    "raw_echo": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "{!!"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "([^!]|![^!]|!!+[^!}])+"
+              },
+              "named": true,
+              "value": "php_code"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "!!}"
+        }
+      ]
+    },
+    "directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_directive"
+              },
+              "named": true,
+              "value": "directive_name"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_open_spaced"
+                      },
+                      "named": false,
+                      "value": "("
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_arguments"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_plain_directive"
+          },
+          "named": true,
+          "value": "directive_name"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_name"
+              },
+              "named": true,
+              "value": "directive_name"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_open"
+              },
+              "named": false,
+              "value": "("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_arguments"
+            }
+          ]
+        }
+      ]
+    },
+    "_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "@if"
+        },
+        {
+          "type": "STRING",
+          "value": "@elseif"
+        },
+        {
+          "type": "STRING",
+          "value": "@unless"
+        },
+        {
+          "type": "STRING",
+          "value": "@isset"
+        },
+        {
+          "type": "STRING",
+          "value": "@empty"
+        },
+        {
+          "type": "STRING",
+          "value": "@auth"
+        },
+        {
+          "type": "STRING",
+          "value": "@elseauth"
+        },
+        {
+          "type": "STRING",
+          "value": "@guest"
+        },
+        {
+          "type": "STRING",
+          "value": "@elseguest"
+        },
+        {
+          "type": "STRING",
+          "value": "@can"
+        },
+        {
+          "type": "STRING",
+          "value": "@cannot"
+        },
+        {
+          "type": "STRING",
+          "value": "@canany"
+        },
+        {
+          "type": "STRING",
+          "value": "@elsecan"
+        },
+        {
+          "type": "STRING",
+          "value": "@elsecannot"
+        },
+        {
+          "type": "STRING",
+          "value": "@elsecanany"
+        },
+        {
+          "type": "STRING",
+          "value": "@env"
+        },
+        {
+          "type": "STRING",
+          "value": "@hasSection"
+        },
+        {
+          "type": "STRING",
+          "value": "@sectionMissing"
+        },
+        {
+          "type": "STRING",
+          "value": "@session"
+        },
+        {
+          "type": "STRING",
+          "value": "@switch"
+        },
+        {
+          "type": "STRING",
+          "value": "@case"
+        },
+        {
+          "type": "STRING",
+          "value": "@for"
+        },
+        {
+          "type": "STRING",
+          "value": "@foreach"
+        },
+        {
+          "type": "STRING",
+          "value": "@forelse"
+        },
+        {
+          "type": "STRING",
+          "value": "@while"
+        },
+        {
+          "type": "STRING",
+          "value": "@continue"
+        },
+        {
+          "type": "STRING",
+          "value": "@break"
+        },
+        {
+          "type": "STRING",
+          "value": "@extends"
+        },
+        {
+          "type": "STRING",
+          "value": "@extendsFirst"
+        },
+        {
+          "type": "STRING",
+          "value": "@include"
+        },
+        {
+          "type": "STRING",
+          "value": "@includeIf"
+        },
+        {
+          "type": "STRING",
+          "value": "@includeWhen"
+        },
+        {
+          "type": "STRING",
+          "value": "@includeUnless"
+        },
+        {
+          "type": "STRING",
+          "value": "@includeFirst"
+        },
+        {
+          "type": "STRING",
+          "value": "@includeIsolated"
+        },
+        {
+          "type": "STRING",
+          "value": "@each"
+        },
+        {
+          "type": "STRING",
+          "value": "@use"
+        },
+        {
+          "type": "STRING",
+          "value": "@section"
+        },
+        {
+          "type": "STRING",
+          "value": "@yield"
+        },
+        {
+          "type": "STRING",
+          "value": "@stack"
+        },
+        {
+          "type": "STRING",
+          "value": "@push"
+        },
+        {
+          "type": "STRING",
+          "value": "@pushOnce"
+        },
+        {
+          "type": "STRING",
+          "value": "@pushIf"
+        },
+        {
+          "type": "STRING",
+          "value": "@prepend"
+        },
+        {
+          "type": "STRING",
+          "value": "@prependOnce"
+        },
+        {
+          "type": "STRING",
+          "value": "@once"
+        },
+        {
+          "type": "STRING",
+          "value": "@component"
+        },
+        {
+          "type": "STRING",
+          "value": "@componentFirst"
+        },
+        {
+          "type": "STRING",
+          "value": "@slot"
+        },
+        {
+          "type": "STRING",
+          "value": "@props"
+        },
+        {
+          "type": "STRING",
+          "value": "@aware"
+        },
+        {
+          "type": "STRING",
+          "value": "@inject"
+        },
+        {
+          "type": "STRING",
+          "value": "@method"
+        },
+        {
+          "type": "STRING",
+          "value": "@error"
+        },
+        {
+          "type": "STRING",
+          "value": "@class"
+        },
+        {
+          "type": "STRING",
+          "value": "@style"
+        },
+        {
+          "type": "STRING",
+          "value": "@checked"
+        },
+        {
+          "type": "STRING",
+          "value": "@selected"
+        },
+        {
+          "type": "STRING",
+          "value": "@disabled"
+        },
+        {
+          "type": "STRING",
+          "value": "@readonly"
+        },
+        {
+          "type": "STRING",
+          "value": "@required"
+        },
+        {
+          "type": "STRING",
+          "value": "@json"
+        },
+        {
+          "type": "STRING",
+          "value": "@js"
+        },
+        {
+          "type": "STRING",
+          "value": "@lang"
+        },
+        {
+          "type": "STRING",
+          "value": "@choice"
+        },
+        {
+          "type": "STRING",
+          "value": "@vite"
+        },
+        {
+          "type": "STRING",
+          "value": "@livewire"
+        },
+        {
+          "type": "STRING",
+          "value": "@fragment"
+        },
+        {
+          "type": "STRING",
+          "value": "@dump"
+        },
+        {
+          "type": "STRING",
+          "value": "@dd"
+        },
+        {
+          "type": "STRING",
+          "value": "@unset"
+        },
+        {
+          "type": "STRING",
+          "value": "@context"
+        }
+      ]
+    },
+    "_plain_directive": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "@else"
+        },
+        {
+          "type": "STRING",
+          "value": "@endif"
+        },
+        {
+          "type": "STRING",
+          "value": "@endunless"
+        },
+        {
+          "type": "STRING",
+          "value": "@endisset"
+        },
+        {
+          "type": "STRING",
+          "value": "@endempty"
+        },
+        {
+          "type": "STRING",
+          "value": "@endauth"
+        },
+        {
+          "type": "STRING",
+          "value": "@endguest"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcan"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcannot"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcanany"
+        },
+        {
+          "type": "STRING",
+          "value": "@production"
+        },
+        {
+          "type": "STRING",
+          "value": "@endproduction"
+        },
+        {
+          "type": "STRING",
+          "value": "@endenv"
+        },
+        {
+          "type": "STRING",
+          "value": "@endsession"
+        },
+        {
+          "type": "STRING",
+          "value": "@endswitch"
+        },
+        {
+          "type": "STRING",
+          "value": "@default"
+        },
+        {
+          "type": "STRING",
+          "value": "@endfor"
+        },
+        {
+          "type": "STRING",
+          "value": "@endforeach"
+        },
+        {
+          "type": "STRING",
+          "value": "@endforelse"
+        },
+        {
+          "type": "STRING",
+          "value": "@endwhile"
+        },
+        {
+          "type": "STRING",
+          "value": "@endsection"
+        },
+        {
+          "type": "STRING",
+          "value": "@show"
+        },
+        {
+          "type": "STRING",
+          "value": "@stop"
+        },
+        {
+          "type": "STRING",
+          "value": "@append"
+        },
+        {
+          "type": "STRING",
+          "value": "@overwrite"
+        },
+        {
+          "type": "STRING",
+          "value": "@parent"
+        },
+        {
+          "type": "STRING",
+          "value": "@endpush"
+        },
+        {
+          "type": "STRING",
+          "value": "@endPushOnce"
+        },
+        {
+          "type": "STRING",
+          "value": "@endPushIf"
+        },
+        {
+          "type": "STRING",
+          "value": "@endprepend"
+        },
+        {
+          "type": "STRING",
+          "value": "@endPrependOnce"
+        },
+        {
+          "type": "STRING",
+          "value": "@endonce"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcomponent"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcomponentFirst"
+        },
+        {
+          "type": "STRING",
+          "value": "@endslot"
+        },
+        {
+          "type": "STRING",
+          "value": "@enderror"
+        },
+        {
+          "type": "STRING",
+          "value": "@endlang"
+        },
+        {
+          "type": "STRING",
+          "value": "@endfragment"
+        },
+        {
+          "type": "STRING",
+          "value": "@endcontext"
+        },
+        {
+          "type": "STRING",
+          "value": "@csrf"
+        },
+        {
+          "type": "STRING",
+          "value": "@viteReactRefresh"
+        },
+        {
+          "type": "STRING",
+          "value": "@livewireStyles"
+        },
+        {
+          "type": "STRING",
+          "value": "@livewireScripts"
+        }
+      ]
+    },
+    "_open": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "STRING",
+          "value": "("
+        }
+      }
+    },
+    "_open_spaced": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[ \\t]*\\("
+        }
+      }
+    },
+    "_arguments": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_balanced"
+              },
+              "named": true,
+              "value": "php_code"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_balanced": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[^()'\"]+"
+          },
+          {
+            "type": "PATTERN",
+            "value": "'([^'\\\\]|\\\\[\\s\\S])*'"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\"([^\"\\\\]|\\\\[\\s\\S])*\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "['\"]"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "("
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_balanced"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              },
+              {
+                "type": "STRING",
+                "value": ")"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "php_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "@php"
+          },
+          "named": true,
+          "value": "directive_name"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_open_spaced"
+                  },
+                  "named": false,
+                  "value": "("
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_arguments"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_php_text"
+                      },
+                      "named": true,
+                      "value": "php_code"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "@endphp"
+                  },
+                  "named": true,
+                  "value": "directive_name"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_php_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "([^@]|@+([^e@]|e([^n@]|n([^d@]|d([^p@]|p([^h@]|h[^p@]))))))+"
+      }
+    },
+    "verbatim_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "@verbatim"
+          },
+          "named": true,
+          "value": "directive_name"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_verbatim_text"
+              },
+              "named": true,
+              "value": "text"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "@endverbatim"
+          },
+          "named": true,
+          "value": "directive_name"
+        }
+      ]
+    },
+    "_verbatim_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "([^@]|@+([^e@]|e([^n@]|n([^d@]|d([^v@]|v([^e@]|e([^r@]|r([^b@]|b([^a@]|a([^t@]|t([^i@]|i[^m@])))))))))))+"
+      }
+    },
+    "php_tag": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "<\\?([pP][hH][pP]|=)([^?]|\\?+[^?>])*\\?+>"
+      }
+    },
+    "_name": {
+      "type": "PATTERN",
+      "value": "@[A-Za-z_][A-Za-z0-9_]*"
+    }
+  },
+  "extras": [],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

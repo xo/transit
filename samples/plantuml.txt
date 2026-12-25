@@ -1,0 +1,22 @@
+@startuml
+' How a client signs in
+title Sign in
+skinparam backgroundColor #EEEBDC
+
+actor User as U
+participant "Web app" as W
+database Store as S <<postgres>>
+
+U -> W : POST /login
+activate W
+W -[#blue]> S : find the user
+S --> W : row
+alt the password is correct
+  W --> U : 200 OK
+else the password is wrong
+  W --> U : 401
+end
+note right of W
+  The session lasts one day.
+end note
+@enduml

@@ -162,12 +162,12 @@ func TestErrors(t *testing.T) {
 		args []string
 		text string
 	}{
-		{[]string{"-l", "cobol", "-"}, `the language "cobol" does not exist`},
+		{[]string{"-l", "no-such-language", "-"}, `the language "no-such-language" does not exist`},
 		{[]string{"-s", "no-such-style", "-"}, `the style "no-such-style" does not exist`},
 		{[]string{"-s", "missing/style.json", "-"}, "reading the style file"},
 		{[]string{"-f", "pdf", "-"}, "pdf"},
 		{[]string{"missing.go"}, "reading missing.go"},
-		{[]string{"preview", "cobol"}, `the language "cobol" does not exist`},
+		{[]string{"preview", "no-such-language"}, `the language "no-such-language" does not exist`},
 		{[]string{"languages", "x"}, "arg"},
 	} {
 		code, _, errs := runIO(test.args, "")

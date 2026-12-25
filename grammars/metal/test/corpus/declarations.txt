@@ -1,0 +1,252 @@
+================================================================================
+A struct with attributes
+================================================================================
+
+struct VertexOut {
+    float4 position [[position]];
+    half4 color [[user(locn0), flat]];
+};
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (attribute
+        (element
+          (identifier)))
+      (identifier)
+      (identifier)
+      (attribute
+        (element
+          (call
+            (identifier)
+            (element
+              (identifier))))
+        (element
+          (identifier))))))
+
+================================================================================
+A vertex function
+================================================================================
+
+vertex VertexOut vs_main(const device Vertex *in [[buffer(0)]],
+                         constant Uniforms &u [[buffer(1)]],
+                         uint id [[vertex_id]])
+{
+    VertexOut out;
+    out.position = u.mvp * float4(in[id].position, 1.0);
+    return out;
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (keyword)
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (attribute
+        (element
+          (call
+            (identifier)
+            (element
+              (number))))))
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (attribute
+        (element
+          (call
+            (identifier)
+            (element
+              (number))))))
+    (element
+      (identifier)
+      (identifier)
+      (attribute
+        (element
+          (identifier)))))
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier)))
+          (member
+            (identifier)))
+        (element
+          (number)))
+      (keyword)
+      (identifier))))
+
+================================================================================
+A kernel
+================================================================================
+
+#include <metal_stdlib>
+using namespace metal;
+
+kernel void blur(texture2d<float, access::read> src [[texture(0)]],
+                 threadgroup float *tmp [[threadgroup(0)]]) {
+    constexpr sampler s(filter::linear);
+    float4 c = src.sample(s, metal::float2(0.5));
+    p->count += a[b[0]];
+}
+
+---
+
+(translation_unit
+  (preproc_include
+    (preproc_directive)
+    (system_lib_string))
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (operator)
+      (identifier)
+      (attribute
+        (element
+          (call
+            (identifier)
+            (element
+              (number))))))
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (attribute
+        (element
+          (keyword)
+          (list
+            (element
+              (number)))))))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (qualified_identifier
+            (namespace_identifier)
+            (identifier))))
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))
+          (element
+            (qualified_identifier
+              (namespace_identifier)
+              (call
+                (identifier)
+                (element
+                  (number)))))))
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (array
+        (element
+          (identifier)
+          (array
+            (element
+              (number))))))))
+
+================================================================================
+A template and a lambda
+================================================================================
+
+template <typename T> T twice(T x) { return x * T(2); }
+auto f = [&](int x) -> int { return x; };
+[[kernel]] void g();
+
+---
+
+(translation_unit
+  (keyword)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (number)))))
+  (identifier)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (operator)))
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (member
+    (identifier))
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (attribute
+    (element
+      (keyword)))
+  (identifier)
+  (call
+    (identifier)))

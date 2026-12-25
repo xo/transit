@@ -1,0 +1,166 @@
+================================================================================
+A page
+================================================================================
+
+doctype html
+html lang="en"
+  body#top.a.md:flex
+    h1 Hello #{@name}!
+    #main
+      br/
+      meta charset="utf-8" /
+      p<> text
+
+---
+
+(source_file
+  (doctype
+    (keyword)
+    (doctype_value))
+  (element
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (string)))
+  (element
+    (tag_name)
+    (id)
+    (class)
+    (class))
+  (element
+    (tag_name)
+    (text
+      (interpolation
+        (ruby))))
+  (element
+    (id))
+  (element
+    (tag_name))
+  (element
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (string)))
+  (element
+    (tag_name)
+    (white_space_modifier)
+    (text)))
+
+================================================================================
+Attributes
+================================================================================
+
+a href="/#{x}" title=t('a', b) class=(a ? 'b' : 'c') data-x={a: 1} Text = here
+a[href="/" title=@t
+  disabled] Link
+h1(id='x') = y
+.card *{'a' => b} *@attrs text
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (string
+        (interpolation
+          (ruby))))
+    (attribute
+      (attribute_name)
+      (ruby))
+    (attribute
+      (attribute_name)
+      (ruby))
+    (attribute
+      (attribute_name)
+      (ruby))
+    (attribute
+      (attribute_name)
+      (ruby)))
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)
+        (ruby))
+      (attribute
+        (attribute_name)))
+    (text))
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string)))
+    (output
+      (ruby)))
+  (element
+    (class)
+    (splat
+      (ruby))
+    (splat)
+    (text)))
+
+================================================================================
+An element in an element
+================================================================================
+
+ul: li.a: a href="#" x
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (element
+      (tag_name)
+      (class)
+      (element
+        (tag_name)
+        (attribute
+          (attribute_name)
+          (string))
+        (text)))))
+
+================================================================================
+Texts
+================================================================================
+
+p Text with \#{a}, 100% # done
+| Text #{x}
+|
+  A block
+    of lines
+' trailing
+<b>html #{x}</b>
+don't
+end.
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (text
+      (escape_sequence)))
+  (verbatim_text
+    (text
+      (interpolation
+        (ruby))))
+  (verbatim_text
+    (block_text))
+  (verbatim_text
+    (text))
+  (html
+    (interpolation
+      (ruby)))
+  (element
+    (tag_name)
+    (text))
+  (element
+    (tag_name)
+    (text)))

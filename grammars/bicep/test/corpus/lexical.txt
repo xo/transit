@@ -1,0 +1,130 @@
+================================================================================
+Strings
+================================================================================
+
+var a = 'it\'s ${b.c('d')} \u{1F600} $5'
+var b = '''
+raw ${x} 'quoted'
+'''
+var c = $'''a ${x} 'b' $y'''
+var d = $$'''a ${x} $${y}'''
+
+---
+
+(source_file
+  (declaration
+    (keyword)
+    (identifier))
+  (string
+    (escape_sequence)
+    (interpolation
+      (element
+        (identifier)
+        (selector
+          (call
+            (identifier)
+            (element
+              (string))))))
+    (escape_sequence))
+  (declaration
+    (keyword)
+    (identifier))
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (string
+    (interpolation
+      (element
+        (identifier))))
+  (declaration
+    (keyword)
+    (identifier))
+  (string
+    (interpolation
+      (element
+        (identifier)))))
+
+================================================================================
+Operators and lambdas
+================================================================================
+
+var a = !b && c != 1 || d ?? 'x'
+var e = f ? g : 'h'
+var i = map(j, (k, l) => k.?m[?0]!)
+var n = [...o, -1]
+
+---
+
+(source_file
+  (declaration
+    (keyword)
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (identifier)
+  (identifier)
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (identifier)
+      (selector
+        (identifier))
+      (array
+        (element
+          (operator)
+          (number)))
+      (operator)))
+  (declaration
+    (keyword)
+    (identifier))
+  (array
+    (element
+      (operator)
+      (identifier))
+    (element
+      (operator)
+      (number))))
+
+================================================================================
+Comments and directives
+================================================================================
+
+#disable-next-line no-unused-params
+// a line
+/* a
+   block */
+param a int
+
+---
+
+(source_file
+  (directive)
+  (comment)
+  (comment)
+  (declaration
+    (keyword)
+    (identifier))
+  (identifier))

@@ -1,0 +1,164 @@
+================================================================================
+A package, imports and tags
+================================================================================
+
+#+build linux, darwin
+package main
+import rl "vendor:raylib"
+@(private="file") x: int
+@test y := 1
+
+---
+
+(source_file
+  (build_tag)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (string)
+  (attribute
+    (list
+      (element
+        (identifier)
+        (operator)
+        (string))))
+  (identifier)
+  (operator)
+  (identifier)
+  (attribute
+    (identifier))
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Types
+================================================================================
+
+Point :: struct #packed { x, y: f32, name: string `json:"n"` }
+Dir :: enum u8 { North, East = 2 }
+Set :: bit_set[Dir; u8]
+Stack :: struct($T: typeid, $N: int) where N > 0 { data: [N]T }
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (keyword)
+  (directive)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (raw_string)))
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (keyword)
+  (array
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (polymorphic_name)
+      (operator)
+      (keyword))
+    (element
+      (polymorphic_name)
+      (operator)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (identifier)))
+      (identifier))))
+
+================================================================================
+Procedures
+================================================================================
+
+add :: #force_inline proc "contextless" (a, b: int, c := 1) -> (sum: int, ok: bool) { return a + b, true }
+foreign libc { puts :: proc(s: cstring) -> i32 --- }
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (directive)
+  (keyword)
+  (string)
+  (list
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (operator)
+      (identifier)
+      (operator))))

@@ -1,0 +1,146 @@
+=============================================================================|||
+Headlines
+=============================================================================|||
+
+* One
+** TODO [#A] Two *bold* [1/2] :a:b_c:
+*** DONE
+******* Seven
+*bold* text
+
+---|||
+
+(document
+  (headline
+    (stars_1))
+  (headline
+    (stars_2)
+    (todo)
+    (priority)
+    (bold)
+    (cookie)
+    (tags))
+  (headline
+    (stars_3)
+    (done))
+  (headline
+    (stars_6))
+  (paragraph
+    (bold)))
+
+=============================================================================|||
+Keywords and comments
+=============================================================================|||
+
+#+TITLE: Notes
+#+ATTR_HTML: :width 10
+#+RESULTS:
+# a comment
+#
+#tag
+
+---|||
+
+(document
+  (keyword_line
+    (keyword)
+    (value))
+  (keyword_line
+    (keyword)
+    (value))
+  (keyword_line
+    (keyword))
+  (comment)
+  (comment)
+  (paragraph))
+
+=============================================================================|||
+Drawers, properties and planning
+=============================================================================|||
+
+SCHEDULED: <2024-05-01 Wed 10:00>--<2024-05-02 Thu> CLOSED: [2024-05-03 Fri]
+  :PROPERTIES:
+  :ID: 42
+  :header-args:python: :session x
+  :END:
+
+---|||
+
+(document
+  (paragraph
+    (planning)
+    (timestamp)
+    (planning)
+    (timestamp))
+  (drawer)
+  (property_line
+    (property)
+    (value))
+  (property_line
+    (property)
+    (value))
+  (drawer))
+
+=============================================================================|||
+Lists
+=============================================================================|||
+
+- one
+  * two
+1. [X] three
+2) term :: text
+- std::vector
+-
+
+---|||
+
+(document
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker)
+    (checkbox))
+  (list_item
+    (list_marker)
+    (term)
+    (term_marker))
+  (list_item
+    (list_marker))
+  (paragraph))
+
+=============================================================================|||
+Tables
+=============================================================================|||
+
+| a | =b= |
+|---+-----|
+| 1 | 2
+#+TBLFM: $1=2
+
+---|||
+
+(document
+  (table_row
+    (verbatim))
+  (table_rule)
+  (table_row)
+  (keyword_line
+    (keyword)
+    (value)))
+
+=============================================================================|||
+Rules and text with a fixed width
+=============================================================================|||
+
+: fixed
+:
+-----
+
+---|||
+
+(document
+  (fixed_width)
+  (fixed_width)
+  (horizontal_rule))

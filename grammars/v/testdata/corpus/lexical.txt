@@ -1,0 +1,239 @@
+================================================================================
+Strings with substitutions
+================================================================================
+
+a := 'Hi ${u.name} ${x:.2f} ${m['a']:05d} $name $ \n // no'
+b := "it's" + c'x' + r'a\b'
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string
+    (interpolation
+      (element
+        (identifier)
+        (selector
+          (identifier))))
+    (interpolation
+      (element
+        (identifier))
+      (format))
+    (interpolation
+      (element
+        (identifier)
+        (array
+          (element
+            (string))))
+      (format))
+    (interpolation
+      (identifier))
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (string)
+  (operator)
+  (string)
+  (operator)
+  (raw_string))
+
+================================================================================
+Runes and numbers
+================================================================================
+
+[`a`, `\n`, 1_000, 0xff, 0b10, 0o7, 1.5e3]
+
+---
+
+(source_file
+  (array
+    (element
+      (rune))
+    (element
+      (rune))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+Ranges and a gated index
+================================================================================
+
+for i in 0 .. 3 { a[1..] b[0..2] c#[-2..] }
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (block
+    (element
+      (identifier)
+      (array
+        (element
+          (number)
+          (operator)))
+      (identifier)
+      (array
+        (element
+          (number)
+          (operator)
+          (number)))
+      (identifier)
+      (operator)
+      (array
+        (element
+          (operator)
+          (number)
+          (operator))))))
+
+================================================================================
+An or block and a match
+================================================================================
+
+x := f()! + g() or { panic(err) }
+match y { 1, 2 { a } .red { b } else { c } }
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (call
+    (identifier))
+  (operator)
+  (operator)
+  (call
+    (identifier))
+  (keyword)
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (number))
+    (element
+      (number)
+      (block
+        (element
+          (identifier)))
+      (selector
+        (identifier))
+      (block
+        (element
+          (identifier)))
+      (keyword)
+      (block
+        (element
+          (identifier))))))
+
+================================================================================
+The compile time
+================================================================================
+
+$if linux ? { println(@FN) } $else { x.$(field.name) = $tmpl('a.html') y.$m() }
+
+---
+
+(source_file
+  (comptime)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (special_name)))))
+  (comptime)
+  (block
+    (element
+      (identifier)
+      (selector
+        (list
+          (element
+            (identifier)
+            (selector
+              (identifier)))))
+      (operator)
+      (comptime)
+      (list
+        (element
+          (string)))
+      (identifier)
+      (selector
+        (comptime))
+      (list))))
+
+================================================================================
+Channels and coroutines
+================================================================================
+
+ch := chan int{cap: 10}
+spawn fn [ch] () { ch <- 1 }()
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (number)))
+  (keyword)
+  (keyword)
+  (array
+    (element
+      (identifier)))
+  (list)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (list))
+
+================================================================================
+Comments that nest
+================================================================================
+
+/* a /* b */ c */ x // y
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Closing brackets with no opening ones
+================================================================================
+
+return x } ) ]
+
+---
+
+(source_file
+  (keyword)
+  (identifier))

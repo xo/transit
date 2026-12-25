@@ -1,0 +1,309 @@
+================================================================================
+Statements
+================================================================================
+
+@if (a < b) {
+  <p>one</p>
+} else if (c) {
+  <br>
+} else {
+  <text>two</text>
+}
+the end
+
+---
+
+(document
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (identifier)))
+    (block
+      (text)
+      (text)
+      (text)
+      (text))
+    (keyword)
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (block
+      (text)
+      (text))
+    (keyword)
+    (block
+      (text)
+      (text)
+      (text)
+      (text)))
+  (text))
+
+================================================================================
+Loops
+================================================================================
+
+@foreach (var x in items)
+{
+  var y = x.Id;
+  <li class="a @y" @attrs>@x.Name <b>@y</b></li>
+  @:Item @y of many
+}
+@for (int i = 0; i < 3; i++) { <hr /> }
+
+---
+
+(document
+  (statement
+    (keyword)
+    (list
+      (element
+        (keyword)
+        (identifier)
+        (keyword)
+        (identifier)))
+    (block
+      (items
+        (keyword)
+        (identifier)
+        (operator)
+        (identifier)
+        (member
+          (identifier)))
+      (text)
+      (text)
+      (text)
+      (text)
+      (expression
+        (identifier))
+      (text)
+      (text)
+      (expression
+        (identifier))
+      (text)
+      (expression
+        (identifier)
+        (member))
+      (text)
+      (text)
+      (expression
+        (identifier))
+      (text)
+      (text)
+      (line_text
+        (text)
+        (expression
+          (identifier))
+        (text))))
+  (statement
+    (keyword)
+    (list
+      (element
+        (primitive_type)
+        (identifier)
+        (operator)
+        (number)
+        (identifier)
+        (operator)
+        (number)
+        (identifier)
+        (operator)))
+    (block
+      (text)
+      (text))))
+
+================================================================================
+Other statements
+================================================================================
+
+@switch (x) { case 1: <p>1</p> break; default: break; }
+@try { Go(); } catch (Exception e) when (e != null) { } finally { }
+@do { i++; } while (i < 5);
+@using (Html.BeginForm()) { <input type="text"> }
+
+---
+
+(document
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)))
+    (block
+      (items
+        (keyword)
+        (number))
+      (text)
+      (text)
+      (text)
+      (text)
+      (items
+        (keyword))
+      (items
+        (keyword))
+      (items
+        (keyword))))
+  (code_block
+    (keyword)
+    (block
+      (items
+        (call
+          (identifier))))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (identifier)))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (null)))
+    (block)
+    (keyword)
+    (block))
+  (code_block
+    (keyword)
+    (block
+      (items
+        (identifier)
+        (operator)))
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (operator)
+        (number))))
+  (statement
+    (keyword)
+    (list
+      (element
+        (identifier)
+        (member
+          (call
+            (identifier)))))
+    (block
+      (text)
+      (text)
+      (text)
+      (text)
+      (text)
+      (text))))
+
+================================================================================
+Code blocks
+================================================================================
+
+@{
+  Layout = null; // a comment
+  List<string> names = new() { "a", "b" };
+  RenderFragment f = @<p>text</p>;
+  @* one *@ <i>a</i>
+  /* two */ <i>b</i>
+}
+@code {
+  [Parameter] public int Count { get; set; } = 1;
+  private void Add() => Count++;
+}
+
+---
+
+(document
+  (code_block
+    (items
+      (identifier)
+      (operator)
+      (null))
+    (comment)
+    (items
+      (generic_name
+        (identifier))
+      (primitive_type)
+      (operator)
+      (identifier)
+      (operator)
+      (keyword)
+      (list))
+    (block
+      (items
+        (string))
+      (items
+        (string)))
+    (items
+      (identifier)
+      (identifier)
+      (operator)
+      (template
+        (text)
+        (text)
+        (text)
+        (text)))
+    (comment)
+    (text)
+    (text)
+    (text)
+    (text)
+    (comment)
+    (text)
+    (text)
+    (text)
+    (text))
+  (code_block
+    (keyword)
+    (block
+      (items
+        (array
+          (element
+            (identifier)))
+        (keyword)
+        (primitive_type)
+        (identifier))
+      (block
+        (items
+          (identifier))
+        (items
+          (identifier)))
+      (items
+        (operator)
+        (number))
+      (items
+        (keyword)
+        (primitive_type)
+        (call
+          (identifier))
+        (operator)
+        (identifier)
+        (operator)))))
+
+================================================================================
+A section
+================================================================================
+
+@section Scripts {
+  <script>function f() { return { a: 1 }; } f(@x);</script>
+}
+<p></p>
+
+---
+
+(document
+  (section
+    (keyword)
+    (name)
+    (text)
+    (text)
+    (text)
+    (text)
+    (text)
+    (text)
+    (text)
+    (text)
+    (text)
+    (expression
+      (identifier))
+    (text))
+  (text))

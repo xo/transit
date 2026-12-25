@@ -187,3 +187,4 @@ An open question is not a decision. It goes at the end of
 | [D166](D166-the-packages-of-the-command.md) | The packages of the command | Decided, amends D149 |
 | [D167](D167-the-small-grammars-of-tier-4.md) | The small grammars of tier 4 | Decided |
 | [D168](D168-xo-writes-the-highlight-query-of-sparql.md) | xo writes the highlight query of sparql | Decided, amends D149 |
+| [D169](D169-the-second-batch-of-tier-4.md) | The second batch of tier 4 | Decided |

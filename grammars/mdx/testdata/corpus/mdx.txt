@@ -1,0 +1,109 @@
+================================================================================
+Imports and exports
+================================================================================
+
+import a from 'a'
+import {
+  b,
+
+  c
+} from 'b'
+
+export const f = () => {
+  return 1
+
+  return {a: {b: 2}}
+}
+
+important text
+
+---
+
+(source_file
+  (esm)
+  (esm)
+  (paragraph))
+
+================================================================================
+Expressions
+================================================================================
+
+# Hello {props.name}
+
+{items.map((x) => <li key={x.id}>{x}</li>)} and {
+  a + b
+}
+{/* a comment */} a { b
+
+---
+
+(source_file
+  (atx_heading
+    (atx_h1_marker)
+    (expression))
+  (paragraph
+    (expression)
+    (expression))
+  (paragraph
+    (comment)))
+
+================================================================================
+Tags
+================================================================================
+
+<Chart year={2024} label="a > b" {...props} hidden />
+<Tabs.Item
+  a="1"
+  xlink:href='x'
+>
+  *text* <br/> <></>
+</Tabs.Item>
+
+---
+
+(source_file
+  (paragraph
+    (jsx_tag
+      (tag_name)
+      (attribute_name)
+      (expression)
+      (attribute_name)
+      (string)
+      (expression)
+      (attribute_name)))
+  (paragraph
+    (jsx_tag
+      (tag_name)
+      (attribute_name)
+      (string)
+      (attribute_name)
+      (string)))
+  (paragraph
+    (emphasis)
+    (jsx_tag
+      (tag_name))
+    (jsx_tag)
+    (jsx_tag))
+  (paragraph
+    (jsx_tag
+      (tag_name))))
+
+================================================================================
+Front matter
+================================================================================
+
+---
+title: "x"
+- a--b
+---
+# Title
+
+---
+
+---
+
+(source_file
+  (front_matter)
+  (atx_heading
+    (atx_h1_marker))
+  (thematic_break))

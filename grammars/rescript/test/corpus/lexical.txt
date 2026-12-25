@@ -1,0 +1,178 @@
+================================================================================
+Strings with substitutions
+================================================================================
+
+`Hi ${name} $5 \n // ${`${x}`}` ++ "a\"b // c"
+
+---
+
+(source_file
+  (template_string
+    (string_fragment)
+    (template_substitution
+      (element
+        (identifier)))
+    (string_fragment)
+    (string_fragment)
+    (string_fragment)
+    (escape_sequence)
+    (string_fragment)
+    (template_substitution
+      (element
+        (template_string
+          (template_substitution
+            (element
+              (identifier)))))))
+  (operator)
+  (string
+    (string_fragment)
+    (escape_sequence)
+    (string_fragment)))
+
+================================================================================
+Characters and type variables
+================================================================================
+
+'a' '\n' 'a
+
+---
+
+(source_file
+  (char)
+  (char)
+  (type_variable))
+
+================================================================================
+Regular expressions and divisions
+================================================================================
+
+let re = /^[a-z/]+\/$/gi
+let q = a / b / c /. d /. e
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (regex)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+1_000 1.5e3 2. 100n 0xff 0b10
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+A comparison is not a tag
+================================================================================
+
+a < b && x: Js.Dict.t<string>
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (operator)
+  (identifier)
+  (operator))
+
+================================================================================
+Pipes and qualified names
+================================================================================
+
+xs->Array.map(x => x.name)->Belt.Option.getExn["key"]
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (call
+    (qualified
+      (module)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))))
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (array
+    (element
+      (string
+        (string_fragment)))))
+
+================================================================================
+JavaScript in an extension point
+================================================================================
+
+%%raw(`const x = 1`)
+
+---
+
+(source_file
+  (extension)
+  (list
+    (element
+      (template_string
+        (string_fragment)))))
+
+================================================================================
+Comments that nest
+================================================================================
+
+/* a /* b */ c */ x // y
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Closing brackets with no opening ones
+================================================================================
+
+return x } ) ]
+
+---
+
+(source_file
+  (identifier)
+  (identifier))

@@ -1,0 +1,117 @@
+================================================================================
+Records
+================================================================================
+
+u { age = 1, name: _ } # _.name.first
+
+---
+
+(source_file
+  (identifier)
+  (record
+    (element
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (identifier)
+  (accessor)
+  (accessor))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a\n -- b" "a\
+  \b" """raw "x" \n""" 'x' '\n'
+
+---
+
+(source_file
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence))
+  (raw_string)
+  (char)
+  (char))
+
+================================================================================
+Numbers and a range
+================================================================================
+
+1..10 1_000 1.5e-3 0x1F
+
+---
+
+(source_file
+  (number)
+  (operator)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a <> b >>= \x -> M.do (n `div` 2) $ xs A.!! -1
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (qualified
+    (module)
+    (identifier))
+  (list
+    (element
+      (identifier)
+      (infix)
+      (number)))
+  (operator)
+  (identifier)
+  (qualified
+    (module)
+    (operator))
+  (operator)
+  (number))
+
+================================================================================
+Comments
+================================================================================
+
+-- | doc
+{- a - b -} x --> y -- z
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (identifier)
+  (comment))
+
+================================================================================
+Closing brackets with no opening ones
+================================================================================
+
+x } ) ]
+
+---
+
+(source_file
+  (identifier))

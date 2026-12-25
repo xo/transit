@@ -1,0 +1,266 @@
+================================================================================
+Parameters, variables and outputs
+================================================================================
+
+targetScope = 'resourceGroup'
+
+@description('The region.')
+@allowed([
+  'westus'
+  'eastus'
+])
+param location string = resourceGroup().location
+
+@sys.secure()
+param password string?
+param type 'a' | 'b'
+var name = 'x'
+output id string = name
+
+---
+
+(source_file
+  (keyword)
+  (string)
+  (decorator
+    (call
+      (identifier)
+      (element
+        (string))))
+  (decorator
+    (call
+      (identifier)
+      (element
+        (array
+          (element
+            (string)
+            (string))))))
+  (declaration
+    (keyword)
+    (identifier))
+  (identifier)
+  (call
+    (identifier))
+  (selector
+    (identifier))
+  (decorator
+    (namespace)
+    (call
+      (identifier)))
+  (declaration
+    (keyword)
+    (identifier))
+  (identifier)
+  (operator)
+  (declaration
+    (keyword)
+    (identifier))
+  (string)
+  (operator)
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (identifier)
+  (identifier))
+
+================================================================================
+A resource, a child resource and a module
+================================================================================
+
+resource vnet 'Microsoft.Network/virtualNetworks@2023-04-01' existing = {
+  name: 'vnet'
+  resource subnet 'subnets' = if (enabled) {
+    name: 'a'
+  }
+}
+
+module web './web.bicep' = [for (item, i) in items: {
+  name: 'web-${i}'
+  params: { id: vnet::subnet.id }
+}]
+
+---
+
+(source_file
+  (declaration
+    (keyword)
+    (identifier))
+  (string)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (string)
+      (declaration
+        (keyword)
+        (identifier))
+      (string)
+      (keyword)
+      (list
+        (element
+          (identifier)))
+      (object
+        (element
+          (identifier)
+          (string)))))
+  (declaration
+    (keyword)
+    (identifier))
+  (string)
+  (array
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (keyword)
+      (identifier)
+      (object
+        (element
+          (identifier)
+          (string
+            (interpolation
+              (element
+                (identifier))))
+          (identifier)
+          (object
+            (element
+              (identifier)
+              (identifier)
+              (selector
+                (identifier))
+              (selector
+                (identifier)))))))))
+
+================================================================================
+Types and functions
+================================================================================
+
+@export()
+type config = {
+  name: string
+  size: int?
+  *: object[]
+}
+
+func greet(name string) string => 'Hi ${name}'
+
+---
+
+(source_file
+  (decorator
+    (call
+      (identifier)))
+  (declaration
+    (keyword)
+    (identifier))
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier)
+      (operator)
+      (operator)
+      (identifier)
+      (array)))
+  (declaration
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (identifier))))
+  (identifier)
+  (string
+    (interpolation
+      (element
+        (identifier)))))
+
+================================================================================
+Imports and a file of parameters
+================================================================================
+
+using './main.bicep'
+extends 'base.bicepparam'
+extension microsoftGraph
+import * as shared from 'shared.bicep'
+import { a as b } from 'c.bicep'
+param name = readEnvironmentVariable('NAME', 'x')
+
+---
+
+(source_file
+  (import
+    (keyword)
+    (string))
+  (import
+    (keyword)
+    (string))
+  (import
+    (keyword)
+    (identifier))
+  (import
+    (keyword))
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (import
+    (keyword)
+    (object
+      (element
+        (identifier)
+        (keyword)
+        (identifier))))
+  (keyword)
+  (string)
+  (declaration
+    (keyword)
+    (identifier))
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (string))))
+
+================================================================================
+The words of a declaration as properties
+================================================================================
+
+var x = {
+  type: 'a'
+  param: 1
+  resource: x.type
+  for: null
+}
+type: 1
+
+---
+
+(source_file
+  (declaration
+    (keyword)
+    (identifier))
+  (object
+    (element
+      (identifier)
+      (string)
+      (identifier)
+      (number)
+      (identifier)
+      (identifier)
+      (selector
+        (identifier))
+      (keyword)
+      (null)))
+  (identifier)
+  (number))

@@ -1,0 +1,1217 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "cobol",
+  "word": "identifier",
+  "rules": {
+    "program": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_first_comment"
+                  },
+                  "named": true,
+                  "value": "comment"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_first_sequence"
+                  },
+                  "named": true,
+                  "value": "sequence_number"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_item"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_line"
+              },
+              {
+                "type": "STRING",
+                "value": "."
+              },
+              {
+                "type": "STRING",
+                "value": ")"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_line": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_fixed_comment"
+          },
+          "named": true,
+          "value": "comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sequence_number"
+        }
+      ]
+    },
+    "_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "constant"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_picture_clause"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_text_paragraph"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_exec_sql"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "operator"
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "list"
+        }
+      ]
+    },
+    "keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[aA][nN][dD]"
+          },
+          "named": false,
+          "value": "and"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][aA][lL][lL]"
+          },
+          "named": false,
+          "value": "call"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][lL][aA][sS][sS]-[iI][dD]"
+          },
+          "named": false,
+          "value": "class-id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]"
+          },
+          "named": false,
+          "value": "comp"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]-1"
+          },
+          "named": false,
+          "value": "comp-1"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]-2"
+          },
+          "named": false,
+          "value": "comp-2"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]-3"
+          },
+          "named": false,
+          "value": "comp-3"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]-4"
+          },
+          "named": false,
+          "value": "comp-4"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP]-5"
+          },
+          "named": false,
+          "value": "comp-5"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[bB][iI][nN][aA][rR][yY]"
+          },
+          "named": false,
+          "value": "binary"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][aA][cC][kK][eE][dD]-[dD][eE][cC][iI][mM][aA][lL]"
+          },
+          "named": false,
+          "value": "packed-decimal"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP][uU][tT][aA][tT][iI][oO][nN][aA][lL]"
+          },
+          "named": false,
+          "value": "computational"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][mM][pP][uU][tT][aA][tT][iI][oO][nN][aA][lL]-3"
+          },
+          "named": false,
+          "value": "computational-3"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][nN][tT][iI][nN][uU][eE]"
+          },
+          "named": false,
+          "value": "continue"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][oO][pP][yY]"
+          },
+          "named": false,
+          "value": "copy"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[dD][iI][vV][iI][sS][iI][oO][nN]"
+          },
+          "named": false,
+          "value": "division"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][lL][sS][eE]"
+          },
+          "named": false,
+          "value": "else"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]-[eE][vV][aA][lL][uU][aA][tT][eE]"
+          },
+          "named": false,
+          "value": "end-evaluate"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]-[iI][fF]"
+          },
+          "named": false,
+          "value": "end-if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]-[pP][eE][rR][fF][oO][rR][mM]"
+          },
+          "named": false,
+          "value": "end-perform"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]-[tT][rR][yY]"
+          },
+          "named": false,
+          "value": "end-try"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][vV][aA][lL][uU][aA][tT][eE]"
+          },
+          "named": false,
+          "value": "evaluate"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][xX][eE][cC]"
+          },
+          "named": false,
+          "value": "exec"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][xX][iI][tT]"
+          },
+          "named": false,
+          "value": "exit"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[fF][dD]"
+          },
+          "named": false,
+          "value": "fd"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[fF][iI][nN][aA][lL][lL][yY]"
+          },
+          "named": false,
+          "value": "finally"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[fF][uU][nN][cC][tT][iI][oO][nN]"
+          },
+          "named": false,
+          "value": "function"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[fF][uU][nN][cC][tT][iI][oO][nN]-[iI][dD]"
+          },
+          "named": false,
+          "value": "function-id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[gG][oO]"
+          },
+          "named": false,
+          "value": "go"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[gG][oO][bB][aA][cC][kK]"
+          },
+          "named": false,
+          "value": "goback"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[iI][fF]"
+          },
+          "named": false,
+          "value": "if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[iI][nN][dD][eE][xX]"
+          },
+          "named": false,
+          "value": "index"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[iI][nN][tT][eE][rR][fF][aA][cC][eE]-[iI][dD]"
+          },
+          "named": false,
+          "value": "interface-id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[iI][nN][vV][oO][kK][eE]"
+          },
+          "named": false,
+          "value": "invoke"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[mM][eE][tT][hH][oO][dD]-[iI][dD]"
+          },
+          "named": false,
+          "value": "method-id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[nN][oO][tT]"
+          },
+          "named": false,
+          "value": "not"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO][rR]"
+          },
+          "named": false,
+          "value": "or"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][eE][rR][fF][oO][rR][mM]"
+          },
+          "named": false,
+          "value": "perform"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][rR][oO][gG][rR][aA][mM]"
+          },
+          "named": false,
+          "value": "program"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][rR][oO][gG][rR][aA][mM]-[iI][dD]"
+          },
+          "named": false,
+          "value": "program-id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][aA][iI][sS][eE]"
+          },
+          "named": false,
+          "value": "raise"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][aA][iI][sS][iI][nN][gG]"
+          },
+          "named": false,
+          "value": "raising"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][eE][pP][lL][aA][cC][eE]"
+          },
+          "named": false,
+          "value": "replace"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][eE][tT][uU][rR][nN]"
+          },
+          "named": false,
+          "value": "return"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][eE][tT][uU][rR][nN][iI][nN][gG]"
+          },
+          "named": false,
+          "value": "returning"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[sS][dD]"
+          },
+          "named": false,
+          "value": "sd"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[sS][eE][cC][tT][iI][oO][nN]"
+          },
+          "named": false,
+          "value": "section"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[sS][tT][oO][pP]"
+          },
+          "named": false,
+          "value": "stop"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][hH][eE][nN]"
+          },
+          "named": false,
+          "value": "then"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][hH][rR][uU]"
+          },
+          "named": false,
+          "value": "thru"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][hH][rR][oO][uU][gG][hH]"
+          },
+          "named": false,
+          "value": "through"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][iI][mM][eE][sS]"
+          },
+          "named": false,
+          "value": "times"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][oO]"
+          },
+          "named": false,
+          "value": "to"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[tT][rR][yY]"
+          },
+          "named": false,
+          "value": "try"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[uU][nN][tT][iI][lL]"
+          },
+          "named": false,
+          "value": "until"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[vV][aA][rR][yY][iI][nN][gG]"
+          },
+          "named": false,
+          "value": "varying"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[wW][hH][eE][nN]"
+          },
+          "named": false,
+          "value": "when"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[xX][oO][rR]"
+          },
+          "named": false,
+          "value": "xor"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][aA][tT][cC][hH]"
+          },
+          "named": false,
+          "value": "catch"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[cC][lL][aA][sS][sS]"
+          },
+          "named": false,
+          "value": "class"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[mM][eE][tT][hH][oO][dD]"
+          },
+          "named": false,
+          "value": "method"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]"
+          },
+          "named": false,
+          "value": "end"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[rR][uU][nN]"
+          },
+          "named": false,
+          "value": "run"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[aA][cC][cC][eE][pP][tT]|[aA][cC][cC][eE][sS][sS]|[aA][dD][dD]|[aA][dD][dD][rR][eE][sS][sS]|[aA][dD][vV][aA][nN][cC][iI][nN][gG]|[aA][fF][tT][eE][rR]|[aA][lL][lL]|[aA][lL][lL][oO][cC][aA][tT][eE]|[aA][lL][pP][hH][aA][bB][eE][tT]|[aA][lL][pP][hH][aA][bB][eE][tT][iI][cC]|[aA][lL][pP][hH][aA][bB][eE][tT][iI][cC]-[lL][oO][wW][eE][rR]|[aA][lL][pP][hH][aA][bB][eE][tT][iI][cC]-[uU][pP][pP][eE][rR]|[aA][lL][pP][hH][aA][nN][uU][mM][eE][rR][iI][cC]|[aA][lL][pP][hH][aA][nN][uU][mM][eE][rR][iI][cC]-[eE][dD][iI][tT][eE][dD]|[aA][lL][sS][oO]|[aA][lL][tT][eE][rR]|[aA][lL][tT][eE][rR][nN][aA][tT][eE]|[aA][nN][yY]|[aA][rR][eE]|[aA][rR][eE][aA]|[aA][rR][eE][aA][sS]|[aA][sS]|[aA][sS][cC][eE][nN][dD][iI][nN][gG]|[aA][sS][sS][iI][gG][nN]|[aA][tT]|[aA][uU][tT][hH][oO][rR]|[bB][aA][sS][eE][dD]|[bB][eE][fF][oO][rR][eE]|[bB][lL][aA][nN][kK]|[bB][lL][oO][cC][kK]|[bB][oO][tT][tT][oO][mM]|[bB][yY]|[cC][aA][nN][cC][eE][lL]|[cC][hH][aA][rR][aA][cC][tT][eE][rR]|[cC][hH][aA][rR][aA][cC][tT][eE][rR][sS]|[cC][lL][oO][sS][eE]|[cC][oO][lL][lL][aA][tT][iI][nN][gG]|[cC][oO][lL][uU][mM][nN]|[cC][oO][mM][mM][aA]|[cC][oO][mM][mM][oO][nN]|[cC][oO][mM][pP][uU][tT][eE]|[cC][oO][nN][fF][iI][gG][uU][rR][aA][tT][iI][oO][nN]|[cC][oO][nN][tT][aA][iI][nN][sS]|[cC][oO][nN][tT][eE][nN][tT]|[cC][oO][nN][vV][eE][rR][tT][iI][nN][gG]|[cC][oO][rR][rR]|[cC][oO][rR][rR][eE][sS][pP][oO][nN][dD][iI][nN][gG]|[cC][oO][uU][nN][tT]|[cC][uU][rR][rR][eE][nN][cC][yY]|[dD][aA][tT][aA]|[dD][aA][tT][eE]|[dD][aA][tT][eE]-[cC][oO][mM][pP][iI][lL][eE][dD]|[dD][aA][tT][eE]-[wW][rR][iI][tT][tT][eE][nN]|[dD][aA][yY]|[dD][aA][yY]-[oO][fF]-[wW][eE][eE][kK]|[dD][eE][cC][iI][mM][aA][lL]-[pP][oO][iI][nN][tT]|[dD][eE][cC][lL][aA][rR][aA][tT][iI][vV][eE][sS]|[dD][eE][lL][eE][tT][eE]|[dD][eE][lL][iI][mM][iI][tT][eE][dD]|[dD][eE][lL][iI][mM][iI][tT][eE][rR]|[dD][eE][pP][eE][nN][dD][iI][nN][gG]|[dD][eE][sS][cC][eE][nN][dD][iI][nN][gG]|[dD][iI][sS][pP][lL][aA][yY]|[dD][iI][vV][iI][dD][eE]|[dD][oO][wW][nN]|[dD][uU][pP][lL][iI][cC][aA][tT][eE][sS]|[dD][yY][nN][aA][mM][iI][cC]|[eE][nN][dD]-[aA][cC][cC][eE][pP][tT]|[eE][nN][dD]-[aA][dD][dD]|[eE][nN][dD]-[cC][aA][lL][lL]|[eE][nN][dD]-[cC][oO][mM][pP][uU][tT][eE]|[eE][nN][dD]-[dD][eE][lL][eE][tT][eE]|[eE][nN][dD]-[dD][iI][sS][pP][lL][aA][yY]|[eE][nN][dD]-[dD][iI][vV][iI][dD][eE]|[eE][nN][dD]-[eE][xX][eE][cC]|[eE][nN][dD]-[iI][nN][vV][oO][kK][eE]|[eE][nN][dD]-[mM][uU][lL][tT][iI][pP][lL][yY]|[eE][nN][dD]-[oO][fF]-[pP][aA][gG][eE]|[eE][nN][dD]-[rR][eE][aA][dD]|[eE][nN][dD]-[rR][eE][tT][uU][rR][nN]|[eE][nN][dD]-[rR][eE][wW][rR][iI][tT][eE]|[eE][nN][dD]-[sS][eE][aA][rR][cC][hH]|[eE][nN][dD]-[sS][tT][aA][rR][tT]|[eE][nN][dD]-[sS][tT][rR][iI][nN][gG]|[eE][nN][dD]-[sS][uU][bB][tT][rR][aA][cC][tT]|[eE][nN][dD]-[uU][nN][sS][tT][rR][iI][nN][gG]|[eE][nN][dD]-[wW][rR][iI][tT][eE]|[eE][nN][dD]-[jJ][sS][oO][nN]|[eE][nN][dD]-[xX][mM][lL]|[eE][nN][tT][rR][yY]|[eE][nN][vV][iI][rR][oO][nN][mM][eE][nN][tT]|[eE][oO][pP]|[eE][qQ][uU][aA][lL]|[eE][qQ][uU][aA][lL][sS]|[eE][rR][rR][oO][rR]|[eE][xX][cC][eE][pP][tT][iI][oO][nN]|[eE][xX][tT][eE][nN][dD]|[eE][xX][tT][eE][rR][nN][aA][lL]|[fF][aA][cC][tT][oO][rR][yY]|[fF][iI][lL][eE]|[fF][iI][lL][eE]-[cC][oO][nN][tT][rR][oO][lL]|[fF][iI][lL][lL][eE][rR]|[fF][iI][rR][sS][tT]|[fF][oO][oO][tT][iI][nN][gG]|[fF][oO][rR]|[fF][rR][eE][eE]|[fF][rR][oO][mM]|[gG][eE][nN][eE][rR][aA][tT][eE]|[gG][iI][vV][iI][nN][gG]|[gG][lL][oO][bB][aA][lL]|[gG][rR][eE][aA][tT][eE][rR]|[gG][rR][oO][uU][pP]|[iI][dD][eE][nN][tT][iI][fF][iI][cC][aA][tT][iI][oO][nN]|[iI][dD]|[iI][nN]|[iI][nN][dD][eE][xX][eE][dD]|[iI][nN][hH][eE][rR][iI][tT][sS]|[iI][nN][iI][tT][iI][aA][lL]|[iI][nN][iI][tT][iI][aA][lL][iI][zZ][eE]|[iI][nN][iI][tT][iI][aA][tT][eE]|[iI][nN][pP][uU][tT]|[iI][nN][pP][uU][tT]-[oO][uU][tT][pP][uU][tT]|[iI][nN][sS][pP][eE][cC][tT]|[iI][nN][sS][tT][aA][lL][lL][aA][tT][iI][oO][nN]|[iI][nN][tT][oO]|[iI][nN][vV][aA][lL][iI][dD]|[iI][sS]|[jJ][uU][sS][tT]|[jJ][uU][sS][tT][iI][fF][iI][eE][dD]|[kK][eE][yY]|[lL][aA][bB][eE][lL]|[lL][eE][aA][dD][iI][nN][gG]|[lL][eE][sS][sS]|[lL][iI][nN][eE]|[lL][iI][nN][aA][gG][eE]|[lL][iI][nN][eE][sS]|[lL][iI][nN][kK][aA][gG][eE]|[lL][oO][cC][aA][lL]-[sS][tT][oO][rR][aA][gG][eE]|[lL][oO][cC][kK]|[mM][aA][nN][uU][aA][lL]|[mM][eE][rR][gG][eE]|[mM][oO][dD][eE]|[mM][oO][vV][eE]|[mM][uU][lL][tT][iI][pP][lL][yY]|[nN][aA][tT][iI][oO][nN][aA][lL]|[nN][aA][tT][iI][vV][eE]|[nN][eE][gG][aA][tT][iI][vV][eE]|[nN][eE][xX][tT]|[nN][oO]|[nN][uU][mM][eE][rR][iI][cC]|[nN][uU][mM][eE][rR][iI][cC]-[eE][dD][iI][tT][eE][dD]|[oO][bB][jJ][eE][cC][tT]|[oO][bB][jJ][eE][cC][tT]-[cC][oO][mM][pP][uU][tT][eE][rR]|[oO][cC][cC][uU][rR][sS]|[oO][fF]|[oO][fF][fF]|[oO][mM][iI][tT][tT][eE][dD]|[oO][nN]|[oO][pP][eE][nN]|[oO][pP][tT][iI][oO][nN][aA][lL]|[oO][rR][dD][eE][rR]|[oO][rR][gG][aA][nN][iI][zZ][aA][tT][iI][oO][nN]|[oO][tT][hH][eE][rR]|[oO][uU][tT][pP][uU][tT]|[oO][vV][eE][rR][fF][lL][oO][wW]|[oO][vV][eE][rR][rR][iI][dD][eE]|[pP][aA][gG][eE]|[pP][aA][rR][sS][eE]|[pP][oO][iI][nN][tT][eE][rR]|[pP][oO][sS][iI][tT][iI][vV][eE]|[pP][rR][oO][cC][eE][dD][uU][rR][eE]|[pP][rR][oO][cC][eE][dD][uU][rR][eE][sS]|[pP][rR][oO][cC][eE][eE][dD]|[rR][aA][nN][dD][oO][mM]|[rR][eE][aA][dD]|[rR][eE][cC][oO][rR][dD]|[rR][eE][cC][oO][rR][dD][iI][nN][gG]|[rR][eE][cC][oO][rR][dD][sS]|[rR][eE][cC][uU][rR][sS][iI][vV][eE]|[rR][eE][dD][eE][fF][iI][nN][eE][sS]|[rR][eE][fF][eE][rR][eE][nN][cC][eE]|[rR][eE][lL][aA][tT][iI][vV][eE]|[rR][eE][lL][eE][aA][sS][eE]|[rR][eE][mM][aA][iI][nN][dD][eE][rR]|[rR][eE][mM][oO][vV][aA][lL]|[rR][eE][nN][aA][mM][eE][sS]|[rR][eE][pP][lL][aA][cC][iI][nN][gG]|[rR][eE][pP][oO][rR][tT]|[rR][eE][pP][oO][rR][tT][iI][nN][gG]|[rR][eE][pP][oO][sS][iI][tT][oO][rR][yY]|[rR][eE][sS][eE][rR][vV][eE]|[rR][eE][wW][iI][nN][dD]|[rR][eE][wW][rR][iI][tT][eE]|[rR][oO][uU][nN][dD][eE][dD]|[sS][cC][rR][eE][eE][nN]|[sS][eE][aA][rR][cC][hH]|[sS][eE][cC][uU][rR][iI][tT][yY]|[sS][eE][lL][eE][cC][tT]|[sS][eE][nN][tT][eE][nN][cC][eE]|[sS][eE][pP][aA][rR][aA][tT][eE]|[sS][eE][qQ][uU][eE][nN][cC][eE]|[sS][eE][qQ][uU][eE][nN][tT][iI][aA][lL]|[sS][eE][tT]|[sS][hH][aA][rR][iI][nN][gG]|[sS][iI][gG][nN]|[sS][iI][gG][nN][eE][dD]|[sS][iI][zZ][eE]|[sS][oO][rR][tT]|[sS][oO][uU][rR][cC][eE]|[sS][oO][uU][rR][cC][eE]-[cC][oO][mM][pP][uU][tT][eE][rR]|[sS][pP][eE][cC][iI][aA][lL]-[nN][aA][mM][eE][sS]|[sS][tT][aA][nN][dD][aA][rR][dD]|[sS][tT][aA][rR][tT]|[sS][tT][aA][tT][uU][sS]|[sS][tT][rR][iI][nN][gG]|[sS][uU][bB][tT][rR][aA][cC][tT]|[sS][uU][mM]|[sS][uU][pP][pP][rR][eE][sS][sS]|[sS][yY][mM][bB][oO][lL][iI][cC]|[sS][yY][nN][cC]|[sS][yY][nN][cC][hH][rR][oO][nN][iI][zZ][eE][dD]|[tT][aA][lL][lL][yY][iI][nN][gG]|[tT][eE][rR][mM][iI][nN][aA][tT][eE]|[tT][eE][sS][tT]|[tT][hH][aA][nN]|[tT][iI][mM][eE]|[tT][rR][aA][iI][lL][iI][nN][gG]|[tT][yY][pP][eE]|[tT][yY][pP][eE][dD][eE][fF]|[uU][nN][iI][tT]|[uU][nN][sS][iI][gG][nN][eE][dD]|[uU][nN][sS][tT][rR][iI][nN][gG]|[uU][pP]|[uU][pP][oO][nN]|[uU][sS][aA][gG][eE]|[uU][sS][eE]|[uU][sS][iI][nN][gG]|[vV][aA][lL][uU][eE]|[vV][aA][lL][uU][eE][sS]|[wW][iI][tT][hH]|[wW][oO][rR][kK][iI][nN][gG]-[sS][tT][oO][rR][aA][gG][eE]|[wW][rR][iI][tT][eE]|[yY][yY][yY][yY][dD][dD][dD]|[yY][yY][yY][yY][mM][mM][dD][dD]"
+        }
+      ]
+    },
+    "constant": {
+      "type": "PATTERN",
+      "value": "[hH][iI][gG][hH]-[vV][aA][lL][uU][eE]|[hH][iI][gG][hH]-[vV][aA][lL][uU][eE][sS]|[lL][oO][wW]-[vV][aA][lL][uU][eE]|[lL][oO][wW]-[vV][aA][lL][uU][eE][sS]|[nN][uU][lL][lL]|[nN][uU][lL][lL][sS]|[qQ][uU][oO][tT][eE]|[qQ][uU][oO][tT][eE][sS]|[rR][eE][tT][uU][rR][nN]-[cC][oO][dD][eE]|[sS][pP][aA][cC][eE]|[sS][pP][aA][cC][eE][sS]|[zZ][eE][rR][oO]|[zZ][eE][rR][oO][eE][sS]|[zZ][eE][rR][oO][sS]"
+    },
+    "boolean": {
+      "type": "PATTERN",
+      "value": "[tT][rR][uU][eE]|[fF][aA][lL][sS][eE]"
+    },
+    "list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_item"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_line"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_picture_clause": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_pic"
+          },
+          "named": true,
+          "value": "keyword"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_is"
+              },
+              "named": true,
+              "value": "keyword"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "picture"
+        }
+      ]
+    },
+    "_pic": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][iI][cC]"
+          },
+          "named": false,
+          "value": "pic"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[pP][iI][cC][tT][uU][rR][eE]"
+          },
+          "named": false,
+          "value": "picture"
+        }
+      ]
+    },
+    "_is": {
+      "type": "ALIAS",
+      "content": {
+        "type": "TOKEN",
+        "content": {
+          "type": "PREC",
+          "value": 2,
+          "content": {
+            "type": "PATTERN",
+            "value": "[iI][sS][ \\t]+"
+          }
+        }
+      },
+      "named": false,
+      "value": "is"
+    },
+    "picture": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[^\\s.,;\"'=]+([.,][^\\s.,;\"'=]+)*"
+        }
+      }
+    },
+    "_text_paragraph": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_text_name"
+            },
+            "named": true,
+            "value": "keyword"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "comment_entry"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_text_name": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "PATTERN",
+              "value": "[aA][uU][tT][hH][oO][rR]|[dD][aA][tT][eE]-[cC][oO][mM][pP][iI][lL][eE][dD]|[dD][aA][tT][eE]-[wW][rR][iI][tT][tT][eE][nN]|[iI][nN][sS][tT][aA][lL][lL][aA][tT][iI][oO][nN]|[rR][eE][mM][aA][rR][kK][sS]|[sS][eE][cC][uU][rR][iI][tT][yY]"
+            },
+            {
+              "type": "PATTERN",
+              "value": "[ \\t]*\\."
+            }
+          ]
+        }
+      }
+    },
+    "comment_entry": {
+      "type": "PATTERN",
+      "value": "[^\\s][^\\n]*"
+    },
+    "_exec_sql": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exec"
+          },
+          "named": true,
+          "value": "keyword"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "sql_content"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_end_exec"
+          },
+          "named": true,
+          "value": "keyword"
+        }
+      ]
+    },
+    "_exec": {
+      "type": "ALIAS",
+      "content": {
+        "type": "TOKEN",
+        "content": {
+          "type": "PREC",
+          "value": 1,
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][xX][eE][cC][ \\t]+[sS][qQ][lL]"
+          }
+        }
+      },
+      "named": false,
+      "value": "exec sql"
+    },
+    "sql_content": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_sql_word"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_line"
+          }
+        ]
+      }
+    },
+    "_sql_word": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s]+"
+      }
+    },
+    "_end_exec": {
+      "type": "ALIAS",
+      "content": {
+        "type": "TOKEN",
+        "content": {
+          "type": "PREC",
+          "value": 2,
+          "content": {
+            "type": "PATTERN",
+            "value": "[eE][nN][dD]-[eE][xX][eE][cC]"
+          }
+        }
+      },
+      "named": false,
+      "value": "end-exec"
+    },
+    "string": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[xX]|[nN][xX]?|[zZ]|[gG]|[bB][xX]?|[hH]|[uU]"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "\"([^\"\\n]|\"\"|\\n[ 0-9]{6}-[ \\t]*\")*\""
+              },
+              {
+                "type": "PATTERN",
+                "value": "'([^'\\n]|''|\\n[ 0-9]{6}-[ \\t]*')*'"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "number": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\.[0-9]+([eE][+-]?[0-9]+)?"
+          }
+        ]
+      }
+    },
+    "operator": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "+"
+          },
+          {
+            "type": "STRING",
+            "value": "-"
+          },
+          {
+            "type": "STRING",
+            "value": "*"
+          },
+          {
+            "type": "STRING",
+            "value": "/"
+          },
+          {
+            "type": "STRING",
+            "value": "**"
+          },
+          {
+            "type": "STRING",
+            "value": "="
+          },
+          {
+            "type": "STRING",
+            "value": "<"
+          },
+          {
+            "type": "STRING",
+            "value": ">"
+          },
+          {
+            "type": "STRING",
+            "value": "<="
+          },
+          {
+            "type": "STRING",
+            "value": ">="
+          },
+          {
+            "type": "STRING",
+            "value": "<>"
+          },
+          {
+            "type": "STRING",
+            "value": "&"
+          },
+          {
+            "type": "STRING",
+            "value": "=="
+          },
+          {
+            "type": "STRING",
+            "value": ":"
+          },
+          {
+            "type": "STRING",
+            "value": "::"
+          }
+        ]
+      }
+    },
+    "_newline": {
+      "type": "STRING",
+      "value": "\n"
+    },
+    "_fixed_comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\n"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": " ? ? ? ? ? ?\\*[^\\n]*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[ 0-9]{6}[*\\/][^\\n]*"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_first_comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": " ? ? ? ? ? ?\\*[^\\n]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[ 0-9]{6}[*\\/][^\\n]*"
+          }
+        ]
+      }
+    },
+    "sequence_number": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\n"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[0-9]{6}[ \\t]"
+          }
+        ]
+      }
+    },
+    "_first_sequence": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[0-9]{6}[ \\t]"
+      }
+    },
+    "comment": {
+      "type": "PATTERN",
+      "value": "\\*>[^\\n]*"
+    },
+    "directive": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": ">>[^\\n]*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\$[sS][eE][tT][^\\n]*"
+          }
+        ]
+      }
+    },
+    "identifier": {
+      "type": "PATTERN",
+      "value": "([0-9]+[_-]*)*[A-Za-z@#$]([A-Za-z0-9@#$]|[_-]+[A-Za-z0-9@#$])*"
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "[ \\t\\r\\f]"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "directive"
+    }
+  ],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

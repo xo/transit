@@ -1,0 +1,93 @@
+================================================================================
+Blocks
+================================================================================
+
+Title
+=====
+
+1. one *two*
+- [ ] three
+> four
+
+| a | {b} |
+|---|---|
+
+[r]: https://example.com "t"
+
+---
+
+(source_file
+  (setext_heading
+    (heading_content)
+    (setext_h1_underline))
+  (list_item
+    (ordered_list_marker)
+    (emphasis))
+  (list_item
+    (list_marker)
+    (task_list_marker))
+  (block_quote
+    (paragraph))
+  (paragraph
+    (expression))
+  (table_delimiter_row)
+  (link_reference_definition
+    (link_label)
+    (link_destination)
+    (link_title)))
+
+================================================================================
+Fenced code blocks
+================================================================================
+
+```js title="a.js" {1,3}
+const a = {}
+import b
+```
+
+`````md
+```
+`````
+
+---
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter)))
+
+================================================================================
+Inline text
+================================================================================
+
+A `code {x}`, **strong**, ~~gone~~, [a](b "c"), ![i](j), &amp; and \{.
+<https://example.com> http://a.b/c
+
+---
+
+(source_file
+  (paragraph
+    (code_span)
+    (strong_emphasis)
+    (strikethrough)
+    (link
+      (link_text)
+      (link_destination)
+      (link_title))
+    (image
+      (image_description)
+      (link_destination))
+    (entity_reference)
+    (backslash_escape))
+  (paragraph
+    (autolink)
+    (autolink)))

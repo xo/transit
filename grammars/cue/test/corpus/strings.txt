@@ -1,0 +1,92 @@
+================================================================================
+Strings and interpolations
+================================================================================
+
+a: "x \(b.c + "y") \n \u00e9"
+b: '\x41 bytes'
+c: """
+	two "lines" \(a)
+	// text
+	"""
+d: '''
+	it's
+	'''
+
+---
+
+(source_file
+  (identifier)
+  (string
+    (interpolation
+      (element
+        (identifier)
+        (selector
+          (identifier))
+        (operator)
+        (string)))
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (string
+    (escape_sequence))
+  (identifier)
+  (string
+    (interpolation
+      (element
+        (identifier))))
+  (identifier)
+  (string))
+
+================================================================================
+Raw strings
+================================================================================
+
+a: #"C:\dir "q" \#(b) \#n"#
+b: #"""
+	raw "x" \(y)
+	"""#
+c: ##"a "# b"##
+
+---
+
+(source_file
+  (identifier)
+  (string
+    (interpolation
+      (element
+        (identifier)))
+    (escape_sequence))
+  (identifier)
+  (string)
+  (identifier)
+  (string))
+
+================================================================================
+Numbers
+================================================================================
+
+a: [1_000, 0xFF, 0o17, 0b101, .5, 1e-3, 2., 1.5M]
+// a comment
+
+---
+
+(source_file
+  (identifier)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (number)))
+  (comment))

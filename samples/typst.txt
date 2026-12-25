@@ -1,0 +1,24 @@
+#import "@preview/cetz:0.3.1": canvas
+#set page(paper: "a4", margin: 2cm)
+#set text(font: "Libertinus Serif", size: 11pt)
+#show heading: it => text(fill: blue, it.body)
+
+#let note(body, color: yellow) = {
+  block(fill: color, inset: 8pt, body)
+}
+
+= Introduction <intro>
+This is *strong* and _emphasized_ text. See @intro.
+
+- The area is $A = pi r^2$.
+- The sum is $sum_(i=1)^n i = (n(n+1)) / 2$.
+
+#note[Read the #link("https://typst.app/docs")[documentation].]
+
+#for n in range(3) [
+  + Item #n
+]
+
+```python
+print("hi")
+```

@@ -1,0 +1,80 @@
+================================================================================
+Ruby
+================================================================================
+
+- if a
+  = f.input :name,
+    label: false
+- else
+  == b
+  => c
+p = d
+p== e
+
+---
+
+(source_file
+  (code
+    (ruby))
+  (output
+    (ruby))
+  (code
+    (ruby))
+  (output
+    (ruby))
+  (output
+    (ruby))
+  (element
+    (tag_name)
+    (output
+      (ruby)))
+  (element
+    (tag_name)
+    (output
+      (ruby))))
+
+================================================================================
+Engines
+================================================================================
+
+javascript:
+  if (a) { b(); }
+
+  c();
+scss:
+  a { b: c }
+p
+
+---
+
+(source_file
+  (engine
+    (engine_name)
+    (engine_text))
+  (engine
+    (engine_name)
+    (engine_text))
+  (element
+    (tag_name)))
+
+================================================================================
+Comments
+================================================================================
+
+/ hidden
+/
+  a block
+    of lines
+/! HTML
+/[if IE]
+  p
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (html_comment)
+  (html_comment)
+  (element
+    (tag_name)))

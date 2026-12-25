@@ -1,0 +1,21 @@
+type status = Loading | Failed(string) | Ready({name: string, age?: int})
+
+let describe = status =>
+  switch status {
+  | Loading => "Loading..."
+  | Failed(message) => `Error: ${message}`
+  | Ready({name, age: ?Some(age)}) if age > 17 => name ++ " is an adult"
+  | Ready({name}) => name
+  }
+
+// A button that counts its clicks.
+module Counter = {
+  @react.component
+  let make = (~label: string, ~start: int=0) => {
+    let (count, setCount) = React.useState(() => start)
+
+    <button className="counter" onClick={_ => setCount(n => n + 1)}>
+      {`${label}: ${count->Int.toString}`->React.string}
+    </button>
+  }
+}

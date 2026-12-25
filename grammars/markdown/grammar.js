@@ -71,8 +71,10 @@ function delimited(d, c) {
  * @param {boolean} longer whether the opening fence can be longer than n
  */
 function fence(name, c, n, longer) {
-  const open = new RegExp(`${c}{${n}${longer ? ',' : ''}}`);
-  const close = new RegExp(`${c}{${n},}[ \\t]*`);
+  // The upstream tool reads {n,} as exactly n, so a pattern of n or more
+  // characters is {n} and then *.
+  const open = new RegExp(`${c}{${n}}${longer ? `${c}*` : ''}`);
+  const close = new RegExp(`${c}{${n}}${c}*[ \\t]*`);
   return {
     [`_${name}_block`]: $ => prec.right(seq(
       alias(token(prec(1, open)), $.fence_delimiter),

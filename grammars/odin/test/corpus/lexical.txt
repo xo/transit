@@ -1,0 +1,137 @@
+================================================================================
+Strings, runes and numbers
+================================================================================
+
+"a\n // b"; `a\b`; 'x'; '\u00e9'; 1_000; 0x1F; 0b10; 1.5e-3; 2i; .5
+
+---
+
+(source_file
+  (string
+    (escape_sequence))
+  (raw_string)
+  (rune)
+  (rune)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Ranges and a loop with a label
+================================================================================
+
+outer: for i in 0..<10 { for j in 0..=3 do continue outer }
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (operator)
+  (number)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (keyword)
+      (number)
+      (operator)
+      (number)
+      (keyword)
+      (keyword)
+      (identifier))))
+
+================================================================================
+Selectors
+================================================================================
+
+p^.x.y() + v.(int) + q.? + .North; obj->method(1)
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (selector
+    (identifier))
+  (selector
+    (call
+      (identifier)))
+  (operator)
+  (identifier)
+  (selector
+    (list
+      (element
+        (identifier))))
+  (operator)
+  (identifier)
+  (selector
+    (operator))
+  (operator)
+  (selector
+    (identifier))
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (number))))
+
+================================================================================
+Operators of errors
+================================================================================
+
+n := f() or_else 0; g() or_return; buf: [4]byte = ---
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (call
+    (identifier))
+  (keyword)
+  (number)
+  (call
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (operator))
+
+================================================================================
+Comments that nest
+================================================================================
+
+/* a /* b */ c */ x // y
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Closing brackets with no opening ones
+================================================================================
+
+return x } ) ]
+
+---
+
+(source_file
+  (keyword)
+  (identifier))

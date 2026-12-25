@@ -1,0 +1,26 @@
+#!/usr/bin/env nextflow
+
+params.shapes = 'data/*.svg'
+
+// Measure the area of one shape.
+process AREA {
+    tag "$shape.baseName"
+    cpus 2
+
+    input:
+    path shape
+
+    output:
+    path '*.txt', emit: areas
+
+    script:
+    """
+    area --threads ${task.cpus} "$shape" > ${shape.baseName}.txt
+    """
+}
+
+workflow {
+    shapes = Channel.fromPath(params.shapes, checkIfExists: true)
+    AREA(shapes)
+    AREA.out.areas.collectFile(name: 'areas.txt') | view
+}

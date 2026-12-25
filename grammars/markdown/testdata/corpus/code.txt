@@ -133,3 +133,70 @@ def f():
     (info_string
       (language))
     (code_fence_content)))
+
+================================================================================
+A closing fence that is longer than the opening fence
+================================================================================
+
+```text
+in
+`````
+
+# after
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (atx_heading
+    (atx_h1_marker)))
+
+================================================================================
+An opening fence of six backticks
+================================================================================
+
+``````text
+```
+in
+``````
+
+# after
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (atx_heading
+    (atx_h1_marker)))
+
+================================================================================
+A closing fence of tildes that is longer than the opening fence
+================================================================================
+
+~~~~~text
+in
+~~~~~~~
+
+# after
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (fenced_code_block
+    (fence_delimiter)
+    (info_string
+      (language))
+    (code_fence_content)
+    (fence_delimiter))
+  (atx_heading
+    (atx_h1_marker)))

@@ -1,0 +1,170 @@
+================================================================================
+A program
+================================================================================
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "HELLO".
+           STOP RUN.
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (keyword)
+  (keyword))
+
+================================================================================
+Statements in lower case
+================================================================================
+
+if a > b and not c
+    perform 100-read thru 100-exit varying i from 1 by 1 until i > 10
+else
+    compute x = (a + b) ** 2 / t (i, 1:3)
+end-if
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (number)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (identifier)
+    (operator)
+    (identifier))
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (list
+    (identifier)
+    (number)
+    (operator)
+    (number))
+  (keyword))
+
+================================================================================
+Constants
+================================================================================
+
+MOVE SPACES TO X. SET OK TO TRUE. MOVE ZEROES TO SPACES-X.
+
+---
+
+(program
+  (keyword)
+  (constant)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (boolean)
+  (keyword)
+  (constant)
+  (keyword)
+  (identifier))
+
+================================================================================
+A text of SQL
+================================================================================
+
+EXEC SQL
+    SELECT NAME, 'x' INTO :WS-NAME
+    FROM CUSTOMER WHERE ID = :WS-ID
+END-EXEC.
+exec sql include sqlca end-exec.
+
+---
+
+(program
+  (keyword)
+  (sql_content)
+  (keyword)
+  (keyword)
+  (sql_content)
+  (keyword))
+
+================================================================================
+A command of CICS
+================================================================================
+
+EXEC CICS SEND TEXT FROM (WS-MSG) ERASE END-EXEC.
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (list
+    (identifier))
+  (identifier)
+  (keyword))
+
+================================================================================
+A copybook with a text to replace
+================================================================================
+
+COPY CUSTREC REPLACING ==:TAG:== BY ==WS==.
+01 :TAG:-NAME PIC X.
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (keyword)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (keyword)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (keyword)
+  (picture))

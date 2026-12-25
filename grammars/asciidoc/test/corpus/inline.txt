@@ -1,0 +1,88 @@
+================================================================================
+Formatted text
+================================================================================
+
+*bold*, _it_, `code`, **b**old, __i__t, ``c``, #mark#, a^2^, H~2~O, +raw+ and +++<b>+++.
+
+---
+
+(document
+  (paragraph
+    (strong)
+    (emphasis)
+    (monospace)
+    (strong)
+    (emphasis)
+    (monospace)
+    (mark)
+    (passthrough)
+    (passthrough)))
+
+================================================================================
+Marks in words are text
+================================================================================
+
+a_b_c, 2*3*4, *a*b, _a_b, C# and std::vector
+
+---
+
+(document
+  (paragraph))
+
+================================================================================
+Links and macros
+================================================================================
+
+https://a.org[A], (https://b.org). link:c.adoc[C] xref:d#e[D] kbd:[Ctrl+\]] <<f,F>> [[g]]
+me@example.com footnote:[A note]
+
+---
+
+(document
+  (paragraph
+    (link
+      (url)
+      (attribute_list))
+    (link
+      (url))
+    (macro
+      (macro_name)
+      (target)
+      (attribute_list))
+    (macro
+      (macro_name)
+      (target)
+      (attribute_list))
+    (macro
+      (macro_name)
+      (attribute_list))
+    (cross_reference)
+    (anchor))
+  (paragraph
+    (email)
+    (macro
+      (macro_name)
+      (attribute_list))))
+
+================================================================================
+References, escapes and line breaks
+================================================================================
+
+{name} \*a* &amp; <1> +
+b {url}/a[A] {url}[B]
+
+---
+
+(document
+  (paragraph
+    (attribute_reference)
+    (escape)
+    (entity)
+    (callout)
+    (continuation))
+  (paragraph
+    (attribute_reference)
+    (target)
+    (attribute_list)
+    (attribute_reference)
+    (attribute_list)))

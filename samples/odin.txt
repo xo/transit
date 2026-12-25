@@ -1,0 +1,23 @@
+package main
+
+import "core:fmt"
+
+Shape :: union { Circle, Square }
+Circle :: struct { radius: f32 }
+Square :: struct { side: f32 }
+
+// area returns the area of a shape.
+area :: proc(shape: Shape) -> (result: f32) {
+	switch s in shape {
+	case Circle: result = 3.14159 * s.radius * s.radius
+	case Square: result = s.side * s.side
+	}
+	return
+}
+
+main :: proc() {
+	shapes := [?]Shape{Circle{radius = 1.5}, Square{side = 2}}
+	for shape, i in shapes {
+		fmt.printfln("%d: %.2f", i, area(shape))
+	}
+}

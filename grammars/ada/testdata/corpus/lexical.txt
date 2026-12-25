@@ -1,0 +1,144 @@
+================================================================================
+Comments
+================================================================================
+
+-- a line comment
+X -- another
+
+---
+
+(compilation
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"a ""b"" -- not a comment" 'a' ''' ' '
+
+---
+
+(compilation
+  (string)
+  (character)
+  (character)
+  (character))
+
+================================================================================
+Numbers and ranges
+================================================================================
+
+42 1_000 1.5 2.0E-3 16#FF# 2#1010#E4 1..10 1 .. 10
+
+---
+
+(compilation
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+Attributes and qualified expressions
+================================================================================
+
+X'First T'Class'Size Character'Pos ('a') Character'('(') T'(1, 2) Buf'Access
+
+---
+
+(compilation
+  (identifier)
+  (attribute)
+  (identifier)
+  (attribute)
+  (attribute)
+  (identifier)
+  (attribute)
+  (list
+    (element
+      (character)))
+  (qualified
+    (identifier)
+    (element
+      (character)))
+  (qualified
+    (identifier)
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (attribute))
+
+================================================================================
+Keywords in any case
+================================================================================
+
+BEGIN Null; End begins
+
+---
+
+(compilation
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier))
+
+================================================================================
+Selected names
+================================================================================
+
+Ada.Text_IO.Put_Line ("x"); P.all := Q.all.X; Standard."+" (1, 2)
+
+---
+
+(compilation
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (call
+      (identifier)
+      (element
+        (string))))
+  (identifier)
+  (member
+    (keyword))
+  (operator)
+  (identifier)
+  (member
+    (keyword))
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (string))
+  (list
+    (element
+      (number))
+    (element
+      (number))))
+
+================================================================================
+A label
+================================================================================
+
+<<Again>> goto Again;
+
+---
+
+(compilation
+  (label
+    (identifier))
+  (keyword)
+  (identifier))

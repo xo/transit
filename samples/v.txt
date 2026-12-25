@@ -1,0 +1,25 @@
+module main
+
+import os
+
+@[heap]
+struct User {
+	name string
+	age  int
+}
+
+// greet returns a greeting for the user.
+fn (u User) greet() string {
+	return 'Hello, ${u.name}! You are ${u.age} years old.'
+}
+
+fn main() {
+	users := [User{'Ann', 31}, User{ name: 'Bob', age: 17 }]
+	for user in users.filter(it.age >= 18) {
+		println(user.greet())
+	}
+	println(os.read_file('notes.txt') or {
+		eprintln('error: ${err}')
+		exit(1)
+	})
+}

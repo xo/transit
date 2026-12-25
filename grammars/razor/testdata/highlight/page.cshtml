@@ -1,0 +1,78 @@
+@page "/orders"
+@* <- punctuation.special *@
+@* ^ keyword.directive *@
+@*     ^ string *@
+@model List<Order>
+@*     ^ type *@
+@using Shop.Data
+@* ^ keyword.import *@
+@*     ^ module *@
+@inject ILogger<Index> Log
+@*      ^ type *@
+@*                     ^ variable *@
+@addTagHelper *, Shop
+@*            ^ string.special *@
+<h1 title="@Model.Title">@Html.Raw("x")</h1>
+@*         ^ punctuation.special *@
+@*          ^ variable *@
+@*                ^ variable.member *@
+@*                             ^ function.method.call *@
+@*                                 ^ string *@
+@@media @(a + 1)
+@* <- string.escape *@
+@*       ^ punctuation.bracket *@
+@*          ^ operator *@
+@*            ^ number *@
+@{
+@* <- punctuation.special *@
+    Order x = new Order("a\n", 'c', null);
+@*  ^ type *@
+@*        ^ variable *@
+@*            ^ keyword *@
+@*                ^ type *@
+@*                         ^ string.escape *@
+@*                              ^ character *@
+@*                                  ^ constant.builtin *@
+    List<string> y = $"{x}" + true; // note
+@*  ^ type *@
+@*       ^ type.builtin *@
+@*                     ^ embedded *@
+@*                            ^ boolean *@
+@*                                  ^ comment *@
+    @:text @x
+@*  ^ punctuation.special *@
+    #region X
+@*  ^ preproc *@
+}
+@if (x.Any()) {
+@*^ keyword.conditional *@
+@*       ^ function.method.call *@
+    foreach (var i in x) { Go(i); }
+@*  ^ keyword.repeat *@
+@*                         ^ function.call *@
+    try { throw x; } finally { return; }
+@*  ^ keyword.exception *@
+@*                             ^ keyword.return *@
+} else {
+@* ^ keyword.conditional *@
+    <b @onclick="Go">@x</b>
+@*      ^ attribute *@
+@*                    ^ variable *@
+}
+@RenderBody()
+@* ^ function.call *@
+@section Scripts { <p></p> }
+@* ^ keyword *@
+@*       ^ label *@
+@code {
+    [Parameter] public int Count { get; set; }
+@*   ^ attribute *@
+@*              ^ keyword.modifier *@
+@*                     ^ type.builtin *@
+@*                                 ^ keyword *@
+    async Task Run() { await this.Go(); }
+@*  ^ keyword.coroutine *@
+@*        ^ type *@
+@*             ^ function.call *@
+@*                           ^ variable.builtin *@
+}

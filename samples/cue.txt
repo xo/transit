@@ -1,0 +1,23 @@
+// The shapes and the service that draws them.
+package shapes
+
+import "strings"
+
+#Shape: {
+	name:   string & strings.MinRunes(1)
+	sides?: int & >=3
+	color:  "red" | "green" | *"blue"
+}
+
+shapes: [Name=string]: #Shape & {name: Name}
+shapes: {
+	circle: color: "red"
+	square: sides: 4
+}
+
+service: {
+	port:   8080
+	memory: 1.5Gi @tag(memory)
+	title:  "Draws \(len(shapes)) shapes"
+	names: [for name, s in shapes if s.sides != _|_ {name}]
+}

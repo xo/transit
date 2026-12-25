@@ -1,0 +1,95 @@
+================================================================================
+Classes and members
+================================================================================
+
+abstract class com.x.List<T> extends Base {
+  +int size
+  -name : String
+  title : String
+  {static} void f(a: int, String b)
+  -- private --
+}
+class "A b" as AB <<Entity>> [[http://example.com]]
+
+---
+
+(source_file
+  (line
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (operator)
+    (keyword)
+    (identifier))
+  (line
+    (bullet)
+    (identifier)
+    (identifier))
+  (line
+    (bullet)
+    (identifier)
+    (message))
+  (line
+    (keyword)
+    (message))
+  (line
+    (member_modifier)
+    (identifier)
+    (call
+      (identifier)
+      (arguments
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))))
+  (line
+    (divider))
+  (line)
+  (line
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (stereotype)
+    (link)))
+
+================================================================================
+Relations
+================================================================================
+
+A <|-- B
+A "1" *-- "many" B : has
+A ||--o{ B
+A::x .. B::y
+A <-> B
+
+---
+
+(source_file
+  (line
+    (identifier)
+    (arrow)
+    (identifier))
+  (line
+    (identifier)
+    (string)
+    (arrow)
+    (string)
+    (identifier)
+    (message))
+  (line
+    (identifier)
+    (arrow)
+    (identifier))
+  (line
+    (identifier)
+    (identifier)
+    (arrow)
+    (identifier)
+    (identifier))
+  (line
+    (identifier)
+    (arrow)
+    (identifier)))

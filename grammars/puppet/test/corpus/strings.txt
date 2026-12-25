@@ -1,0 +1,132 @@
+================================================================================
+Strings
+================================================================================
+
+$a = 'it\'s $x \n'
+$b = "a $x::y ${facts['os'].upcase}\t\u{1F600} costs $"
+$c = "# no comment"
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (string
+    (escape_sequence))
+  (variable)
+  (operator)
+  (string
+    (interpolation
+      (variable))
+    (interpolation
+      (element
+        (identifier)
+        (array
+          (element
+            (string)))
+        (member
+          (identifier))))
+    (escape_sequence)
+    (escape_sequence))
+  (variable)
+  (operator)
+  (string))
+
+================================================================================
+A heredoc
+================================================================================
+
+file { '/etc/motd':
+  content => @("END"/L),
+    Hello ${name}
+    | a | table |
+    - item
+    | END
+  mode => '0644',
+}
+$x = @(EOT:json)
+  {"a": 1}
+  EOT
+$z = 1
+
+---
+
+(source_file
+  (identifier)
+  (block
+    (element
+      (string)
+      (identifier)
+      (heredoc
+        (heredoc_start
+          (heredoc_delimiter)
+          (heredoc_escapes))
+        (heredoc_body)
+        (heredoc_end))
+      (identifier)
+      (string)))
+  (variable)
+  (operator)
+  (heredoc
+    (heredoc_start
+      (heredoc_delimiter)
+      (heredoc_syntax))
+    (heredoc_body)
+    (heredoc_end))
+  (variable)
+  (operator)
+  (number))
+
+================================================================================
+A heredoc in a call
+================================================================================
+
+$x = foo(@(MARK))
+  text (
+  |- MARK
+$y = foo(@(EOT), 'x', $z).bar
+  text
+  EOT
+$z = 2
+
+---
+
+(source_file
+  (variable)
+  (operator)
+  (call
+    (identifier)
+    (heredoc
+      (heredoc_start
+        (heredoc_delimiter))
+      (heredoc_body)
+      (heredoc_end)))
+  (variable)
+  (operator)
+  (call
+    (identifier)
+    (heredoc
+      (heredoc_start
+        (heredoc_delimiter))
+      (string)
+      (variable)
+      (member
+        (identifier))
+      (heredoc_body)
+      (heredoc_end)))
+  (variable)
+  (operator)
+  (number))
+
+================================================================================
+A part of a text
+================================================================================
+
+  ensure => present,
+}
+
+---
+
+(source_file
+  (identifier)
+  (identifier))

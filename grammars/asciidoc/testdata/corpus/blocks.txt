@@ -1,0 +1,171 @@
+================================================================================
+Titles and attribute entries
+================================================================================
+
+= Title
+:toc: left
+:!sectnums:
+
+== Install
+### Markdown *title*
+
+---
+
+(document
+  (heading
+    (h1_marker))
+  (attribute_entry
+    (attribute_name)
+    (attribute_value))
+  (attribute_entry
+    (attribute_name))
+  (heading
+    (h2_marker))
+  (heading
+    (h3_marker)
+    (strong)))
+
+================================================================================
+Lists
+================================================================================
+
+* one
+** [x] done
+- two
++
+. three
+1. four
+<1> five
+CPU:: The brain
+`--all`::
+  Each item
+
+---
+
+(document
+  (list_item
+    (list_marker)
+    (paragraph))
+  (list_item
+    (list_marker)
+    (checkbox)
+    (paragraph))
+  (list_item
+    (list_marker)
+    (paragraph))
+  (paragraph
+    (continuation))
+  (list_item
+    (list_marker)
+    (paragraph))
+  (list_item
+    (list_marker)
+    (paragraph))
+  (list_item
+    (callout)
+    (paragraph))
+  (term
+    (term_marker))
+  (paragraph)
+  (term
+    (monospace)
+    (term_marker))
+  (paragraph))
+
+================================================================================
+Blocks with content that the grammar reads
+================================================================================
+
+.A title
+[NOTE]
+____
+text
+____
+[[id]]
+****
+****
+--
+--
+'''
+<<<
+WARNING: Stop.
+// a comment
+
+---
+
+(document
+  (block_title)
+  (block_attributes)
+  (block_delimiter)
+  (paragraph)
+  (block_delimiter)
+  (paragraph
+    (anchor))
+  (block_delimiter)
+  (block_delimiter)
+  (block_delimiter)
+  (block_delimiter)
+  (thematic_break)
+  (page_break)
+  (admonition)
+  (paragraph)
+  (comment))
+
+================================================================================
+A table
+================================================================================
+
+[cols="1,2"]
+|===
+|Name |Text
+
+2+|a
+.2+^|b a| c
+|===
+
+---
+
+(document
+  (block_attributes)
+  (block_delimiter)
+  (paragraph
+    (cell_separator)
+    (cell_separator))
+  (paragraph
+    (cell_separator))
+  (cell_separator)
+  (paragraph
+    (cell_separator))
+  (block_delimiter))
+
+================================================================================
+Block macros
+================================================================================
+
+image::a b.png[Logo,300]
+ifdef::env-github[]
+include::{dir}/a.adoc[]
+endif::[]
+ifeval::["{x}" == "]"]
+
+---
+
+(document
+  (block_macro
+    (macro_name)
+    (target)
+    (attribute_list))
+  (block_macro
+    (macro_name)
+    (target)
+    (attribute_list))
+  (block_macro
+    (macro_name)
+    (target)
+    (attribute_list))
+  (block_macro
+    (macro_name)
+    (attribute_list))
+  (block_macro
+    (macro_name)
+    (attribute_list)))

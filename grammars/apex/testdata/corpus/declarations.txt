@@ -1,0 +1,128 @@
+================================================================================
+A class
+================================================================================
+
+public with sharing class A extends B {
+    @AuraEnabled(cacheable=true)
+    public static List<Account> find(String key, Integer n) {
+        return null;
+    }
+}
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (annotation)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (boolean)))
+      (keyword)
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier))
+        (element
+          (identifier)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (null))))))
+
+================================================================================
+A trigger
+================================================================================
+
+trigger T on Account (before insert, after update) {
+    insert Trigger.new;
+}
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (identifier)
+      (keyword))
+    (element
+      (identifier)
+      (keyword)))
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (member
+        (keyword)))))
+
+================================================================================
+A property
+================================================================================
+
+public Integer size { get; private set { size = value; } }
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (keyword)
+      (identifier)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (identifier))))))
+
+================================================================================
+A switch
+================================================================================
+
+switch on x { when 1, 2 { a(); } when else { b(); } }
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (number))
+    (element
+      (number)
+      (block
+        (element
+          (call
+            (identifier))))
+      (keyword)
+      (keyword)
+      (block
+        (element
+          (call
+            (identifier)))))))

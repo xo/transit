@@ -1,0 +1,19 @@
+extends layout.pug
+
+mixin product(item, sale=false)
+  li.product(class={ sale: sale } id=`product-${item.id}`)
+    a(href='/products/' + item.id, title="Open")= item.name
+    span.price #{item.price.toFixed(2)} EUR
+
+block content
+  //- A list of the products that are on sale.
+  h1#title= title
+  if products.length > 0
+    ul
+      each item, i in products
+        +product(item, i < 3)
+  else
+    p No products. Go to the #[a(href="/") home page].
+  script.
+    const list = document.querySelector('ul');
+    list.addEventListener('click', () => { console.log("click"); });

@@ -632,8 +632,8 @@ Each one follows these rules, in addition to the rest of this document:
    parse states, and each `parser.go` is 36 to 68 KB. Each package adds
    about 70 KB to a binary, beside the runtime.
    The small grammars for the code blocks of Markdown follow the same
-   rules (D145, D157, D158, D159, D167). Each one reads a text as a flat list of
-   items, or as a list of lines, and its `parser.go` is 7 to 154 KB. A test
+   rules (D145, D157, D158, D159, D167, D169). Each one reads a text as a
+   flat list of items, or as a list of lines, and its `parser.go` is 7 to 154 KB. A test
    of the root module makes sure that each one stays at most 1 MB (D147).
    In such a flat grammar, the time to compile a query pattern depends on
    the pattern in ways that are hard to predict. A pattern that starts with
@@ -648,11 +648,18 @@ Each one follows these rules, in addition to the rest of this document:
    own.
    The upstream tool reads a pattern with `{n,}` in a token as exactly n
    items, and transit ports the fault (D167). So such a grammar writes
-   `{n}` and then `*`, as the thematic break of `markdown` does.
+   `{n}` and then `*`, as the thematic break and the fences of `markdown` do.
    The highlighter colors a node with the first pattern that captures it.
    A later pattern that captures the same node can lose its other captures
    too. So capture a name and its parameters in one pattern, and test each
-   pattern in a highlight test. The highlight test also counts a capture
+   pattern in a highlight test. Do not capture a name together with each
+   element of a group after it. Each element makes its own match, and the
+   highlighter keeps only the last one, so the other captures are lost
+   (D169). The query engine can also return a match before the rest of the
+   pattern has matched, as upstream does. An injection pattern then loses the
+   content that comes after the language. The predicate
+   `(#not-eq? @injection.content "")` prevents it, as in `puppet`. The
+   highlight test also counts a capture
    whose name starts with `_`, but the command `transit` does not, as
    `docs/BACKLOG.md` says.
 
@@ -669,7 +676,7 @@ external scanner. `grammars/trino` is laid out as `grammars/sqlite3`,
 because the Trino grammar needs no external scanner either, and so are
 `grammars/sql` and the small grammars of D155 in `grammars/cql`,
 `grammars/neo4j`, `grammars/oracle`, `grammars/surrealdb` and
-`grammars/ydb`, and the small grammars of D157, D158, D159 and D167, such as
+`grammars/ydb`, and the small grammars of D157, D158, D159, D167 and D169, such as
 `grammars/shell` and `grammars/pythonlite`. `grammars/duckdb` and
 `grammars/clickhouse` are laid out as `grammars/mysql`. `grammars/postgres`
 holds the grammars `postgres` and `plpgsql` in the folders of their

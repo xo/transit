@@ -1,0 +1,20 @@
+// The configuration of a drawing program.
+window title="Shapes" width=800 height=600 {
+    theme "dark"
+    font "Inter" size=12.5
+}
+
+shapes {
+    circle radius=(cm)4 fill="#ff0000"
+    square side=0x10 rotate=true
+    /-triangle base=3 height=4
+}
+
+keybinds {
+    bind "Ctrl q" { Quit; }
+    bind "Ctrl s" { Save path=r"C:\shapes"; }
+}
+
+/* These values use KDL 2. */
+export format=png transparent=#true \
+    scale=2

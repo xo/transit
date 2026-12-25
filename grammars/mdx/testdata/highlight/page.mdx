@@ -1,0 +1,70 @@
+---
+title: Page
+---
+{/* <- string.special */}
+
+import { Chart } from './chart.js'
+
+{/* a comment */}
+{/* <- comment */}
+
+# Sales of {year}
+{/* <- punctuation.special */}
+{/* ^ markup.heading.1 */}
+{/*        ^ embedded */}
+
+Some **strong** and *em* text with `code` and ~~gone~~.
+{/*  ^ markup.strong */}
+{/*                  ^ markup.italic */}
+{/*                                 ^ markup.raw */}
+{/*                                            ^ markup.strikethrough */}
+
+See [the docs](a.md "Docs") and <https://example.com> &amp; \*.
+{/*  ^ markup.link.label */}
+{/*            ^ markup.link.url */}
+{/*                    ^ string */}
+{/*                              ^ markup.link.url */}
+{/*                                                    ^ character.special */}
+{/*                                                          ^ string.escape */}
+
+<Chart year={2024} color="red" />
+{/* <- punctuation.bracket */}
+{/* ^ constructor */}
+{/*    ^ attribute */}
+{/*        ^ operator */}
+{/*           ^ embedded */}
+{/*                       ^ string */}
+{/*                             ^ punctuation.bracket */}
+<div>text</div>
+{/*^ tag */}
+{/*      ^ punctuation.bracket */}
+
+- [x] done
+{/* <- punctuation.special */}
+1. first
+{/* <- punctuation.special */}
+> quoted
+{/* <- punctuation.special */}
+
+| a | b |
+{/* <- punctuation.delimiter */}
+|---|---|
+{/* <- punctuation.special */}
+
+[r]: https://example.com
+{/* <- markup.link.label */}
+{/*  ^ markup.link.url */}
+
+## Two
+{/*^ markup.heading.2 */}
+
+Setext
+===
+{/* <- punctuation.special */}
+
+```go title
+```
+{/* <- punctuation.delimiter */}
+
+***
+{/* <- punctuation.special */}

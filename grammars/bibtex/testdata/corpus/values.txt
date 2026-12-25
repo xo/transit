@@ -1,0 +1,80 @@
+================================================================================
+Parts with # between them
+================================================================================
+
+@misc{a, title = "One " # two # {three} # 4}
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (quoted_text
+        (text_content))
+      (abbreviation)
+      (braced_text
+        (text_content))
+      (number))))
+
+================================================================================
+Groups, commands and math
+================================================================================
+
+@misc{a,
+  author = "Kurt G{\"o}del",
+  title  = {The {GNU} \emph{manual} of $x^{2}$},
+  note   = {costs $5}
+}
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (quoted_text
+        (text_content)
+        (group
+          (command)
+          (text_content))
+        (text_content)))
+    (field
+      (field_name)
+      (braced_text
+        (text_content)
+        (group
+          (text_content))
+        (command)
+        (group
+          (text_content))
+        (text_content)
+        (math)))
+    (field
+      (field_name)
+      (braced_text
+        (text_content)
+        (text_content)))))
+
+================================================================================
+An empty value
+================================================================================
+
+@misc{a, note = {}, key = ""}
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (braced_text))
+    (field
+      (field_name)
+      (quoted_text))))

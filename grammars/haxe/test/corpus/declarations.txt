@@ -1,0 +1,113 @@
+================================================================================
+A package, imports and metadata
+================================================================================
+
+package app.model;
+import haxe.macro.Expr.*;
+@:native("app.Shape") class Shape extends Base {}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (keyword))
+  (member
+    (identifier))
+  (member)
+  (metadata)
+  (list
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block))
+
+================================================================================
+An enum abstract with a structure type
+================================================================================
+
+enum abstract Level(Int) from Int { var Low = 1; }
+typedef User = { name:String, ?age:Int };
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (operator)
+      (identifier)
+      (identifier))))
+
+================================================================================
+A generic function and a function type
+================================================================================
+
+static function map<T, U>(a:Array<T>, f:T->U):Array<U> return [for (x in a) f(x)];
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator))
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (keyword)
+  (array
+    (element
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (keyword)
+          (identifier)))
+      (call
+        (identifier)
+        (element
+          (identifier))))))

@@ -1,0 +1,23 @@
+// A storage account with one container for each shape.
+@description('The region of the account.')
+param location string = resourceGroup().location
+param shapes array = [
+  'circle'
+  'square'
+]
+param isProd bool = false
+
+var accountName = 'shapes${uniqueString(resourceGroup().id)}'
+
+resource account 'Microsoft.Storage/storageAccounts@2023-01-01' = {
+  name: accountName
+  location: location
+  kind: 'StorageV2'
+  sku: { name: isProd ? 'Standard_GRS' : 'Standard_LRS' }
+}
+
+resource containers 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-01-01' = [for shape in shapes: {
+  name: '${account.name}/default/${shape}'
+}]
+
+output endpoint string = account.properties.primaryEndpoints.blob

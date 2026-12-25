@@ -1,0 +1,135 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block
+   comment **/
+x
+
+---
+
+(translation_unit
+  (comment)
+  (comment)
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+42 7u 0xFFu 0b10 1.0 .5 1. 1e3 2.5e-3f 1.0h 1'000 0x1p-2
+
+---
+
+(translation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Strings and characters
+================================================================================
+
+"x = %f // \n" 'a' '\''
+
+---
+
+(translation_unit
+  (string
+    (escape_sequence))
+  (char)
+  (char))
+
+================================================================================
+Operators
+================================================================================
+
+a = b ? c : d; a <<= 2; a = ~b | c ^ d && !e; a++; a.*b;
+
+---
+
+(translation_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (member
+    (identifier)))
+
+================================================================================
+Directives
+================================================================================
+
+#include "Common.h"
+#define SQ(x) ((x) * \
+    (x))
+#if defined(FOO) && BAR >= 2
+#pragma once
+#endif
+#error stop here
+
+---
+
+(translation_unit
+  (preproc_include
+    (preproc_directive)
+    (string))
+  (preproc_define)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (list
+    (element
+      (list
+        (element
+          (identifier)))
+      (operator)
+      (line_continuation)
+      (list
+        (element
+          (identifier)))))
+  (preproc_directive)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (preproc_directive)
+  (identifier)
+  (preproc_directive)
+  (preproc_message
+    (preproc_directive)
+    (message)))

@@ -1,0 +1,90 @@
+================================================================================
+Attributes and directives
+================================================================================
+
+<a href="/x" class:list={["a", { b }]} id=`post-${id}` data-n=5 disabled>x</a>
+<Counter client:load {count} {...props} />
+
+---
+
+(document
+  (start_tag
+    (tag_name)
+    (attribute
+      (attribute_name)
+      (quoted_attribute_value
+        (attribute_value)))
+    (directive_attribute
+      (directive_name)
+      (directive_argument)
+      (expression
+        (raw_text)))
+    (attribute
+      (attribute_name)
+      (template_string))
+    (attribute
+      (attribute_name)
+      (attribute_value))
+    (attribute
+      (attribute_name)))
+  (text)
+  (end_tag
+    (tag_name))
+  (self_closing_tag
+    (tag_name)
+    (directive_attribute
+      (directive_name)
+      (directive_argument))
+    (expression
+      (raw_text))
+    (expression
+      (raw_text))))
+
+================================================================================
+Expressions
+================================================================================
+
+<p>Hello {name}, { }</p>
+{posts.map((post) => {
+  const { a } = post;
+  return <li class={a}>{`x ${a}`}</li>;
+})}
+{/* a comment */}
+
+---
+
+(document
+  (start_tag
+    (tag_name))
+  (text)
+  (expression
+    (raw_text))
+  (text)
+  (expression)
+  (end_tag
+    (tag_name))
+  (expression
+    (raw_text))
+  (expression
+    (raw_text)))
+
+================================================================================
+Fragments
+================================================================================
+
+<>
+  <Icons.Star />
+  <my-element></my-element>
+</>
+
+---
+
+(document
+  (start_tag)
+  (self_closing_tag
+    (tag_name))
+  (start_tag
+    (tag_name))
+  (end_tag
+    (tag_name))
+  (end_tag))

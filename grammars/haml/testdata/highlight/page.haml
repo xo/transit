@@ -1,0 +1,37 @@
+!!! 5
+-# <- constant
+%html{ lang: "en" }
+-# <- tag
+-#   ^ punctuation.bracket
+-#                ^ punctuation.bracket
+  %p.a#b(title="x" id=@id)= name
+  -# <- tag
+-#  ^ type
+-#    ^ constant
+-#      ^ punctuation.bracket
+-#       ^ attribute
+-#            ^ operator
+-#             ^ string
+-#                       ^ punctuation.bracket
+-#                        ^ operator
+  %div[@user]
+-#    ^ punctuation.bracket
+-#          ^ punctuation.bracket
+  %p>< text #{name}
+-#  ^ operator
+-#          ^ punctuation.special
+-#                ^ punctuation.special
+  %br/
+-#   ^ punctuation.delimiter
+  - if a
+  -# <- punctuation.special
+  \= text
+  -# <- string.escape
+  / a comment
+  -# <- comment
+  -# a comment
+  -# <- comment
+:javascript
+-# <- punctuation.delimiter
+ -# <- function.macro
+  a();

@@ -1,0 +1,21 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHAPES.
+      * Add the areas of some circles.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-TOTAL        PIC 9(5)V99 VALUE ZERO.
+       01  WS-EDITED       PIC ZZ,ZZ9.99.
+       01  WS-I            PIC 9(2) COMP.
+       01  WS-CIRCLES.
+           05  WS-RADIUS   PIC 9V9 OCCURS 3 TIMES VALUE 1.5.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           PERFORM ADD-AREA VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+           MOVE WS-TOTAL TO WS-EDITED
+           DISPLAY "TOTAL: " FUNCTION TRIM (WS-EDITED)
+           STOP RUN.
+       ADD-AREA.
+           IF WS-RADIUS (WS-I) > 0 AND NOT WS-I = 9
+               COMPUTE WS-TOTAL = WS-TOTAL
+                   + 3.14159 * WS-RADIUS (WS-I) ** 2
+           END-IF.

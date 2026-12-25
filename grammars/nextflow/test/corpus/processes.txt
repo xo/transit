@@ -1,0 +1,322 @@
+================================================================================
+A process with a script
+================================================================================
+
+#!/usr/bin/env nextflow
+process ALIGN {
+    tag "$meta.id"
+    cpus 4
+    memory { 2.GB * task.attempt }
+    publishDir "${params.outdir}/bam", mode: 'copy'
+
+    input:
+    tuple val(meta), path(reads)
+
+    output:
+    tuple val(meta), path("*.bam"), emit: bam
+
+    when:
+    task.ext.when == null
+
+    script:
+    def args = task.ext.args ?: ''
+    """
+    bwa mem $args \\
+        -t ${task.cpus} "\$HOME" \
+        | awk '{print \$1}' > "$x"
+    """
+
+    stub:
+    'touch a.bam'
+}
+
+---
+
+(source_file
+  (shebang)
+  (process
+    (keyword)
+    (identifier)
+    (process_body
+      (element
+        (identifier)
+        (gstring
+          (interpolation
+            (identifier)))
+        (identifier)
+        (number)
+        (identifier)
+        (closure
+          (element
+            (number)
+            (member
+              (identifier))
+            (operator)
+            (identifier)
+            (member
+              (identifier))))
+        (identifier)
+        (gstring
+          (interpolation
+            (element
+              (identifier)
+              (member
+                (identifier))))))
+      (element
+        (identifier)
+        (string)
+        (section)
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (identifier))))
+      (element
+        (call
+          (identifier)
+          (element
+            (identifier)))
+        (section)
+        (identifier)
+        (call
+          (identifier)
+          (element
+            (identifier))))
+      (element
+        (call
+          (identifier)
+          (element
+            (gstring))))
+      (element
+        (section)
+        (identifier)
+        (section)
+        (identifier)
+        (member
+          (identifier))
+        (member
+          (identifier))
+        (operator)
+        (null)
+        (section)
+        (keyword)
+        (identifier)
+        (operator)
+        (identifier)
+        (member
+          (identifier))
+        (member
+          (identifier))
+        (operator)
+        (string)
+        (multiline_string
+          (interpolation
+            (identifier))
+          (escape_sequence)
+          (interpolation
+            (element
+              (identifier)
+              (member
+                (identifier))))
+          (escape_sequence)
+          (escape_sequence)
+          (escape_sequence)
+          (interpolation
+            (identifier)))
+        (section)
+        (section_string)))))
+
+================================================================================
+A process with an if and a shell section
+================================================================================
+
+process FOO {
+    shell:
+    if (x) {
+        '''
+        echo $HOME !{x} 'a'! \\
+        '''
+    } else
+        """
+        true
+        """
+}
+
+---
+
+(source_file
+  (process
+    (keyword)
+    (identifier)
+    (process_body
+      (element
+        (section)
+        (keyword)
+        (list
+          (element
+            (identifier)))
+        (closure
+          (element
+            (multiline_string
+              (interpolation
+                (element
+                  (identifier)))
+              (escape_sequence))))
+        (keyword)
+        (multiline_string)))))
+
+================================================================================
+Workflows and includes
+================================================================================
+
+include { ALIGN; SORT as SORT_BAM } from './modules/align'
+
+params.reads = "data/*_{1,2}.fq"
+
+workflow MAIN {
+    take: reads
+    main:
+    ALIGN(reads.map { meta, f -> [meta, f] })
+    ALIGN.out.bam | view
+    emit:
+    bam = ALIGN.out.bam
+}
+
+workflow {
+    Channel.fromPath(params.reads, checkIfExists: true).set { ch }
+    MAIN(ch)
+}
+workflow.onComplete { log.info "done" }
+
+---
+
+(source_file
+  (keyword)
+  (closure
+    (element
+      (identifier)
+      (identifier)
+      (keyword)
+      (identifier)))
+  (keyword)
+  (string)
+  (identifier)
+  (member
+    (identifier))
+  (operator)
+  (gstring)
+  (keyword)
+  (identifier)
+  (closure
+    (element
+      (section)
+      (identifier)
+      (section)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (closure
+            (element
+              (identifier))
+            (element
+              (identifier)
+              (array
+                (element
+                  (identifier))
+                (element
+                  (identifier)))))))
+      (identifier)
+      (member
+        (identifier))
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (section)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (member
+        (identifier))))
+  (keyword)
+  (closure
+    (element
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier)
+            (member
+              (identifier)))
+          (element
+            (identifier)
+            (boolean))))
+      (member
+        (identifier))
+      (closure
+        (element
+          (identifier)))
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (keyword)
+  (member
+    (identifier))
+  (closure
+    (element
+      (identifier)
+      (member
+        (identifier))
+      (gstring))))
+
+================================================================================
+A configuration
+================================================================================
+
+process {
+    executor = 'slurm'
+    withName: 'ALIGN|SORT' { cpus = 8 }
+}
+process.container = 'x'
+profiles { docker { docker.enabled = true } }
+
+---
+
+(source_file
+  (process
+    (keyword)
+    (process_body
+      (element
+        (identifier)
+        (operator)
+        (string)
+        (identifier)
+        (string)
+        (closure
+          (element
+            (identifier)
+            (operator)
+            (number))))))
+  (keyword)
+  (member
+    (identifier))
+  (operator)
+  (string)
+  (identifier)
+  (closure
+    (element
+      (identifier)
+      (closure
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (boolean))))))

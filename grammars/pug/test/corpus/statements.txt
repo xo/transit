@@ -1,0 +1,201 @@
+================================================================================
+Conditions and loops
+================================================================================
+
+if a && b
+  p
+else if c
+  p
+else
+  p
+case n
+  when 0
+    p
+  default
+    p
+each item, i in items
+  li= item
+while n < 4
+unless a
+
+---
+
+(source_file
+  (control_statement
+    (keyword)
+    (javascript))
+  (element
+    (tag_name))
+  (control_statement
+    (keyword)
+    (javascript))
+  (element
+    (tag_name))
+  (control_statement
+    (keyword))
+  (element
+    (tag_name))
+  (control_statement
+    (keyword)
+    (javascript))
+  (control_statement
+    (keyword)
+    (javascript))
+  (element
+    (tag_name))
+  (control_statement
+    (keyword))
+  (element
+    (tag_name))
+  (control_statement
+    (keyword)
+    (javascript))
+  (element
+    (tag_name)
+    (output
+      (javascript)))
+  (control_statement
+    (keyword)
+    (javascript))
+  (control_statement
+    (keyword)
+    (javascript)))
+
+================================================================================
+Mixins
+================================================================================
+
+mixin pet(name, opts={a: 1})
+  li= name
+  block
++pet("cat", { a: ")" })(class="x").b Text
++list
+
+---
+
+(source_file
+  (mixin_definition
+    (keyword)
+    (mixin_name)
+    (arguments
+      (javascript)))
+  (element
+    (tag_name)
+    (output
+      (javascript)))
+  (block_statement
+    (keyword))
+  (mixin_call
+    (mixin_name)
+    (arguments
+      (javascript))
+    (attributes
+      (attribute
+        (attribute_name)
+        (string)))
+    (class)
+    (text))
+  (mixin_call
+    (mixin_name)))
+
+================================================================================
+Blocks and imports
+================================================================================
+
+extends ./layout.pug
+include:markdown-it page.md
+include footer
+block content
+block append scripts
+prepend head
+
+---
+
+(source_file
+  (import_statement
+    (keyword)
+    (path))
+  (import_statement
+    (keyword)
+    (filter_name)
+    (path))
+  (import_statement
+    (keyword)
+    (path))
+  (block_statement
+    (keyword)
+    (block_name))
+  (block_statement
+    (keyword)
+    (keyword)
+    (block_name))
+  (block_statement
+    (keyword)
+    (block_name)))
+
+================================================================================
+Code
+================================================================================
+
+- var a = [1, 2];
+-
+  var b = 1;
+  b++;
+= a
+!= "<b>x</b>"
+
+---
+
+(source_file
+  (code
+    (javascript))
+  (code
+    (javascript))
+  (output
+    (javascript))
+  (output
+    (javascript)))
+
+================================================================================
+Filters
+================================================================================
+
+:markdown-it(linkify)
+  # Title
+
+  Text
+:scss
+  $a: 1px;
+
+---
+
+(source_file
+  (filter
+    (filter_name)
+    (attributes
+      (attribute
+        (attribute_name)))
+    (block_text))
+  (filter
+    (filter_name)
+    (block_text)))
+
+================================================================================
+Comments
+================================================================================
+
+// a comment
+//- hidden
+//-
+  a block
+    of lines
+p
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (element
+    (tag_name)))

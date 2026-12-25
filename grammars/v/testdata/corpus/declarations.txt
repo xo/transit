@@ -1,0 +1,146 @@
+================================================================================
+A module, imports and a line for the C compiler
+================================================================================
+
+module main
+import net.http { Request }
+import time as t
+#include <stdio.h>
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (selector
+    (identifier))
+  (block
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (directive))
+
+================================================================================
+A struct with attributes
+================================================================================
+
+@[heap]
+pub struct User {
+	id int
+pub mut:
+	name string = 'x' @[json: 'n'; required]
+}
+
+---
+
+(source_file
+  (attribute
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (keyword)
+      (keyword)
+      (identifier)
+      (identifier)
+      (operator)
+      (string)
+      (attribute
+        (element
+          (identifier)
+          (string)
+          (identifier))))))
+
+================================================================================
+Functions, methods and generic functions
+================================================================================
+
+fn (mut u User) rename(name string, rest ...int) ?string { return none }
+fn id[T](x T) T { return x }
+fn C.puts(s &char) int
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (keyword)
+      (identifier)
+      (identifier)))
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (operator)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (identifier)))
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (selector
+    (call
+      (identifier)
+      (element
+        (identifier)
+        (operator)
+        (identifier))))
+  (identifier))
+
+================================================================================
+A sum type and an interface
+================================================================================
+
+type Shape = Circle | Rect
+interface Speaker { speak(x int) string }
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (identifier))))

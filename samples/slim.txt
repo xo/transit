@@ -1,0 +1,18 @@
+doctype html
+html lang="en"
+  head
+    title = @title
+    scss:
+      .price { &:hover { color: red; } }
+  body
+    / A list of the products that are on sale.
+    h1#title Sale of #{Date.today.year}
+    - if @products.any?
+      ul.products data-count=@products.size
+        - @products.each do |product|
+          li.product: a href=product_path(product) = product.name
+          span.price title="Price" = number_to_currency(product.price)
+    - else
+      p No products.
+    javascript:
+      document.title = "Sale";

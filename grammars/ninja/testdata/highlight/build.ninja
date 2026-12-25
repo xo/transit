@@ -1,0 +1,44 @@
+# Build the program.
+# <- comment
+ninja_required_version = 1.10
+# <- variable
+#                      ^ operator
+#                        ^ number
+cflags = -Wall -I$root/include
+#        ^ string
+#                ^ variable
+pool link_pool
+# <- keyword
+#    ^ type
+  depth = 4
+# ^ property
+#         ^ number
+rule cc
+# <- keyword
+#    ^ function
+  command = gcc -MF $out.d -c $in
+# ^ property
+  description = CC $out ${in} $$x
+#                  ^ variable.builtin
+#                       ^ variable.builtin
+#                             ^ string.escape
+build foo.o | foo.d: cc src/foo.c | foo.h || gen |@ check
+# <- keyword
+#     ^ string.special.path
+#           ^ operator
+#                  ^ operator
+#                    ^ function.call
+#                       ^ string.special.path
+#                                 ^ operator
+#                                         ^ operator
+#                                                ^ operator
+build all: phony foo.o
+#          ^ function.builtin
+default all
+# <- keyword
+#       ^ string.special.path
+include rules.ninja
+# <- keyword.import
+#       ^ string.special.path
+subninja sub/build.ninja
+# <- keyword.import

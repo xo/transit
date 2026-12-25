@@ -1,0 +1,131 @@
+================================================================================
+A class
+================================================================================
+
+CLASS zcl_a DEFINITION PUBLIC FINAL INHERITING FROM zcl_b.
+  PUBLIC SECTION.
+    METHODS run IMPORTING !iv_a TYPE i RETURNING VALUE(rv_b) TYPE string.
+ENDCLASS.
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (list
+    (identifier))
+  (keyword)
+  (identifier)
+  (keyword))
+
+================================================================================
+A loop in lower case
+================================================================================
+
+loop at lt_a assigning field-symbol(<a>) where id = 1.
+  write: / <a>-id, 'x'.
+endloop.
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (identifier)
+  (keyword)
+  (keyword)
+  (list
+    (field_symbol))
+  (keyword)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (operator)
+  (field_symbol)
+  (member
+    (identifier))
+  (string)
+  (keyword))
+
+================================================================================
+A query
+================================================================================
+
+SELECT id, a~name FROM zt AS a WHERE id IN @lt_ids INTO TABLE @DATA(lt_a).
+
+---
+
+(program
+  (keyword)
+  (identifier)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (operator)
+  (identifier)
+  (keyword)
+  (keyword)
+  (operator)
+  (keyword)
+  (list
+    (identifier)))
+
+================================================================================
+Constructor expressions
+================================================================================
+
+lt_a = VALUE #( ( id = 1 ) ( id = 2 ) ).
+lo_a = NEW zcl_a( iv_a = CONV i( lv_b ) ).
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (keyword)
+  (placeholder)
+  (list
+    (list
+      (identifier)
+      (operator)
+      (number))
+    (list
+      (identifier)
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (keyword)
+  (call
+    (identifier)
+    (identifier)
+    (operator)
+    (keyword)
+    (call
+      (identifier)
+      (identifier))))

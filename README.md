@@ -970,11 +970,57 @@ These are the grammars of the first batch of tier 4 (D167):
 | `github.com/xo/transit/grammars/rst` | reStructuredText | 36 KB |
 | `github.com/xo/transit/grammars/elm` | Elm | 22 KB |
 
+These are the grammars of the second batch of tier 4 (D169):
+
+| Package | Language | `parser.go` |
+| --- | --- | --- |
+| `github.com/xo/transit/grammars/pug` | Pug | 48 KB |
+| `github.com/xo/transit/grammars/haml` | Haml | 30 KB |
+| `github.com/xo/transit/grammars/slim` | Slim | 40 KB |
+| `github.com/xo/transit/grammars/blade` | Blade, with the HTML around it | 45 KB |
+| `github.com/xo/transit/grammars/astro` | Astro | 27 KB |
+| `github.com/xo/transit/grammars/mdx` | MDX | 74 KB |
+| `github.com/xo/transit/grammars/mustache` | Mustache, with the HTML around it | 13 KB |
+| `github.com/xo/transit/grammars/smarty` | Smarty, with the HTML around it | 22 KB |
+| `github.com/xo/transit/grammars/razor` | Razor, with the HTML around it | 145 KB |
+| `github.com/xo/transit/grammars/stylus` | Stylus | 76 KB |
+| `github.com/xo/transit/grammars/wgsl` | WGSL | 23 KB |
+| `github.com/xo/transit/grammars/hlsl` | HLSL | 45 KB |
+| `github.com/xo/transit/grammars/metal` | the Metal Shading Language | 43 KB |
+| `github.com/xo/transit/grammars/cuda` | CUDA | 66 KB |
+| `github.com/xo/transit/grammars/webassembly` | WebAssembly, in the text format | 32 KB |
+| `github.com/xo/transit/grammars/bicep` | Bicep | 36 KB |
+| `github.com/xo/transit/grammars/cue` | CUE | 52 KB |
+| `github.com/xo/transit/grammars/kdl` | KDL | 20 KB |
+| `github.com/xo/transit/grammars/just` | the files of just | 56 KB |
+| `github.com/xo/transit/grammars/meson` | the build files of Meson | 20 KB |
+| `github.com/xo/transit/grammars/puppet` | Puppet | 47 KB |
+| `github.com/xo/transit/grammars/rego` | Rego, the language of Open Policy Agent | 21 KB |
+| `github.com/xo/transit/grammars/nextflow` | Nextflow | 51 KB |
+| `github.com/xo/transit/grammars/properties` | Java properties | 9 KB |
+| `github.com/xo/transit/grammars/ninja` | the build files of Ninja | 17 KB |
+| `github.com/xo/transit/grammars/ada` | Ada | 33 KB |
+| `github.com/xo/transit/grammars/cobol` | COBOL, in the fixed form and the free form | 92 KB |
+| `github.com/xo/transit/grammars/abap` | ABAP | 80 KB |
+| `github.com/xo/transit/grammars/apex` | Apex | 50 KB |
+| `github.com/xo/transit/grammars/gdscript` | GDScript | 32 KB |
+| `github.com/xo/transit/grammars/haxe` | Haxe | 29 KB |
+| `github.com/xo/transit/grammars/v` | V | 35 KB |
+| `github.com/xo/transit/grammars/odin` | Odin | 28 KB |
+| `github.com/xo/transit/grammars/rescript` | ReScript | 41 KB |
+| `github.com/xo/transit/grammars/purescript` | PureScript | 25 KB |
+| `github.com/xo/transit/grammars/asciidoc` | AsciiDoc | 105 KB |
+| `github.com/xo/transit/grammars/org` | Org mode | 89 KB |
+| `github.com/xo/transit/grammars/typst` | Typst | 53 KB |
+| `github.com/xo/transit/grammars/bibtex` | BibTeX and BibLaTeX | 18 KB |
+| `github.com/xo/transit/grammars/plantuml` | PlantUML | 115 KB |
+
 The injection queries join them. The grammar `markdown` gives a code block
 to the language of its info string, `htmllite` gives a script to
 `javascriptlite` and a style to `css`, and `shellsession` and `dockerfile`
 give their commands to `shell`. `jinja`, `handlebars`, `liquid` and `twig`
-give the text between their tags to `htmllite`.
+give the text between their tags to `htmllite`, and so do `blade`,
+`mustache`, `smarty` and `razor`.
 
 The package `github.com/xo/transit/fence` maps the word of a code block,
 such as `sh`, `yml`, `rust,ignore` or `{.python}`, to the name of its

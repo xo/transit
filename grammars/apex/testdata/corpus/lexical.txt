@@ -1,0 +1,82 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block
+   comment */
+x /** doc */
+
+---
+
+(program
+  (comment)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+'' 'it\'s // not a comment' '\u0041\n' 1 10L 1.5 2.5d .5
+
+---
+
+(program
+  (string)
+  (string
+    (escape_sequence))
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Keywords in any case
+================================================================================
+
+PUBLIC Class classes NULL True
+
+---
+
+(program
+  (keyword)
+  (keyword)
+  (identifier)
+  (null)
+  (boolean))
+
+================================================================================
+Words after a dot
+================================================================================
+
+Database.insert(a); Account.class a?.b?.update Trigger.new x ?? y
+
+---
+
+(program
+  (identifier)
+  (member
+    (call
+      (identifier)
+      (element
+        (identifier))))
+  (identifier)
+  (member
+    (keyword))
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (keyword)
+  (member
+    (keyword))
+  (identifier)
+  (operator)
+  (identifier))

@@ -1,0 +1,64 @@
+================================================================================
+Strings and numbers
+================================================================================
+
+@{ var s = "a\n" + @"C:\x ""y""" + $"n {x:N2} {{" + $@"\{z}" + """raw " text""" + 'c' + '\n'; var n = 1.5m + 0xFF + 1_000L; }
+
+---
+
+(document
+  (code_block
+    (items
+      (keyword)
+      (identifier)
+      (operator)
+      (string
+        (escape_sequence))
+      (operator)
+      (string)
+      (operator)
+      (string
+        (interpolation))
+      (operator)
+      (string
+        (interpolation))
+      (operator)
+      (string)
+      (operator)
+      (char)
+      (operator)
+      (char))
+    (items
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (number)
+      (operator)
+      (number))))
+
+================================================================================
+Literals and names
+================================================================================
+
+@{ bool b = true && x?.y != null; #region X
+}
+
+---
+
+(document
+  (code_block
+    (items
+      (primitive_type)
+      (identifier)
+      (operator)
+      (boolean)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (null))
+    (items
+      (preprocessor))))

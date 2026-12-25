@@ -1,0 +1,121 @@
+================================================================================
+Variables
+================================================================================
+
+<p>{{name}} { {{{ html }}} {{&raw}} {{person.name.first}} {{.}}</p>
+
+---
+
+(template
+  (text)
+  (variable
+    (path
+      (identifier)))
+  (text)
+  (variable
+    (path
+      (identifier)))
+  (variable
+    (path
+      (identifier)))
+  (variable
+    (path
+      (identifier)
+      (identifier)
+      (identifier)))
+  (variable
+    (path
+      (context)))
+  (text))
+
+================================================================================
+Sections
+================================================================================
+
+{{#items}}{{name}}{{/items}}
+{{^ items }}none{{/ items }}
+{{# a.b }}x{{/ a.b }}
+
+---
+
+(template
+  (section_start
+    (path
+      (identifier)))
+  (variable
+    (path
+      (identifier)))
+  (section_end
+    (path
+      (identifier)))
+  (section_start
+    (path
+      (identifier)))
+  (text)
+  (section_end
+    (path
+      (identifier)))
+  (section_start
+    (path
+      (identifier)
+      (identifier)))
+  (text)
+  (section_end
+    (path
+      (identifier)
+      (identifier))))
+
+================================================================================
+Partials and blocks
+================================================================================
+
+{{> shared/header.html }}
+{{>*dynamic}}
+{{<layout}}{{$title}}Home{{/title}}{{/layout}}
+
+---
+
+(template
+  (partial
+    (path
+      (identifier)
+      (identifier)))
+  (partial
+    (path
+      (identifier)))
+  (parent
+    (path
+      (identifier)))
+  (block
+    (path
+      (identifier)))
+  (text)
+  (section_end
+    (path
+      (identifier)))
+  (section_end
+    (path
+      (identifier))))
+
+================================================================================
+Arguments and filters
+================================================================================
+
+{{ name | upper }}
+{{# i18n "title" }}{{/i18n}}
+
+---
+
+(template
+  (variable
+    (path
+      (identifier))
+    (path
+      (identifier)))
+  (section_start
+    (path
+      (identifier))
+    (string))
+  (section_end
+    (path
+      (identifier))))

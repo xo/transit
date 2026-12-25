@@ -1,0 +1,225 @@
+================================================================================
+A package, imports and fields
+================================================================================
+
+package kube
+
+import "strings"
+import (
+	"encoding/json"
+	y "encoding/yaml"
+)
+
+name: "x"
+port?: int & >0
+host!: string
+"my-key": 1.5Gi
+a: b: c: true
+_hidden: _
+
+---
+
+(source_file
+  (package_clause
+    (keyword)
+    (identifier))
+  (import_declaration
+    (keyword)
+    (import_spec
+      (string)))
+  (import_declaration
+    (keyword)
+    (import_spec
+      (string))
+    (import_spec
+      (identifier)
+      (string)))
+  (identifier)
+  (string)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (number)
+  (identifier)
+  (identifier)
+  (string)
+  (number)
+  (identifier)
+  (identifier)
+  (identifier)
+  (true)
+  (identifier)
+  (top))
+
+================================================================================
+Definitions and patterns
+================================================================================
+
+#Service: {
+	name: string
+	[Name=string]: #Port
+	_#inner: X={a: 1}
+	...
+}
+svc: #Service & {name: "web"}
+bad: _|_
+
+---
+
+(source_file
+  (identifier)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (array
+        (element
+          (identifier)
+          (identifier)))
+      (identifier)
+      (identifier)
+      (identifier)
+      (object
+        (element
+          (identifier)
+          (number)))
+      (operator)))
+  (identifier)
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (string)))
+  (identifier)
+  (bottom))
+
+================================================================================
+Comprehensions and calls
+================================================================================
+
+let xs = [1, 2, ...int]
+ys: [for i, x in xs if x > 1 {x + i}]
+if len(xs) > 0 {
+	z: strings.MinRunes(3) | *"none"
+}
+s: xs[0:2]
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (number))
+    (element
+      (number))
+    (element
+      (operator)
+      (identifier)))
+  (identifier)
+  (array
+    (element
+      (keyword)
+      (identifier))
+    (element
+      (identifier)
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (object
+        (element
+          (identifier)
+          (operator)
+          (identifier)))))
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (number)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (selector
+        (call
+          (identifier)
+          (element
+            (number))))
+      (operator)
+      (operator)
+      (string)))
+  (identifier)
+  (identifier)
+  (array
+    (element
+      (number)
+      (number))))
+
+================================================================================
+Attributes
+================================================================================
+
+a: string @go(Name,type="x(y)") @tag(env,short=dev|prod)
+@extern(embed)
+b: {} @go(-, optional=(a, b))
+
+---
+
+(source_file
+  (identifier)
+  (identifier)
+  (attribute
+    (attribute_name)
+    (text)
+    (string))
+  (attribute
+    (attribute_name)
+    (text))
+  (attribute
+    (attribute_name)
+    (text))
+  (identifier)
+  (object)
+  (attribute
+    (attribute_name)
+    (text)
+    (text)
+    (text)
+    (text)))
+
+================================================================================
+Keywords as fields
+================================================================================
+
+package: "a"
+import: 1
+for: {in: 2, if: 3}
+x: for.in
+
+---
+
+(source_file
+  (identifier)
+  (string)
+  (identifier)
+  (number)
+  (keyword)
+  (object
+    (element
+      (keyword)
+      (number))
+    (element
+      (keyword)
+      (number)))
+  (identifier)
+  (keyword)
+  (selector
+    (identifier)))

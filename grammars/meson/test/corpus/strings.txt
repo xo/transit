@@ -1,0 +1,34 @@
+================================================================================
+Strings
+================================================================================
+
+a = 'it\'s \n \x41 \d # text'
+b = '''
+  raw \n it's @0@
+'''
+c = f'n: @n@, m: @m@' # a comment
+d = 'a@b'.format(1)
+
+---
+
+(source_file
+  (identifier)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (string
+    (placeholder))
+  (identifier)
+  (string
+    (placeholder)
+    (placeholder))
+  (comment)
+  (identifier)
+  (string)
+  (attribute
+    (call
+      (identifier)
+      (element
+        (number)))))

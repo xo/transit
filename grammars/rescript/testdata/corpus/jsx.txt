@@ -1,0 +1,129 @@
+================================================================================
+Tags with attributes and children
+================================================================================
+
+let a = foo
+
+<div className="card" onClick={_ => f()} ?style>
+  {React.string("x")} children
+  <Foo.Bar value on=cb x=?y z=user.name k=#a {...props} />
+</div>
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (jsx_opening_tag
+    (tag_name)
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (string
+        (string_fragment)))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (block
+        (element
+          (identifier)
+          (operator)
+          (call
+            (identifier)))))
+    (jsx_attribute
+      (operator)
+      (attribute_name)))
+  (block
+    (element
+      (call
+        (qualified
+          (module)
+          (identifier))
+        (element
+          (string
+            (string_fragment))))))
+  (identifier)
+  (jsx_opening_tag
+    (tag_name)
+    (jsx_attribute
+      (attribute_name))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (identifier))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (operator)
+      (identifier))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (identifier)
+      (member
+        (identifier)))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (variant))
+    (block
+      (element
+        (operator)
+        (identifier))))
+  (jsx_closing_tag
+    (tag_name)))
+
+================================================================================
+A tag with no name
+================================================================================
+
+<> <br /> </>
+
+---
+
+(source_file
+  (jsx_opening_tag)
+  (jsx_opening_tag
+    (tag_name))
+  (jsx_closing_tag))
+
+================================================================================
+A tag that is not closed
+================================================================================
+
+let a = <div> {x}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (jsx_opening_tag
+    (tag_name))
+  (block
+    (element
+      (identifier))))
+
+================================================================================
+Attributes with a hyphen
+================================================================================
+
+<div data-id="1" aria-label=label />
+
+---
+
+(source_file
+  (jsx_opening_tag
+    (tag_name)
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (string
+        (string_fragment)))
+    (jsx_attribute
+      (attribute_name)
+      (operator)
+      (identifier))))

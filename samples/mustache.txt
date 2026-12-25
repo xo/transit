@@ -1,0 +1,21 @@
+{{! The page of an order. }}
+{{> partials/header }}
+
+<h1>Order {{order.number}}</h1>
+<p>Hello {{customer.name}}, thank you for your order.</p>
+
+{{#items}}
+  <div class="item {{#sale}}item-sale{{/sale}}">
+    <h2>{{name}}</h2>
+    <p>{{{description}}}</p>
+    <span>{{quantity}} x {{price}}</span>
+    <ul>
+      {{#tags}}<li>{{.}}</li>{{/tags}}
+    </ul>
+  </div>
+{{/items}}
+{{^items}}
+  <p>The order has no items.</p>
+{{/items}}
+
+{{> partials/footer }}

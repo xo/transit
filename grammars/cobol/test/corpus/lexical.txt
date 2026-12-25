@@ -1,0 +1,174 @@
+================================================================================
+Comments of the fixed form
+================================================================================
+
+      * a comment
+       MOVE 1 TO X.
+      / a comment on a new page
+      *a comment with no space
+000100* a comment after a sequence number
+
+---
+
+(program
+  (comment)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (comment)
+  (comment)
+  (comment))
+
+================================================================================
+Comments of the fixed form with fewer spaces
+================================================================================
+
+* a comment
+MOVE 1 TO X.
+* another
+
+---
+
+(program
+  (comment)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (comment))
+
+================================================================================
+Sequence numbers
+================================================================================
+
+000100 MOVE 1 TO X.
+000200 MOVE 2 TO Y.
+
+---
+
+(program
+  (sequence_number)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (sequence_number)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier))
+
+================================================================================
+Comments of the free form and directives
+================================================================================
+
+>>SOURCE FORMAT IS FREE
+MOVE 1 TO X *> after a statement
+*> a line
+
+---
+
+(program
+  (directive)
+  (keyword)
+  (number)
+  (keyword)
+  (identifier)
+  (comment)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+"a ""b"" *> x" 'it''s' X"0D0A" N'x' "a
+      -    "b"
+
+---
+
+(program
+  (string)
+  (string)
+  (string)
+  (string)
+  (string))
+
+================================================================================
+Names and numbers
+================================================================================
+
+WS-A 1000-MAIN A-1 A - 1 1.5 .5 -3 88 X.
+
+---
+
+(program
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number)
+  (number)
+  (identifier))
+
+================================================================================
+Pictures
+================================================================================
+
+01 A PIC X.
+01 B PIC S9(5)V99 COMP-3.
+01 C PICTURE IS $$,$$9.99-.
+01 D pic x(10), value "a".
+01 IS-OK PIC IX.
+
+---
+
+(program
+  (number)
+  (identifier)
+  (keyword)
+  (picture)
+  (number)
+  (identifier)
+  (keyword)
+  (picture)
+  (keyword)
+  (number)
+  (identifier)
+  (keyword)
+  (keyword)
+  (picture)
+  (number)
+  (identifier)
+  (keyword)
+  (picture)
+  (keyword)
+  (string)
+  (number)
+  (identifier)
+  (keyword)
+  (picture))
+
+================================================================================
+Free text
+================================================================================
+
+AUTHOR. Grace O'Hara, 1959.
+DATE-WRITTEN.
+05 AUTHOR PIC X.
+
+---
+
+(program
+  (keyword)
+  (comment_entry)
+  (keyword)
+  (number)
+  (keyword)
+  (keyword)
+  (picture))

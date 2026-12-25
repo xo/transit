@@ -1,0 +1,266 @@
+================================================================================
+A kernel
+================================================================================
+
+__global__ void saxpy(int n, float a, const float *x, float *__restrict__ y) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) y[i] = a * x[i] + y[i];
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (primitive_type)
+  (call
+    (identifier)
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (keyword)
+      (primitive_type)
+      (operator)
+      (identifier))
+    (element
+      (primitive_type)
+      (operator)
+      (keyword)
+      (identifier)))
+  (block
+    (element
+      (primitive_type)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (operator)
+      (identifier)
+      (array
+        (element
+          (identifier))))))
+
+================================================================================
+A kernel launch
+================================================================================
+
+int main() {
+    saxpy<<<(N + 255) / 256, 256>>>(N, 2.0f, x, y);
+    fill<float><<<dim3(4, 4), dim3(16), 0, stream>>>(ptr);
+}
+
+---
+
+(translation_unit
+  (primitive_type)
+  (call
+    (identifier))
+  (block
+    (element
+      (identifier)
+      (launch
+        (element
+          (list
+            (element
+              (identifier)
+              (operator)
+              (number)))
+          (operator)
+          (number))
+        (element
+          (number)))
+      (list
+        (element
+          (identifier))
+        (element
+          (number))
+        (element
+          (identifier))
+        (element
+          (identifier)))
+      (identifier)
+      (operator)
+      (primitive_type)
+      (operator)
+      (launch
+        (element
+          (call
+            (identifier)
+            (element
+              (number))
+            (element
+              (number))))
+        (element
+          (call
+            (identifier)
+            (element
+              (number))))
+        (element
+          (number))
+        (element
+          (identifier)))
+      (list
+        (element
+          (identifier))))))
+
+================================================================================
+Variables with a memory space
+================================================================================
+
+__device__ __constant__ float table[16];
+__shared__ int buf[BLOCK];
+
+---
+
+(translation_unit
+  (keyword)
+  (keyword)
+  (primitive_type)
+  (identifier)
+  (array
+    (element
+      (number)))
+  (keyword)
+  (primitive_type)
+  (identifier)
+  (array
+    (element
+      (identifier))))
+
+================================================================================
+Shifts and templates
+================================================================================
+
+std::vector<std::vector<std::vector<int>>> v;
+x = a << 2 >> 1;
+
+---
+
+(translation_unit
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (primitive_type)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number))
+
+================================================================================
+A class and a lambda
+================================================================================
+
+template <typename T>
+class Pool final : public Base {
+public:
+    __host__ __device__ explicit Pool(T *p) noexcept : p_(p) {}
+    [[nodiscard]] auto get() const -> T * { return this->p_; }
+};
+auto f = [=] __device__ (int i) { return i; };
+
+---
+
+(translation_unit
+  (keyword)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (keyword)
+      (keyword)
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (operator)
+          (identifier)))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier)))
+      (block)
+      (attribute
+        (element
+          (identifier)))
+      (primitive_type)
+      (call
+        (identifier))
+      (keyword)
+      (member
+        (identifier))
+      (operator)
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (member
+            (identifier))))))
+  (primitive_type)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (operator)))
+  (keyword)
+  (list
+    (element
+      (primitive_type)
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier))))

@@ -1,0 +1,58 @@
+=============================================================================|||
+Markup that does not close
+=============================================================================|||
+
+A *star, a `tick, an _under, <<ref, link:a[b, {name and "text.
+
+---|||
+
+(document
+  (paragraph
+    (macro
+      (macro_name)
+      (target))))
+
+=============================================================================|||
+Blocks that do not close
+=============================================================================|||
+
+[source,ruby
+----
+puts 1
+
+---|||
+
+(document
+  (source_block
+    (source_attributes
+      (source_style)
+      (language))
+    (listing_block
+      (block_delimiter)
+      (content))))
+
+=============================================================================|||
+Attributes with no block after them
+=============================================================================|||
+
+[source,ruby]
+
+---|||
+
+(document
+  (source_block
+    (source_attributes
+      (source_style)
+      (language)
+      (source_options))))
+
+=============================================================================|||
+Text after a page break
+:error
+=============================================================================|||
+
+<<< text
+
+---|||
+
+

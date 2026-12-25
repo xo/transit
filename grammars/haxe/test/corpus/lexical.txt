@@ -1,0 +1,186 @@
+================================================================================
+Strings with and without substitutions
+================================================================================
+
+var a = "no $sub // text\n";
+var b = 'a $name ${x.y + 1} $$5 $';
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence))
+  (keyword)
+  (identifier)
+  (operator)
+  (string
+    (interpolation
+      (identifier))
+    (interpolation
+      (element
+        (identifier)
+        (member
+          (identifier))
+        (operator)
+        (number)))
+    (escape_sequence)))
+
+================================================================================
+A regular expression
+================================================================================
+
+if (~/^a\/[0-9]+$/gi.match(s)) x = ~y;
+
+---
+
+(source_file
+  (keyword)
+  (list
+    (element
+      (regex)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))))))
+  (identifier)
+  (operator)
+  (operator)
+  (identifier))
+
+================================================================================
+Numbers and a range
+================================================================================
+
+0...10; 1_000; 0xFFu32; 1.5e-3; .5; 5i64;
+
+---
+
+(source_file
+  (number)
+  (operator)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+The conditional compilation
+================================================================================
+
+#if (js && haxe_ver >= 4.2)
+a();
+#else
+b();
+#end
+
+---
+
+(source_file
+  (directive)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (number)))
+  (call
+    (identifier))
+  (directive)
+  (call
+    (identifier))
+  (directive))
+
+================================================================================
+Reifications of a macro
+================================================================================
+
+return macro $v{1} + $i{name}($a{args}) + $x;
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (number)))
+  (operator)
+  (identifier)
+  (block
+    (element
+      (identifier)))
+  (list
+    (element
+      (identifier)
+      (block
+        (element
+          (identifier)))))
+  (operator)
+  (identifier))
+
+================================================================================
+Accesses to members
+================================================================================
+
+a?.b.c().new;
+
+---
+
+(source_file
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (call
+      (identifier)))
+  (member
+    (keyword)))
+
+================================================================================
+Closing brackets with no opening ones
+================================================================================
+
+return x; } ) ]
+
+---
+
+(source_file
+  (keyword)
+  (identifier))
+
+================================================================================
+Comments
+================================================================================
+
+/** a * b **/ x // y
+/* z */
+
+---
+
+(source_file
+  (comment)
+  (identifier)
+  (comment)
+  (comment))
+
+================================================================================
+A dot with no name
+================================================================================
+
+x = 1.;
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number)
+  (member))

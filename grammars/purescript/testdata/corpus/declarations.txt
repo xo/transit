@@ -1,0 +1,151 @@
+================================================================================
+A module and imports
+================================================================================
+
+module Main (main, Shape(..), type (~>)) where
+import Prelude hiding (div)
+import Data.Map as Map
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (list
+    (element
+      (identifier))
+    (element
+      (constructor)
+      (list
+        (element
+          (operator))))
+    (element
+      (keyword)
+      (list
+        (element
+          (operator)))))
+  (keyword)
+  (keyword)
+  (constructor)
+  (identifier)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (identifier)
+  (constructor))
+
+================================================================================
+Types
+================================================================================
+
+data Shape = Circle Number | Rect { width :: Number }
+type Point r = ( x :: Int | r )
+derive newtype instance Show User
+foreign import data Bar :: Type -> Type
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (constructor)
+  (operator)
+  (constructor)
+  (record
+    (element
+      (identifier)
+      (operator)
+      (constructor)))
+  (keyword)
+  (constructor)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier)
+      (operator)
+      (constructor)
+      (operator)
+      (identifier)))
+  (keyword)
+  (keyword)
+  (keyword)
+  (constructor)
+  (constructor)
+  (keyword)
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (constructor)
+  (operator)
+  (constructor))
+
+================================================================================
+A class and an instance
+================================================================================
+
+class Monad m <= Foo m a | m -> a where
+  foo :: forall b. a -> m b
+instance Foo Effect Int where
+  foo = pure
+
+---
+
+(source_file
+  (keyword)
+  (constructor)
+  (identifier)
+  (operator)
+  (constructor)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (keyword)
+  (constructor)
+  (constructor)
+  (constructor)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Unicode syntax
+================================================================================
+
+f ∷ ∀ a. Show a ⇒ a → String
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (keyword)
+  (identifier)
+  (operator)
+  (constructor)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (constructor))

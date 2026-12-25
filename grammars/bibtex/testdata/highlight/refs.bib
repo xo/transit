@@ -1,0 +1,35 @@
+Some text
+% <- comment
+@string{cup = "Press"}
+% <- keyword
+%      ^ punctuation.bracket
+%       ^ constant
+%           ^ operator
+%             ^ string
+@article{knuth84,
+% <- keyword
+%       ^ punctuation.bracket
+%        ^ markup.link.label
+%               ^ punctuation.delimiter
+  author = {Kurt G{\"o}del and $n$},
+  % <- property
+  %        ^ string
+  %                ^ string.escape
+  %                            ^ string.special
+  year = 1984 # may,
+  %      ^ number
+  %           ^ operator
+  %             ^ constant
+  doi = {10.1/x},
+  % <- property
+  %      ^ string.special.url
+  url = "https://x.org",
+  %      ^ string.special.url
+}
+% <- punctuation.bracket
+@preamble("x")
+% <- keyword
+%        ^ punctuation.bracket
+%         ^ string
+@comment{x}
+% <- comment

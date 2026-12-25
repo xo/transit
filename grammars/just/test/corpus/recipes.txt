@@ -1,0 +1,145 @@
+================================================================================
+A recipe with parameters and dependencies
+================================================================================
+
+# Build it.
+@build target='debug' $FLAG *args: clean (lint "x" target) && web::push
+  cargo build --bin {{target}} \
+    --release
+  -rm {{ if a == "b" { "c" } else { "d" } }}
+
+  @echo ${HOME} {{{{ # text
+
+clean:
+
+---
+
+(source_file
+  (comment)
+  (recipe
+    (identifier)
+    (parameter
+      (identifier)
+      (string))
+    (parameter
+      (identifier))
+    (parameter
+      (identifier))
+    (dependency
+      (identifier))
+    (dependency_call
+      (dependency
+        (identifier))
+      (string)
+      (identifier))
+    (dependency
+      (identifier)
+      (identifier))
+    (recipe_body
+      (interpolation
+        (identifier))
+      (line_prefix)
+      (line_prefix)
+      (interpolation
+        (keyword)
+        (identifier)
+        (operator)
+        (string)
+        (object
+          (string))
+        (keyword)
+        (object
+          (string)))
+      (line_prefix)
+      (escape_sequence)))
+  (recipe
+    (identifier)))
+
+================================================================================
+A script
+================================================================================
+
+serve:
+    #!/usr/bin/env python3
+    @cache
+    def f(): return {}
+
+next: serve
+
+---
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (shebang)))
+  (recipe
+    (identifier)
+    (dependency
+      (identifier))))
+
+================================================================================
+Attributes
+================================================================================
+
+[private]
+[group: 'ci', confirm("Sure?")]
+[arg("x", long="xx", short)]
+a x:
+	true
+
+---
+
+(source_file
+  (attributes
+    (attribute
+      (identifier)))
+  (attributes
+    (attribute
+      (identifier)
+      (string))
+    (attribute
+      (identifier)
+      (string)))
+  (attributes
+    (attribute
+      (identifier)
+      (string)
+      (identifier)
+      (string)
+      (identifier)))
+  (recipe
+    (identifier)
+    (parameter
+      (identifier))
+    (recipe_body)))
+
+================================================================================
+The words of just as names
+================================================================================
+
+set:
+  echo a
+import arg: set
+export := "x"
+mod *mod:
+
+---
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body))
+  (recipe
+    (identifier)
+    (parameter
+      (identifier))
+    (dependency
+      (identifier)))
+  (assignment
+    (identifier)
+    (string))
+  (recipe
+    (identifier)
+    (parameter
+      (identifier))))

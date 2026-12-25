@@ -1,0 +1,136 @@
+================================================================================
+Comments and separators
+================================================================================
+
+# A comment
+  ! Another comment
+a=1
+b = two words
+c: three
+d four five
+e
+f=
+= no key
+
+---
+
+(document
+  (comment)
+  (comment)
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value))
+  (property
+    (key))
+  (property
+    (key))
+  (property
+    (value)))
+
+================================================================================
+Escape sequences in keys and values
+================================================================================
+
+a\ b\:c = d
+\#x=1
+path=C:\\temp\t\u00e9 z
+truth Beauty\ x
+
+---
+
+(document
+  (property
+    (key
+      (escape_sequence)
+      (escape_sequence))
+    (value))
+  (property
+    (key
+      (escape_sequence))
+    (value))
+  (property
+    (key)
+    (value
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)))
+  (property
+    (key)
+    (value
+      (escape_sequence))))
+
+================================================================================
+Lines that go on
+================================================================================
+
+fruits = apple, banana, \
+         # pear, \
+         kiwi
+long.\
+  key = v
+
+next=1
+
+---
+
+(document
+  (property
+    (key)
+    (value
+      (line_continuation)
+      (line_continuation)))
+  (property
+    (key
+      (line_continuation))
+    (value))
+  (property
+    (key)
+    (value)))
+
+================================================================================
+Placeholders
+================================================================================
+
+home=${user.home}/x
+port=${PORT:${DEFAULT:80}}
+price=$5 and ${open
+message={0} of # {1}!
+
+---
+
+(document
+  (property
+    (key)
+    (value
+      (placeholder)))
+  (property
+    (key)
+    (value
+      (placeholder)))
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value)))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+a=1
+---
+
+(document
+  (property
+    (key)
+    (value)))

@@ -1,0 +1,24 @@
+# The recipes of the project shapes.
+set dotenv-load
+set shell := ["bash", "-uc"]
+
+version := `git describe --tags`
+target := if os() == "macos" { "darwin" } else { "linux" }
+
+alias b := build
+
+# Build the program.
+build mode="debug": fmt
+    @echo "Building {{version}} for {{target}}"
+    go build -o bin/shapes-{{mode}} ./cmd/shapes
+
+fmt:
+    gofmt -w .
+
+[confirm("Publish?")]
+publish *flags: (build "release")
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for f in bin/*; do
+        upload "$f" {{flags}}
+    done

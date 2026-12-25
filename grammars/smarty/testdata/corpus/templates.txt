@@ -1,0 +1,209 @@
+================================================================================
+Variables and modifiers
+================================================================================
+
+<p>{$name} {$user.name|escape} {$user->address->city()} {$items[0].id}
+{$x|truncate:30:"..."|upper} {$list.$key} {$a@first} {$$name}</p>
+
+---
+
+(template
+  (text)
+  (tag
+    (variable))
+  (tag
+    (variable)
+    (member
+      (identifier))
+    (modifier
+      (identifier)))
+  (tag
+    (variable)
+    (member
+      (identifier))
+    (member
+      (call
+        (identifier))))
+  (tag
+    (variable)
+    (array
+      (element
+        (number)))
+    (member
+      (identifier)))
+  (tag
+    (variable)
+    (modifier
+      (identifier))
+    (number)
+    (string)
+    (modifier
+      (identifier)))
+  (tag
+    (variable)
+    (member
+      (variable)))
+  (tag
+    (variable)
+    (member
+      (identifier)))
+  (tag
+    (variable))
+  (text))
+
+================================================================================
+Statements
+================================================================================
+
+{if $a eq 1 && ($b || !$c)}a{elseif $x is not even}b{else}c{/if}
+{foreach from=$list item=x key=k}{$k}{foreachelse}none{/foreach}
+{foreach $list as $k => $x}{/foreach}
+{for $i=1 to 5 step 2}{/for}
+
+---
+
+(template
+  (tag
+    (identifier)
+    (variable)
+    (identifier)
+    (number)
+    (operator)
+    (list
+      (element
+        (variable)
+        (operator)
+        (operator)
+        (variable))))
+  (text)
+  (tag
+    (identifier)
+    (variable)
+    (identifier)
+    (identifier)
+    (identifier))
+  (text)
+  (tag
+    (identifier))
+  (text)
+  (tag
+    (identifier))
+  (tag
+    (identifier)
+    (attribute
+      (identifier))
+    (variable)
+    (attribute
+      (identifier))
+    (identifier)
+    (attribute
+      (identifier))
+    (identifier))
+  (tag
+    (variable))
+  (tag
+    (identifier))
+  (text)
+  (tag
+    (identifier))
+  (tag
+    (identifier)
+    (variable)
+    (identifier)
+    (variable)
+    (operator)
+    (variable))
+  (tag
+    (identifier))
+  (tag
+    (identifier)
+    (variable)
+    (number)
+    (identifier)
+    (number)
+    (identifier)
+    (number))
+  (tag
+    (identifier)))
+
+================================================================================
+Attributes
+================================================================================
+
+{include file="a.tpl" title=$t|upper nested={$x} data-id=5}
+{assign var=total value=$a + 1}
+{$x = ['a' => 1, 'b' => [2]]}
+
+---
+
+(template
+  (tag
+    (identifier)
+    (attribute
+      (identifier))
+    (string)
+    (attribute
+      (identifier))
+    (variable)
+    (modifier
+      (identifier))
+    (attribute
+      (identifier))
+    (tag
+      (variable))
+    (attribute
+      (identifier))
+    (number))
+  (tag
+    (identifier)
+    (attribute
+      (identifier))
+    (identifier)
+    (attribute
+      (identifier))
+    (variable)
+    (operator)
+    (number))
+  (tag
+    (variable)
+    (array
+      (element
+        (string)
+        (operator)
+        (number))
+      (element
+        (string)
+        (operator)
+        (array
+          (element
+            (number)))))))
+
+================================================================================
+Calls
+================================================================================
+
+{count($a, 2)} {Shop::find("x")->name} {\App\Config::NAME}
+
+---
+
+(template
+  (tag
+    (call
+      (identifier)
+      (element
+        (variable))
+      (element
+        (number))))
+  (tag
+    (identifier)
+    (member
+      (call
+        (identifier)
+        (element
+          (string))))
+    (member
+      (identifier)))
+  (tag
+    (identifier)
+    (member
+      (identifier))))

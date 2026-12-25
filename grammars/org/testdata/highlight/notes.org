@@ -1,0 +1,79 @@
+#+TITLE: Notes
+# <- keyword.directive
+#        ^ markup.heading
+#+OPTIONS: toc:nil
+# <- keyword.directive
+#          ^ string
+* TODO [#A] One [1/2] :tag:
+# <- punctuation.special
+# ^ keyword
+#      ^ constant
+#           ^ markup.heading.1
+#               ^ number
+#                     ^ label
+** DONE Two
+#  ^ comment.hint
+#       ^ markup.heading.2
+*** Three
+#   ^ markup.heading.3
+**** Four
+#    ^ markup.heading.4
+***** Five
+#     ^ markup.heading.5
+****** Six
+#      ^ markup.heading.6
+DEADLINE: <2024-05-01 Wed>
+# <- keyword
+#         ^ string.special
+:PROPERTIES:
+# <- keyword
+:ID: 42
+# <- property
+#    ^ string
+:END:
+Some *bold*, /italic/, _under_, +gone+, =verb= and ~code~.
+#    ^ markup.strong
+#            ^ markup.italic
+#                      ^ markup.underline
+#                               ^ markup.strikethrough
+#                                       ^ markup.raw
+#                                                  ^ markup.raw
+A [[https://x.org][link]], https://x.org, <<here>> and [fn:1].
+# ^ punctuation.bracket
+#   ^ markup.link.url
+#                 ^ punctuation.bracket
+#                   ^ markup.link.label
+#                          ^ markup.link.url
+#                                         ^ markup.link.label
+#                                                      ^ markup.link
+Math $x$, {{{m}}} and \alpha.
+#    ^ string.special
+#         ^ function.macro
+#                     ^ character.special
+- [X] done
+# <- punctuation.special
+# ^ punctuation.special
+- term :: text
+# ^ property
+#      ^ punctuation.special
+| a | b |
+# <- punctuation.delimiter
+|---+---|
+# <- punctuation.special
+: fixed
+# <- markup.raw.block
+#+begin_src python :results output
+print(1)
+#+end_src
+# <- keyword.directive
+#+begin_export html
+<b>x</b>
+#+end_export
+#+begin_quote cite
+# <- keyword.directive
+#             ^ attribute
+#+end_quote
+\begin{align}
+x
+\end{align}
+# <- string.special

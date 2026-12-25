@@ -1,0 +1,99 @@
+================================================================================
+Values of KDL 2
+================================================================================
+
+node #true #false #null #inf #-inf #nan
+bare word key = value --flag
+
+---
+
+(document
+  (node
+    (identifier)
+    (boolean)
+    (boolean)
+    (null)
+    (number)
+    (number)
+    (number))
+  (node
+    (identifier)
+    (identifier)
+    (property
+      (identifier)
+      (identifier))
+    (identifier)))
+
+================================================================================
+Strings
+================================================================================
+
+a "x\n\u{1F600}" r"C:\dir" r#"a "b""# #"C:\d"# ##"a "# b"##
+b """
+  a "quote"
+  // text
+  """
+c #"""
+  raw \n
+  """#
+
+---
+
+(document
+  (node
+    (identifier)
+    (string
+      (escape_sequence)
+      (escape_sequence))
+    (string)
+    (string)
+    (string)
+    (string))
+  (node
+    (identifier)
+    (string))
+  (node
+    (identifier)
+    (string)))
+
+================================================================================
+Numbers
+================================================================================
+
+a 1 -2.5e10 +3 0xDEAD_beef 0o17 0b1010 1_000
+
+---
+
+(document
+  (node
+    (identifier)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)
+    (number)))
+
+================================================================================
+Comments
+================================================================================
+
+// a line
+a /* in line */ 1 // end
+/* a
+   block */
+b
+
+---
+
+(document
+  (comment)
+  (node
+    (identifier)
+    (comment)
+    (number))
+  (comment)
+  (comment)
+  (node
+    (identifier)))

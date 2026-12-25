@@ -1,0 +1,274 @@
+================================================================================
+A class with resources
+================================================================================
+
+# A comment
+class apache::server (
+  String $docroot = '/var/www',
+  Optional[Integer[1, 10]] $port = undef,
+) inherits apache::params {
+  package { 'httpd':
+    ensure => present,
+  }
+  -> file { ["/etc/a", $docroot]:
+    mode   => '0644',
+    *      => $defaults,
+    unless => true,
+  }
+  File['/etc/a'] ~> Service['httpd']
+}
+
+---
+
+(source_file
+  (comment)
+  (keyword)
+  (identifier)
+  (list
+    (element
+      (type)
+      (variable)
+      (operator)
+      (string))
+    (element
+      (type)
+      (array
+        (element
+          (type)
+          (array
+            (element
+              (number))
+            (element
+              (number)))))
+      (variable)
+      (operator)
+      (undef)))
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (block
+        (element
+          (string)
+          (identifier)
+          (identifier)))
+      (operator)
+      (identifier)
+      (block
+        (element
+          (array
+            (element
+              (string))
+            (element
+              (variable)))
+          (identifier)
+          (string))
+        (element
+          (operator)
+          (variable))
+        (element
+          (keyword)
+          (boolean)))
+      (type)
+      (array
+        (element
+          (string)))
+      (operator)
+      (type)
+      (array
+        (element
+          (string))))))
+
+================================================================================
+Nodes, collectors and calls
+================================================================================
+
+node 'a.example.com', /^web\d+$/ {
+  include ::apache
+  @@user { 'x': uid => 100; 'y': uid => 0x1F }
+  User <| title == 'x' and uid != 1 |> { shell +> '/bin/sh' }
+  Nagios_host <<| |>>
+}
+
+---
+
+(source_file
+  (keyword)
+  (string)
+  (regex)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (block
+        (element
+          (string)
+          (identifier)
+          (number)
+          (string)
+          (identifier)
+          (number)))
+      (type)
+      (operator)
+      (identifier)
+      (operator)
+      (string)
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (block
+        (element
+          (identifier)
+          (string)))
+      (type)
+      (operator)
+      (operator))))
+
+================================================================================
+Conditions
+================================================================================
+
+if $facts['os']['family'] =~ /^(Debian|Ubuntu)$/ {
+  $x = $a / 2 / $b
+} elsif !defined(Class['a']) { fail("no") } else { notice 'x' }
+case $x {
+  /a/: { }
+  'b', default: { }
+}
+$y = $x ? {
+  'a'     => 1,
+  default => 2.5,
+}
+
+---
+
+(source_file
+  (keyword)
+  (variable)
+  (array
+    (element
+      (string)))
+  (array
+    (element
+      (string)))
+  (operator)
+  (regex)
+  (block
+    (element
+      (variable)
+      (operator)
+      (variable)
+      (operator)
+      (number)
+      (operator)
+      (variable)))
+  (keyword)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (type)
+      (array
+        (element
+          (string)))))
+  (block
+    (element
+      (call
+        (identifier)
+        (element
+          (string)))))
+  (keyword)
+  (block
+    (element
+      (identifier)
+      (string)))
+  (keyword)
+  (variable)
+  (block
+    (element
+      (regex)
+      (block)
+      (string))
+    (element
+      (keyword)
+      (block)))
+  (variable)
+  (operator)
+  (variable)
+  (operator)
+  (block
+    (element
+      (string)
+      (number))
+    (element
+      (keyword)
+      (number))))
+
+================================================================================
+Functions and lambdas
+================================================================================
+
+function foo::bar(Integer $x, *$rest) >> Integer {
+  $list.each |$k, $v| { notice("${k}") }
+  $list.map |Integer $i| { $i + 1 }.join(',')
+}
+type Foo::Mode = Pattern[/\A[0-7]{4}\z/]
+
+---
+
+(source_file
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (type)
+      (variable))
+    (element
+      (operator)
+      (variable)))
+  (operator)
+  (type)
+  (block
+    (element
+      (variable)
+      (member
+        (identifier))
+      (variable))
+    (element
+      (variable)
+      (block
+        (element
+          (call
+            (identifier)
+            (element
+              (string
+                (interpolation
+                  (element
+                    (identifier))))))))
+      (variable)
+      (member
+        (identifier))
+      (type)
+      (variable)
+      (block
+        (element
+          (variable)
+          (operator)
+          (number)))
+      (member
+        (call
+          (identifier)
+          (element
+            (string))))))
+  (keyword)
+  (type)
+  (operator)
+  (type)
+  (array
+    (element
+      (regex))))

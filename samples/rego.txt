@@ -1,0 +1,21 @@
+# The policy of shapes.
+package shapes.authz
+
+import data.shapes.roles
+
+default allow := false
+
+# A viewer can read each shape.
+allow if {
+    input.method == "GET"
+    some role in roles[input.user]
+    role in {"viewer", "editor"}
+}
+
+deny contains msg if {
+    some shape in input.shapes
+    shape.radius <= 0
+    msg := sprintf("the shape %q has the radius %d", [shape.name, shape.radius])
+}
+
+area(shape) := 3.14 * shape.radius * shape.radius if shape.kind == "circle"

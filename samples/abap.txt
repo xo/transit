@@ -1,0 +1,23 @@
+CLASS zcl_circle DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    TYPES ty_radii TYPE STANDARD TABLE OF f WITH EMPTY KEY.
+    CLASS-METHODS total
+      IMPORTING it_radii        TYPE ty_radii
+      RETURNING VALUE(rv_total) TYPE f
+      RAISING   cx_sy_arithmetic_error.
+ENDCLASS.
+
+CLASS zcl_circle IMPLEMENTATION.
+  METHOD total.
+* Add the areas of the circles.
+    LOOP AT it_radii ASSIGNING FIELD-SYMBOL(<radius>) WHERE table_line > 0.
+      rv_total = rv_total + '3.14159' * <radius> ** 2.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+
+START-OF-SELECTION.
+  DATA(lv_total) = zcl_circle=>total( VALUE #( ( 1 ) ( 2 ) ) ).
+  IF sy-subrc = 0 AND lv_total IS NOT INITIAL.
+    WRITE: / |total: { lv_total DECIMALS = 2 }|. " one line
+  ENDIF.

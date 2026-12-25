@@ -1,0 +1,25 @@
+struct Particle {
+    position: vec2f,
+    velocity: vec2f,
+}
+
+struct Params {
+    delta: f32,
+}
+
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read_write> particles: array<Particle>;
+
+const SPEED_LIMIT = 2.5;
+
+// Moves each particle, and keeps it in the box from -1 to 1.
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+    var p = particles[id.x];
+    p.velocity = clamp(p.velocity, vec2f(-SPEED_LIMIT), vec2f(SPEED_LIMIT));
+    p.position += p.velocity * params.delta;
+    if any(abs(p.position) > vec2f(1.0)) {
+        p.velocity = -p.velocity;
+    }
+    particles[id.x] = p;
+}

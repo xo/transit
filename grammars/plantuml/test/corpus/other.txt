@@ -1,0 +1,189 @@
+================================================================================
+An activity diagram
+================================================================================
+
+start
+:Read the file;
+:Two
+lines;
+#pink:Red;
+if (ok?) then (yes)
+else if (no (x)) then
+endif
+|Lane|
+stop
+
+---
+
+(source_file
+  (line
+    (keyword))
+  (line
+    (activity))
+  (line
+    (activity))
+  (line
+    (activity))
+  (line
+    (keyword)
+    (label)
+    (keyword)
+    (label))
+  (line
+    (keyword)
+    (label)
+    (keyword))
+  (line
+    (keyword))
+  (line
+    (swimlane))
+  (line
+    (keyword)))
+
+================================================================================
+States and use cases
+================================================================================
+
+[*] --> Idle
+state c <<choice>>
+:Main user: --> (Sign in)
+[Web server] -up-> [Store]
+
+---
+
+(source_file
+  (line
+    (start_end)
+    (arrow)
+    (identifier))
+  (line
+    (keyword)
+    (identifier)
+    (stereotype))
+  (line
+    (usecase_actor)
+    (arrow)
+    (label))
+  (line
+    (component)
+    (arrow)
+    (component)))
+
+================================================================================
+The preprocessor
+================================================================================
+
+!include <C4/C4_Container>
+!$x = 1 + %strlen('abc')
+!procedure $f($a, $b=2)
+!endprocedure
+$f("A", (1))
+Rel(a, b, "Uses")
+
+---
+
+(source_file
+  (line
+    (preprocessor)
+    (path))
+  (line
+    (preprocessor)
+    (variable)
+    (operator)
+    (number)
+    (operator)
+    (call
+      (builtin)
+      (arguments
+        (string))))
+  (line
+    (preprocessor)
+    (call
+      (variable)
+      (arguments
+        (variable)
+        (variable)
+        (operator)
+        (number))))
+  (line
+    (preprocessor))
+  (line
+    (call
+      (variable)
+      (arguments
+        (string)))
+    (label))
+  (line
+    (call
+      (identifier)
+      (arguments
+        (identifier)
+        (identifier)
+        (string)))))
+
+================================================================================
+Diagrams in other languages
+================================================================================
+
+@startjson
+{"a": [1]}
+@endjson
+@startyaml
+a: 1
+@endyaml
+@startdot
+graph { a }
+@enddot
+@startlatex
+x^2
+@endlatex
+
+---
+
+(source_file
+  (json_block
+    (directive)
+    (content)
+    (directive))
+  (yaml_block
+    (directive)
+    (content)
+    (directive))
+  (dot_block
+    (directive)
+    (content)
+    (directive))
+  (latex_block
+    (directive)
+    (content)
+    (directive)))
+
+================================================================================
+A mind map
+================================================================================
+
+/' two
+lines '/
+* root
+**_ one
++ 2024-01-01
+<style>
+</style>
+
+---
+
+(source_file
+  (block_comment)
+  (line
+    (bullet)
+    (identifier))
+  (line
+    (bullet)
+    (identifier))
+  (line
+    (bullet)
+    (date))
+  (line
+    (style_tag))
+  (line
+    (style_tag)))

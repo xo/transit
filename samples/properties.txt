@@ -1,0 +1,17 @@
+# The settings of shapes.
+app.name = Shapes
+app.version: 1.4.2
+server.port = 8080
+server.ssl.enabled = false
+
+! The database.
+db.url = jdbc:postgresql://localhost:5432/shapes
+db.user = ${DB_USER:shapes}
+db.pool.size 10
+
+# A value on more than one line.
+shapes.names = circle, \
+               square, \
+               triangle
+greeting = Caf\u00e9 \t open
+path\ with\ spaces = C:\\shapes\\data

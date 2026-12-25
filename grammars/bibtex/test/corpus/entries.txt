@@ -1,0 +1,115 @@
+================================================================================
+An article
+================================================================================
+
+@article{knuth1984,
+  author = {Donald E. Knuth},
+  year   = 1984,
+  month  = may,
+}
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (braced_text
+        (text_content)))
+    (field
+      (field_name)
+      (number))
+    (field
+      (field_name)
+      (abbreviation))))
+
+================================================================================
+An entry in parentheses
+================================================================================
+
+@book(knuth:1997, title = "The Art")
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (quoted_text
+        (text_content)))))
+
+================================================================================
+A key with parentheses and letters that are not ASCII
+================================================================================
+
+@online{müller(2020), date = {2020-01}}
+
+---
+
+(source_file
+  (entry
+    (entry_type)
+    (key)
+    (field
+      (field_name)
+      (braced_text
+        (text_content)))))
+
+================================================================================
+The types @string, @preamble and @comment
+================================================================================
+
+@String{acm = "ACM Press"}
+@PREAMBLE{"\newcommand{\x}{}" # acm}
+@comment{jabref-meta: {a} b}
+@comment
+
+---
+
+(source_file
+  (string_definition
+    (entry_type)
+    (field
+      (field_name)
+      (quoted_text
+        (text_content))))
+  (preamble
+    (entry_type)
+    (quoted_text
+      (command)
+      (group
+        (command))
+      (group))
+    (abbreviation))
+  (comment_entry)
+  (text)
+  (comment_entry))
+
+================================================================================
+Text and comments between and in entries
+================================================================================
+
+Made by hand, me@example.com
+% a line
+@misc{a,
+  % not used
+  note = {50% of it}
+}
+
+---
+
+(source_file
+  (text)
+  (comment)
+  (entry
+    (entry_type)
+    (key)
+    (comment)
+    (field
+      (field_name)
+      (braced_text
+        (text_content)))))

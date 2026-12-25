@@ -1,0 +1,49 @@
+doctype html
+/ <- keyword
+/       ^ constant
+a.b#c href="/#{x}" title=t text \#{y}
+/ <- tag
+ / <- type
+/  ^ constant
+/     ^ attribute
+/         ^ operator
+/          ^ string
+/            ^ punctuation.special
+/               ^ punctuation.special
+/                  ^ attribute
+/                               ^ string.escape
+p[id="a" hidden] = b
+ / <- punctuation.bracket
+/ ^ attribute
+/        ^ attribute
+/              ^ punctuation.bracket
+/                ^ operator
+p{id="a"} *c
+ / <- punctuation.bracket
+/       ^ punctuation.bracket
+/         ^ operator
+p(id="a")
+ / <- punctuation.bracket
+/       ^ punctuation.bracket
+p<> x
+ / <- operator
+li: a x
+/ ^ punctuation.delimiter
+/   ^ tag
+br/
+/ ^ punctuation.delimiter
+- if a
+/ <- punctuation.special
+  = b
+/ ^ operator
+| text
+/ <- punctuation.special
+' text
+/ <- punctuation.special
+/ a comment
+/ <- comment
+  /! a comment
+/ ^ comment
+scss:
+/ <- function.macro
+  a { b: c }

@@ -1,0 +1,20 @@
+!!! 5
+%html{ lang: "en" }
+  %head
+    %title= @title
+    :css
+      .price { color: red; }
+  %body
+    -# A list of the products that are on sale.
+    %h1#title Sale of #{Date.today.year}
+    - if @products.any?
+      %ul.products{ data: { count: @products.size } }
+        - @products.each do |product|
+          %li.product
+            = link_to product.name, product_path(product),
+              class: "name"
+            %span.price(title="Price")= number_to_currency(product.price)
+    - else
+      %p No products.
+    :javascript
+      document.title = "Sale";

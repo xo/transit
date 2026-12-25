@@ -1,0 +1,96 @@
+================================================================================
+Comments
+================================================================================
+
+// a line comment
+/* a block // comment **/
+/* a /* nested */ comment * / */
+x
+
+---
+
+(translation_unit
+  (comment)
+  (block_comment)
+  (block_comment
+    (block_comment))
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+0 42 7i 7u 0xFFu 1.0 .5 1. 1e3 2.5e-3f 1f 1h 0x1.8p-3f 0x.8p1
+
+---
+
+(translation_unit
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number))
+
+================================================================================
+Operators
+================================================================================
+
+a = b << 2u >> 1u; a &= ~b; a = !b && c || d; *p = &q; a--; _ = a % b;
+
+---
+
+(translation_unit
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Names
+================================================================================
+
+Δέλτα fnord _x été
+
+---
+
+(translation_unit
+  (identifier)
+  (identifier)
+  (identifier)
+  (identifier))

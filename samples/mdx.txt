@@ -1,0 +1,24 @@
+---
+title: Sales
+---
+
+import { Chart } from '../components/chart.js'
+export const year = 2024
+
+# Sales of {year}
+
+In {year}, the sales were *high*. {/* Add the numbers. */}
+
+<Chart year={year} color="#fcb32c" />
+
+<Tabs items={['npm', 'pnpm']}>
+  <Tabs.Tab>
+
+```sh
+npm install chart
+```
+
+  </Tabs.Tab>
+</Tabs>
+
+- [The report](./report.mdx) of {new Date().getFullYear()}

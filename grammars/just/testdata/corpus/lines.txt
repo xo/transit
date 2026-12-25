@@ -1,0 +1,182 @@
+================================================================================
+Settings and assignments
+================================================================================
+
+set shell := ["bash", "-uc"]
+set dotenv-load
+set export := true
+version := "1.0" + suffix
+export PATH := home / "bin" # a comment
+unexport FOO
+greet(name) := "hi " + name
+
+---
+
+(source_file
+  (setting
+    (keyword)
+    (identifier)
+    (array
+      (string)
+      (string)))
+  (setting
+    (keyword)
+    (identifier))
+  (setting
+    (keyword)
+    (identifier)
+    (boolean))
+  (assignment
+    (identifier)
+    (string)
+    (operator)
+    (identifier))
+  (assignment
+    (keyword)
+    (identifier)
+    (identifier)
+    (operator)
+    (string))
+  (comment)
+  (unexport
+    (keyword)
+    (identifier))
+  (function_definition
+    (identifier)
+    (parameter
+      (identifier))
+    (string)
+    (operator)
+    (identifier)))
+
+================================================================================
+Aliases, imports and modules
+================================================================================
+
+alias b := tools::build
+import 'a.just'
+import? "b.just"
+mod web
+mod? docs 'docs/mod.just'
+
+---
+
+(source_file
+  (alias
+    (keyword)
+    (identifier)
+    (dependency
+      (identifier)
+      (identifier)))
+  (import
+    (keyword)
+    (string))
+  (import
+    (keyword)
+    (string))
+  (module
+    (keyword)
+    (identifier))
+  (module
+    (keyword)
+    (identifier)
+    (string)))
+
+================================================================================
+Expressions
+================================================================================
+
+os := if os() == "linux" { "l" } else if x =~ 'm.*' { 'm' } else { error("no") }
+rev := `git rev-parse HEAD`
+list := (
+  a / 'b' + env("HOME", "x")
+)
+all := ```
+  echo a
+```
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (keyword)
+    (call
+      (identifier))
+    (operator)
+    (string)
+    (object
+      (string))
+    (keyword)
+    (keyword)
+    (identifier)
+    (operator)
+    (string)
+    (object
+      (string))
+    (keyword)
+    (object
+      (call
+        (identifier)
+        (string))))
+  (assignment
+    (identifier)
+    (backtick
+      (command)))
+  (assignment
+    (identifier)
+    (list
+      (identifier)
+      (operator)
+      (string)
+      (operator)
+      (call
+        (identifier)
+        (string)
+        (string))))
+  (assignment
+    (identifier)
+    (backtick
+      (command))))
+
+================================================================================
+Strings
+================================================================================
+
+a := "x\n\u{41}"
+b := 'raw \n'
+c := """
+  two "lines"
+"""
+d := '''
+  it's
+'''
+e := x"~/$HOME"
+f := f'Hello {{a}} {{{{x'
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (escape_sequence)
+      (escape_sequence)))
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string
+      (interpolation
+        (identifier))
+      (escape_sequence))))

@@ -1,0 +1,45 @@
+================================================================================
+Lines that do not close
+================================================================================
+
+class Foo {
+  int f(a
+"open
+:text
+note left
+text to the end
+
+---
+
+(source_file
+  (line
+    (keyword)
+    (identifier))
+  (line
+    (identifier)
+    (call
+      (identifier)
+      (arguments
+        (identifier))))
+  (line
+    (other)
+    (identifier))
+  (line
+    (other)
+    (identifier))
+  (text_block
+    (keyword)
+    (keyword)
+    (content)))
+
+================================================================================
+An include with no path
+:error
+================================================================================
+
+!include
+A -> B
+
+---
+
+

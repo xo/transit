@@ -1,0 +1,22 @@
+# Build the shapes.
+ninja_required_version = 1.10
+builddir = build
+cflags = -Wall -O2 -Iinclude
+
+rule cc
+  command = gcc -MMD -MF $out.d $cflags -c $in -o $out
+  description = CC $out
+  depfile = $out.d
+  deps = gcc
+
+rule link
+  command = gcc $in -lm -o $out
+  description = LINK $out
+
+build $builddir/circle.o: cc src/circle.c
+build $builddir/main.o: cc src/main.c | include/shapes.h
+build shapes: link $builddir/main.o $
+    $builddir/circle.o
+
+build all: phony shapes
+default all

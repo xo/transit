@@ -1,0 +1,63 @@
+@import 'reset'
+// <- keyword.import
+//        ^ string
+base = 16px
+// <- variable
+//   ^ operator
+//      ^ number
+//        ^ type
+$color ?= #c00
+// <- variable
+//         ^ string.special
+button(n, args...)
+// <- function
+  border-radius n !important
+//^ property
+//                ^ keyword.modifier
+  return 5px if n is defined
+//^ keyword.return
+//           ^ keyword.conditional
+//                ^ keyword.operator
+nav ul, .menu > li
+// <- tag
+//  ^ tag
+//        ^ type
+//            ^ operator
+  &:hover
+//^ tag
+//  ^ attribute
+    color: rgba(#fff, 0.5)
+//  ^ property
+//       ^ punctuation.delimiter
+//         ^ function.call
+    width colors.primary
+//              ^ variable.member
+    transition all .3s
+//                 ^ number
+    height @width
+//          ^ variable.member
+  border-{side}-radius 1px
+//^ property
+//        ^ variable.special
+//               ^ property
+  +media(600px)
+// ^ function
+#main[type=text] { color: null; }
+// <- constant
+//    ^ attribute
+//          ^ string
+//               ^ punctuation.bracket
+//                 ^ property
+//                          ^ constant.builtin
+for i in 1..5
+// <- keyword.repeat
+//  ^ variable
+//    ^ keyword.operator
+//        ^ operator
+@media screen
+// <- keyword
+@keyframes fade
+  from
+//^ keyword
+    opacity true
+//          ^ boolean

@@ -1,0 +1,113 @@
+=============================================================================|||
+A source block
+=============================================================================|||
+
+#+begin_src python -n :results output
+def f():
+
+    return 1
+* text
+#+end_src
+text
+
+---|||
+
+(document
+  (src_block
+    (block_delimiter)
+    (language)
+    (arguments)
+    (content)
+    (block_delimiter))
+  (paragraph))
+
+=============================================================================|||
+The forms of a source block
+=============================================================================|||
+
+#+BEGIN_SRC
+a
+#+END_SRC
+  #+begin_src :tangle no
+  a
+  #+end_src
+#+begin_src c
+#+end_src
+
+---|||
+
+(document
+  (src_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (src_block
+    (block_delimiter)
+    (arguments)
+    (content)
+    (block_delimiter))
+  (src_block
+    (block_delimiter)
+    (language)
+    (block_delimiter)))
+
+=============================================================================|||
+Other blocks
+=============================================================================|||
+
+#+begin_example
+*a*
+#+end_example
+#+begin_export html
+<b>
+#+end_export
+#+begin_comment
+a
+#+end_comment
+#+begin_quote
+A /b/.
+#+end_quote
+#+begin_special :x y
+#+end_special
+
+---|||
+
+(document
+  (example_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (export_block
+    (block_delimiter)
+    (language)
+    (content)
+    (block_delimiter))
+  (comment_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (block_line
+    (block_delimiter))
+  (paragraph
+    (italic))
+  (block_line
+    (block_delimiter))
+  (block_line
+    (block_delimiter)
+    (arguments))
+  (block_line
+    (block_delimiter)))
+
+=============================================================================|||
+Environments of LaTeX
+=============================================================================|||
+
+\begin{align}
+x &= 1 \\
+\begin{cases} a \end{cases}
+\end{align}.
+
+---|||
+
+(document
+  (latex_environment))

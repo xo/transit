@@ -1,0 +1,127 @@
+================================================================================
+Elements
+================================================================================
+
+!!! 5
+%html
+  %body.a.b-c#top
+    #main.row
+      %p>< text
+      %br/
+      %svg:rect
+      .a= @title
+      .b!= html
+
+---
+
+(source_file
+  (doctype)
+  (element
+    (tag_name))
+  (element
+    (tag_name)
+    (class)
+    (class)
+    (id))
+  (element
+    (id)
+    (class))
+  (element
+    (tag_name)
+    (white_space_modifier)
+    (text))
+  (element
+    (tag_name))
+  (element
+    (tag_name))
+  (element
+    (class)
+    (output
+      (ruby)))
+  (element
+    (class)
+    (output
+      (ruby))))
+
+================================================================================
+A hash of attributes
+================================================================================
+
+%a{ :href => "/#{f({})}", class: ["a", "}"],
+    data: { x: 1 } }= link
+%div[@user, :greeting]
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (hash_attributes
+      (ruby))
+    (output
+      (ruby)))
+  (element
+    (tag_name)
+    (object_reference
+      (ruby))))
+
+================================================================================
+Attributes of HTML
+================================================================================
+
+%a(href="/x/#{id}" title=@title
+   target='_blank' disabled) Link
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (html_attributes
+      (attribute
+        (attribute_name)
+        (string
+          (interpolation
+            (ruby))))
+      (attribute
+        (attribute_name)
+        (ruby))
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)))
+    (text)))
+
+================================================================================
+Texts
+================================================================================
+
+Plain text with #{name}, 100% # done.
+%p Text = 1
+\= escaped
+<b>html #{x}</b> #5
+& (more)
+%p== Hi #{x}, it is
+
+---
+
+(source_file
+  (text
+    (interpolation
+      (ruby)))
+  (element
+    (tag_name)
+    (text))
+  (text
+    (escape_sequence))
+  (html
+    (interpolation
+      (ruby)))
+  (text)
+  (element
+    (tag_name)
+    (output
+      (text
+        (interpolation
+          (ruby))))))

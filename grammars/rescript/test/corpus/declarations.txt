@@ -1,0 +1,170 @@
+================================================================================
+Types
+================================================================================
+
+type rec tree<'a> = Leaf | Node({value: 'a, left?: tree<'a>})
+type color = [#red | #"light blue" | #rgb(int)]
+type obj = {.. "a": array<option<int>>}
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (type_variable)
+  (operator)
+  (operator)
+  (constructor)
+  (operator)
+  (call
+    (constructor)
+    (element
+      (block
+        (element
+          (identifier)
+          (operator)
+          (type_variable))
+        (element
+          (identifier)
+          (operator)
+          (operator)
+          (identifier)
+          (operator)
+          (type_variable)
+          (operator)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (array
+    (element
+      (variant)
+      (operator)
+      (variant)
+      (operator)
+      (variant)
+      (list
+        (element
+          (identifier)))))
+  (keyword)
+  (identifier)
+  (operator)
+  (block
+    (element
+      (operator)
+      (string
+        (string_fragment))
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator))))
+
+================================================================================
+Modules and decorators
+================================================================================
+
+@@warning("-27")
+open Belt.Array
+module type S = { type t }
+@module("fs") external read: (string, ~enc: string=?) => string = "readFile"
+
+---
+
+(source_file
+  (decorator)
+  (list
+    (element
+      (string
+        (string_fragment))))
+  (keyword)
+  (qualified
+    (module)
+    (constructor))
+  (keyword)
+  (keyword)
+  (constructor)
+  (operator)
+  (block
+    (element
+      (keyword)
+      (identifier)))
+  (decorator)
+  (list
+    (element
+      (string
+        (string_fragment))))
+  (keyword)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (identifier))
+    (element
+      (label)
+      (operator)
+      (identifier)
+      (operator)
+      (operator)))
+  (operator)
+  (identifier)
+  (operator)
+  (string
+    (string_fragment)))
+
+================================================================================
+Functions
+================================================================================
+
+let f = async (~name, ~age: int=3, ()) => await g(name, age)
+let rec h = n => n <= 1 ? 1 : n * h(n - 1)
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (label))
+    (element
+      (label)
+      (operator)
+      (identifier)
+      (operator)
+      (number))
+    (element
+      (list)))
+  (operator)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (keyword)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (operator)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (operator)
+      (number))))

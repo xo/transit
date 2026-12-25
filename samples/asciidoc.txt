@@ -1,0 +1,25 @@
+= User guide
+Ann Lee <ann@example.com>
+:version: 1.2.0
+
+== Install
+
+Run the *installer* of version {version}, or see <<build>>.
+
+[source,shell]
+----
+curl -O https://example.com/install.sh
+----
+
+NOTE: The installer needs `root`.
+
+[[build]]
+=== Build from source
+
+. Install link:https://go.dev[Go].
+. Run `go build`.
+
+|===
+| Option | Default
+| `--port` | 8080
+|===

@@ -1,0 +1,233 @@
+================================================================================
+A module
+================================================================================
+
+(module $m
+  (import "env" "log" (func $log (param i32)))
+  (memory (export "mem") 1 2)
+  (func $add (export "add") (param $a i32) (param $b i32) (result i32)
+    local.get $a
+    local.get $b
+    i32.add)
+  (data (offset i32.const 8) "hi")
+  (start $main))
+
+---
+
+(source_file
+  (list
+    (keyword)
+    (name)
+    (list
+      (keyword)
+      (string)
+      (string)
+      (list
+        (keyword)
+        (name)
+        (list
+          (keyword)
+          (identifier))))
+    (list
+      (keyword)
+      (list
+        (keyword)
+        (string))
+      (number)
+      (number))
+    (list
+      (keyword)
+      (name)
+      (list
+        (keyword)
+        (string))
+      (list
+        (keyword)
+        (name)
+        (identifier))
+      (list
+        (keyword)
+        (name)
+        (identifier))
+      (list
+        (keyword)
+        (identifier))
+      (instruction)
+      (name)
+      (instruction)
+      (name)
+      (instruction))
+    (list
+      (keyword)
+      (list
+        (keyword)
+        (instruction)
+        (number))
+      (string))
+    (list
+      (keyword)
+      (name))))
+
+================================================================================
+Memory arguments
+================================================================================
+
+i32.load offset=8 align=4
+(i64.atomic.store offset=0x10 (i32.const 0) (i64.const 1))
+
+---
+
+(source_file
+  (instruction)
+  (attribute
+    (identifier)
+    (number))
+  (attribute
+    (identifier)
+    (number))
+  (list
+    (instruction)
+    (attribute
+      (identifier)
+      (number))
+    (list
+      (instruction)
+      (number))
+    (list
+      (instruction)
+      (number))))
+
+================================================================================
+Blocks and folded instructions
+================================================================================
+
+(block $done
+  (loop $top
+    (br_if $done (i32.eqz (local.get $n)))
+    (br $top)))
+if (result i32) i32.const 1 else unreachable end
+
+---
+
+(source_file
+  (list
+    (keyword)
+    (name)
+    (list
+      (keyword)
+      (name)
+      (list
+        (keyword)
+        (name)
+        (list
+          (instruction)
+          (list
+            (instruction)
+            (name))))
+      (list
+        (keyword)
+        (name))))
+  (keyword)
+  (list
+    (keyword)
+    (identifier))
+  (instruction)
+  (number)
+  (keyword)
+  (identifier)
+  (keyword))
+
+================================================================================
+Types of the garbage collector
+================================================================================
+
+(rec (type $t (sub final (struct (field $x (mut i32)) (field (ref null $t))))))
+
+---
+
+(source_file
+  (list
+    (keyword)
+    (list
+      (keyword)
+      (name)
+      (list
+        (keyword)
+        (keyword)
+        (list
+          (identifier)
+          (list
+            (keyword)
+            (name)
+            (list
+              (keyword)
+              (identifier)))
+          (list
+            (keyword)
+            (list
+              (keyword)
+              (identifier)
+              (name))))))))
+
+================================================================================
+A script
+================================================================================
+
+(assert_return (invoke "f" (f32.const nan:0x20)) (f32.const nan:canonical))
+(assert_malformed (module quote "(func") "unexpected end")
+
+---
+
+(source_file
+  (list
+    (keyword)
+    (list
+      (keyword)
+      (string)
+      (list
+        (instruction)
+        (number)))
+    (list
+      (instruction)
+      (number)))
+  (list
+    (keyword)
+    (list
+      (keyword)
+      (identifier)
+      (string))
+    (string)))
+
+================================================================================
+An annotation
+================================================================================
+
+(module (@custom "x" (after func) "data") (@name "m"))
+
+---
+
+(source_file
+  (list
+    (keyword)
+    (annotation
+      (annotation_name)
+      (string)
+      (list
+        (identifier)
+        (keyword))
+      (string))
+    (annotation
+      (annotation_name)
+      (string))))
+
+================================================================================
+A part of a module
+================================================================================
+
+    i32.add)
+)
+
+---
+
+(source_file
+  (instruction))

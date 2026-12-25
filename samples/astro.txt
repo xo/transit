@@ -1,0 +1,24 @@
+---
+// A list of the shapes with an area.
+import Layout from '../layouts/Layout.astro';
+import type { Shape } from '../types';
+
+interface Props { title: string; shapes: Shape[] }
+const { title, shapes = [] } = Astro.props;
+const large = shapes.filter((s) => s.area > 10);
+---
+
+<Layout title={title}>
+  <h1 class:list={["title", { empty: large.length === 0 }]}>{title}</h1>
+  <ul>
+    {large.map((shape) => (
+      <li id={`shape-${shape.id}`}>{shape.name}: {shape.area.toFixed(2)}</li>
+    ))}
+  </ul>
+  <!-- The counter runs in the browser. -->
+  <Counter client:visible count={large.length} />
+</Layout>
+
+<style lang="scss">
+  .title { color: red; &.empty { color: gray; } }
+</style>

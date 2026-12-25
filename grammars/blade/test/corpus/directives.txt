@@ -1,0 +1,140 @@
+================================================================================
+A condition
+================================================================================
+
+@if (count($a) === 1 && f(')'))
+  one
+@elseif ($b)
+  two
+@else
+  none (really)
+@endif
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+A loop
+================================================================================
+
+@foreach ($users as $user)
+  @continue($user->old)
+  <li @class(['a' => $b]) id="x">x</li>
+@endforeach
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name))
+  (text))
+
+================================================================================
+Directives with and with no arguments
+================================================================================
+
+@extends('layouts.app')
+@section('title', 'A "page"')
+@csrf
+@auth yes @endauth
+@datetime($date)
+
+---
+
+(template
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name))
+  (text)
+  (directive
+    (directive_name)
+    (php_code))
+  (text))
+
+================================================================================
+Blocks of PHP
+================================================================================
+
+@php
+  $a = @file('b'); // it's
+@endphp
+@php($i = f(1))
+<?php echo 1; ?><?= $x ?>
+
+---
+
+(template
+  (text)
+  (php_block
+    (directive_name)
+    (php_code)
+    (directive_name))
+  (text)
+  (php_block
+    (directive_name)
+    (php_code))
+  (text)
+  (php_tag)
+  (php_tag)
+  (text))
+
+================================================================================
+A verbatim block
+================================================================================
+
+@verbatim
+  <p>{{ name }} @if</p>
+@endverbatim
+
+---
+
+(template
+  (text)
+  (verbatim_block
+    (directive_name)
+    (text)
+    (directive_name))
+  (text))

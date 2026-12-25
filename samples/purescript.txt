@@ -1,0 +1,22 @@
+module Main where
+
+import Prelude
+
+import Data.Array (filter)
+import Data.Foldable (for_)
+import Effect (Effect)
+import Effect.Console (log)
+
+type User = { name :: String, age :: Int }
+
+-- | Returns the greeting for a user.
+greet :: User -> String
+greet { name, age }
+  | age < 18 = "Hi, " <> name
+  | otherwise = "Hello, " <> name <> " (" <> show age <> ")"
+
+main :: Effect Unit
+main = do
+  let users = [ { name: "Ann", age: 31 }, { name: "Bob", age: 17 } ]
+  for_ (filter (\user -> user.age > 10) users) \user ->
+    log $ greet user

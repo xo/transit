@@ -1,0 +1,22 @@
+@extends('layouts.app')
+
+@section('title', 'Products')
+
+@section('content')
+  {{-- A list of the products that are on sale. --}}
+  @php
+    $sale = $products->where('discount', '>', 0);
+  @endphp
+  <h1 class="title">{{ __('Sale of :year', ['year' => now()->year]) }}</h1>
+  <ul>
+    @forelse ($sale as $product)
+      <li @class(['product', 'first' => $loop->first])>
+        <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
+        {!! $product->summary !!}
+      </li>
+    @empty
+      <li>No products.</li>
+    @endforelse
+  </ul>
+  @include('footer', ['count' => count($sale)])
+@endsection

@@ -1,0 +1,24 @@
+with Ada.Text_IO; use Ada.Text_IO;
+
+--  Print the area of some circles.
+procedure Main is
+   type Circle is record
+      Radius : Float := 1.0;
+   end record;
+
+   type Circles is array (Positive range <>) of Circle;
+
+   function Area (C : in Circle) return Float is
+     (3.14159 * C.Radius ** 2)
+     with Pre => C.Radius >= 0.0;
+
+   Shapes : constant Circles := (1 => (Radius => 1.5), 2 => (Radius => 2.0));
+   Total  : Float := 0.0;
+begin
+   for I in Shapes'Range loop
+      Total := Total + Area (Shapes (I));
+   end loop;
+   Put_Line ("total:" & Float'Image (Total));
+exception
+   when Constraint_Error => Put_Line ("bad shape");
+end Main;

@@ -400,7 +400,8 @@ a language (D146). The `parser.go` of a small grammar is at most 1 MB
 grammars of tier 1, and the command `transit` took them (D157). On the same
 day, xo wrote the 21 small grammars of tier 2 (D158) and the 28 small
 grammars of tier 3 (D159). On 2026-12-19, xo wrote the 35 small grammars
-of the first batch of tier 4 (D167). The rest of tier 4 is not done.
+of the first batch of tier 4 (D167), and on 2026-12-25 the 40 of the second
+batch (D169). The rest of tier 4 is not done.
 
 GitHub finds the language of a fence in `languages.yml` of
 `github-linguist/linguist`. It matches the word with the name, an alias or
@@ -493,8 +494,8 @@ Tier 3. These languages are less common:
 
 Tier 4 holds the other languages of `languages.yml` that have a
 `tm_scope`. The first batch holds the languages of tier 4 that are most
-common in the documents of a project (D167). Add another language when a
-consumer asks for it.
+common in the documents of a project (D167). The second batch, from row 91,
+holds the next 40 (D169). Add another language when a consumer asks for it.
 
 | Order | Language | Fence words | transit today |
 | --- | --- | --- | --- |
@@ -533,6 +534,46 @@ consumer asks for it.
 | 88 | Starlark | `starlark`, `bazel`, `bzl` | xo `starlark`, 31 KB |
 | 89 | reStructuredText | `rst`, `restructuredtext` | xo `rst`, 36 KB |
 | 90 | Elm | `elm` | xo `elm`, 22 KB |
+| 91 | Pug | `pug`, `jade` | xo `pug`, 48 KB |
+| 92 | Haml | `haml` | xo `haml`, 30 KB |
+| 93 | Slim | `slim` | xo `slim`, 40 KB |
+| 94 | Blade | `blade` | xo `blade`, 45 KB |
+| 95 | Astro | `astro` | xo `astro`, 27 KB |
+| 96 | MDX | `mdx` | xo `mdx`, 74 KB |
+| 97 | Mustache | `mustache` | xo `mustache`, 13 KB |
+| 98 | Smarty | `smarty`, `tpl` | xo `smarty`, 22 KB |
+| 99 | HTML+Razor | `razor`, `cshtml`, `html+razor` | xo `razor`, 145 KB |
+| 100 | Stylus | `stylus`, `styl` | xo `stylus`, 76 KB |
+| 101 | WGSL | `wgsl` | xo `wgsl`, 23 KB |
+| 102 | HLSL | `hlsl` | xo `hlsl`, 45 KB |
+| 103 | Metal | `metal`, `msl` | xo `metal`, 43 KB |
+| 104 | Cuda | `cuda` | xo `cuda`, 66 KB |
+| 105 | WebAssembly | `webassembly`, `wasm`, `wat`, `wast` | xo `webassembly`, 32 KB |
+| 106 | Bicep | `bicep` | xo `bicep`, 36 KB |
+| 107 | CUE | `cue` | xo `cue`, 52 KB |
+| 108 | KDL | `kdl` | xo `kdl`, 20 KB |
+| 109 | Just | `just`, `justfile` | xo `just`, 56 KB |
+| 110 | Meson | `meson` | xo `meson`, 20 KB |
+| 111 | Puppet | `puppet` | xo `puppet`, 47 KB |
+| 112 | Open Policy Agent | `rego`, `open-policy-agent` | xo `rego`, 21 KB |
+| 113 | Nextflow | `nextflow`, `nf` | xo `nextflow`, 51 KB |
+| 114 | Java Properties | `properties`, `java-properties` | xo `properties`, 9 KB |
+| 115 | Ninja | `ninja` | xo `ninja`, 17 KB |
+| 116 | Ada | `ada`, `ada95`, `ada2005` | xo `ada`, 33 KB |
+| 117 | COBOL | `cobol` | xo `cobol`, 92 KB |
+| 118 | ABAP | `abap` | xo `abap`, 80 KB |
+| 119 | Apex | `apex` | xo `apex`, 50 KB |
+| 120 | GDScript | `gdscript`, `gd` | xo `gdscript`, 32 KB |
+| 121 | Haxe | `haxe`, `hx` | xo `haxe`, 29 KB |
+| 122 | V | `v`, `vlang` | xo `v`, 35 KB |
+| 123 | Odin | `odin`, `odinlang` | xo `odin`, 28 KB |
+| 124 | ReScript | `rescript`, `res` | xo `rescript`, 41 KB |
+| 125 | PureScript | `purescript`, `purs` | xo `purescript`, 25 KB |
+| 126 | AsciiDoc | `asciidoc`, `adoc` | xo `asciidoc`, 105 KB |
+| 127 | Org | `org` | xo `org`, 89 KB |
+| 128 | Typst | `typst`, `typ` | xo `typst`, 53 KB |
+| 129 | BibTeX | `bibtex`, `bib` | xo `bibtex`, 18 KB |
+| 130 | PlantUML | `plantuml`, `puml` | xo `plantuml`, 115 KB |
 
 Notes for the work:
 
@@ -978,6 +1019,312 @@ D147 asks for this list, as for the other tiers.
   `[glsl| ... |]`, effect modules, and the types after the first one in an
   annotation, such as `Html` in `Model -> Html Msg`, which read as
   constructors.
+- `pug`: the indentation. A block of text gets its indentation from its first
+  line, so a `script.` with no text takes the next indented lines. The same
+  holds for a `//` and a filter with no text. The lines below a comment that
+  has text on its own line read as Pug. The interpolations in a block of text
+  and in a line of HTML have no colors. The part after the colon in
+  `when 1: p` reads as JavaScript. A value of an attribute ends at a space
+  that is not next to an operator. The code of `- if (a) {` is one line of
+  JavaScript with an open brace.
+- `haml`: the indentation, with the same rule for the text of a filter and of
+  an empty `-#`. The lines below a comment that has text on its own line read
+  as Haml. Ruby that goes on to the next line with `|` is not read. The
+  interpolations in the text of a filter have no colors of their own. The
+  filters `:erb`, `:plain`, `:escaped`, `:preserve` and `:cdata` have no
+  colors in their text.
+- `slim`: the indentation, with the same rule for the text of an engine and of
+  an empty `|`, `'` or `/`. The lines below a `|`, a `'` or a `/` that has
+  text on its own line read as Slim. The value of an attribute with no quotes
+  ends at a space that is not in brackets. A word with an `=` after it, at the
+  start of a text, is an attribute, as in Slim. Shortcuts that a program
+  defines, such as `@role`, are not read. The interpolations in the text of an
+  engine have no colors of their own. The engines `styl`, `textile`, `rdoc`,
+  `creole`, `wiki`, `mediawiki`, `asciidoc` and `org` have no colors in their
+  text.
+- `blade`: the PHP in an attribute of a component, as in
+  `:message="$message"`, which reads as a string of HTML. A directive that is
+  not part of Blade is read only when a `(` comes right after it. Else it is
+  text. An echo ends at the first `}}`, also in a string, and a directive in a
+  `<script>` or a `<style>` is still a directive. The old form `{{{ $a }}}` is
+  not read. A `<?php` with no `?>` is text.
+- `astro`: the tags inside an expression, which the grammar `typescriptlite`
+  reads as JSX, so an HTML tag with no end, such as `<br>`, can be an error
+  there. A `{` or a `}` in a string or a comment of an expression counts as a
+  brace. The `lang` and the `type` of a `<script>` are not read, so each
+  script is TypeScript, JSON too. A `<style>` in a language other than `css`,
+  `scss`, `sass` and `less` has no colors. The last line of a frontmatter that
+  does not close is text when it has no newline.
+- `mdx`: a brace in a string or in a comment of JavaScript, which counts as a
+  brace, braces that nest more than five levels, a blank line in an import or
+  an export outside braces, which ends it, the type arguments of a tag, such
+  as `<Foo<string> />`, a JSX element as the value of an attribute with no
+  braces, and the forms that `markdown` leaves out, such as the nesting of
+  blocks by their indent. A start tag is not matched with its end tag. A line
+  of prose that starts with `import` or `export` reads as JavaScript, as in
+  MDX.
+- `mustache`: the delimiters that `{{=<% %>=}}` sets, so the tags with these
+  delimiters read as text, and the expressions of Handlebars, such as
+  `key=value` and subexpressions. A section is not matched with its end tag.
+- `smarty`: delimiters other than `{ }`, a full expression in a string in
+  double quotes, such as `"{$x|upper}"` or a part in back quotes, where only
+  the name of the variable has a color, a tag in a string that holds double
+  quotes, `{literal}` with spaces in the tag, CSS or JavaScript with no space
+  after `{`, which reads as a tag (as in Smarty), and a text that ends with
+  `{` at the end of the file. A tag is not matched with its end tag.
+- `razor`: an element in code that has no end tag and is not a void element of
+  HTML, such as `<li>` alone, a statement such as `@if` in a quoted attribute
+  value of an element in code, a comment between the parts of a statement,
+  such as between `}` and `else`, code after `@if (x)` with no braces, `<` and
+  a letter in a `<script>` of an element in code, a brace in a string of
+  JavaScript in a `@section`, the expression in an interpolated string, which
+  has one color, and the words of a query of LINQ, such as `from` and
+  `select`, which read as names. The names of start tags and end tags are not
+  compared.
+- `stylus`: the indent, so a line does not nest in the line above it, an
+  element whose name is also a property, such as `font`, which reads as a
+  property, a custom element at the start of a line, which reads as a property
+  or a name, an expression that starts with the name of an element, such as
+  `a + b`, which reads as a selector, a pseudo-class that the grammar does not
+  know after one colon, an interpolation that holds a string or a comparison,
+  which reads as a block in braces, `+name` at the start of a line, which
+  always reads as a mixin with a block, and the text of `@css`, which reads as
+  Stylus.
+- `wgsl`: the form of each declaration and statement. The angle brackets of a
+  template, as in `array<f32, 4>`, are operators, so a call after them, as in
+  `vec3<f32>(1.0)`, is a name, operators and a group. The checks of the
+  compiler on numbers and names are left out. A directive of a preprocessor,
+  such as `#import` of Bevy, is one token, and the items after it are items of
+  the shader. Of the extension WESL, the grammar reads only the attributes. A
+  block comment nests, but a block comment that does not close is an error.
+- `hlsl`: the form of each declaration and statement. The angle brackets of a
+  template are operators. An attribute in single brackets, such as `[unroll]`,
+  is a group in brackets, and the highlight query knows it by its name. A
+  semantic that a program defines has its color only in a `struct` or when it
+  has a common name, such as `TEXCOORD0`. The words of a geometry or mesh
+  shader, such as `triangle`, and the word `pass` are names that the highlight
+  query finds by their place. The words that are keywords only in some places,
+  such as `linear` and `sample`, are keywords in every place. The text of a
+  root signature, the states of an effect and the ShaderLab language of Unity
+  have no rules of their own. At the top of a text, a call after a name and a
+  `;`, as in `x = y; f(z);`, reads as the name of a function.
+- `metal`: the form of each declaration and statement. The angle brackets of a
+  template are operators, so a function name after them, as in
+  `add<float>(x)`, is a name. The type after `->` reads as a member. Raw
+  strings and the prefixes of a string, as in `u8"a"`, are left out. The
+  keywords of C++ that a shader does not use, such as `new`, `try` and
+  `virtual`, are names. A parameter with a default value has no color of its
+  own, and neither has a parameter of a method. At the top of a text, a call
+  after a name and a `;` reads as the name of a function.
+- `cuda`: the forms that `cpplite` leaves out. The arguments after a launch
+  `f<<<grid, block>>>(x)` are a group in parentheses, not a part of a call,
+  and the name of a kernel with template arguments, as in
+  `f<int><<<1, 1>>>(x)`, is a name. Only the parameters of a function whose
+  type is a basic type, such as `void`, have a color, and a parameter with a
+  default value has none. The highlight query knows the types, functions and
+  constants of the CUDA runtime by the form of their names, such as
+  `cudaMalloc`. The qualifier `__launch_bounds__(256)` reads as a call.
+- `webassembly`: the form of each field, instruction and script command, so a
+  list and a folded instruction are the same node. The grammar does not check
+  the names of the instructions, so each word with a dot, such as `foo.bar`,
+  is an instruction. In a `br_table`, only the first label has the color of a
+  label. The words that start a field, such as `ref` and `get`, are keywords
+  in every place. An annotation can hold only the tokens of the text format,
+  not a `,` or a brace. The text in `(module quote "...")` is a string. Of the
+  component model, the grammar reads the lists and the common words. WIT is
+  another language. A block comment nests, but one that does not close is an
+  error.
+- `bicep`: the line breaks, so the parts of an object or an array with no
+  commas are in one element. A name or a string right before the colon of a
+  conditional expression reads as a property when more than one item comes
+  after the `?`, as in `a ? b + c : d`. The `?` of a conditional with no space
+  before it, as in `a? b : c`, reads as the sign of a nullable type. A word
+  such as `param` or `type` is a keyword only at the top of the file and only
+  before a name. A string with three or more `$` before its quotes is not read
+  as one string. A type after `|` or in brackets has the color of a type only
+  when it is a basic type, such as `string`.
+- `cue`: the comma that CUE adds at the end of a line, so a line break is
+  white space. A string with two `#` around it is one token with no escape
+  sequence or interpolation, a string in three quotes with two `#` around it
+  reads as other items, and a string with three or more `#` is an error.
+  `package` and `import` are keywords at the top level wherever a name or a
+  path comes after them. The alias of a field, as in `X=name: 1`, is a name.
+  The name before the `:` of a slice, as in `xs[a:b]`, reads as a field. The
+  `-- file.cue --` lines of a txtar archive are not read.
+- `kdl`: a nested comment `/* /* */ */`, which ends at the first `*/`, and a
+  raw string with three or more `#`. The grammar reads KDL 1 and KDL 2 at
+  once, so it accepts forms that are wrong in one of them, such as `true` and
+  `#true`. A line break right after `/-` is an error. The nodes in the
+  children of a node after `/-` keep their colors.
+- `just`: the attribute `[script("python3")]` and the setting `shell` do not
+  choose the language of a body, so a body with no `#!` line is always shell.
+  A `#!` line with a language that the injection query does not know gives no
+  injection. The indentation is not compared, so each line that starts with
+  white space after a recipe is part of its body. The recipes of an inline
+  `mod name::` are usual recipes. The constants, such as `RED` and `HEX`, are
+  variables. The sigils `@`, `-` and `?` can come alone, or as `@-` and `-@`.
+- `meson`: the line breaks and the match of `if` with `endif` and of `foreach`
+  with `endforeach`. A placeholder such as `@0@` has a color in each string,
+  not only in a format string or before `.format`. A string in one quote that
+  goes over a line break with no backslash is an error. The names of the loop
+  variables of `foreach` and of the assigned variables are usual variables.
+- `puppet`: the form of each declaration and statement, and the interpolations
+  in the body of a heredoc, which is one token. A heredoc ends at the first
+  line that holds only `|` and a word, as in `| EOT`, or only a common
+  delimiter, such as `EOT`, `EOF` or `END`. So a heredoc with another
+  delimiter and no `|` does not end. The rest of the first line of a heredoc
+  can hold one closing parenthesis and no brace of its own. A regular
+  expression that starts with a space or `*` is not read. A bare word, such as
+  `present`, has the color of a variable. The EPP templates.
+- `rego`: the form of each rule, so the name of a rule is found from the item
+  after it, and only at the top of the text. The words `if`, `contains`,
+  `every` and `in` are keywords in every place but after a dot, also in a v0
+  policy that uses them as names. The YAML of a `# METADATA` comment is a
+  comment. A built-in function with a dot in its name, such as
+  `json.unmarshal`, has the color of a method. An operator after a dotted rule
+  name, as in `a.b := 1`, does not make the name a function.
+- `nextflow`: the form of each declaration and statement, as for `groovy`. The
+  name of a section with its colon, such as `output:`, is a section in every
+  place, so the option `emit:` of an output is one too. A string in three
+  quotes in a process with no operator before it reads as a script, also when
+  it is the argument of `println`. A script is found in the body of a process
+  and in one level of blocks in it. The `$x` and `${x}` in a script are left
+  out of the shell text, so the text after one, as in `${x}.bam`, reads as a
+  word of its own. A `#!` line gives a script to Python or R. A script in
+  Perl, Julia, Ruby, Node.js or Groovy keeps the color of a string. The types
+  and the records of the new syntax read as names and operators.
+- `properties`: a placeholder such as `${a:b}` is one node with no parts, and
+  it can hold placeholders of one more level only. The arguments of a message,
+  as in `{0}`, are text. A line that ends with only a carriage return is not
+  read. A `\u` with fewer than four digits reads as an escape of `u`.
+- `ninja`: the indentation, so the variables of a rule, a build or a pool are
+  lines after its first line, and a variable at the top has the same node. In
+  the value of `command`, the references and `$$` have no node, because the
+  grammar `shell` reads the text, and it reads `$$` as its own variable. A
+  path with a space needs `$ `, as in Ninja.
+- `ada`: the lines of the preprocessor `gnatprep`, such as `#if`, which are
+  errors, and the obsolete forms with `!`, `%` and `:` in place of `|`, `"`
+  and `#`. A call, an index and a type conversion have the same form, so each
+  one is a call. In a type with a selected name, as in
+  `X : Ada.Calendar.Time`, only the first name is a type. Only the first unit
+  after `with` or `use` is a module, as in `with A, B;`. The name after `end`
+  is a function, also when it ends a package.
+- `cobol`: the columns of the fixed form. The text in columns 73 to 80 reads
+  as items, a debug line with `D` in column 7 reads as a name and code, and a
+  sequence number is read only when it has six digits and a space after it. A
+  line that starts with zero to six spaces and `*` is a comment, also where
+  the free form has a multiplication there. A comment at the start of a line
+  holds the line break before it. A number with a decimal comma is two
+  numbers. A reserved word that is not in the list of the grammar is a name.
+  The commands of `EXEC CICS` and `EXEC DLI` read as items. A name alone
+  before a period, after a comment or a sequence number, reads as the name of
+  a paragraph.
+- `abap`: ABAP CDS, the SQLScript in a method of AMDP and the native SQL in
+  `EXEC SQL`, which read as ABAP items. ABAP reserves no word, so a name that
+  is the same as a keyword reads as a keyword, except after a selector and
+  before `=`. In a chain after a colon, as in `METHODS: a, b`, only the first
+  name is a function. A comment with `*` is read only in the first column.
+- `apex`: the angle brackets of a generic type, which are operators. The words
+  of SOQL are keywords only in a query in brackets, not in a string of
+  `Database.query`. In the arguments of an object of SOSL, as in
+  `RETURNING Account(Id WHERE X = 1)`, the words of SOQL are names. A currency
+  literal, as in `USD5000`, is a name, and `LAST_N_DAYS:30` is a name and a
+  bind variable. `before` and `after` are keywords only before the event of a
+  trigger. A type with a small first letter is a variable, unless it is a
+  primitive type.
+- `gdscript`: the indentation, so a block is a list of items like the others,
+  and the words of Godot 3, such as `onready`, `export` and `tool`, which are
+  names. A `%` with a space before it and none after it, as in `a %b`, reads
+  as the unique name of a node. A placeholder in a string, such as `%s`, is a
+  part of the string. A node path with a division after it and no space, as in
+  `$A/b`, is one path. The type of a variable or a parameter is a type only
+  when it starts with a capital letter or is a basic type.
+- `haxe`: the branches of `#if` and `#else` are read one after the other, so a
+  file whose branches each open a brace has a brace that does not close. The
+  JavaScript in `js.Syntax.code("...")` and `untyped __js__("...")` is a
+  string, and so is the markup in `jsx('...')`. A number that ends with a dot,
+  as in `1.`, is a number and a member with no name. The angle brackets of
+  type parameters are operators. A constructor of an enum with no arguments,
+  as in `Red`, has the color of a type. The words `from`, `to` and `is` are
+  keywords only when a name comes after them. Only the first three names of a
+  module path are modules.
+- `v`: the line breaks, so the name of a field of a struct has the color of a
+  variable. Comments nest only to a depth of three. The items of an `asm`
+  block and of a `sql` block read as V items. A name that starts with `$` in a
+  string, as in older code, is a substitution. Names with characters outside
+  ASCII are errors. The expression after `:` in a substitution is read only as
+  a simple format, such as `:.2f`. In the older attributes, such as
+  `[inline]`, the names are variables. Only the first two names of a module
+  path are modules.
+- `odin`: comments nest only to a depth of three. In a list of names with one
+  type, as in `a, b: int`, only the last name is a parameter or a field. A
+  field of a value of a struct is a property only when a comma is next to it,
+  so the field in `Point{x = 1}` is a variable. The values of an enum with
+  `=`, as in `East = 2`, are properties, and the values with no `=` are types.
+  The body of an `asm` expression reads as strings. A number that ends with a
+  dot, as in `1.`, is an error.
+- `rescript`: the match between an opening tag and a closing tag of JSX. The
+  white space tells a tag from an operator, so `a <b` reads as a tag. A slash
+  with no space after it starts a regular expression when another slash comes
+  later on the line, so `a/b/c` does not read as two divisions. Comments nest
+  only to a depth of three. A type with a name that is not built in has the
+  color of a type only after the name of a parameter in parentheses. The names
+  of the built-in types, such as `string`, are types in every place. The
+  regular expression in `%re("/x/")` is a string. The uncurried dot, as in
+  `(. x) => x`, reads as a member.
+- `purescript`: the layout, so a block is a list of items. A constructor after
+  `->` in a type, as in `Int -> String`, has the color of a constructor. A
+  typed hole, as in `?name`, is an operator and a name. The words `as`,
+  `hiding` and `role` are keywords only at the top of the text and in the
+  places where the language reads them. The word `via` and the roles, such as
+  `nominal`, are names. An operator that ends with a backslash, as in `$\x`,
+  takes the backslash.
+- `asciidoc`: the nesting of blocks and of lists, and inline markup that nests
+  or that spans lines. A title with a line under it, as in `Title` and
+  `-----`, reads as text and a listing. A literal paragraph, which starts with
+  a space, reads as a paragraph. The delimiter of a verbatim block has two
+  forms, for four characters and for more, so a block of six dashes ends at
+  five. An open block `--` after `[source]` is not a source block. The
+  attributes of a block are one node, so only the language of a source block
+  has its own color. A block such as `[plantuml]` or `[mermaid]` has no
+  injection, and `:source-language:` is not read. The content of `[stem]`
+  between `++++` goes to `htmllite`. Only the macros that the grammar lists by
+  name are macros.
+- `org`: the nesting of headlines, lists and drawers, and markup that nests or
+  that spans lines. The states of a task are a fixed list, so the words of
+  `#+TODO:` are not read. Subscripts, superscripts and the counter `[@5]` of a
+  list are text. The code in `src_python{...}` is one node with no injection.
+  A drawer with a name of its own reads as a property with no value. The
+  arguments of a source block are one node. A term of a list needs a space on
+  each side of `::`. An environment of LaTeX is read only at the start of a
+  line.
+- `typst`: the structure of an expression, because code is a flat list of
+  items. A statement in markup such as `#let` goes on to the end of its line,
+  so a value that continues on the next line with no open bracket reads as
+  markup. Strong text and emphasis that hold code, math or brackets read as
+  their parts, with no color of their own, and they cannot span lines. The
+  arguments of a math function are items of math. The escapes in a string have
+  no node. A raw block has a form for three and a form for four backticks. A
+  raw block on one line whose text starts with `//`, as in
+  ```` ```js // a``` ````, does not close. A `#` with a space or a mark after
+  it can be an error. A block comment does not nest.
+- `bibtex`: the names of people, the parts of a date and the lists of keys in
+  a value, which are text. The grammar knows no type and no field by name, so
+  a wrong name has the same color. The highlight query knows only `url`, `doi`
+  and `eprint`. Math that holds more than one level of braces reads as a `$`
+  and text. A `\"` in a value in quotes is a command, but BibTeX ends the
+  value there.
+- `plantuml`: the form of each kind of diagram, because a line is a list of
+  items, and braces do not match. A keyword at the start of a line is a
+  keyword in every diagram, so an enum value such as `end` has the color of a
+  keyword. A member such as `file : File` has the color of a name. The type
+  after a colon is a part of the message. The text of a message, of a label
+  and of a note is one node, with no Creole markup and no HTML tags. An
+  activity ends only at `;`, not at the SDL ends such as `|` and `>`. An
+  activity on more than one line cannot hold a colon after its first one. A
+  title such as `title: X` in a class reads as a message. The CSS between
+  `<style>` tags reads as lines of a diagram. Salt, Gantt, EBNF and regex
+  diagrams have few colors of their own.
 
 ## The command transit
 

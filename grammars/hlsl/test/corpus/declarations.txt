@@ -1,0 +1,288 @@
+================================================================================
+Buffers and textures
+================================================================================
+
+cbuffer Camera : register(b0, space1)
+{
+    row_major float4x4 view : packoffset(c0);
+};
+Texture2D<float4> albedo : register(t0);
+[[vk::binding(1, 0)]] RWStructuredBuffer<uint> data;
+SamplerState samp { Filter = MIN_MAG_MIP_LINEAR; };
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)))
+  (block
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (identifier)))))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (attribute
+    (element
+      (qualified_identifier
+        (namespace_identifier)
+        (call
+          (identifier)
+          (element
+            (number))
+          (element
+            (number))))))
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (operator)
+      (identifier))))
+
+================================================================================
+A struct and an entry point
+================================================================================
+
+struct PSInput {
+    float4 pos : SV_Position;
+    nointerpolation uint id : ID;
+};
+float4 PSMain(PSInput input, out float d : SV_Depth) : SV_Target0
+{
+    float4 c = albedo.Sample(samp, input.uv) * 0.5.xxxx;
+    clip(c.a - 0.1);
+    if (c.r > 1.0f) discard;
+    return c;
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (identifier)
+      (keyword)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (keyword)
+      (identifier)
+      (identifier)
+      (identifier)))
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (identifier))
+          (element
+            (identifier)
+            (member
+              (identifier)))))
+      (operator)
+      (number)
+      (member
+        (identifier))
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (number)))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (member
+            (identifier))
+          (operator)
+          (number)))
+      (keyword)
+      (keyword)
+      (identifier))))
+
+================================================================================
+Attributes
+================================================================================
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    [unroll(4)] for (int i = 0; i < 4; ++i) data[ids[i]] = m[i][0];
+}
+
+---
+
+(translation_unit
+  (array
+    (element
+      (call
+        (identifier)
+        (element
+          (number))
+        (element
+          (number))
+        (element
+          (number)))))
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier)
+      (identifier)))
+  (block
+    (element
+      (array
+        (element
+          (call
+            (identifier)
+            (element
+              (number)))))
+      (keyword)
+      (list
+        (element
+          (identifier)
+          (identifier)
+          (operator)
+          (number)
+          (identifier)
+          (operator)
+          (number)
+          (operator)
+          (identifier)))
+      (identifier)
+      (array
+        (element
+          (identifier)
+          (array
+            (element
+              (identifier)))))
+      (operator)
+      (identifier)
+      (array
+        (element
+          (identifier)))
+      (array
+        (element
+          (number))))))
+
+================================================================================
+Templates and a namespace
+================================================================================
+
+namespace util {
+    template<typename T> T twice(T x) { return x * 2; }
+}
+float y = util::twice<float>(1.0);
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (keyword)
+      (operator)
+      (keyword)
+      (identifier)
+      (operator)
+      (identifier)
+      (call
+        (identifier)
+        (element
+          (identifier)
+          (identifier)))
+      (block
+        (element
+          (keyword)
+          (identifier)
+          (operator)
+          (number)))))
+  (identifier)
+  (identifier)
+  (operator)
+  (qualified_identifier
+    (namespace_identifier)
+    (identifier))
+  (operator)
+  (identifier)
+  (operator)
+  (list
+    (element
+      (number))))
+
+================================================================================
+An effect
+================================================================================
+
+technique11 Main {
+    pass P0 {
+        SetVertexShader(CompileShader(vs_5_0, VS()));
+    }
+}
+
+---
+
+(translation_unit
+  (keyword)
+  (identifier)
+  (block
+    (element
+      (identifier)
+      (identifier)
+      (block
+        (element
+          (call
+            (identifier)
+            (element
+              (call
+                (identifier)
+                (element
+                  (identifier))
+                (element
+                  (call
+                    (identifier)))))))))))

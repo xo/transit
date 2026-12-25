@@ -1,0 +1,72 @@
+== Install
+// <- punctuation.special
+// ^ markup.heading.2
+:toc: left
+// <- property
+//    ^ string
+.A title
+// <- markup.heading
+[cols="1,2"]
+// <- attribute
+|===
+// <- punctuation.delimiter
+|Name |Text
+// <- punctuation.delimiter
+|===
+* [x] done
+// <- punctuation.special
+//^ punctuation.special
+CPU:: The brain
+// <- property
+// ^ punctuation.special
+NOTE: Some *strong*, _italic_, `code` and #marked# text.
+// <- keyword
+//         ^ markup.strong
+//                   ^ markup.italic
+//                             ^ markup.raw
+//                                        ^ string.special
+See https://a.org[A], <<b>>, [[c]], me@a.org and kbd:[Ctrl].
+//  ^ markup.link.url
+//               ^ markup.link.label
+//                    ^ markup.link
+//                           ^ markup.link.label
+//                                  ^ markup.link.url
+//                                               ^ function
+//                                                   ^ markup.link.label
+{name} &amp; \*a <1> +
+// <- variable
+//     ^ character.special
+//           ^ string.escape
+//               ^ constant
+//                   ^ punctuation.special
+image::logo.png[Logo]
+// <- function
+//     ^ markup.link.url
+//             ^ markup.link.label
+include::a.adoc[]
+// <- keyword.directive
+[source,ruby]
+// <- attribute
+//      ^ label
+//          ^ attribute
+----
+puts 1
+----
+// <- punctuation.delimiter
+....
+x
+....
+////
+a
+////
+= One
+// <- punctuation.special
+//^ markup.heading.1
+=== Three
+//  ^ markup.heading.3
+==== Four
+//   ^ markup.heading.4
+===== Five
+//    ^ markup.heading.5
+====== Six
+//     ^ markup.heading.6

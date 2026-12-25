@@ -1,0 +1,136 @@
+================================================================================
+A query with a bind variable
+================================================================================
+
+[SELECT Id, Owner.Name FROM Account WHERE Id IN :ids AND X = :a.b(1)[0].c LIMIT 10]
+
+---
+
+(program
+  (query
+    (keyword)
+    (identifier)
+    (identifier)
+    (member
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (bind
+      (identifier))
+    (keyword)
+    (identifier)
+    (operator)
+    (bind
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (element
+            (number))))
+      (array
+        (element
+          (number)))
+      (member
+        (identifier)))
+    (keyword)
+    (number)))
+
+================================================================================
+A query with a subquery and a function
+================================================================================
+
+[select count(Id) n, (select Id from Contacts) from Account group by Name]
+
+---
+
+(program
+  (query
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier)))
+    (identifier)
+    (list
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier))
+    (keyword)
+    (identifier)
+    (keyword)
+    (keyword)
+    (identifier)))
+
+================================================================================
+Dates in a query
+================================================================================
+
+[SELECT Id FROM A WHERE B > 2024-01-31 AND C = 2024-01-31T10:00:00Z AND D = LAST_N_DAYS:30]
+
+---
+
+(program
+  (query
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator)
+    (date)
+    (keyword)
+    (identifier)
+    (operator)
+    (date)
+    (keyword)
+    (identifier)
+    (operator)
+    (identifier)
+    (bind
+      (number))))
+
+================================================================================
+A search of SOSL
+================================================================================
+
+[FIND :term IN ALL FIELDS RETURNING Account(Id, Name), Contact]
+
+---
+
+(program
+  (query
+    (keyword)
+    (bind
+      (identifier))
+    (keyword)
+    (keyword)
+    (keyword)
+    (keyword)
+    (call
+      (identifier)
+      (element
+        (identifier))
+      (element
+        (identifier)))
+    (identifier)))
+
+================================================================================
+The words of a query outside a query
+================================================================================
+
+from = where[limit];
+
+---
+
+(program
+  (identifier)
+  (operator)
+  (identifier)
+  (array
+    (element
+      (identifier))))

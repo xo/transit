@@ -1,0 +1,115 @@
+================================================================================
+Comments
+================================================================================
+
+# a line comment
+## a documentation comment
+x # another
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (identifier)
+  (comment))
+
+================================================================================
+Strings
+================================================================================
+
+"a # b" 'c\n' """a "quoted"
+text""" '''b''' r"\d+" "\u0041" "%s" % x
+
+---
+
+(source_file
+  (string)
+  (string
+    (escape_sequence))
+  (string)
+  (string)
+  (string)
+  (string
+    (escape_sequence))
+  (string)
+  (operator)
+  (identifier))
+
+================================================================================
+String names and node paths
+================================================================================
+
+&"idle" ^"a/b" $Player/Sprite2D $"../Door" $%Score/Label %Score %"A b" $".." a & b ^ c
+
+---
+
+(source_file
+  (string_name)
+  (node_path)
+  (node_path)
+  (node_path)
+  (node_path)
+  (unique_name)
+  (unique_name)
+  (node_path)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Modulo
+================================================================================
+
+i%n i % n f(x)%Y (%Node) a[i%2] %= x%=2
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (list
+    (element
+      (unique_name)))
+  (identifier)
+  (array
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (operator)
+  (identifier)
+  (operator)
+  (number))
+
+================================================================================
+Numbers
+================================================================================
+
+1 1_000 1.5 .5 1e-3 0xFF 0b1010 1. -2
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (operator)
+  (number))

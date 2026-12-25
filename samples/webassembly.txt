@@ -1,0 +1,22 @@
+(module
+  (import "env" "log" (func $log (param i32)))
+  (memory (export "memory") 1)
+  (data (i32.const 16) "hello\00")
+
+  ;; Returns the factorial of a number.
+  (func $fact (export "fact") (param $n i32) (result i32)
+    (local $acc i32)
+    (local.set $acc (i32.const 1))
+    (block $done
+      (loop $next
+        (br_if $done (i32.eqz (local.get $n)))
+        (local.set $acc
+          (i32.mul (local.get $acc) (local.get $n)))
+        (local.set $n
+          (i32.sub (local.get $n) (i32.const 1)))
+        (br $next)))
+    local.get $acc
+    i32.const 0
+    i32.load offset=16 align=4
+    call $log)
+)

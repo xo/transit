@@ -1,0 +1,23 @@
+package shapes;
+
+using StringTools;
+
+/** A circle with a radius. **/
+class Circle implements Shape {
+	public var radius(default, null):Float;
+
+	public function new(radius:Float) {
+		this.radius = radius;
+	}
+
+	public function area():Float {
+		return Math.PI * radius * radius;
+	}
+
+	static function main() {
+		var shapes:Array<Shape> = [for (r in 1...4) new Circle(r)];
+		for (i => shape in shapes) {
+			trace('Shape $i has the area ${Math.round(shape.area())}');
+		}
+	}
+}

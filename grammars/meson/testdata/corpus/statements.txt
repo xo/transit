@@ -1,0 +1,152 @@
+================================================================================
+A project
+================================================================================
+
+project('demo', 'c',
+  version: '1.0',
+  default_options: ['warning_level=3'],
+)
+cc = meson.get_compiler('c')
+args += '-DX'
+executable ('demo', files('a.c'), install : true)
+
+---
+
+(source_file
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (string))
+    (element
+      (identifier)
+      (string))
+    (element
+      (identifier)
+      (array
+        (element
+          (string)))))
+  (identifier)
+  (identifier)
+  (attribute
+    (call
+      (identifier)
+      (element
+        (string))))
+  (identifier)
+  (string)
+  (call
+    (identifier)
+    (element
+      (string))
+    (element
+      (call
+        (identifier)
+        (element
+          (string))))
+    (element
+      (identifier)
+      (true))))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+if host_machine.system() == 'linux' and not x
+  a = 0xFF + 0o17 - 0b1 % 2
+elif 'b' in list or 'c' not in list
+  subdir('src')
+else
+  b = c ? d : 'e'
+endif
+foreach name, src : { 'a': ['a.c'], 'b': files }
+  if name == 'a'
+    continue
+  endif
+  test(name, exe[0])
+endforeach
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (attribute
+    (call
+      (identifier)))
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (operator)
+  (number)
+  (keyword)
+  (string)
+  (keyword)
+  (identifier)
+  (keyword)
+  (string)
+  (keyword)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (string)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (string)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (object
+    (element
+      (string)
+      (array
+        (element
+          (string))))
+    (element
+      (string)
+      (identifier)))
+  (keyword)
+  (identifier)
+  (operator)
+  (string)
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (array
+        (element
+          (number)))))
+  (keyword))
+
+================================================================================
+A line that goes on
+================================================================================
+
+ok = a and \
+  b
+
+---
+
+(source_file
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier))

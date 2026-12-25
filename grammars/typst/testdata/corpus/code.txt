@@ -1,0 +1,213 @@
+=============================================================================|||
+Statements
+=============================================================================|||
+
+#import "a.typ": a, b as c, *
+#set page(margin: (x: 1cm), numbering: none)
+#show heading.where(level: 1): it => [*#it*]
+#let x = 5; text
+#let f(a, ..b) = a + 1.5em
+
+---|||
+
+(source_file
+  (statement
+    (keyword)
+    (string)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier)
+    (operator))
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (arguments
+        (identifier)
+        (group
+          (identifier)
+          (number))
+        (identifier)
+        (constant))))
+  (statement
+    (keyword)
+    (identifier)
+    (call
+      (field)
+      (arguments
+        (identifier)
+        (number)))
+    (identifier)
+    (operator)
+    (content
+      (embedded
+        (identifier))))
+  (statement
+    (keyword)
+    (identifier)
+    (operator)
+    (number))
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (arguments
+        (identifier)
+        (operator)
+        (identifier)))
+    (operator)
+    (identifier)
+    (operator)
+    (number)))
+
+=============================================================================|||
+Expressions in markup
+=============================================================================|||
+
+See #x. And #a.b.c(1).d end, #f(x)[a][b] #(1 + 2) #[c] #"s".len() #12pt.
+#context counter(page).display() of
+
+---|||
+
+(source_file
+  (embedded
+    (identifier))
+  (embedded
+    (identifier)
+    (field)
+    (call
+      (field)
+      (arguments
+        (number)))
+    (field))
+  (embedded
+    (call
+      (identifier)
+      (arguments
+        (identifier))
+      (content)
+      (content)))
+  (embedded
+    (group
+      (number)
+      (operator)
+      (number)))
+  (embedded
+    (content))
+  (embedded
+    (string)
+    (call
+      (field)
+      (arguments)))
+  (embedded
+    (number))
+  (embedded
+    (keyword)
+    (call
+      (identifier)
+      (arguments
+        (identifier)))
+    (call
+      (field)
+      (arguments))))
+
+=============================================================================|||
+Control in markup
+=============================================================================|||
+
+#if x == 1 [yes] else [no] elsewhere
+#for (i, j) in range(3) { i } text
+#while not a [b]
+
+---|||
+
+(source_file
+  (control
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (content)
+    (keyword)
+    (content))
+  (control
+    (keyword)
+    (group
+      (identifier)
+      (identifier))
+    (keyword)
+    (call
+      (identifier)
+      (arguments
+        (number)))
+    (block
+      (identifier)))
+  (control
+    (keyword)
+    (keyword)
+    (identifier)
+    (content)))
+
+=============================================================================|||
+A block of code
+=============================================================================|||
+
+#let conf(
+  title: none,
+  doc,
+) = {
+  // comment
+  let n = if x > 3 { 1 } else { none }
+  set text(red); n += 1
+  authors
+    .map(x => x * 2)
+  $ x $
+}
+
+---|||
+
+(source_file
+  (statement
+    (keyword)
+    (call
+      (identifier)
+      (arguments
+        (identifier)
+        (constant)
+        (identifier)))
+    (operator)
+    (block
+      (comment)
+      (keyword)
+      (identifier)
+      (operator)
+      (keyword)
+      (identifier)
+      (operator)
+      (number)
+      (block
+        (number))
+      (keyword)
+      (block
+        (constant))
+      (keyword)
+      (call
+        (identifier)
+        (arguments
+          (identifier)))
+      (identifier)
+      (operator)
+      (number)
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (arguments
+          (identifier)
+          (operator)
+          (identifier)
+          (operator)
+          (number)))
+      (math
+        (math_letter)))))

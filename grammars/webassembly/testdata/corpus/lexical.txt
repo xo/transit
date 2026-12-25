@@ -1,0 +1,77 @@
+================================================================================
+Comments
+================================================================================
+
+;; a line comment
+(; a (block) ;; comment ;)
+(; a (; nested ;) comment ; ) ;)
+nop
+
+---
+
+(source_file
+  (comment)
+  (block_comment)
+  (block_comment
+    (block_comment))
+  (identifier))
+
+================================================================================
+Numbers
+================================================================================
+
+0 -1 +42 1_000 0xFF 1.5 1. 1e10 -2.5e-3 0x1.8p+3 inf -inf nan +nan nan:0x7f_ffff nan:arithmetic info
+
+---
+
+(source_file
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (number)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+"a \"b\" ;; \n \00\ff \u{1F600}" ""
+
+---
+
+(source_file
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (string))
+
+================================================================================
+Names
+================================================================================
+
+$a $a.b $f64::max<i32> $"a name" $0
+
+---
+
+(source_file
+  (name)
+  (name)
+  (name)
+  (name)
+  (name))

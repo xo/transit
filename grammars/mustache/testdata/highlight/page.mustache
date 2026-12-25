@@ -1,0 +1,29 @@
+<h1>{{title}} {{{body}}} {{& raw }}</h1>
+{{!   ^ variable }}
+{{!              ^ variable }}
+{{!                       ^ punctuation.special }}
+{{#people}}
+{{! <- punctuation.special }}
+{{!^ function }}
+  <li>{{name.first}}, {{.}}</li>
+{{!     ^ variable }}
+{{!         ^ punctuation.delimiter }}
+{{!           ^ variable.member }}
+{{!                     ^ variable.builtin }}
+{{/people}}
+{{!^ function }}
+{{^ people }}None{{/ people }}
+{{! ^ function }}
+{{> shared/header }}
+{{! <- punctuation.special }}
+{{!    ^ module }}
+{{<layout}}{{$title}}Home{{/title}}{{/layout}}
+{{! ^ module }}
+{{!           ^ label }}
+{{ name | upper "x" }}
+{{!     ^ punctuation.delimiter }}
+{{!              ^ string }}
+{{=<% %>=}}
+{{!^ string.special }}
+{{! a comment }}
+{{! <- comment }}

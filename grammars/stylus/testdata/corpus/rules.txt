@@ -1,0 +1,151 @@
+================================================================================
+Declarations
+================================================================================
+
+body
+  color red
+  color: red;
+  color:red
+  font 14px/1.5 Arial, sans-serif
+  margin -5px auto
+  background url(//example.com/a.png) #fff
+  display table
+
+---
+
+(stylesheet
+  (selector
+    (tag_name))
+  (line
+    (identifier)
+    (identifier))
+  (line
+    (identifier)
+    (identifier))
+  (line
+    (identifier)
+    (identifier))
+  (line
+    (identifier)
+    (number
+      (unit))
+    (operator)
+    (number)
+    (identifier)
+    (identifier))
+  (line
+    (identifier)
+    (number
+      (unit))
+    (identifier))
+  (line
+    (identifier)
+    (call
+      (identifier)
+      (string))
+    (color))
+  (line
+    (identifier)
+    (identifier)))
+
+================================================================================
+Selectors
+================================================================================
+
+ul li, .menu > a:hover::before
+#main[type="text"] *
+&-active, & + &
+../ .foo:not(.bar, p)
+0%, 50%
+  .col-{i} my-element
+
+---
+
+(stylesheet
+  (selector
+    (tag_name)
+    (tag_name)
+    (class_selector)
+    (operator)
+    (tag_name)
+    (pseudo_class)
+    (pseudo_element))
+  (selector
+    (id_selector)
+    (attribute_selector
+      (attribute_name)
+      (operator)
+      (string))
+    (universal_selector))
+  (selector
+    (nesting_selector)
+    (tag_name)
+    (nesting_selector)
+    (operator)
+    (nesting_selector))
+  (selector
+    (root_reference)
+    (class_selector)
+    (pseudo_class)
+    (selector_arguments
+      (class_selector)
+      (tag_name)))
+  (selector
+    (number
+      (unit))
+    (number
+      (unit)))
+  (selector
+    (class_selector)
+    (interpolation)
+    (tag_name)))
+
+================================================================================
+Braces
+================================================================================
+
+a { color: red; b c }
+p {
+  margin 0
+}
+
+---
+
+(stylesheet
+  (selector
+    (tag_name))
+  (line
+    (identifier)
+    (identifier))
+  (selector
+    (tag_name)
+    (tag_name))
+  (selector
+    (tag_name))
+  (line
+    (identifier)
+    (number)))
+
+================================================================================
+Commas at the end of a line
+================================================================================
+
+h1,
+h2
+  transition color 1s,
+             width 2s
+
+---
+
+(stylesheet
+  (selector
+    (tag_name)
+    (tag_name))
+  (line
+    (identifier)
+    (identifier)
+    (number
+      (unit))
+    (identifier)
+    (number
+      (unit))))

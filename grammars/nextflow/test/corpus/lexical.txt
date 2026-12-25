@@ -1,0 +1,122 @@
+================================================================================
+Strings and slashes
+================================================================================
+
+a = 'it\'s \n'
+b = "x ${a + 1} $a.b costs $5 \$c"
+c = ~/a\/b.*/
+d = x / 2 / y
+e = $/a/b/$
+f = '''a 'b' $c
+'''
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (gstring
+    (interpolation
+      (element
+        (identifier)
+        (operator)
+        (number)))
+    (interpolation
+      (identifier))
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (operator)
+  (slashy_string)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (number)
+  (operator)
+  (identifier)
+  (identifier)
+  (operator)
+  (dollar_slashy_string)
+  (identifier)
+  (operator)
+  (assigned_string))
+
+================================================================================
+Groovy items
+================================================================================
+
+@Field
+def f(int x, y = [a: 1, output: 2]) {
+    // a comment
+    return x instanceof Foo ? this.z?.w : 0x1F
+}
+/* a block */
+for (i in 0..<3) { println i; }
+
+---
+
+(source_file
+  (annotation)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (primitive_type)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (array
+        (element
+          (identifier)
+          (number))
+        (element
+          (section)
+          (number)))))
+  (closure
+    (comment)
+    (element
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (operator)
+      (keyword)
+      (member
+        (identifier))
+      (member
+        (identifier))
+      (number)))
+  (comment)
+  (keyword)
+  (list
+    (element
+      (identifier)
+      (keyword)
+      (number)
+      (operator)
+      (number)))
+  (closure
+    (element
+      (identifier)
+      (identifier))))
+
+================================================================================
+A part of a text
+================================================================================
+
+    bam = null
+}
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (null))

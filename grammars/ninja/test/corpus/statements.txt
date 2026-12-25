@@ -1,0 +1,156 @@
+================================================================================
+Rules, pools and variables
+================================================================================
+
+# A comment
+cflags = -Wall # text
+empty =
+rule cc
+  command = gcc $cflags -c $in -o ${out} && echo "$$x"
+  depfile = $out.d
+  deps = gcc
+
+pool link
+  depth = 4
+
+---
+
+(source_file
+  (comment)
+  (variable
+    (identifier)
+    (value))
+  (variable
+    (identifier))
+  (rule
+    (identifier))
+  (variable
+    (identifier)
+    (command))
+  (variable
+    (identifier)
+    (value
+      (reference)))
+  (variable
+    (identifier)
+    (value))
+  (pool
+    (identifier))
+  (variable
+    (identifier)
+    (value)))
+
+================================================================================
+Build statements
+================================================================================
+
+build foo.o: cc foo.c
+build a b | c.d : gen x$ y.in C$:/z | tool.py || dir |@ check
+  pool = console
+build $builddir/foo.o: cc ${src}/foo.c $
+    bar.c
+build all: phony
+build default: phony rule build
+default foo.o $builddir/all
+
+---
+
+(source_file
+  (build
+    (paths
+      (path))
+    (identifier)
+    (paths
+      (path)))
+  (build
+    (paths
+      (path)
+      (path))
+    (paths
+      (path))
+    (identifier)
+    (paths
+      (path
+        (escape_sequence))
+      (path
+        (escape_sequence)))
+    (paths
+      (path))
+    (paths
+      (path))
+    (paths
+      (path)))
+  (variable
+    (identifier)
+    (value))
+  (build
+    (paths
+      (path
+        (reference)))
+    (identifier)
+    (paths
+      (path
+        (reference))
+      (line_continuation)
+      (path)))
+  (build
+    (paths
+      (path))
+    (identifier))
+  (build
+    (paths
+      (path))
+    (identifier)
+    (paths
+      (path)
+      (path)))
+  (default
+    (paths
+      (path)
+      (path
+        (reference)))))
+
+================================================================================
+Includes and long lines
+================================================================================
+
+include rules.ninja
+subninja $dir/build.ninja
+rule ld
+  command = ld $
+      -o $out $
+      $in
+libs = -lm $
+  -lz
+
+---
+
+(source_file
+  (include
+    (path))
+  (include
+    (path
+      (reference)))
+  (rule
+    (identifier))
+  (variable
+    (identifier)
+    (command
+      (line_continuation)
+      (line_continuation)))
+  (variable
+    (identifier)
+    (value
+      (line_continuation))))
+
+================================================================================
+A file with no newline at the end
+================================================================================
+
+default all
+---
+
+(source_file
+  (default
+    (paths
+      (path))))

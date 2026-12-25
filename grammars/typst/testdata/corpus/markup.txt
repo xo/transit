@@ -1,0 +1,122 @@
+=============================================================================|||
+Headings and lists
+=============================================================================|||
+
+= One <a>
+=== Three *b*
+- a
+  + b
+1. c
+/ Term: d
+
+text
+
+---|||
+
+(source_file
+  (heading
+    (h1_marker)
+    (label))
+  (heading
+    (h3_marker)
+    (strong))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker))
+  (list_item
+    (list_marker)))
+
+=============================================================================|||
+Formatted text
+=============================================================================|||
+
+*bold* _it_ `raw` https://typst.app. @ref[p. 3] @fig:a. \# \u{1f600} ~ -- \
+*a #x* [1]
+
+---|||
+
+(source_file
+  (strong)
+  (emphasis)
+  (raw)
+  (url)
+  (reference
+    (reference_name)
+    (content))
+  (reference
+    (reference_name))
+  (escape)
+  (escape)
+  (symbol)
+  (symbol)
+  (symbol)
+  (embedded
+    (identifier))
+  (brackets))
+
+=============================================================================|||
+Marks in words are text
+=============================================================================|||
+
+snake_case and/or a*b*c 50% (a) {b} it's
+
+---|||
+
+(source_file)
+
+=============================================================================|||
+Raw blocks
+=============================================================================|||
+
+```rust
+fn main() {}
+```
+Text ```js x``` text
+````md
+```
+a
+```
+````
+```
+a // b
+```
+
+---|||
+
+(source_file
+  (raw_block
+    (raw_delimiter)
+    (language)
+    (raw_content)
+    (raw_delimiter))
+  (raw_block
+    (raw_delimiter)
+    (language)
+    (raw_content)
+    (raw_delimiter))
+  (raw_block
+    (raw_delimiter)
+    (language)
+    (raw_content)
+    (raw_delimiter))
+  (raw_block
+    (raw_delimiter)
+    (raw_content)
+    (raw_delimiter)))
+
+=============================================================================|||
+Comments
+=============================================================================|||
+
+// a
+a /* b
+c */ d
+
+---|||
+
+(source_file
+  (comment)
+  (comment))

@@ -1,0 +1,181 @@
+=============================================================================|||
+A source block
+=============================================================================|||
+
+[source,ruby]
+----
+puts 1
+
+* 2
+----
+text
+
+---|||
+
+(document
+  (source_block
+    (source_attributes
+      (source_style)
+      (language)
+      (source_options))
+    (listing_block
+      (block_delimiter)
+      (content)
+      (block_delimiter)))
+  (paragraph))
+
+=============================================================================|||
+The forms of a source block
+=============================================================================|||
+
+[source%linenums,ruby,subs="attributes+"]
+.A title
+----
+a
+----
+
+[,json]
+....
+{}
+....
+
+[source,subs="verbatim"]
+----
+b
+----
+
+---|||
+
+(document
+  (source_block
+    (source_attributes
+      (source_style)
+      (language)
+      (source_options))
+    (block_title)
+    (listing_block
+      (block_delimiter)
+      (content)
+      (block_delimiter)))
+  (source_block
+    (source_attributes
+      (source_style)
+      (language)
+      (source_options))
+    (literal_block
+      (block_delimiter)
+      (content)
+      (block_delimiter)))
+  (source_block
+    (source_attributes
+      (source_style)
+      (source_options))
+    (listing_block
+      (block_delimiter)
+      (content)
+      (block_delimiter))))
+
+=============================================================================|||
+A source paragraph
+=============================================================================|||
+
+[source,python]
+def f():
+    return 1
+
+text
+
+---|||
+
+(document
+  (source_block
+    (source_attributes
+      (source_style)
+      (language)
+      (source_options))
+    (content))
+  (paragraph))
+
+=============================================================================|||
+Delimiters of four and more characters
+=============================================================================|||
+
+----
+-----
+a
+----
+
+-----
+----
+b
+-----
+
+---|||
+
+(document
+  (listing_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (listing_block
+    (block_delimiter)
+    (content)
+    (block_delimiter)))
+
+=============================================================================|||
+Literal, passthrough, comment and fenced blocks
+=============================================================================|||
+
+....
+*a*
+....
+
+++++
+<b>a</b>
+++++
+
+////
+a
+////
+
+```js
+let x
+```
+
+---|||
+
+(document
+  (literal_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (passthrough_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (comment_block
+    (block_delimiter)
+    (content)
+    (block_delimiter))
+  (fenced_code_block
+    (block_delimiter)
+    (language)
+    (content)
+    (block_delimiter)))
+
+=============================================================================|||
+A block with a delimiter of an example
+=============================================================================|||
+
+[NOTE]
+====
+text
+====
+
+---|||
+
+(document
+  (block_attributes)
+  (block_delimiter)
+  (paragraph)
+  (block_delimiter))

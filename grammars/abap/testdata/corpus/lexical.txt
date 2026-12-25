@@ -1,0 +1,174 @@
+================================================================================
+Comments and pragmas
+================================================================================
+
+* a comment
+DATA x TYPE i ##NEEDED. " after a statement
+"! ABAP Doc
+* a comment with "quotes"
+*
+x = a
+  * b.
+
+---
+
+(program
+  (comment)
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (pragma)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (identifier)
+  (operator)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Strings
+================================================================================
+
+'it''s "x"' `a``b` '' 'Text'(001)
+
+---
+
+(program
+  (string)
+  (string)
+  (string)
+  (string)
+  (list
+    (number)))
+
+================================================================================
+String templates
+================================================================================
+
+|Hello { name }, "x" \{ \| \n| |{ a WIDTH = 10 }{ b->c( |{ d }| ) }| ||
+
+---
+
+(program
+  (template
+    (interpolation
+      (identifier))
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (template
+    (interpolation
+      (identifier)
+      (keyword)
+      (operator)
+      (number))
+    (interpolation
+      (identifier)
+      (member
+        (call
+          (identifier)
+          (template
+            (interpolation
+              (identifier)))))))
+  (template))
+
+================================================================================
+Members and calls
+================================================================================
+
+wa-field me->run( ) zcl_a=>create( )->go( ) if_b~c ref->* sy-subrc-1 a - b ref->(name) wa-type
+
+---
+
+(program
+  (identifier)
+  (member
+    (identifier))
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (member
+    (call
+      (identifier)))
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (member)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (identifier)
+  (keyword)
+  (member
+    (list
+      (identifier)))
+  (identifier)
+  (member
+    (identifier)))
+
+================================================================================
+Names
+================================================================================
+
+<row>-id /ABC/NAME /abc/cl_x=>m( ) %cid a < b itab[ 1 ]-x lv_x+3(2) &1
+
+---
+
+(program
+  (field_symbol)
+  (member
+    (identifier))
+  (identifier)
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (identifier)
+  (identifier)
+  (array
+    (number))
+  (member
+    (identifier))
+  (identifier)
+  (operator)
+  (number)
+  (list
+    (number))
+  (identifier))
+
+================================================================================
+Words with a hyphen
+================================================================================
+
+FIELD-SYMBOLS <a> TYPE any. START-OF-SELECTION. start-x READ-ONLY class-methods
+
+---
+
+(program
+  (keyword)
+  (field_symbol)
+  (keyword)
+  (keyword)
+  (keyword)
+  (keyword)
+  (member
+    (identifier))
+  (keyword)
+  (keyword))

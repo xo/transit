@@ -1,0 +1,85 @@
+=============================================================================|||
+Markup
+=============================================================================|||
+
+*a b* /b/ _c_ =d e= ~f~ +g+ (*h*), "/i/".
+
+---|||
+
+(document
+  (paragraph
+    (bold)
+    (italic)
+    (underline)
+    (verbatim)
+    (code)
+    (strikethrough)
+    (bold)
+    (italic)))
+
+=============================================================================|||
+Marks in words are text
+=============================================================================|||
+
+snake_case and/or /usr/bin 2*3*4 a=b=c *a*b $5 and $6
+
+---|||
+
+(document
+  (paragraph))
+
+=============================================================================|||
+Links
+=============================================================================|||
+
+[[https://x.org/a][a *b*]] [[id]] https://x.org/b, <mailto:a@b.org> file:a.org
+
+---|||
+
+(document
+  (paragraph
+    (link
+      (link_target)
+      (link_description))
+    (link
+      (link_target))
+    (url)
+    (url)
+    (url)))
+
+=============================================================================|||
+Footnotes, citations, targets and macros
+=============================================================================|||
+
+a[fn:1] [fn:: b] [cite/t:@key] <<a>> <<<b>>> {{{m(1)}}}
+
+---|||
+
+(document
+  (paragraph
+    (footnote)
+    (footnote)
+    (citation)
+    (target)
+    (target)
+    (macro)))
+
+=============================================================================|||
+Code, snippets and LaTeX
+=============================================================================|||
+
+src_c[:x]{a} call_f(1) @@html:<b>@@ \(x\) \[y\] $z^2$ \alpha \nbsp{} \\
+
+---|||
+
+(document
+  (paragraph
+    (inline_call)
+    (inline_call)
+    (export_snippet)
+    (latex_fragment)
+    (latex_fragment)
+    (latex_fragment)
+    (entity)
+    (entity)
+    (entity)))

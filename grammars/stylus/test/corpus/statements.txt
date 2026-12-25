@@ -1,0 +1,160 @@
+================================================================================
+Assignments
+================================================================================
+
+size = 14px
+a = 1
+$x ?= a + 1
+colors = {
+  red: #f00, small: 1px
+}
+y = colors.red
+
+---
+
+(stylesheet
+  (line
+    (identifier)
+    (assignment_operator)
+    (number
+      (unit)))
+  (line
+    (identifier)
+    (assignment_operator)
+    (number))
+  (line
+    (variable)
+    (assignment_operator)
+    (identifier)
+    (operator)
+    (number))
+  (line
+    (identifier)
+    (assignment_operator))
+  (line
+    (identifier)
+    (color)
+    (identifier)
+    (number
+      (unit)))
+  (line
+    (identifier)
+    (assignment_operator)
+    (identifier)
+    (member)))
+
+================================================================================
+Mixins and functions
+================================================================================
+
+border-radius(n, m = 5px)
+  -webkit-border-radius n
++media(600px)
+sum(nums...)
+  return nums[0]
+
+---
+
+(stylesheet
+  (line
+    (call
+      (identifier)
+      (identifier)
+      (identifier)
+      (assignment_operator)
+      (number
+        (unit))))
+  (line
+    (identifier)
+    (identifier))
+  (line
+    (block_mixin
+      (number
+        (unit))))
+  (line
+    (call
+      (identifier)
+      (identifier)
+      (operator)))
+  (line
+    (keyword)
+    (identifier)
+    (array
+      (number))))
+
+================================================================================
+Conditions and loops
+================================================================================
+
+if a == 1 && b is defined
+  c 1
+else if not d
+  e 2
+for k, v in obj
+  {k} v
+width 5px unless x
+
+---
+
+(stylesheet
+  (line
+    (keyword)
+    (identifier)
+    (operator)
+    (number)
+    (operator)
+    (identifier)
+    (keyword)
+    (keyword))
+  (line
+    (identifier)
+    (number))
+  (line
+    (keyword)
+    (keyword)
+    (keyword)
+    (identifier))
+  (line
+    (identifier)
+    (number))
+  (line
+    (keyword)
+    (identifier)
+    (identifier)
+    (keyword)
+    (identifier))
+  (line
+    (interpolation)
+    (identifier))
+  (line
+    (identifier)
+    (number
+      (unit))
+    (keyword)
+    (identifier)))
+
+================================================================================
+At-rules
+================================================================================
+
+@media screen and (min-width: 600px)
+@extend .foo
+height @width
+
+---
+
+(stylesheet
+  (line
+    (at_keyword)
+    (identifier)
+    (keyword)
+    (list
+      (identifier)
+      (number
+        (unit))))
+  (line
+    (at_keyword)
+    (class_selector))
+  (line
+    (identifier)
+    (at_keyword)))

@@ -1,0 +1,154 @@
+================================================================================
+A function
+================================================================================
+
+static func area(w: float, h := 1) -> float:
+    return w * h
+
+---
+
+(source_file
+  (keyword)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (operator)
+  (identifier)
+  (keyword)
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+Annotations and variables
+================================================================================
+
+@export_range(0, 10) var level: int = 1
+@onready var sprite = $Sprite2D
+
+---
+
+(source_file
+  (annotation)
+  (list
+    (element
+      (number))
+    (element
+      (number)))
+  (keyword)
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (annotation)
+  (keyword)
+  (identifier)
+  (operator)
+  (node_path))
+
+================================================================================
+A property
+================================================================================
+
+var health: int:
+    get:
+        return health
+    set(value):
+        health = value
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (identifier)
+  (operator)
+  (identifier))
+
+================================================================================
+A match
+================================================================================
+
+match x:
+    [1, ..]:
+        pass
+    {"a": var y} when y > 1:
+        continue
+    _:
+        print("no")
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (array
+    (element
+      (number))
+    (element
+      (operator)))
+  (keyword)
+  (object
+    (element
+      (string)
+      (keyword)
+      (identifier)))
+  (identifier)
+  (identifier)
+  (operator)
+  (number)
+  (keyword)
+  (identifier)
+  (call
+    (identifier)
+    (element
+      (string))))
+
+================================================================================
+A lambda and an enum
+================================================================================
+
+enum State { IDLE, RUN = 5 }
+var f := func(x): return x.y().z
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (identifier))
+    (element
+      (identifier)
+      (operator)
+      (number)))
+  (keyword)
+  (identifier)
+  (operator)
+  (keyword)
+  (list
+    (element
+      (identifier)))
+  (keyword)
+  (identifier)
+  (member
+    (call
+      (identifier)))
+  (member
+    (identifier)))

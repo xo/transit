@@ -1,0 +1,272 @@
+================================================================================
+A module of Rego v1
+================================================================================
+
+# METADATA
+package app.rbac
+
+import data.roles as r
+import rego.v1
+
+default allow := false
+
+allow if {
+    input.method == "GET"
+    some role in r.bindings[input.user]
+    not denied
+}
+
+deny contains msg if count(input.items) > 3
+
+---
+
+(source_file
+  (comment)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (operator)
+  (boolean)
+  (identifier)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (string)
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (member
+        (identifier))
+      (array
+        (element
+          (identifier)
+          (member
+            (identifier))))
+      (keyword)
+      (identifier)))
+  (identifier)
+  (keyword)
+  (identifier)
+  (keyword)
+  (call
+    (identifier)
+    (element
+      (identifier)
+      (member
+        (identifier))))
+  (operator)
+  (number))
+
+================================================================================
+A module of Rego v0
+================================================================================
+
+package kubernetes.admission
+import future.keywords.if
+
+deny[msg] {
+  image := input.request.object.spec.containers[_].image
+  not startswith(image, "hooli.com/")
+  msg = sprintf("image '%v'", [image]); true
+}
+
+---
+
+(source_file
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (keyword)
+  (identifier)
+  (member
+    (identifier))
+  (member
+    (identifier))
+  (identifier)
+  (array
+    (element
+      (identifier)))
+  (object
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (member
+        (identifier))
+      (member
+        (identifier))
+      (member
+        (identifier))
+      (array
+        (element
+          (identifier)))
+      (member
+        (identifier))
+      (keyword)
+      (call
+        (identifier)
+        (element
+          (identifier))
+        (element
+          (string)))
+      (identifier)
+      (operator)
+      (call
+        (identifier)
+        (element
+          (string))
+        (element
+          (array
+            (element
+              (identifier)))))
+      (boolean))))
+
+================================================================================
+Functions, else and with
+================================================================================
+
+f(x) := y if {
+  y := x * 2 + 1
+} else := null
+test_a if { allow with input as {"user": "bob", "n": 1.5e3} }
+
+---
+
+(source_file
+  (call
+    (identifier)
+    (element
+      (identifier)))
+  (operator)
+  (identifier)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (number)
+      (operator)
+      (number)))
+  (keyword)
+  (operator)
+  (null)
+  (identifier)
+  (keyword)
+  (object
+    (element
+      (identifier)
+      (keyword)
+      (identifier)
+      (keyword)
+      (object
+        (element
+          (string)
+          (string))
+        (element
+          (string)
+          (number))))))
+
+================================================================================
+Comprehensions and quantifiers
+================================================================================
+
+names := [x.name | some x in input.xs; x.age >= 18]
+ids := {id | id := data.ids[_]} | {1, 2}
+m := {k: v | v := input.m[k]}
+all_ok if every i, x in xs { contains(x, "a") }
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (array
+    (element
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (member
+        (identifier))
+      (identifier)
+      (member
+        (identifier))
+      (operator)
+      (number)))
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (array
+        (element
+          (identifier)))))
+  (operator)
+  (object
+    (element
+      (number))
+    (element
+      (number)))
+  (identifier)
+  (operator)
+  (object
+    (element
+      (identifier)
+      (identifier)
+      (operator)
+      (identifier)
+      (operator)
+      (identifier)
+      (member
+        (identifier))
+      (array
+        (element
+          (identifier)))))
+  (identifier)
+  (keyword)
+  (keyword)
+  (identifier)
+  (identifier)
+  (keyword)
+  (identifier)
+  (object
+    (element
+      (call
+        (identifier)
+        (element
+          (identifier))
+        (element
+          (string))))))

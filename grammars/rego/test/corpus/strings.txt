@@ -1,0 +1,70 @@
+================================================================================
+Strings
+================================================================================
+
+a := "x \"y\" \u00e9 # no comment"
+b := `raw \d+
+{text}`
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (string
+    (escape_sequence)
+    (escape_sequence)
+    (escape_sequence))
+  (identifier)
+  (operator)
+  (raw_string))
+
+================================================================================
+Template strings
+================================================================================
+
+a := $"hello {input.name} \{x} {count([1, 2])}"
+b := $`raw \d {x}`
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (template_string
+    (interpolation
+      (element
+        (identifier)
+        (member
+          (identifier))))
+    (escape_sequence)
+    (interpolation
+      (element
+        (call
+          (identifier)
+          (element
+            (array
+              (element
+                (number))
+              (element
+                (number))))))))
+  (identifier)
+  (operator)
+  (template_string
+    (interpolation
+      (element
+        (identifier)))))
+
+================================================================================
+A part of a text
+================================================================================
+
+  x == 1
+}
+
+---
+
+(source_file
+  (identifier)
+  (operator)
+  (number))

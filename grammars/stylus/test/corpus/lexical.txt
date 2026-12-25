@@ -1,0 +1,37 @@
+================================================================================
+Comments
+================================================================================
+
+// a comment
+/* a comment
+   on two lines */
+a // the end
+
+---
+
+(stylesheet
+  (comment)
+  (comment)
+  (selector
+    (tag_name))
+  (comment))
+
+================================================================================
+Strings and numbers
+================================================================================
+
+content "a\"b" 'c' .5 1e3 10% true null
+
+---
+
+(stylesheet
+  (line
+    (identifier)
+    (string)
+    (string)
+    (number)
+    (number)
+    (number
+      (unit))
+    (boolean)
+    (null)))

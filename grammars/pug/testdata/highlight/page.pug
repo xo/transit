@@ -1,0 +1,69 @@
+extends ./layout.pug
+//- <- keyword.import
+//-     ^ string.special.path
+include:markdown-it page.md
+//- <- keyword.import
+//-     ^ function.macro
+doctype html
+//- <- keyword
+//-     ^ constant
+mixin pet(name)
+//- <- keyword.function
+//-   ^ function
+//-      ^ punctuation.bracket
+  li.pet&attributes(attributes)= name
+  //- <- tag
+//- ^ type
+//-     ^ function.builtin
+//-                           ^ punctuation.bracket
+//-                            ^ operator
++pet("cat")
+//- <- operator
+ //- <- function.call
+block content
+//- <- keyword
+//-   ^ label
+a.b#c(href="/" title=t, @click="go()") Hello #{name} \#{x}
+//- <- tag
+ //- <- type
+   //- <- constant
+//-   ^ attribute
+//-       ^ operator
+//-        ^ string
+//-                   ^ punctuation.delimiter
+//-                     ^ attribute
+//-                                          ^ punctuation.special
+//-                                                ^ punctuation.special
+//-                                                  ^ string.escape
+li: a(href="/") x
+  //- <- punctuation.delimiter
+//- ^ tag
+br/
+  //- <- punctuation.delimiter
+p.
+ //- <- punctuation.delimiter
+  text
+| text #[b x] !{y}
+//- <- punctuation.special
+//-    ^ punctuation.special
+//-      ^ tag
+//-         ^ punctuation.special
+//-           ^ punctuation.special
+- var a = 1
+//- <- punctuation.special
+if a
+//- <- keyword.conditional
+else if b
+//- <- keyword.conditional
+each a in b
+//- <- keyword.repeat
+while a
+//- <- keyword.repeat
+case a
+//- <- keyword.conditional
+// a comment
+//- <- comment
+:scss
+//- <- punctuation.delimiter
+ //- <- function.macro
+  a { b: c }

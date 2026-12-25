@@ -1,0 +1,127 @@
+================================================================================
+Expressions
+================================================================================
+
+<p title="@Model.Title">Hello @name, @Model.Items[0].Name. @(a + b) @Html.Raw("<b>")</p>
+@await Html.PartialAsync("_Menu", 1) me@example.com @@media @
+
+---
+
+(document
+  (text)
+  (expression
+    (identifier)
+    (member))
+  (text)
+  (expression
+    (identifier))
+  (text)
+  (expression
+    (identifier)
+    (member)
+    (array
+      (element
+        (number)))
+    (member))
+  (text)
+  (expression
+    (element
+      (identifier)
+      (operator)
+      (identifier)))
+  (expression
+    (identifier)
+    (member)
+    (arguments
+      (element
+        (string))))
+  (text)
+  (expression
+    (keyword)
+    (identifier)
+    (member)
+    (arguments
+      (element
+        (string))
+      (element
+        (number))))
+  (text)
+  (escape)
+  (text)
+  (text))
+
+================================================================================
+Directives
+================================================================================
+
+@page
+@page "/a/{id:int}"
+@model List<Foo.Bar>
+@using System.Text
+@inject ILogger<Index> Logger
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@attribute [Authorize]
+<p>text</p>
+
+---
+
+(document
+  (directive
+    (keyword))
+  (directive
+    (keyword)
+    (string))
+  (directive
+    (keyword)
+    (type))
+  (directive
+    (keyword)
+    (module))
+  (directive
+    (keyword)
+    (type)
+    (name))
+  (directive
+    (keyword)
+    (value))
+  (directive
+    (keyword)
+    (type))
+  (text))
+
+================================================================================
+Attributes of Blazor
+================================================================================
+
+<button @onclick="() => Go(1)" @onclick:preventDefault class="x">Go</button>
+<input @bind-Value:event='oninput' />
+
+---
+
+(document
+  (text)
+  (directive_attribute
+    (attribute_name)
+    (attribute_code))
+  (directive_attribute
+    (attribute_name))
+  (text)
+  (directive_attribute
+    (attribute_name)
+    (attribute_code))
+  (text))
+
+================================================================================
+Comments
+================================================================================
+
+@* a comment *@
+@*
+ * on two lines @x
+ **@
+
+---
+
+(document
+  (comment)
+  (comment))

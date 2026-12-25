@@ -1,0 +1,147 @@
+================================================================================
+A sequence diagram
+================================================================================
+
+@startuml
+' a comment
+actor User as U
+participant "Web app" as W #red
+U -> W : POST /login
+W -[#blue]> U : it's fine
+W ->x U
+@enduml
+
+---
+
+(source_file
+  (line
+    (directive))
+  (comment)
+  (line
+    (keyword)
+    (identifier)
+    (keyword)
+    (identifier))
+  (line
+    (keyword)
+    (string)
+    (keyword)
+    (identifier)
+    (color))
+  (line
+    (identifier)
+    (arrow)
+    (identifier)
+    (message))
+  (line
+    (identifier)
+    (arrow)
+    (identifier)
+    (message))
+  (line
+    (identifier)
+    (arrow)
+    (identifier))
+  (line
+    (directive)))
+
+================================================================================
+Groups and labels
+================================================================================
+
+alt successful case
+else
+  loop 10 times
+  end
+end
+
+---
+
+(source_file
+  (line
+    (keyword)
+    (text))
+  (line
+    (keyword))
+  (line
+    (keyword)
+    (text))
+  (line
+    (keyword))
+  (line
+    (keyword)))
+
+================================================================================
+Dividers
+================================================================================
+
+== Start ==
+-- a --
+...5 minutes later...
+
+---
+
+(source_file
+  (line
+    (divider))
+  (line
+    (divider))
+  (line
+    (divider)))
+
+================================================================================
+Notes
+================================================================================
+
+note left: one line
+note over U, W #aqua
+two {lines
+ of text
+end note
+ref over U : init
+note "floating" as N1
+legend right
+  text
+endlegend
+title
+  A title
+end title
+title One line
+
+---
+
+(source_file
+  (line
+    (keyword)
+    (keyword)
+    (message))
+  (text_block
+    (keyword)
+    (keyword)
+    (identifier)
+    (identifier)
+    (color)
+    (content)
+    (keyword))
+  (line
+    (keyword)
+    (keyword)
+    (identifier)
+    (message))
+  (line
+    (keyword)
+    (string)
+    (keyword)
+    (identifier))
+  (text_block
+    (keyword)
+    (keyword)
+    (content)
+    (keyword))
+  (text_block
+    (keyword)
+    (content)
+    (keyword))
+  (line
+    (keyword)
+    (text)))

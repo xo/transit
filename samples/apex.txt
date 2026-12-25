@@ -1,0 +1,24 @@
+/** Finds the shapes of an account. */
+public with sharing class ShapeService {
+    private static final Integer MAX_ROWS = 200;
+    public Decimal total { get; private set; }
+
+    @AuraEnabled(cacheable=true)
+    public static List<Shape__c> findShapes(Id accountId, Set<String> kinds) {
+        List<Shape__c> shapes = [
+            SELECT Id, Name, Radius__c, Account__r.Name
+            FROM Shape__c
+            WHERE Account__c = :accountId AND Kind__c IN :kinds
+            ORDER BY Name ASC NULLS LAST
+            LIMIT :MAX_ROWS
+        ];
+        if (shapes.isEmpty()) {
+            throw new AuraHandledException('No shapes for ' + accountId);
+        }
+        for (Shape__c s : shapes) {
+            s.Area__c = 3.14159 * s.Radius__c * s.Radius__c; // the area
+        }
+        update shapes;
+        return shapes;
+    }
+}

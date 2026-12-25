@@ -1,0 +1,25 @@
+@page "/orders/{Id:int}"
+@model OrderModel
+@using Shop.Data
+@* The page of one order. *@
+@{
+    ViewData["Title"] = $"Order {Model.Id}";
+    var total = Model.Items.Sum(i => i.Price * i.Count);
+}
+
+<h1 class="title">@ViewData["Title"]</h1>
+
+@if (Model.Items.Count > 0)
+{
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            <li id="item-@item.Id">@item.Name: @item.Price.ToString("C")</li>
+        }
+    </ul>
+    <p>Total: @(total + Model.Shipping)</p>
+}
+else
+{
+    <p>The order has no items.</p>
+}

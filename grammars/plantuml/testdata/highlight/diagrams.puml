@@ -1,0 +1,63 @@
+@startuml
+' <- keyword.directive
+!include common.puml
+' <- keyword.directive
+'        ^ string.special.path
+title Sign in
+' <- keyword
+'     ^ markup.heading
+actor User #red
+' <- keyword
+'     ^ variable
+'          ^ constant
+User -> "Web app" : Hello
+'    ^ operator
+'       ^ string
+'                 ^ string
+note left of User: text
+' <- keyword
+'            ^ variable
+'                 ^ string
+== Start ==
+' <- markup.heading
+|Lane|
+' <- label
+:Read;
+' <- string
+class Foo<T> extends Bar {
+' <- keyword
+'     ^ type
+'        ^ operator
+'            ^ keyword
+'                    ^ type
+'                        ^ punctuation.bracket
+  + {static} int f(a: int, $b, 10)
+  ' <- punctuation.special
+  ' ^ attribute
+  '          ^ variable
+  '              ^ function
+  '               ^ punctuation.bracket
+  '                 ^ punctuation.delimiter
+  '                        ^ variable.special
+  '                            ^ number
+  file : File
+  ' <- variable
+  '    ^ string
+}
+package com.x <<Node>> [[http://x.org]]
+'       ^ module
+'             ^ attribute
+'                      ^ string.special.url
+skinparam ArrowColor red
+'         ^ property
+[*] --> (Idle)
+' <- constant.builtin
+'       ^ string
+!$x = %date()
+'     ^ function.builtin
+<style>
+' <- tag
+@startjson
+{"a": 1}
+@endjson
+' <- keyword.directive

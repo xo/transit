@@ -1,0 +1,222 @@
+================================================================================
+A page
+================================================================================
+
+doctype html
+html(lang="en")
+  head
+    title= pageTitle
+  body#top.a.b-c
+    h1 Hello #{user.name}!
+    img(src="a.png")/
+    p
+
+---
+
+(source_file
+  (doctype
+    (keyword)
+    (doctype_value))
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string))))
+  (element
+    (tag_name))
+  (element
+    (tag_name)
+    (output
+      (javascript)))
+  (element
+    (tag_name)
+    (id)
+    (class)
+    (class))
+  (element
+    (tag_name)
+    (text
+      (interpolation
+        (javascript))))
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string))))
+  (element
+    (tag_name)))
+
+================================================================================
+Attributes
+================================================================================
+
+a(href='/x/' + id, title="t" checked) Link
+input(
+  type='checkbox'
+  checked=user.agreed && !off
+  data-a=items[0].name data-b=f(1, "a b")
+  class={ a: b } :id="x" @click="go()" (blur)="f()" *ngIf="z"
+)
+li&attributes(attributes)(class=a ? 'b' : 'c').d
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (javascript))
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)))
+    (text))
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)
+        (javascript))
+      (attribute
+        (attribute_name)
+        (javascript))
+      (attribute
+        (attribute_name)
+        (javascript))
+      (attribute
+        (attribute_name)
+        (javascript))
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)
+        (string))
+      (attribute
+        (attribute_name)
+        (string))))
+  (element
+    (tag_name)
+    (and_attributes
+      (arguments
+        (javascript)))
+    (attributes
+      (attribute
+        (attribute_name)
+        (javascript)))
+    (class)))
+
+================================================================================
+An element in an element
+================================================================================
+
+ul: li.a: a(href="#") x
+label: +icon("x")
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (element
+      (tag_name)
+      (class)
+      (element
+        (tag_name)
+        (attributes
+          (attribute
+            (attribute_name)
+            (string)))
+        (text))))
+  (element
+    (tag_name)
+    (mixin_call
+      (mixin_name)
+      (arguments
+        (javascript)))))
+
+================================================================================
+Texts
+================================================================================
+
+p.
+  A block of text
+    with lines.
+
+  The end.
+p after
+| piped #[a(href="/") link #{x}] and \#{y} # !
+|
+.
+  A dot block.
+<b>html</b>
+foo, bar
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (block_text))
+  (element
+    (tag_name)
+    (text))
+  (piped_text
+    (text
+      (tag_interpolation
+        (element
+          (tag_name)
+          (attributes
+            (attribute
+              (attribute_name)
+              (string)))
+          (text
+            (interpolation
+              (javascript)))))
+      (escape_sequence)))
+  (piped_text)
+  (dot_block
+    (block_text))
+  (html)
+  (element
+    (tag_name)
+    (text)))
+
+================================================================================
+A script and a style
+================================================================================
+
+script(type="module").
+  if (a) { b(); }
+
+  c();
+style.
+	a { b: c; }
+p
+
+---
+
+(source_file
+  (element
+    (tag_name)
+    (attributes
+      (attribute
+        (attribute_name)
+        (string)))
+    (block_text))
+  (element
+    (tag_name)
+    (block_text))
+  (element
+    (tag_name)))
