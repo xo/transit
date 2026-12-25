@@ -18,8 +18,8 @@ import (
 // hash map of the standard library uses SipHash, which is slower. The
 // compiler does not have to resist denial of service attacks.
 //
-// The hash is a polynomial hash with one bit rotation at the end, which
-// Orson Peters designed. The zero Hasher is ready to use.
+// The hash is a polynomial hash with one bit rotation at the end. The zero
+// Hasher is ready to use.
 //
 // Hasher is FxHasher, and the zero Hasher is FxHasher::default.
 type Hasher struct {
