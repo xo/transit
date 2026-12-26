@@ -98,9 +98,14 @@ To release every module at a version such as `v0.2.0`:
    message, for each other module except `test`, `_example` and `cmd/transit`, such as
    `grammars/json/v0.2.0` and `styles/v0.2.0`. No program imports the test
    module or the module of the sample programs. Step 6 tags `cmd/transit`.
-4. Push the commit and the tags. Push the root tag, such as `v0.2.0`, in a
-   push of its own: GitHub makes no push event for a push of more than three
-   tags, and the workflow `Release` starts on the push of the root tag.
+4. Push the commit and the tags. Push the tags of the other modules with
+   `git push --no-follow-tags`. Without the flag, git also pushes the root tag
+   when its configuration sets `push.followTags`, because the root tag has a
+   message. Then push the root tag, such as `v0.2.0`, in a push of its own:
+   GitHub makes no push event for a push of more than three tags, and the
+   workflow `Release` starts on the push of the root tag. If the workflow does
+   not start, run it by hand with
+   `gh workflow run release.yml -f tag=v0.2.0`.
 5. The workflow `Release` builds the command `transit` for each platform
    with `cmd/transit/build.sh` (D149). It makes the GitHub release with the
    notes of the tag and the archives, and publishes it (D172). Nobody copies
