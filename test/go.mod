@@ -3,39 +3,39 @@ module github.com/xo/transit/test
 go 1.27.1
 
 require (
-	github.com/xo/transit v0.14.1
-	github.com/xo/transit/grammars/bash v0.14.1
-	github.com/xo/transit/grammars/c v0.14.1
-	github.com/xo/transit/grammars/clickhouse v0.14.1
-	github.com/xo/transit/grammars/cpp v0.14.1
-	github.com/xo/transit/grammars/cql v0.14.1
-	github.com/xo/transit/grammars/duckdb v0.14.1
-	github.com/xo/transit/grammars/embeddedtemplate v0.14.1
-	github.com/xo/transit/grammars/go v0.14.1
-	github.com/xo/transit/grammars/graphql v0.14.1
-	github.com/xo/transit/grammars/html v0.14.1
-	github.com/xo/transit/grammars/java v0.14.1
-	github.com/xo/transit/grammars/javascript v0.14.1
-	github.com/xo/transit/grammars/jsdoc v0.14.1
-	github.com/xo/transit/grammars/json v0.14.1
-	github.com/xo/transit/grammars/mysql v0.14.1
-	github.com/xo/transit/grammars/neo4j v0.14.1
-	github.com/xo/transit/grammars/oracle v0.14.1
-	github.com/xo/transit/grammars/php v0.14.1
-	github.com/xo/transit/grammars/postgres v0.14.1
-	github.com/xo/transit/grammars/python v0.14.1
-	github.com/xo/transit/grammars/ruby v0.14.1
-	github.com/xo/transit/grammars/rust v0.14.1
-	github.com/xo/transit/grammars/sparql v0.14.1
-	github.com/xo/transit/grammars/sql v0.14.1
-	github.com/xo/transit/grammars/sqlite3 v0.14.1
-	github.com/xo/transit/grammars/sqlserver v0.14.1
-	github.com/xo/transit/grammars/surrealdb v0.14.1
-	github.com/xo/transit/grammars/trino v0.14.1
-	github.com/xo/transit/grammars/typescript v0.14.1
-	github.com/xo/transit/grammars/usql v0.14.1
-	github.com/xo/transit/grammars/ydb v0.14.1
-	github.com/xo/transit/styles v0.14.1
+	github.com/xo/transit v0.15.0
+	github.com/xo/transit/grammars/bash v0.15.0
+	github.com/xo/transit/grammars/c v0.15.0
+	github.com/xo/transit/grammars/clickhouse v0.15.0
+	github.com/xo/transit/grammars/cpp v0.15.0
+	github.com/xo/transit/grammars/cql v0.15.0
+	github.com/xo/transit/grammars/duckdb v0.15.0
+	github.com/xo/transit/grammars/embeddedtemplate v0.15.0
+	github.com/xo/transit/grammars/go v0.15.0
+	github.com/xo/transit/grammars/graphql v0.15.0
+	github.com/xo/transit/grammars/html v0.15.0
+	github.com/xo/transit/grammars/java v0.15.0
+	github.com/xo/transit/grammars/javascript v0.15.0
+	github.com/xo/transit/grammars/jsdoc v0.15.0
+	github.com/xo/transit/grammars/json v0.15.0
+	github.com/xo/transit/grammars/mysql v0.15.0
+	github.com/xo/transit/grammars/neo4j v0.15.0
+	github.com/xo/transit/grammars/oracle v0.15.0
+	github.com/xo/transit/grammars/php v0.15.0
+	github.com/xo/transit/grammars/postgres v0.15.0
+	github.com/xo/transit/grammars/python v0.15.0
+	github.com/xo/transit/grammars/ruby v0.15.0
+	github.com/xo/transit/grammars/rust v0.15.0
+	github.com/xo/transit/grammars/sparql v0.15.0
+	github.com/xo/transit/grammars/sql v0.15.0
+	github.com/xo/transit/grammars/sqlite3 v0.15.0
+	github.com/xo/transit/grammars/sqlserver v0.15.0
+	github.com/xo/transit/grammars/surrealdb v0.15.0
+	github.com/xo/transit/grammars/trino v0.15.0
+	github.com/xo/transit/grammars/typescript v0.15.0
+	github.com/xo/transit/grammars/usql v0.15.0
+	github.com/xo/transit/grammars/ydb v0.15.0
+	github.com/xo/transit/styles v0.15.0
 )
 
 replace github.com/xo/transit => ..
