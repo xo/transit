@@ -3,6 +3,7 @@ package transit
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 )
@@ -1103,5 +1104,29 @@ func TestQueryArraySearchSorted(t *testing.T) {
 	}
 	if fmt.Sprint(set) != "[1 3 5]" {
 		t.Errorf("the sorted set is %v", set)
+	}
+}
+
+// TestIntersectsWholeRange makes sure that the short test of a cursor with no
+// limits gives what rangeIntersects and rangeWithin give for wholeRange.
+func TestIntersectsWholeRange(t *testing.T) {
+	t.Parallel()
+	points := []point{{0, 0}, {0, 1}, {1, 0}, {2, 3}}
+	for _, startByte := range []uint32{0, 1, 7, math.MaxInt32} {
+		for _, bytes := range []uint32{0, 1, 9} {
+			for _, start := range points {
+				for _, extent := range points {
+					tree := subtree{ptr: &subtreeHeapData{size: length{bytes: bytes, extent: extent}}}
+					n := makeNode(nil, &tree, length{bytes: startByte, extent: start}, 0)
+					r := n.Range().internal()
+					if got, want := intersectsWholeRange(n), rangeIntersects(&r, &wholeRange); got != want {
+						t.Errorf("intersectsWholeRange of %+v is %t, want %t", r, got, want)
+					}
+					if !rangeWithin(&r, &wholeRange) {
+						t.Errorf("%+v is not within the whole range", r)
+					}
+				}
+			}
+		}
 	}
 }

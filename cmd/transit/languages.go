@@ -277,8 +277,9 @@ func (l *language) importPath() string {
 }
 
 // languages holds each language, sorted by name. Each grammar package that
-// the command imports has one, and the grammar embedded_template has two, one
-// for each injection query that its tree-sitter.json names: erb and ejs.
+// the command imports has one. The grammar embedded_template has two, erb and
+// ejs, and the grammar gotemplate has two, gotemplate and helm (D175). Each of
+// the two takes one of the injection queries that tree-sitter.json names.
 // Where xo wrote a small grammar for a language that has a fixture grammar,
 // the language takes the small grammar, which keeps the command small
 // (D145, D157).
@@ -854,7 +855,6 @@ var languages = []*language{
 		name:       "gotemplate",
 		aliases:    []string{"go-text-template", "go-html-template"},
 		extensions: []string{"gotmpl", "tmpl", "gohtml"},
-		filenames:  []string{"_helpers.tpl"},
 		linguist:   []string{"Go Template"},
 		grammar:    gotemplate.Language,
 		queries:    gotemplate.Queries,
@@ -956,6 +956,15 @@ var languages = []*language{
 		queries:    heex.Queries,
 		highlights: []string{highlightsQuery},
 		injections: []string{injectionsQuery},
+	},
+	{
+		name:       "helm",
+		aliases:    []string{"helm-chart", "helm-template"},
+		filenames:  []string{"_helpers.tpl"},
+		grammar:    gotemplate.Language,
+		queries:    gotemplate.Queries,
+		highlights: []string{highlightsQuery},
+		injections: []string{"injections-yaml.scm"},
 	},
 	{
 		name:       "hlsl",

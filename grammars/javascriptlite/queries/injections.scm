@@ -4,9 +4,10 @@
 ; the text.
 ;
 ; The tag is an identifier, and the node after it is a template string, but a
-; pattern that names them takes 60 ms to compile. A pattern here must not start
+; pattern that names them takes 60 ms to compile. A pattern here does not start
 ; with _, because transit switches off a pattern with injection.combined, and
-; the query engine of upstream then reads outside its table of patterns.
+; the query engine of upstream then reads outside its table of patterns. transit
+; does not have that fault (D174).
 
 ([
   (program

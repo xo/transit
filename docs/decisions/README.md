@@ -191,4 +191,6 @@ An open question is not a decision. It goes at the end of
 | [D170](D170-nested-comments-are-an-option.md) | A block comment that nests is an option of the usql grammar | Decided, amends D105 and D108 |
 | [D171](D171-the-command-lists-the-languages-as-json.md) | The command lists the languages as JSON | Decided, amends D149 |
 | [D172](D172-the-tag-holds-the-notes-of-a-release.md) | The tag holds the notes of a release | Decided, amends D149 |
-| [D173](D173-the-third-batch-of-tier-4.md) | The third batch of tier 4 | Decided |
+| [D173](D173-the-third-batch-of-tier-4.md) | The third batch of tier 4 | Decided, amended by D175 |
+| [D174](D174-a-disabled-pattern-with-a-wildcard.md) | A disabled pattern that starts with a wildcard | Decided |
+| [D175](D175-helm-is-a-language-of-the-command.md) | Helm is a language of the command | Decided, amends D173 |

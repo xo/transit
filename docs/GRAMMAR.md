@@ -648,7 +648,7 @@ Each one follows these rules, in addition to the rest of this document:
    `((identifier) @keyword . (call) (#eq? @keyword "type"))` is slow, and
    the same pattern with `(_) @keyword` is fast. The predicate finds the
    same nodes. Write `((_ "def") . (identifier))` and not
-   `((keyword "def") . (identifier))`. A wildcard has four effects:
+   `((keyword "def") . (identifier))`. A wildcard has three effects:
    - `(_ (identifier) @a . (identifier) @b)` is still slow, because a
      pattern whose second node has a name does not use the first `_`.
    - A pattern that starts with `_` does not find the node `ERROR`. If a name
@@ -656,10 +656,6 @@ Each one follows these rules, in addition to the rest of this document:
      time with `ERROR` as the outer node.
    - The analysis does not find a pattern that can never match. Test each
      pattern in a highlight test.
-   - A pattern in `injections.scm` must not start with `_` when it sets
-     `injection.combined`. transit switches such a pattern off in one of its
-     two queries, and the query engine then panics or loses matches, as
-     `docs/BACKLOG.md` says.
    The test `TestQueryTime` of the command fails when the queries of one
    language take more than a seventh of the time of all languages.
    The upstream tool reads a pattern with `{n,}` in a token as exactly n

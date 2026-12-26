@@ -377,6 +377,38 @@ func TestQueryBindingDisable(t *testing.T) {
 	}
 }
 
+// TestQueryBindingDisableWildcard disables each set of the patterns of a query
+// that has patterns with a wildcard at the root. The other patterns must give
+// the matches that they gave before (D174).
+func TestQueryBindingDisableWildcard(t *testing.T) {
+	const source = `(_) @a
+(identifier) @b
+(_ (identifier) @c)
+"+" @d
+[(_) (identifier)] @e
+(_ "+") @f`
+	const patterns = 6
+	all := queryBindingMatches(queryBindingNew(t, source), NewQueryCursor())
+	for i := range patterns {
+		if !slices.ContainsFunc(all, func(m string) bool { return strings.HasPrefix(m, fmt.Sprintf("%d: ", i)) }) {
+			t.Fatalf("pattern %d has no match, so the test does not test it", i)
+		}
+	}
+	for set := range 1 << patterns {
+		q := queryBindingNew(t, source)
+		want := slices.Clone(all)
+		for i := range patterns {
+			if set&(1<<i) != 0 {
+				q.DisablePattern(i)
+				want = slices.DeleteFunc(want, func(m string) bool { return strings.HasPrefix(m, fmt.Sprintf("%d: ", i)) })
+			}
+		}
+		if got := queryBindingMatches(q, NewQueryCursor()); !slices.Equal(got, want) {
+			t.Errorf("with the patterns %06b disabled, the matches are\n%q\nwant\n%q", set, got, want)
+		}
+	}
+}
+
 func TestQueryBindingCopy(t *testing.T) {
 	q := queryBindingNew(t, `(identifier) @a "+" @b`)
 	want := queryBindingMatches(q, NewQueryCursor())

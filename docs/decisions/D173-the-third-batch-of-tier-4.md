@@ -1,6 +1,6 @@
 # D173. The third batch of tier 4
 
-Status: Decided.
+Status: Decided, amended by D175.
 
 The maintainer asked on 2026-12-25 for a third batch of languages of tier 4 of
 the backlog item "Write small grammars for the code blocks of Markdown" in

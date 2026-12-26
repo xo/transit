@@ -3195,13 +3195,18 @@ func (q *query) disableCapture(name string) {
 	}
 }
 
-// disablePattern is ts_query_disable_pattern.
+// disablePattern is ts_query_disable_pattern. It also lowers the count of the
+// patterns that start with a wildcard, which C does not do (D174).
 func (q *query) disablePattern(patternIndex uint32) {
 	// Remove the given pattern from the pattern map. Its steps will still
 	// be in the `steps` array, but they will never be read.
 	for i := 0; i < len(q.patternMap); i++ {
 		pattern := &q.patternMap[i]
 		if uint32(pattern.patternIndex) == patternIndex {
+			// The entries with a wildcard come first in the map.
+			if i < int(q.wildcardRootPatternCount) {
+				q.wildcardRootPatternCount--
+			}
 			q.patternMap = slices.Delete(q.patternMap, i, i+1)
 			i--
 		}
@@ -3209,6 +3214,14 @@ func (q *query) disablePattern(patternIndex uint32) {
 }
 
 // QueryCursor
+
+// wholeRange is the range of a cursor with no limits.
+var wholeRange = textRange{
+	startPoint: point{0, 0},
+	endPoint:   pointMax,
+	startByte:  0,
+	endByte:    math.MaxUint32,
+}
 
 // newQueryCursor is ts_query_cursor_new.
 func newQueryCursor() *queryCursor {
@@ -3219,20 +3232,10 @@ func newQueryCursor() *queryCursor {
 		states:             make([]queryState, 0, 8),
 		finishedStates:     make([]queryState, 0, 8),
 		captureListPool:    newCaptureListPool(),
-		includedRange: textRange{
-			startPoint: point{0, 0},
-			endPoint:   pointMax,
-			startByte:  0,
-			endByte:    math.MaxUint32,
-		},
-		containingRange: textRange{
-			startPoint: point{0, 0},
-			endPoint:   pointMax,
-			startByte:  0,
-			endByte:    math.MaxUint32,
-		},
-		maxStartDepth: math.MaxUint32,
-		workCount:     0,
+		includedRange:      wholeRange,
+		containingRange:    wholeRange,
+		maxStartDepth:      math.MaxUint32,
+		workCount:          0,
 	}
 }
 
@@ -3701,6 +3704,14 @@ func rangeIntersects(a, b *textRange) bool {
 		a.startPoint.lt(b.endPoint)
 }
 
+// intersectsWholeRange is range_intersects for the range of a node and
+// wholeRange. Only a node that has bytes and ends at the point 0, 0 is not in
+// it. An edit with wrong points can make such a node.
+func intersectsWholeRange(n Node) bool {
+	size := n.subtree().size()
+	return size.bytes == 0 || size.extent != pointZero || n.context[1] != 0 || n.context[2] != 0
+}
+
 // rangeWithin is range_within.
 func rangeWithin(a, b *textRange) bool {
 	return a.startByte >= b.startByte &&
@@ -3718,6 +3729,7 @@ func rangeWithin(a, b *textRange) bool {
 // there are no more matches, return `false`.
 func (c *queryCursor) advance(ctx context.Context, stopOnDefiniteStep bool) bool {
 	didMatch := false
+	hasNoLimits := c.includedRange == wholeRange && c.containingRange == wholeRange
 	for {
 		if c.halted {
 			for len(c.states) > 0 {
@@ -3806,15 +3818,25 @@ func (c *queryCursor) advance(ctx context.Context, stopOnDefiniteStep bool) bool
 			node := c.cursor.Node()
 			parentNode := c.cursor.parentNode()
 
+			// C computes the range of each node here. Go does that only for a cursor
+			// with limits, because it takes time for each node.
 			parentIntersectsRange := parentNode.isNull()
-			if !parentIntersectsRange {
-				parentRange := parentNode.Range().internal()
-				parentIntersectsRange = rangeIntersects(&parentRange, &c.includedRange)
+			var nodeIntersectsRange, nodeIntersectsContainingRange, nodeWithinContainingRange bool
+			if hasNoLimits {
+				parentIntersectsRange = parentIntersectsRange || intersectsWholeRange(parentNode)
+				nodeIntersectsContainingRange = intersectsWholeRange(node)
+				nodeIntersectsRange = parentIntersectsRange && nodeIntersectsContainingRange
+				nodeWithinContainingRange = true
+			} else {
+				if !parentIntersectsRange {
+					parentRange := parentNode.Range().internal()
+					parentIntersectsRange = rangeIntersects(&parentRange, &c.includedRange)
+				}
+				nodeRange := node.Range().internal()
+				nodeIntersectsRange = parentIntersectsRange && rangeIntersects(&nodeRange, &c.includedRange)
+				nodeIntersectsContainingRange = rangeIntersects(&nodeRange, &c.containingRange)
+				nodeWithinContainingRange = rangeWithin(&nodeRange, &c.containingRange)
 			}
-			nodeRange := node.Range().internal()
-			nodeIntersectsRange := parentIntersectsRange && rangeIntersects(&nodeRange, &c.includedRange)
-			nodeIntersectsContainingRange := rangeIntersects(&nodeRange, &c.containingRange)
-			nodeWithinContainingRange := rangeWithin(&nodeRange, &c.containingRange)
 
 			if nodeWithinContainingRange && c.onVisibleNode {
 				symbol := node.KindID()

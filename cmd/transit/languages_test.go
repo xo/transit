@@ -91,6 +91,7 @@ var treeSitterJSON = map[string][2]string{
 	"haxe":         {"haxe", "haxe"},
 	"hcl":          {"hcl", "hcl"},
 	"heex":         {"heex", "heex"},
+	"helm":         {"gotemplate", "gotemplate"},
 	"hlsl":         {"hlsl", "hlsl"},
 	"html":         {"htmllite", "htmllite"},
 	"http":         {"http", "http"},
@@ -366,7 +367,7 @@ func TestDetectLanguage(t *testing.T) {
 		{"boot.asm", "", "asm"},
 		{"kernel.lds.S", "", "linkerscript"},
 		{"index.html.heex", "", "heex"},
-		{"_helpers.tpl", "", "gotemplate"},
+		{"_helpers.tpl", "", "helm"},
 		{"page.tpl", "", "smarty"},
 		{".htaccess", "", "apacheconf"},
 		{"copy.1", "", "roff"},
@@ -564,6 +565,7 @@ func TestFenceWords(t *testing.T) {
 		{"lean4", "lean"},
 		{"man", "roff"},
 		{"go-template", "gotemplate"},
+		{"helm", "helm"},
 		{"no-such-language", ""},
 	} {
 		got := ""

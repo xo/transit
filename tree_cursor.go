@@ -117,15 +117,16 @@ func (c *TreeCursor) iterateChildren() cursorChildIterator {
 	}
 }
 
-// next is ts_tree_cursor_child_iterator_next. The C function writes the
-// entry and whether it is visible to out parameters, and the Go function
-// returns them.
-func (it *cursorChildIterator) next() (result treeCursorEntry, visible, ok bool) {
+// next is ts_tree_cursor_child_iterator_next. It writes the entry to result,
+// as C does, because a query moves the cursor for each node, and a copy of
+// the entry for each move takes time. The C function also writes whether the
+// entry is visible to an out parameter, and the Go function returns it.
+func (it *cursorChildIterator) next(result *treeCursorEntry) (visible, ok bool) {
 	if it.parent.ptr == nil || it.childIndex == it.parent.childCount() {
-		return treeCursorEntry{}, false, false
+		return false, false
 	}
 	child := &it.parent.ptr.children[it.childIndex]
-	result = treeCursorEntry{
+	*result = treeCursorEntry{
 		subtree:              child,
 		position:             it.position,
 		childIndex:           it.childIndex,
@@ -154,7 +155,15 @@ func (it *cursorChildIterator) next() (result treeCursorEntry, visible, ok bool)
 		it.position = it.position.add(nextChild.padding())
 	}
 
-	return result, visible, true
+	return visible, true
+}
+
+// advance calls next or previous. It ports nothing of upstream.
+func (it *cursorChildIterator) advance(result *treeCursorEntry, forward bool) (visible, ok bool) {
+	if forward {
+		return it.next(result)
+	}
+	return it.previous(result)
 }
 
 // lengthBacktrack is length_backtrack.
@@ -175,17 +184,16 @@ func lengthBacktrack(a, b length) length {
 	return result
 }
 
-// previous is ts_tree_cursor_child_iterator_previous. The C function writes
-// the entry and whether it is visible to out parameters, and the Go function
-// returns them.
-func (it *cursorChildIterator) previous() (result treeCursorEntry, visible, ok bool) {
+// previous is ts_tree_cursor_child_iterator_previous. It writes the entry to
+// result and returns whether the entry is visible, as next does.
+func (it *cursorChildIterator) previous(result *treeCursorEntry) (visible, ok bool) {
 	// this is mostly a reverse `ts_tree_cursor_child_iterator_next` taking into
 	// account unsigned underflow
 	if it.parent.ptr == nil || it.childIndex == math.MaxUint32 {
-		return treeCursorEntry{}, false, false
+		return false, false
 	}
 	child := &it.parent.ptr.children[it.childIndex]
-	result = treeCursorEntry{
+	*result = treeCursorEntry{
 		subtree:              child,
 		position:             it.position,
 		childIndex:           it.childIndex,
@@ -220,7 +228,7 @@ func (it *cursorChildIterator) previous() (result treeCursorEntry, visible, ok b
 		it.position = lengthBacktrack(it.position, size)
 	}
 
-	return result, visible, true
+	return visible, true
 }
 
 // TSTreeCursor - lifecycle
@@ -261,8 +269,9 @@ func (c *TreeCursor) init(node Node) {
 // gotoFirstChildInternal is ts_tree_cursor_goto_first_child_internal.
 func (c *TreeCursor) gotoFirstChildInternal() treeCursorStep {
 	iterator := c.iterateChildren()
+	var entry treeCursorEntry
 	for {
-		entry, visible, ok := iterator.next()
+		visible, ok := iterator.next(&entry)
 		if !ok {
 			break
 		}
@@ -298,6 +307,7 @@ func (c *TreeCursor) GotoFirstChild() bool {
 // gotoLastChildInternal is ts_tree_cursor_goto_last_child_internal.
 func (c *TreeCursor) gotoLastChildInternal() treeCursorStep {
 	iterator := c.iterateChildren()
+	var entry treeCursorEntry
 	if iterator.parent.ptr == nil || iterator.parent.childCount() == 0 {
 		return treeCursorStepNone
 	}
@@ -305,7 +315,7 @@ func (c *TreeCursor) gotoLastChildInternal() treeCursorStep {
 	var lastEntry treeCursorEntry
 	lastStep := treeCursorStepNone
 	for {
-		entry, visible, ok := iterator.next()
+		visible, ok := iterator.next(&entry)
 		if !ok {
 			break
 		}
@@ -353,8 +363,9 @@ func (c *TreeCursor) gotoFirstChildForByteAndPoint(goalByte uint32, goalPoint po
 		didDescend := false
 
 		iterator := c.iterateChildren()
+		var entry treeCursorEntry
 		for {
-			entry, visible, ok := iterator.next()
+			visible, ok := iterator.next(&entry)
 			if !ok {
 				break
 			}
@@ -414,12 +425,6 @@ func (c *TreeCursor) GotoFirstChildForPoint(at Point) (int, bool) {
 // next or previous. A call through a function value makes the iterator
 // escape to the heap, which allocates on each move of a query cursor.
 func (c *TreeCursor) gotoSiblingInternal(forward bool) treeCursorStep {
-	advance := func(it *cursorChildIterator) (treeCursorEntry, bool, bool) {
-		if forward {
-			return it.next()
-		}
-		return it.previous()
-	}
 	initialSize := len(c.stack)
 
 	for len(c.stack) > 1 {
@@ -431,17 +436,16 @@ func (c *TreeCursor) gotoSiblingInternal(forward bool) treeCursorStep {
 		iterator.position = entry.position
 		iterator.descendantIndex = entry.descendantIndex
 
-		_, visible, _ := advance(&iterator)
+		visible, _ := iterator.advance(&entry, forward)
 		if visible && len(c.stack)+1 < initialSize {
 			break
 		}
 
 		for {
-			next, nextVisible, ok := advance(&iterator)
+			visible, ok := iterator.advance(&entry, forward)
 			if !ok {
 				break
 			}
-			entry, visible = next, nextVisible
 			if visible {
 				c.stack = append(c.stack, entry)
 				return treeCursorStepVisible
@@ -575,12 +579,13 @@ func (c *TreeCursor) GotoDescendant(index int) {
 	for {
 		didDescend := false
 		iterator := c.iterateChildren()
+		var entry treeCursorEntry
 		if iterator.descendantIndex > goalDescendantIndex {
 			return
 		}
 
 		for {
-			entry, visible, ok := iterator.next()
+			visible, ok := iterator.next(&entry)
 			if !ok {
 				break
 			}

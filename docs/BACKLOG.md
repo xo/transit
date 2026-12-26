@@ -1615,7 +1615,7 @@ D147 asks for this list, as for the other tiers.
   not HTML starts a tag. A start tag is not matched with its end tag.
 - `gotemplate`: delimiters other than `{{ }}`, the form of each action, the
   verbs of a format string of `printf`, and the language of the text, which is
-  HTML or YAML by the injection query. Each name with no dot and no `$` has
+  HTML for `gotemplate` and YAML for `helm` (D175). Each name with no dot and no `$` has
   the color of a function, and only the functions of Go itself are builtins,
   not those of Helm or Sprig. The number in `$x -1` reads as one number. An
   action is not matched with its `{{ end }}`.
@@ -1709,19 +1709,6 @@ D147 asks for this list, as for the other tiers.
   `enum E $x("y") {`, can have the color of a property or of a method. The
   targets of an annotation that are not keywords, such as `field`, are
   variables. The number and the ID after `@` have one color.
-
-### Decide what to do with a disabled pattern that starts with a wildcard
-
-`ts_query_disable_pattern` of upstream removes a pattern from the pattern map.
-It does not change `wildcard_root_pattern_count`, which counts the patterns
-that start with `_`. After that, C reads outside the map when the map is too
-short. `disablePattern` in `query.go` ports the fault, and Go panics with
-`index out of range`. When the map is long enough, the search for a pattern
-starts at the wrong place, so the query can lose matches. The package `inject`
-disables patterns, so an injection query with `injection.combined` and a
-pattern that starts with `_` finds the fault. No query of transit has such a
-pattern. A query of a user can have one. A fix is a deliberate difference
-from upstream, so the maintainers decide on it, and on a report to upstream.
 
 ## The command transit
 

@@ -479,8 +479,9 @@ transit styles
 ```
 
 The language comes from `--lang`, then from the name of the file, then from
-a `#!` line. A text of a language that the command does not have comes out
-as plain text. `--color` is `auto`, `always` or `never`, and with `auto` the
+a `#!` line. A template of a chart of Helm has a name such as
+`deployment.yaml`, so use `--lang helm` for it. A text of a language that the
+command does not have comes out as plain text. `--color` is `auto`, `always` or `never`, and with `auto` the
 command writes colors only to a terminal, and not when `NO_COLOR` is set.
 The default style is `onedark`, as in usql. `$TRANSIT_STYLE` gives the style
 when `--style` does not, and `--style` also takes the path of a style file.
@@ -1073,7 +1074,8 @@ to the language of its info string, `htmllite` gives a script to
 give their commands to `shell`. `jinja`, `handlebars`, `liquid` and `twig`
 give the text between their tags to `htmllite`, and so do `blade`,
 `mustache`, `smarty`, `razor`, `freemarker`, `velocity`, `jsp` and
-`gotemplate`.
+`gotemplate`. For a chart of Helm, `gotemplate` has the query
+`injections-yaml.scm`, which gives the text to `yaml` (D175).
 
 The package `github.com/xo/transit/fence` maps the word of a code block,
 such as `sh`, `yml`, `rust,ignore` or `{.python}`, to the name of its
@@ -1094,6 +1096,8 @@ transit differs from upstream tree-sitter only where a decision says so:
    `Node.Equal` compares them as `ts_node_eq` does (D68).
 3. The Go backend stops with an error for a large character set of
    surrogates only, where the C code of upstream reads past its array (D78).
+4. A query stays correct when a pattern that starts with `_` is disabled. In
+   upstream, the query can then lose matches or read outside its table (D174).
 
 transit also adds an API that upstream does not have, one decision each
 (D28). [docs/UPSTREAM.md](docs/UPSTREAM.md) says when one can be made, and
