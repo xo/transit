@@ -55,7 +55,7 @@ An open question is not a decision. It goes at the end of
 | [D34](D034-gotreesitter-is-read-and-not-copied.md) | gotreesitter can be read, and no code is copied from it | Decided |
 | [D35](D035-every-upstream-test-of-the-ported-parts-is-ported.md) | Every upstream test of the ported parts is ported | Decided |
 | [D36](D036-ci-runs-in-tiers-on-linux-amd64.md) | CI comes with the first package, runs in tiers, and runs on linux/amd64 | Decided, amended by D118 |
-| [D37](D037-the-speed-targets.md) | The speed targets are proposed, and phase 3 confirms them | Decided, amended by D47, D91 and D97 |
+| [D37](D037-the-speed-targets.md) | The speed targets are proposed, and phase 3 confirms them | Decided, amended by D47, D91, D97 and D176 |
 | [D38](D038-unicode-tables-are-an-input-of-the-generator.md) | The generator uses Go's Unicode tables, and takes them as an input | Decided, amended by D60 |
 | [D39](D039-scanner-character-functions-use-go-unicode.md) | Scanner character functions use Go's unicode package | Decided, amended by D46 |
 | [D40](D040-golden-files-are-hashes.md) | Golden files are hashes, and the test grammars keep their files | Decided |
@@ -194,3 +194,4 @@ An open question is not a decision. It goes at the end of
 | [D173](D173-the-third-batch-of-tier-4.md) | The third batch of tier 4 | Decided, amended by D175 |
 | [D174](D174-a-disabled-pattern-with-a-wildcard.md) | A disabled pattern that starts with a wildcard | Decided |
 | [D175](D175-helm-is-a-language-of-the-command.md) | Helm is a language of the command | Decided, amends D173 |
+| [D176](D176-target-1-is-relative-to-the-c-runtime.md) | Target 1 is relative to the C runtime | Decided, amends D37 |

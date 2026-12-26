@@ -369,8 +369,9 @@ func bestOf(n int, f func(b *testing.B)) time.Duration {
 
 // TestSpeedTargets checks targets 1 and 2 of D37 on the inputs of 10 KB, so
 // that a change that makes the Go runtime too slow fails a test. Target 1: a
-// parse after one key and the highlight query take less than 2 ms. Target 2:
-// a first parse runs at no less than half the speed of the C runtime. Each
+// parse after one key and the highlight query take less than twice the time
+// of a first parse of the C runtime on the same computer (D176). Target 2: a
+// first parse runs at no less than half the speed of the C runtime. Each
 // time is the best of three runs. The test does not run in parallel with the
 // other tests, because they take the processors. It skips in short mode and
 // with the race detector, which makes Go and not C slower.
@@ -390,9 +391,10 @@ func TestSpeedTargets(t *testing.T) {
 			firstGo := bestOf(3, func(b *testing.B) { b.Helper(); benchFirstGo(b, sg.language(), in.src) })
 			firstC := bestOf(3, func(b *testing.B) { b.Helper(); benchFirstC(b, g, in.src) })
 			ratio := float64(firstGo) / float64(firstC)
-			t.Logf("%d bytes: a key and the highlight query %v, a first parse %v in Go and %v in C, %.2f times as long in Go", len(in.src), key, firstGo, firstC, ratio)
-			if key >= 2*time.Millisecond {
-				t.Errorf("target 1: a key and the highlight query take %v, and the target is less than 2ms", key)
+			keyRatio := float64(key) / float64(firstC)
+			t.Logf("%d bytes: a first parse %v in C and %v in Go, %.2f times as long, a key and the highlight query %v in Go, %.2f times as long", len(in.src), firstC, firstGo, ratio, key, keyRatio)
+			if keyRatio >= 2 {
+				t.Errorf("target 1: a key and the highlight query take %.2f times as long as a first parse in C, and the target is less than 2", keyRatio)
 			}
 			if ratio > 2 {
 				t.Errorf("target 2: a first parse takes %.2f times as long in Go as in C, and the target is at most 2", ratio)

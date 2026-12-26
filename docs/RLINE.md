@@ -71,7 +71,8 @@ each step, and `_example/highlight` runs them.
    standard library (D99). The background of a style applies only when rline asks for it,
    and rline chooses the color depth.
 6. A parse after one key and the highlight query on the result take less than
-   2 ms on a statement of 10 KB (D37). Phase 3 measured 1.15 ms on a SQL
+   twice the time of a first parse of the C runtime, on a statement of 10 KB
+   (D37, D176). That is about 2 ms on the computer of D73. Phase 3 measured 1.15 ms on a SQL
    statement of 10 KB, with the highlight query over the whole tree (D73).
 7. A compiled query and a query cursor can be kept and used again on each
    key. A `Query` is safe to share, and a `QueryCursor` belongs to one
