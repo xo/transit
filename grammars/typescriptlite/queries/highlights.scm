@@ -156,7 +156,7 @@
 ; A word that is a keyword only in some places, such as of in
 ; for (const x of list) or type in type A = B, is a keyword when a name, a
 ; keyword, a call, a group or a string comes after it.
-((identifier) @keyword
+((_) @keyword
   .
   [
     (identifier)
@@ -188,7 +188,7 @@
 ; A function or a method that the text declares, as in function f() {},
 ; function f<T>() {}, the method m() {} of a class and the method m(): T of
 ; a class or an interface.
-((call
+((_
   name: (identifier) @function.method)
   .
   [
@@ -196,34 +196,52 @@
     ":"
   ])
 
-((keyword
+((_
   "function")
   .
   (call
     name: (identifier) @function))
 
-((keyword
+((_
   "function")
   .
   (identifier) @function)
 
 ; The key of an object, as in {name: 'x'}, and a member of an interface or
-; of a type, as in {name: string; age?: number}. A pattern of the grammar
-; that starts with a name and has no parent node takes seconds to compile,
-; so each pattern names the node or the token before the name.
-(element
-  .
-  (identifier) @property
-  .
-  ":")
+; of a type, as in {name: string; age?: number}. Each pattern names the node
+; or the token before the name. The inner _ is an element. A pattern that
+; names the element is slow to compile, and _ does not find ERROR.
+(_
+  (_
+    .
+    (identifier) @property
+    .
+    ":"))
 
-(element
-  .
-  (identifier) @property
-  .
-  (operator)
-  .
-  ":")
+(ERROR
+  (_
+    .
+    (identifier) @property
+    .
+    ":"))
+
+(_
+  (_
+    .
+    (identifier) @property
+    .
+    (operator)
+    .
+    ":"))
+
+(ERROR
+  (_
+    .
+    (identifier) @property
+    .
+    (operator)
+    .
+    ":"))
 
 (";"
   .
@@ -254,14 +272,14 @@
 
 ; A parameter with a type, as in (x: number) and f(x?: number).
 (list
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     ":"))
 
 (list
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
@@ -270,14 +288,14 @@
     ":"))
 
 (call
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     ":"))
 
 (call
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
@@ -305,7 +323,7 @@
 
 ; The pattern takes a call too, because a pattern of two names alone takes
 ; seconds to compile.
-((identifier) @keyword
+((_) @keyword
   .
   [
     (identifier)
@@ -314,13 +332,13 @@
   (#eq? @keyword "type"))
 
 ; A member of an enum.
-((keyword
+((_
   "enum")
   .
   (identifier)
   .
   (object
-    (element
+    (_
       .
       (identifier) @constant)))
 

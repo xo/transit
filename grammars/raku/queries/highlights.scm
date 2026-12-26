@@ -259,24 +259,44 @@
   (identifier) @module)
 
 ; The parameter of a pointy block, as in -> $x {. A pattern with no parent
-; node takes seconds to compile, so each parent has a pattern.
+; node takes seconds to compile, so each parent has a pattern. The inner _
+; is an element. A pattern that names the element is slow to compile.
 (source_file
   "->"
   .
   (variable) @variable.parameter)
 
-(element
-  "->"
-  .
-  (variable) @variable.parameter)
+(_
+  (_
+    "->"
+    .
+    (variable) @variable.parameter))
+
+(ERROR
+  (_
+    "->"
+    .
+    (variable) @variable.parameter))
 
 ; A name before =>, as in (name => 1), is a key.
-(element
-  .
-  [
-    (identifier)
-    (keyword)
-  ] @string.special.key
-  .
-  (operator) @operator
-  (#eq? @operator "=>"))
+(_
+  (_
+    .
+    [
+      (identifier)
+      (keyword)
+    ] @string.special.key
+    .
+    (operator) @operator
+    (#eq? @operator "=>")))
+
+(ERROR
+  (_
+    .
+    [
+      (identifier)
+      (keyword)
+    ] @string.special.key
+    .
+    (operator) @operator
+    (#eq? @operator "=>")))

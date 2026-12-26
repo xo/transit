@@ -185,12 +185,22 @@
   (#not-match? @function.call "^[A-Z]"))
 
 ; A command call with a named argument, as in cache enabled: true.
+; The second node is an identifier. A pattern that names it is slow to
+; compile, so the predicates leave out the other nodes.
 ((identifier) @function.call
   .
-  (identifier) @property
+  (_) @property
   .
   ":"
-  (#not-match? @function.call "^[A-Z]"))
+  (#not-match? @function.call "^[A-Z]")
+  (#match? @property "^[\\p{L}_$][\\p{L}\\p{N}_$]*$")
+  (#not-any-of? @property
+    "abstract" "as" "assert" "break" "case" "catch" "class" "continue" "def"
+    "default" "do" "else" "enum" "extends" "false" "final" "finally" "for"
+    "from" "if" "implements" "import" "in" "include" "instanceof" "interface"
+    "new" "null" "package" "private" "process" "protected" "public" "return"
+    "static" "super" "switch" "synchronized" "this" "throw" "throws" "trait"
+    "transient" "true" "try" "var" "volatile" "while" "workflow"))
 
 ; The calls, the methods and the properties.
 (call
@@ -215,17 +225,17 @@
 
 ; The parameters of a closure, before ->, as in { k, v -> ... }.
 (closure
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     "->"))
 
 (closure
-  (element
+  (_
     .
     (identifier) @variable.parameter .)
-  (element
+  (_
     .
     (identifier)
     .
@@ -233,19 +243,19 @@
 
 ; The key of a map that has the name of a section, as in [output: x].
 (array
-  (element
+  (_
     .
     (section) @property))
 
 (call
-  (element
+  (_
     .
     (section) @property))
 
 ; The directives of a process and the qualifiers of its inputs and outputs,
 ; as in cpus 4 and tuple val(id), path(reads).
 (process_body
-  (element
+  (_
     (identifier) @function.builtin
     (#any-of? @function.builtin
       "accelerator" "afterScript" "arch" "array" "beforeScript" "cache"
@@ -257,7 +267,7 @@
       "storeDir" "tag" "time" "tuple" "val")))
 
 (process_body
-  (element
+  (_
     (call
       name: (identifier) @function.builtin)
     (#any-of? @function.builtin
@@ -279,14 +289,14 @@
   (closure))
 
 ; The names that a script includes, as in include { ALIGN; SORT as S }.
-((keyword
+((_
   [
     "import"
     "include"
   ])
   .
   (closure
-    (element
+    (_
       (identifier) @function)))
 
 ; A method that a class declares, as in void run() { or def run() {.

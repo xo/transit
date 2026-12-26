@@ -171,12 +171,23 @@
   (#not-match? @function.call "^[A-Z]"))
 
 ; A command call with a named argument, as in apply plugin: 'java'.
+; The second node is an identifier. A pattern that names it is slow to
+; compile, so the predicates leave out the other nodes.
 ((identifier) @function.call
   .
-  (identifier) @property
+  (_) @property
   .
   ":"
-  (#not-match? @function.call "^[A-Z]"))
+  (#not-match? @function.call "^[A-Z]")
+  (#match? @property "^[\\p{L}_$][\\p{L}\\p{N}_$]*$")
+  (#not-any-of? @property
+    "abstract" "as" "assert" "break" "case" "catch" "class" "const" "continue"
+    "def" "default" "do" "else" "enum" "extends" "false" "final" "finally"
+    "for" "goto" "if" "implements" "import" "in" "instanceof" "interface"
+    "native" "new" "null" "package" "permits" "private" "protected" "public"
+    "record" "return" "sealed" "static" "strictfp" "super" "switch"
+    "synchronized" "this" "threadsafe" "throw" "throws" "trait" "transient"
+    "true" "try" "var" "volatile" "while" "yields"))
 
 ; The calls, the methods and the properties.
 (call
@@ -191,21 +202,21 @@
 
 ; The key of a map or a named argument, as in [a: 1] or f(name: 'x').
 (array
-  (element
+  (_
     .
     (identifier) @property
     .
     ":"))
 
 (list
-  (element
+  (_
     .
     (identifier) @property
     .
     ":"))
 
 (call
-  (element
+  (_
     .
     (identifier) @property
     .
@@ -213,17 +224,17 @@
 
 ; The parameters of a closure, before ->, as in { k, v -> ... }.
 (closure
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     "->"))
 
 (closure
-  (element
+  (_
     .
     (identifier) @variable.parameter .)
-  (element
+  (_
     .
     (identifier)
     .

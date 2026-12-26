@@ -1710,17 +1710,18 @@ D147 asks for this list, as for the other tiers.
   targets of an annotation that are not keywords, such as `field`, are
   variables. The number and the ID after `@` have one color.
 
-### Make the queries of javascriptlite and typescriptlite compile faster
+### Decide what to do with a disabled pattern that starts with a wildcard
 
-On 2026-12-25, the first use of `javascriptlite` took about 0.8 s and the
-first use of `typescriptlite` took about 1.3 s, and `pythonlite` took less
-than 0.02 s. The time goes to the analysis of the query patterns, and the
-upstream tool is slow on the same files. A few patterns take 50 to 240 ms
-each. Most of them start with a bare node, such as
-`((identifier) . (identifier))`. The four injection patterns for the tag of a
-template string take about 60 ms each. Write them in another form, as rule 6
-of the small grammars in [`GRAMMAR.md`](GRAMMAR.md) says, with the same
-colors.
+`ts_query_disable_pattern` of upstream removes a pattern from the pattern map.
+It does not change `wildcard_root_pattern_count`, which counts the patterns
+that start with `_`. After that, C reads outside the map when the map is too
+short. `disablePattern` in `query.go` ports the fault, and Go panics with
+`index out of range`. When the map is long enough, the search for a pattern
+starts at the wrong place, so the query can lose matches. The package `inject`
+disables patterns, so an injection query with `injection.combined` and a
+pattern that starts with `_` finds the fault. No query of transit has such a
+pattern. A query of a user can have one. A fix is a deliberate difference
+from upstream, so the maintainers decide on it, and on a report to upstream.
 
 ## The command transit
 

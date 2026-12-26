@@ -197,7 +197,7 @@
     "loop" "spawn" "sleep" "gets"))
 
 ; The name of a method, as in def name, def name(x) or def self.name.
-((keyword
+((_
   [
     "def"
     "fun"
@@ -210,7 +210,7 @@
       name: (identifier) @function.method)
   ])
 
-((keyword
+((_
   "def")
   .
   (self)
@@ -223,7 +223,7 @@
     ]))
 
 ; The parameters of a method, as in def f(a, b : Int32 = 1, *rest, &block).
-((keyword
+((_
   [
     "def"
     "fun"
@@ -231,18 +231,18 @@
   ])
   .
   (call
-    (element
+    (_
       .
       [
         (identifier) @variable.parameter
         (instance_variable) @variable.parameter
       ])))
 
-((keyword
+((_
   "def")
   .
   (call
-    (element
+    (_
       .
       (operator)
       .
@@ -265,7 +265,7 @@
   ] @attribute)
 
 (annotation
-  (element
+  (_
     .
     [
       (constant) @attribute

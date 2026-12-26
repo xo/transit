@@ -638,17 +638,30 @@ Each one follows these rules, in addition to the rest of this document:
    rules (D145, D157, D158, D159, D167, D169, D173). Each one reads a text as a
    flat list of items, or as a list of lines, and its `parser.go` is 7 to 154 KB. A test
    of the root module makes sure that each one stays at most 1 MB (D147).
-   In such a flat grammar, the time to compile a query pattern depends on
-   the pattern in ways that are hard to predict. A pattern that starts with
-   a bare node, such as `((identifier) . (identifier))`, took seconds in
-   `pythonlite`. In `groovy`, a pattern with the parent node `source_file`
-   took up to 200 ms, and the same pattern with no parent took 5 ms. A
-   pattern with one keyword in it took 340 ms, and the same pattern with a
-   list of two keywords took 5 ms. In `raku`, the pattern
-   `("->" . (variable) @variable.parameter)` with no parent took 9 s, and
-   with the parent `source_file` or `element` it took about 20 ms. Measure
-   the time of `TestQueries`, and if it is long, time each pattern on its
-   own.
+   In such a flat grammar, some query patterns take a long time to compile.
+   The analysis of a query follows the parse states for each node of a
+   pattern that has a child in the pattern. For a pattern with more than one
+   node at its top, it does so for the first node too. It does nothing for
+   the wildcard `_`. So `(element . (identifier) @property . ":")` takes
+   60 ms in `typescriptlite`, and `(_ (_ . (identifier) @property . ":"))`
+   takes less than 1 ms. In the same way,
+   `((identifier) @keyword . (call) (#eq? @keyword "type"))` is slow, and
+   the same pattern with `(_) @keyword` is fast. The predicate finds the
+   same nodes. Write `((_ "def") . (identifier))` and not
+   `((keyword "def") . (identifier))`. A wildcard has four effects:
+   - `(_ (identifier) @a . (identifier) @b)` is still slow, because a
+     pattern whose second node has a name does not use the first `_`.
+   - A pattern that starts with `_` does not find the node `ERROR`. If a name
+     must keep its color in a text with an error, write the pattern a second
+     time with `ERROR` as the outer node.
+   - The analysis does not find a pattern that can never match. Test each
+     pattern in a highlight test.
+   - A pattern in `injections.scm` must not start with `_` when it sets
+     `injection.combined`. transit switches such a pattern off in one of its
+     two queries, and the query engine then panics or loses matches, as
+     `docs/BACKLOG.md` says.
+   The test `TestQueryTime` of the command fails when the queries of one
+   language take more than a seventh of the time of all languages.
    The upstream tool reads a pattern with `{n,}` in a token as exactly n
    items, and transit ports the fault (D167). So such a grammar writes
    `{n}` and then `*`, as the thematic break and the fences of `markdown` do.

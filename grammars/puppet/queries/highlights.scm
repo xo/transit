@@ -99,14 +99,7 @@
 
 ; The name of a class after such a function. The pattern captures the function
 ; again, because it is the last pattern that finds it.
-(element
-  (identifier) @function.builtin
-  .
-  (identifier) @module
-  (#any-of? @function.builtin "include" "contain" "require"))
-
-(source_file
-  (identifier) @function.builtin
+((_) @function.builtin
   .
   (identifier) @module
   (#any-of? @function.builtin "include" "contain" "require"))

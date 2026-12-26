@@ -51,5 +51,5 @@ func ExampleLanguage() {
 	}
 	// Output:
 	// (program (identifier) (operator) (number))
-	// patterns in queries/highlights.scm: 50
+	// patterns in queries/highlights.scm: 51
 }

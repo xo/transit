@@ -207,15 +207,27 @@
   (identifier) @module)
 
 ; A name before =>, as in (name => 1), is a key.
-(element
-  .
-  [
-    (identifier)
-    (keyword)
-  ] @string.special.key
-  .
-  (operator) @operator
-  (#eq? @operator "=>"))
+(_
+  (_
+    .
+    [
+      (identifier)
+      (keyword)
+    ] @string.special.key
+    .
+    (operator) @operator
+    (#eq? @operator "=>")))
+
+(ERROR
+  (_
+    .
+    [
+      (identifier)
+      (keyword)
+    ] @string.special.key
+    .
+    (operator) @operator
+    (#eq? @operator "=>")))
 
 ; A name alone in a subscript, as in $h{key}, is a key.
 (subscript

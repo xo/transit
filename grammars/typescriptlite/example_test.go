@@ -48,6 +48,6 @@ func ExampleLanguage() {
 	}
 	// Output:
 	// (program (keyword) (identifier) (operator) (template_string (string_fragment) (template_substitution (element (identifier) (member (identifier)))) (string_fragment) (template_substitution (element (template_string (template_substitution (element (identifier))))))))
-	// patterns in queries/highlights.scm: 55
+	// patterns in queries/highlights.scm: 57
 	// patterns in queries/injections.scm: 4
 }

@@ -51,5 +51,5 @@ print 1;
 	}
 	// Output:
 	// (source_file (identifier) (number))
-	// patterns in queries/highlights.scm: 38
+	// patterns in queries/highlights.scm: 39
 }

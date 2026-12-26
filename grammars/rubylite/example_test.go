@@ -52,6 +52,6 @@ x = 2
 	}
 	// Output:
 	// (program (element (keyword) (identifier) (number) (identifier) (operator) (number)))
-	// patterns in queries/highlights.scm: 41
+	// patterns in queries/highlights.scm: 44
 	// patterns in queries/injections.scm: 6
 }

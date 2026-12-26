@@ -64,6 +64,6 @@ class apache::server (
 	}
 	// Output:
 	// (source_file (comment) (keyword) (identifier) (list (element (type) (variable) (operator) (string)) (element (type) (array (element (type) (array (element (number)) (element (number))))) (variable) (operator) (undef))) (keyword) (identifier) (block (element (identifier) (block (element (string) (identifier) (identifier))) (operator) (identifier) (block (element (array (element (string)) (element (variable))) (identifier) (string)) (element (operator) (variable)) (element (keyword) (boolean))) (type) (array (element (string))) (operator) (type) (array (element (string))))))
-	// patterns in queries/highlights.scm: 42
+	// patterns in queries/highlights.scm: 41
 	// patterns in queries/injections.scm: 1
 }

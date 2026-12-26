@@ -190,7 +190,7 @@
 
 ; The key of an object, as in {name: "x"}.
 (object
-  (element
+  (_
     .
     [
       (identifier)
@@ -202,24 +202,32 @@
 ; A parameter with a type, as in (x:Number), and the rest parameter, as in
 ; (...args).
 (list
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     ":"))
 
 (call
-  (element
+  (_
     .
     (identifier) @variable.parameter
     .
     ":"))
 
-(element
-  .
-  "..."
-  .
-  (identifier) @variable.parameter)
+(_
+  (_
+    .
+    "..."
+    .
+    (identifier) @variable.parameter))
+
+(ERROR
+  (_
+    .
+    "..."
+    .
+    (identifier) @variable.parameter))
 
 ; The name of a function, as in function run():void or
 ; function get name():String. A pattern with the one keyword function takes

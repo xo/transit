@@ -152,7 +152,7 @@
 ; A word that is a keyword only in some places, such as of in
 ; for (const x of list), is a keyword when a name, a keyword, a call, a
 ; group or a string comes after it.
-((identifier) @keyword
+((_) @keyword
   .
   [
     (identifier)
@@ -182,12 +182,12 @@
 
 ; A function or a method that the text declares, as in function f() {} and
 ; in the method m() {} of a class.
-((call
+((_
   name: (identifier) @function.method)
   .
   (object))
 
-((keyword
+((_
   "function")
   .
   (call
@@ -195,7 +195,7 @@
 
 ; The key of an object, as in {name: 'x'}.
 (object
-  (element
+  (_
     .
     (identifier) @property
     .

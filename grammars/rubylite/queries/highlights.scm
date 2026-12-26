@@ -140,20 +140,47 @@
 (keyword
   "defined?") @function.method.builtin
 
-; A method call with no parentheses, as in puts x or attr_reader :x.
-(element
-  (identifier) @function.method
-  .
-  [
-    (identifier)
-    (constant)
-    (string)
-    (symbol)
-    (number)
-    (hash_key)
-    (instance_variable)
-    (heredoc)
-  ])
+; A method call with no parentheses, as in puts x or attr_reader :x. The
+; inner _ is an element, or a heredoc. A pattern that names the element takes
+; half a second to compile. The outer _ does not find ERROR.
+(_
+  (_
+    (identifier) @function.method
+    .
+    [
+      (identifier)
+      (constant)
+      (string)
+      (symbol)
+      (number)
+      (hash_key)
+      (instance_variable)
+      (heredoc)
+    ]))
+
+(ERROR
+  (_
+    (identifier) @function.method
+    .
+    [
+      (identifier)
+      (constant)
+      (string)
+      (symbol)
+      (number)
+      (hash_key)
+      (instance_variable)
+      (heredoc)
+    ]))
+
+; A heredoc can hold the names that come after it on its first line. They are
+; not method calls, so they get the colors of a name again.
+(heredoc
+  (identifier) @variable)
+
+((heredoc
+  (identifier) @constant.builtin)
+  (#match? @constant.builtin "^__(FILE|LINE|ENCODING|method|dir)__$"))
 
 (call
   name: [
@@ -174,7 +201,7 @@
   (#any-of? @keyword "private" "protected" "public" "module_function"))
 
 ; The name of a method, as in def name, def name(x) or def self.name.
-((keyword
+((_
   "def")
   .
   [
@@ -183,7 +210,7 @@
       name: (identifier) @function.method)
   ])
 
-((keyword
+((_
   "def")
   .
   (self)
@@ -196,35 +223,35 @@
     ]))
 
 ; The parameters of a method, as in def f(a, b = 1, *rest, key:, &blk).
-((keyword
+((_
   "def")
   .
   (call
-    (element
+    (_
       .
       [
         (identifier) @variable.parameter
         (hash_key) @variable.parameter
       ])))
 
-((keyword
+((_
   "def")
   .
   (call
-    (element
+    (_
       .
       (operator)
       .
       (identifier) @variable.parameter)))
 
-((keyword
+((_
   "def")
   .
   (self)
   .
   (member
     (call
-      (element
+      (_
         .
         [
           (identifier) @variable.parameter
@@ -244,11 +271,10 @@
       (identifier) @variable.parameter)))
 
 ; The parameters of a lambda, as in ->(x) { x }.
-(element
-  (operator) @_arrow
+((_) @_arrow
   .
   (list
-    (element
+    (_
       .
       (identifier) @variable.parameter))
   (#eq? @_arrow "->"))

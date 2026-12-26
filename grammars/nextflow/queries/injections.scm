@@ -7,11 +7,11 @@
 ; sequences.
 
 (process_body
-  (element
+  (_
     [
       (multiline_string) @injection.content
       (closure
-        (element
+        (_
           (multiline_string) @injection.content))
     ])
   (#not-match? @injection.content
@@ -19,22 +19,22 @@
   (#set! injection.language "shell"))
 
 (process_body
-  (element
+  (_
     [
       (multiline_string) @injection.content
       (closure
-        (element
+        (_
           (multiline_string) @injection.content))
     ])
   (#match? @injection.content "^.{3}\\s*#!.*python")
   (#set! injection.language "pythonlite"))
 
 (process_body
-  (element
+  (_
     [
       (multiline_string) @injection.content
       (closure
-        (element
+        (_
           (multiline_string) @injection.content))
     ])
   (#match? @injection.content "^.{3}\\s*#!.*Rscript")

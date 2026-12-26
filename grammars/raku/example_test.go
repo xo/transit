@@ -52,5 +52,5 @@ sub greet(Str $name, :$greeting = 'Hello') {
 	}
 	// Output:
 	// (source_file (keyword) (call name: (identifier) (element (identifier) (variable)) (element (variable) (operator) (string))) (block (element (identifier) (string (interpolation) (string_content) (interpolation) (string_content)))))
-	// patterns in queries/highlights.scm: 40
+	// patterns in queries/highlights.scm: 42
 }
